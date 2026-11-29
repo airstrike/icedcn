@@ -56,7 +56,8 @@
 //! ```
 //! use std::ops::Add;
 //!
-//! use icedcn_core::theme::{Bg, Token, Tweak};
+//! use icedcn_core::theme::tweak::Tweak;
+//! use icedcn_core::theme::{Bg, Token};
 //! use icedcn_core::theme::{Destructive, Tweaked, button};
 //! use icedcn_core::{Color, Theme};
 //!
