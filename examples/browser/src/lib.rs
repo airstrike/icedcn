@@ -40,6 +40,9 @@ use wasmtimer::tokio::sleep;
 /// icedcn dark (GitHub Dark with a color for each kind of token it leaves plain).
 const CODE_LIGHT: &str = include_str!("../themes/github-light-default.json");
 const CODE_DARK: &str = include_str!("../themes/icedcn-dark.json");
+// The iTerm Paper profile's ANSI colors. It needs Paper's #1f1e1a panel to look
+// right, so it stays an alternative to icedcn dark rather than the default.
+// const CODE_DARK: &str = include_str!("../themes/paper-ansi-dark.json");
 
 fn parse_code_map(json: &str) -> Map {
     Map::from_vscode_theme(json).expect("bundled code theme parses")

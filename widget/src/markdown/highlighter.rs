@@ -53,6 +53,7 @@ pub const CAPTURE_NAMES: &[&str] = &[
     "keyword.operator",
     "keyword.special",
     "keyword.storage",
+    "keyword.storage.modifier.mut",
     "label",
     "module",
     "namespace",
@@ -581,6 +582,15 @@ const CAPTURE_TO_TM_SCOPES: &[(&str, &[&str])] = &[
     ("keyword.operator", &["keyword.operator", "keyword"]),
     ("keyword.storage", &["storage.type", "storage", "keyword"]),
     (
+        "keyword.storage.modifier.mut",
+        &[
+            "storage.modifier.mut",
+            "storage.modifier",
+            "storage",
+            "keyword",
+        ],
+    ),
+    (
         "label",
         &[
             "entity.name.type.lifetime",
@@ -594,7 +604,11 @@ const CAPTURE_TO_TM_SCOPES: &[(&str, &[&str])] = &[
         &["entity.name.namespace", "entity.name.module"],
     ),
     ("number", &["constant.numeric"]),
-    ("operator", &["keyword.operator", "keyword"]),
+    // Symbols, not words like `as`: a theme can color them apart.
+    (
+        "operator",
+        &["keyword.operator.symbol", "keyword.operator", "keyword"],
+    ),
     (
         "property",
         &["variable.other.property", "meta.property-name"],
@@ -1044,6 +1058,26 @@ mod tests {
                 (",", Some("punctuation.delimiter")),
                 ("card", Some("variable")),
                 ("}", Some("punctuation.bracket")),
+                (";", Some("punctuation.delimiter")),
+            ],
+        );
+    }
+
+    #[test]
+    fn mut_and_self_have_their_own_captures() {
+        assert_captures(
+            "let mut a = self.b + 1;",
+            "rust",
+            &[
+                ("let", Some("keyword.storage")),
+                ("mut", Some("keyword.storage.modifier.mut")),
+                ("a", Some("variable.mutable")),
+                ("=", Some("operator")),
+                ("self", Some("variable.builtin")),
+                (".", Some("punctuation.delimiter")),
+                ("b", Some("variable.other.member")),
+                ("+", Some("operator")),
+                ("1", Some("constant.numeric")),
                 (";", Some("punctuation.delimiter")),
             ],
         );

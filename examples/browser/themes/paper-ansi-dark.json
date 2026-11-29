@@ -1,0 +1,137 @@
+{
+  "name": "paper-ansi-dark",
+  "displayName": "Paper ANSI dark",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#1f1e1a",
+    "editor.foreground": "#d3c8b2",
+    "editorBracketHighlight.foreground1": "#a29a89",
+    "editorBracketHighlight.foreground2": "#a29a89",
+    "editorBracketHighlight.foreground3": "#a29a89",
+    "editorBracketHighlight.foreground4": "#a29a89",
+    "editorBracketHighlight.foreground5": "#a29a89",
+    "editorBracketHighlight.foreground6": "#a29a89"
+  },
+  "tokenColors": [
+    {
+      "scope": [
+        "comment",
+        "punctuation.definition.comment"
+      ],
+      "settings": {
+        "foreground": "#6a6056"
+      }
+    },
+    {
+      "scope": [
+        "keyword",
+        "storage",
+        "storage.type"
+      ],
+      "settings": {
+        "foreground": "#488fe1"
+      }
+    },
+    {
+      "scope": [
+        "storage.modifier.mut",
+        "variable.language"
+      ],
+      "settings": {
+        "foreground": "#e65844"
+      }
+    },
+    {
+      "scope": [
+        "keyword.operator.symbol",
+        "punctuation.special"
+      ],
+      "settings": {
+        "foreground": "#a29a89"
+      }
+    },
+    {
+      "scope": [
+        "punctuation"
+      ],
+      "settings": {
+        "foreground": "#6e675a"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.function",
+        "support.function"
+      ],
+      "settings": {
+        "foreground": "#72b2a6"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.function.macro"
+      ],
+      "settings": {
+        "foreground": "#c885ac"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.namespace",
+        "entity.name.module"
+      ],
+      "settings": {
+        "foreground": "#8f8674"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.type",
+        "support.type",
+        "variable.other.enummember",
+        "entity.name.type.lifetime",
+        "storage.modifier.lifetime"
+      ],
+      "settings": {
+        "foreground": "#f2eedf"
+      }
+    },
+    {
+      "scope": [
+        "string",
+        "punctuation.definition.string"
+      ],
+      "settings": {
+        "foreground": "#3b8b32"
+      }
+    },
+    {
+      "scope": [
+        "constant.numeric"
+      ],
+      "settings": {
+        "foreground": "#c89f4b"
+      }
+    },
+    {
+      "scope": [
+        "constant",
+        "variable.other.constant"
+      ],
+      "settings": {
+        "foreground": "#c89f4b"
+      }
+    },
+    {
+      "scope": [
+        "variable",
+        "variable.other",
+        "variable.parameter",
+        "variable.other.property"
+      ],
+      "settings": {
+        "foreground": "#d3c8b2"
+      }
+    }
+  ]
+}

@@ -110,9 +110,12 @@ impl Theme {
     }
 
     /// The global text-selection highlight (nova `selection:bg-primary`,
-    /// softened to the same 30% wash text inputs use).
+    /// softened to the same 30% wash text inputs use). In dark mode the
+    /// primary is near white, so the wash is thinner to stay dark.
     pub fn selection(&self) -> iced_core::Color {
-        self.design.primary.base.alpha(0.3).into()
+        let primary = &self.design.primary;
+        let alpha = if primary.is_dark { 0.15 } else { 0.3 };
+        primary.base.alpha(alpha).into()
     }
 }
 

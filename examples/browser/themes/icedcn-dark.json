@@ -46,12 +46,12 @@
     "editor.wordHighlightBorder": "#17E5E699",
     "editor.wordHighlightStrongBackground": "#17E5E600",
     "editor.wordHighlightStrongBorder": "#17E5E666",
-    "editorBracketHighlight.foreground1": "#c8e1ff",
-    "editorBracketHighlight.foreground2": "#c8e1ff",
-    "editorBracketHighlight.foreground3": "#c8e1ff",
-    "editorBracketHighlight.foreground4": "#c8e1ff",
-    "editorBracketHighlight.foreground5": "#c8e1ff",
-    "editorBracketHighlight.foreground6": "#c8e1ff",
+    "editorBracketHighlight.foreground1": "#a8dcf0",
+    "editorBracketHighlight.foreground2": "#a8dcf0",
+    "editorBracketHighlight.foreground3": "#a8dcf0",
+    "editorBracketHighlight.foreground4": "#a8dcf0",
+    "editorBracketHighlight.foreground5": "#a8dcf0",
+    "editorBracketHighlight.foreground6": "#a8dcf0",
     "editorBracketMatch.background": "#17E5E650",
     "editorBracketMatch.border": "#17E5E600",
     "editorCursor.foreground": "#c8e1ff",
@@ -215,9 +215,7 @@
       "scope": [
         "constant",
         "entity.name.constant",
-        "variable.other.constant",
-        "variable.other.enummember",
-        "variable.language"
+        "variable.other.constant"
       ],
       "settings": {
         "foreground": "#79b8ff"
@@ -247,7 +245,7 @@
     {
       "scope": "keyword",
       "settings": {
-        "foreground": "#f97583"
+        "foreground": "#827b75"
       }
     },
     {
@@ -256,7 +254,7 @@
         "storage.type"
       ],
       "settings": {
-        "foreground": "#f97583"
+        "foreground": "#827b75"
       }
     },
     {
@@ -553,7 +551,7 @@
         "entity.name.module"
       ],
       "settings": {
-        "foreground": "#b8bfc6"
+        "foreground": "#488fe1"
       }
     },
     {
@@ -621,7 +619,24 @@
         "punctuation.special"
       ],
       "settings": {
-        "foreground": "#c8e1ff"
+        "foreground": "#a8dcf0"
+      }
+    },
+    {
+      "scope": [
+        "variable.language",
+        "storage.modifier.mut"
+      ],
+      "settings": {
+        "foreground": "#f97583"
+      }
+    },
+    {
+      "scope": [
+        "keyword.operator.symbol"
+      ],
+      "settings": {
+        "foreground": "#a8dcf0"
       }
     }
   ],
