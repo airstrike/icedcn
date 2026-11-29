@@ -58,3 +58,17 @@
 (use_list
   ((identifier) @type
     (#match? @type "^[A-Z]")))
+
+; The return arrow, a borrow's `&` and a lifetime's quote read as brackets,
+; not operators, so the lifetime name and the borrowed type stand out.
+"->" @punctuation.special
+
+(reference_type "&" @punctuation.special)
+
+(reference_expression "&" @punctuation.special)
+
+(self_parameter "&" @punctuation.special)
+
+(lifetime
+  "'" @punctuation.special
+  (identifier) @label)

@@ -374,28 +374,24 @@
     {
       "scope": "invalid.broken",
       "settings": {
-        "fontStyle": "italic",
         "foreground": "#82071e"
       }
     },
     {
       "scope": "invalid.deprecated",
       "settings": {
-        "fontStyle": "italic",
         "foreground": "#82071e"
       }
     },
     {
       "scope": "invalid.illegal",
       "settings": {
-        "fontStyle": "italic",
         "foreground": "#82071e"
       }
     },
     {
       "scope": "invalid.unimplemented",
       "settings": {
-        "fontStyle": "italic",
         "foreground": "#82071e"
       }
     },
@@ -404,7 +400,7 @@
       "settings": {
         "background": "#cf222e",
         "content": "^M",
-        "fontStyle": "italic underline",
+        "fontStyle": "underline",
         "foreground": "#f6f8fa"
       }
     },
@@ -496,7 +492,6 @@
     {
       "scope": "markup.italic",
       "settings": {
-        "fontStyle": "italic",
         "foreground": "#1f2328"
       }
     },

@@ -46,11 +46,11 @@
     "editor.wordHighlightBorder": "#17E5E699",
     "editor.wordHighlightStrongBackground": "#17E5E600",
     "editor.wordHighlightStrongBorder": "#17E5E666",
-    "editorBracketHighlight.foreground1": "#959da5",
-    "editorBracketHighlight.foreground2": "#dcbdfb",
+    "editorBracketHighlight.foreground1": "#c8e1ff",
+    "editorBracketHighlight.foreground2": "#c8e1ff",
     "editorBracketHighlight.foreground3": "#c8e1ff",
-    "editorBracketHighlight.foreground4": "#959da5",
-    "editorBracketHighlight.foreground5": "#dcbdfb",
+    "editorBracketHighlight.foreground4": "#c8e1ff",
+    "editorBracketHighlight.foreground5": "#c8e1ff",
     "editorBracketHighlight.foreground6": "#c8e1ff",
     "editorBracketMatch.background": "#17E5E650",
     "editorBracketMatch.border": "#17E5E600",
@@ -276,7 +276,7 @@
         "string punctuation.section.embedded source"
       ],
       "settings": {
-        "foreground": "#9ecbff"
+        "foreground": "#85e89d"
       }
     },
     {
@@ -306,28 +306,24 @@
     {
       "scope": "invalid.broken",
       "settings": {
-        "fontStyle": "italic",
         "foreground": "#fdaeb7"
       }
     },
     {
       "scope": "invalid.deprecated",
       "settings": {
-        "fontStyle": "italic",
         "foreground": "#fdaeb7"
       }
     },
     {
       "scope": "invalid.illegal",
       "settings": {
-        "fontStyle": "italic",
         "foreground": "#fdaeb7"
       }
     },
     {
       "scope": "invalid.unimplemented",
       "settings": {
-        "fontStyle": "italic",
         "foreground": "#fdaeb7"
       }
     },
@@ -336,7 +332,7 @@
       "settings": {
         "background": "#f97583",
         "content": "^M",
-        "fontStyle": "italic underline",
+        "fontStyle": "underline",
         "foreground": "#24292e"
       }
     },
@@ -422,7 +418,6 @@
     {
       "scope": "markup.italic",
       "settings": {
-        "fontStyle": "italic",
         "foreground": "#e1e4e8"
       }
     },
@@ -577,7 +572,7 @@
         "storage.modifier.lifetime"
       ],
       "settings": {
-        "foreground": "#488fe1"
+        "foreground": "#ffffff"
       }
     },
     {
@@ -594,6 +589,39 @@
       ],
       "settings": {
         "foreground": "#b8bfc6"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.function",
+        "support.function"
+      ],
+      "settings": {
+        "foreground": "#9ecbff"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.function.macro"
+      ],
+      "settings": {
+        "foreground": "#b392f0"
+      }
+    },
+    {
+      "scope": [
+        "constant.numeric"
+      ],
+      "settings": {
+        "foreground": "#ffab70"
+      }
+    },
+    {
+      "scope": [
+        "punctuation.special"
+      ],
+      "settings": {
+        "foreground": "#c8e1ff"
       }
     }
   ],

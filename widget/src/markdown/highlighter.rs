@@ -1049,6 +1049,39 @@ mod tests {
         );
     }
 
+    #[test]
+    fn arrows_borrows_and_lifetime_quotes_are_punctuation() {
+        assert_captures(
+            "fn f<'a>(x: &'a str) -> usize { g(&x) }",
+            "rust",
+            &[
+                ("fn", Some("keyword.function")),
+                ("f", Some("function")),
+                ("<", Some("punctuation.bracket")),
+                ("'", Some("punctuation.special")),
+                ("a", Some("label")),
+                (">", Some("punctuation.bracket")),
+                ("(", Some("punctuation.bracket")),
+                ("x", Some("variable.parameter")),
+                (":", Some("punctuation.delimiter")),
+                ("&", Some("punctuation.special")),
+                ("'", Some("punctuation.special")),
+                ("a", Some("label")),
+                ("str", Some("type.builtin")),
+                (")", Some("punctuation.bracket")),
+                ("->", Some("punctuation.special")),
+                ("usize", Some("type.builtin")),
+                ("{", Some("punctuation.bracket")),
+                ("g", Some("function")),
+                ("(", Some("punctuation.bracket")),
+                ("&", Some("punctuation.special")),
+                ("x", Some("variable")),
+                (")", Some("punctuation.bracket")),
+                ("}", Some("punctuation.bracket")),
+            ],
+        );
+    }
+
     /// Macro bodies are opaque `token_tree` nodes in tree-sitter-rust, so
     /// `path::call(arg)` patterns inside them are invisible to Helix's
     /// upstream queries. This test pins the behaviour of our
