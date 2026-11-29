@@ -18,9 +18,11 @@ fn update(open: &mut bool, message: Message) {
 }
 
 fn view<'a>(open: bool) -> View<'a, Message> {
-    collapsible(|c| column![c.trigger(button("Toggle")), c.content("Content")].into())
-        .open(open)
-        .on_open_change(Message::OpenChanged)
-        .into()
+    collapsible(|c| {
+        column![c.trigger(button("Toggle")), c.content("Content")].into()
+    })
+    .open(open)
+    .on_open_change(Message::OpenChanged)
+    .into()
 }
 ```

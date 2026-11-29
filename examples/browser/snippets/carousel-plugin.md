@@ -2,7 +2,7 @@
 use iced::widget::responsive;
 use iced::{Element, Fill, Shrink, Widget};
 use icedcn::widget::{carousel, container, text};
-use icedcn::{View, Theme, card};
+use icedcn::{Theme, View, card};
 use std::time::Duration;
 
 fn slide<'a, Message: 'a>(
@@ -52,7 +52,9 @@ fn slide<'a, Message: 'a>(
     .into()
 }
 
-pub fn view<'a, Message: Clone + 'static>(window_width: f32) -> View<'a, Message> {
+pub fn view<'a, Message: Clone + 'static>(
+    window_width: f32,
+) -> View<'a, Message> {
     carousel(5, |index| slide(index, 36.0, 40.0, false, 4.0))
         .width(if window_width < 640.0 { 160.0 } else { 320.0 })
         .autoplay(Duration::from_secs(2))

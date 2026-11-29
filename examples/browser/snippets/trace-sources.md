@@ -12,7 +12,8 @@ trace::disclosure(
             ),
             source(
                 "Creating a package | The Cargo Book",
-                "https://doc.rust-lang.org/cargo/guide/creating-a-new-project.html",
+                "https://doc.rust-lang.org/cargo/guide/\
+                 creating-a-new-project.html",
             ),
             source(
                 "Configuration | The Cargo Book",

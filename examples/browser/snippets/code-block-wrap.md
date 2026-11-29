@@ -9,5 +9,8 @@ column![
 .width(Fill)
 .spacing(16)
 
-const OUTPUT: &str = r##"error: failed to read notebook index from /home/reader/.local/share/notebook/collections/research/field-notes/archive/index.toml: No such file or directory (os error 2)"##;
+const OUTPUT: &str = "error: failed to read notebook index from /home/reader/\
+                      .local/share/notebook/collections/research/field-notes/\
+                      archive/index.toml: No such file or directory (os error \
+                      2)";
 ```

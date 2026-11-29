@@ -4,7 +4,8 @@ use icedcn::{
     View,
     widget::{button, field, input, sheet, text},
 };
-const DESCRIPTION: &str = "Make changes to your profile here. Click save when you're done.";
+const DESCRIPTION: &str =
+    "Make changes to your profile here. Click save when you're done.";
 pub fn view<'a>() -> View<'a> {
     sheet(
         |s| s.trigger(button("Open").style(button::Outline)),

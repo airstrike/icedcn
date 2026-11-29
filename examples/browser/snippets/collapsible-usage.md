@@ -9,7 +9,8 @@ fn view<'a>() -> View<'a> {
         column![
             c.trigger(button("Can I use this in my project?")),
             c.content(text::small(
-                "Yes. Free to use for personal and commercial projects. No attribution required."
+                "Yes. Free to use for personal and commercial projects. No \
+                 attribution required."
             )),
         ]
         .into()

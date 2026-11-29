@@ -5,7 +5,7 @@ use std::io;
 use serde::Serialize;
 
 use super::{App, route};
-use crate::{GH_DARK, GH_LIGHT, page, parse_code_map};
+use crate::{CODE_DARK, CODE_LIGHT, page, parse_code_map};
 
 #[derive(Serialize)]
 struct Route<'a> {
@@ -47,6 +47,11 @@ fn blocks(source: &[page::Block]) -> Vec<Block> {
                 description: *description,
                 snippet,
             }),
+            page::Block::Expanded { snippet, .. } => Some(Block::Example {
+                title: "",
+                description: None,
+                snippet,
+            }),
             page::Block::Group { title, children } => Some(Block::Group {
                 title,
                 children: blocks(children),
@@ -59,7 +64,7 @@ fn blocks(source: &[page::Block]) -> Vec<Block> {
 
 /// Write page metadata to stdout without opening a window or running startup tasks.
 pub fn write_routes() -> serde_json::Result<()> {
-    let (app, _) = App::new(parse_code_map(GH_LIGHT), parse_code_map(GH_DARK));
+    let (app, _) = App::new(parse_code_map(CODE_LIGHT), parse_code_map(CODE_DARK));
     let routes: Vec<_> = app
         .routes
         .routes()

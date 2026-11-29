@@ -8,7 +8,8 @@ alert_dialog(
         column![
             a.header(
                 "Are you absolutely sure?",
-                "This action cannot be undone. This will permanently delete your account from our servers.",
+                "This action cannot be undone. This will permanently delete \
+                 your account from our servers.",
             ),
             a.footer([
                 a.cancel(button("Cancel").style(button::Outline)),

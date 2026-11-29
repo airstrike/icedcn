@@ -46,12 +46,12 @@
     "editor.wordHighlightBorder": "#17E5E699",
     "editor.wordHighlightStrongBackground": "#17E5E600",
     "editor.wordHighlightStrongBorder": "#17E5E666",
-    "editorBracketHighlight.foreground1": "#79b8ff",
-    "editorBracketHighlight.foreground2": "#ffab70",
-    "editorBracketHighlight.foreground3": "#b392f0",
-    "editorBracketHighlight.foreground4": "#79b8ff",
-    "editorBracketHighlight.foreground5": "#ffab70",
-    "editorBracketHighlight.foreground6": "#b392f0",
+    "editorBracketHighlight.foreground1": "#959da5",
+    "editorBracketHighlight.foreground2": "#dcbdfb",
+    "editorBracketHighlight.foreground3": "#c8e1ff",
+    "editorBracketHighlight.foreground4": "#959da5",
+    "editorBracketHighlight.foreground5": "#dcbdfb",
+    "editorBracketHighlight.foreground6": "#c8e1ff",
     "editorBracketMatch.background": "#17E5E650",
     "editorBracketMatch.border": "#17E5E600",
     "editorCursor.foreground": "#c8e1ff",
@@ -184,8 +184,21 @@
     "welcomePage.buttonBackground": "#2f363d",
     "welcomePage.buttonHoverBackground": "#444d56"
   },
-  "displayName": "GitHub Dark",
-  "name": "github-dark",
+  "displayName": "icedcn dark",
+  "palette": {
+    "blue": "#488fe1",
+    "orange": "#d98a3d",
+    "cream": "#e3d8bf",
+    "olive": "#a3b35f",
+    "green": "#5fae45",
+    "red": "#e0593f",
+    "amber": "#d6a132",
+    "mauve": "#b07396",
+    "subtle": "#8f8674",
+    "inactive": "#6e675a",
+    "suggestion": "#9a917c"
+  },
+  "name": "icedcn-dark",
   "semanticHighlighting": true,
   "tokenColors": [
     {
@@ -222,7 +235,7 @@
     {
       "scope": "variable.parameter.function",
       "settings": {
-        "foreground": "#e1e4e8"
+        "foreground": "#b8bfc6"
       }
     },
     {
@@ -287,7 +300,7 @@
     {
       "scope": "variable.other",
       "settings": {
-        "foreground": "#e1e4e8"
+        "foreground": "#b8bfc6"
       }
     },
     {
@@ -537,6 +550,50 @@
       "settings": {
         "fontStyle": "underline",
         "foreground": "#dbedff"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.namespace",
+        "entity.name.module"
+      ],
+      "settings": {
+        "foreground": "#b8bfc6"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.type",
+        "support.type",
+        "variable.other.enummember"
+      ],
+      "settings": {
+        "foreground": "#ffffff"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.type.lifetime",
+        "storage.modifier.lifetime"
+      ],
+      "settings": {
+        "foreground": "#488fe1"
+      }
+    },
+    {
+      "scope": [
+        "punctuation"
+      ],
+      "settings": {
+        "foreground": "#959da5"
+      }
+    },
+    {
+      "scope": [
+        "variable.other.property"
+      ],
+      "settings": {
+        "foreground": "#b8bfc6"
       }
     }
   ],

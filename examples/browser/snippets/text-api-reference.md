@@ -131,8 +131,12 @@ use icedcn::theme::Token;
 use icedcn::widget::{rich_text::span, text};
 
 rich_text![
-    span("Required Field ").size(text::size::SM).medium(),
-    span("*").size(text::size::SM).color(Token::Destructive),
+    span("Required Field ")
+        .size(text::size::SM)
+        .medium(),
+    span("*")
+        .size(text::size::SM)
+        .color(Token::Destructive),
 ]
 ```
 

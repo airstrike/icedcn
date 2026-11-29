@@ -14,7 +14,8 @@ dialog(
         column![
             dialog::header(
                 "Edit profile",
-                "Make changes to your profile here. Click save when you're done.",
+                "Make changes to your profile here. Click save when you're \
+                 done.",
             ),
             field::group([
                 profile_field("Name", "Pedro Duarte"),

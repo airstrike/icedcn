@@ -6,7 +6,8 @@ use icedcn::widget::{button, column, empty, input, input_group, kbd, row};
 empty::empty()
     .title("404 - Not Found")
     .description(
-        "The page you're looking for doesn't exist. Try searching for what you need below.",
+        "The page you're looking for doesn't exist. Try searching for what \
+         you need below.",
     )
     .content(
         column![

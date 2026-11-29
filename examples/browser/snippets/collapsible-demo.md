@@ -5,10 +5,14 @@ use iced::widget::text::LineHeight;
 use iced::{Fill, Padding};
 use icedcn::theme;
 use icedcn::theme::{Token, border};
-use icedcn::widget::{button, collapsible, column, container, row, space, text};
+use icedcn::widget::{
+    button, collapsible, column, container, row, space, text,
+};
 use icedcn::{View, radius};
 
-fn bordered<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> View<'a, Message> {
+fn bordered<'a, Message: 'a>(
+    content: impl Into<View<'a, Message>>,
+) -> View<'a, Message> {
     container(content)
         .width(Fill)
         .padding([9, 17])
@@ -41,9 +45,13 @@ fn demo<'a, Message: Clone + 'static>() -> View<'a, Message> {
                             .line_height(LineHeight::Absolute(20.into())),
                         space::horizontal(),
                         c.trigger(
-                            button(icon::chevrons_up_down().size(16).line_height(1.0))
-                                .square()
-                                .style(button::Ghost)
+                            button(
+                                icon::chevrons_up_down()
+                                    .size(16)
+                                    .line_height(1.0)
+                            )
+                            .square()
+                            .style(button::Ghost)
                         ),
                     ]
                     .spacing(16)
@@ -53,7 +61,8 @@ fn demo<'a, Message: Clone + 'static>() -> View<'a, Message> {
                 .padding([0, 16]),
                 bordered(
                     row![
-                        text::muted("Status").line_height(LineHeight::Absolute(20.into())),
+                        text::muted("Status")
+                            .line_height(LineHeight::Absolute(20.into())),
                         space::horizontal(),
                         text::small("Shipped")
                             .medium()

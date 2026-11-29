@@ -18,13 +18,15 @@ struct Picture {
 impl Picture {
     fn view(&self) -> View<'_, Message> {
         field(
-            input_group(input("").value(self.name.as_deref().unwrap_or("No file chosen"))).addon(
-                input_group::addon(
-                    input_group::button(text::small("Choose File").medium())
-                        .padding([0, 3])
-                        .on_press(Message::Choose),
-                ),
-            ),
+            input_group(
+                input("")
+                    .value(self.name.as_deref().unwrap_or("No file chosen")),
+            )
+            .addon(input_group::addon(
+                input_group::button(text::small("Choose File").medium())
+                    .padding([0, 3])
+                    .on_press(Message::Choose),
+            )),
         )
         .label("Picture")
         .description("Select a picture to upload.")

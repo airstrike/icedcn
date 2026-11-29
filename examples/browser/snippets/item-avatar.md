@@ -35,7 +35,10 @@ column([
         .into(),
         item::content([
             item::title("No Team Members").into(),
-            item::description("Invite your team to collaborate on this project.").into(),
+            item::description(
+                "Invite your team to collaborate on this project.",
+            )
+            .into(),
         ])
         .into(),
         item::actions([button("Invite")

@@ -9,8 +9,8 @@ enum Message {
 }
 
 code_block(code_block::content(OUTPUT).wrap(wrap)).header(
-    code_block::header(code_block::title("Terminal").icon(icon::terminal())).actions(
-        code_block::actions![
+    code_block::header(code_block::title("Terminal").icon(icon::terminal()))
+        .actions(code_block::actions![
             button(icon::wrap_text())
                 .style(button::Ghost)
                 .square()
@@ -21,8 +21,7 @@ code_block(code_block::content(OUTPUT).wrap(wrap)).header(
                 .square()
                 .on_press(Message::Download),
             code_block::copy_button(OUTPUT),
-        ],
-    ),
+        ]),
 )
 
 const OUTPUT: &str = r##"$ cargo clippy -- -D warnings

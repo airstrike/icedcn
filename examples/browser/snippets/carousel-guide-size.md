@@ -11,7 +11,9 @@ pub fn thirds<'a, Message: Clone + 'static>() -> View<'a, Message> {
         .into()
 }
 
-pub fn responsive<'a, Message: Clone + 'static>(window_width: f32) -> View<'a, Message> {
+pub fn responsive<'a, Message: Clone + 'static>(
+    window_width: f32,
+) -> View<'a, Message> {
     let visible = if window_width >= 1024.0 {
         3
     } else if window_width >= 768.0 {

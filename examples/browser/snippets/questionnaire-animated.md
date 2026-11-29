@@ -19,14 +19,17 @@ let questions = vec![
             choice("complete", "Complete test suite"),
             choice("manual", "Tests and manual QA"),
         ]),
-    item("delivery", "How should the result be delivered?")
-        .required(true)
-        .description("Choose the final handoff format.")
-        .choices([
-            choice("summary", "Concise summary"),
-            choice("diff", "Summary and changed files"),
-            choice("handoff", "Detailed review handoff"),
-        ]),
+    item(
+        "delivery",
+        "How should the result be delivered?",
+    )
+    .required(true)
+    .description("Choose the final handoff format.")
+    .choices([
+        choice("summary", "Concise summary"),
+        choice("diff", "Summary and changed files"),
+        choice("handoff", "Detailed review handoff"),
+    ]),
 ];
 questionnaire(questions)
     .animated(true)

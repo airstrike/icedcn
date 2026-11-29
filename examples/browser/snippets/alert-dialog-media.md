@@ -9,9 +9,14 @@ alert_dialog(
         column![
             a.header(
                 "Share this project?",
-                "Anyone with the link will be able to view and edit this project.",
+                "Anyone with the link will be able to view and edit this \
+                 project.",
             )
-            .media(icon::circle_fading_plus().size(24).line_height(1.0)),
+            .media(
+                icon::circle_fading_plus()
+                    .size(24)
+                    .line_height(1.0)
+            ),
             a.footer([
                 a.cancel(button("Cancel").style(button::Outline)),
                 a.action(button("Share")),

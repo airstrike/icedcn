@@ -14,8 +14,10 @@ fn dropdowns<'a, M: Clone + 'static>(size: f32) -> View<'a, M> {
                 dropdown_menu(
                     |d| {
                         d.trigger(
-                            input_group::button(icon::ellipsis().size(16).line_height(1.0))
-                                .square(),
+                            input_group::button(
+                                icon::ellipsis().size(16).line_height(1.0),
+                            )
+                            .square(),
                         )
                     },
                     |_| {
@@ -38,7 +40,9 @@ fn dropdowns<'a, M: Clone + 'static>(size: f32) -> View<'a, M> {
                             d.trigger(input_group::button(
                                 row![
                                     "Search In...",
-                                    icon::chevron_down().size(16).line_height(1.0)
+                                    icon::chevron_down()
+                                        .size(16)
+                                        .line_height(1.0)
                                 ]
                                 .spacing(4),
                             ))

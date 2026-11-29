@@ -19,7 +19,10 @@ impl<'a> Component<'a, Message, Theme> for FontWeight {
         None
     }
 
-    fn view(&self, state: &Self::State) -> impl Widget<Self::Event, Theme> + 'a {
+    fn view(
+        &self,
+        state: &Self::State,
+    ) -> impl Widget<Self::Event, Theme> + 'a {
         let selected = state.as_deref().unwrap_or("normal");
         let group = toggle_group(|| {
             [

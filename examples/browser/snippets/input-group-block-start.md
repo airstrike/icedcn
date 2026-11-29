@@ -7,10 +7,9 @@ use icedcn::widget::{column, field, input, input_group, row, space, textarea};
 
 fn block_start<'a, M: Clone + 'a>(size: f32) -> View<'a, M> {
     column![
-        field(
-            input_group(input("Enter your name").text_size(size))
-                .addon(addon(input_group::text("Full Name")).align(Align::BlockStart)),
-        )
+        field(input_group(input("Enter your name").text_size(size)).addon(
+            addon(input_group::text("Full Name")).align(Align::BlockStart)
+        ),)
         .label("Input")
         .description("Header positioned above the input."),
         field(
@@ -23,9 +22,13 @@ fn block_start<'a, M: Clone + 'a>(size: f32) -> View<'a, M> {
                 addon(
                     row![
                         icon::file_code().size(16).line_height(1.0),
-                        input_group::text("script.js").font(iced::Font::MONOSPACE),
+                        input_group::text("script.js")
+                            .font(iced::Font::MONOSPACE),
                         space::horizontal(),
-                        input_group::button(icon::copy().size(16).line_height(1.0)).square()
+                        input_group::button(
+                            icon::copy().size(16).line_height(1.0)
+                        )
+                        .square()
                     ]
                     .spacing(8)
                     .width(Fill),

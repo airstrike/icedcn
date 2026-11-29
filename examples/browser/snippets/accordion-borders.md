@@ -37,5 +37,10 @@ let inner = accordion(
 container(inner)
     .width(Fill.max(512))
     .padding(1)
-    .style(Transparent + border::width(1.) + border::color(Token::Border) + radius(radius::LG))
+    .style(
+        Transparent
+            + border::width(1.)
+            + border::color(Token::Border)
+            + radius(radius::LG),
+    )
 ```

@@ -3,5 +3,7 @@
 ```rust
 use icedcn::widget::bubble;
 
-bubble("Click here").style(bubble::Muted).interactive(true)
+bubble("Click here")
+    .style(bubble::Muted)
+    .interactive(true)
 ```

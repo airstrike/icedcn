@@ -9,7 +9,10 @@ enum Message {
     Open,
 }
 
-fn artwork(bytes: &'static [u8], handle: &OnceLock<image::Handle>) -> image::Image {
+fn artwork(
+    bytes: &'static [u8],
+    handle: &OnceLock<image::Handle>,
+) -> image::Image {
     image(
         handle
             .get_or_init(|| image::Handle::from_bytes(bytes))
@@ -34,7 +37,8 @@ let rows = [
         "Urban Stories",
         "The Morning Brew",
         "4:05",
-        include_bytes!("../../assets/item/coffee-shop-conversations.jpg").as_slice(),
+        include_bytes!("../../assets/item/coffee-shop-conversations.jpg")
+            .as_slice(),
     ),
     (
         "Digital Rain",
@@ -45,27 +49,25 @@ let rows = [
     ),
 ];
 static COVERS: [OnceLock<image::Handle>; 3] = [const { OnceLock::new() }; 3];
-column(
-    rows.into_iter()
-        .zip(&COVERS)
-        .map(|((title, album, artist, duration, cover), cache)| {
-            item::item([
-                item::media(artwork(cover, cache).boxed())
-                    .style(item::Image)
-                    .into(),
-                item::content([
-                    item::title(format!("{title} - {album}")).into(),
-                    item::description(artist).into(),
-                ])
+column(rows.into_iter().zip(&COVERS).map(
+    |((title, album, artist, duration, cover), cache)| {
+        item::item([
+            item::media(artwork(cover, cache).boxed())
+                .style(item::Image)
                 .into(),
-                item::content([item::description(duration).into()])
-                    .width(Shrink)
-                    .into(),
+            item::content([
+                item::title(format!("{title} - {album}")).into(),
+                item::description(artist).into(),
             ])
-            .style(item::Outline)
-            .on_press(Message::Open)
-        }),
-)
+            .into(),
+            item::content([item::description(duration).into()])
+                .width(Shrink)
+                .into(),
+        ])
+        .style(item::Outline)
+        .on_press(Message::Open)
+    },
+))
 .spacing(16)
 .width(Fill)
 .max_width(448.0)

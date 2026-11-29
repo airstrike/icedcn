@@ -10,7 +10,10 @@ fn example<'a>() -> View<'a> {
         column![
             bubble("How can I help you today?").style(Muted),
             bubble::group([
-                suggestion("I forgot my password", "You clicked forgot password"),
+                suggestion(
+                    "I forgot my password",
+                    "You clicked forgot password"
+                ),
                 suggestion(
                     "I need help with my subscription",
                     "You clicked help with subscription"

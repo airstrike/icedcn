@@ -36,12 +36,13 @@ use tokio::time::sleep;
 #[cfg(target_arch = "wasm32")]
 use wasmtimer::tokio::sleep;
 
-/// Bundled GitHub code themes, parsed once during startup.
-const GH_LIGHT: &str = include_str!("../themes/github-light-default.json");
-const GH_DARK: &str = include_str!("../themes/github-dark.json");
+/// Bundled code themes, parsed once during startup: GitHub Light Default, and
+/// icedcn dark (GitHub Dark with a color for each kind of token it leaves plain).
+const CODE_LIGHT: &str = include_str!("../themes/github-light-default.json");
+const CODE_DARK: &str = include_str!("../themes/icedcn-dark.json");
 
 fn parse_code_map(json: &str) -> Map {
-    Map::from_vscode_theme(json).expect("vendored github theme parses")
+    Map::from_vscode_theme(json).expect("bundled code theme parses")
 }
 
 /// Re-export so pages and other callers continue to use `crate::Message`.
@@ -61,9 +62,7 @@ pub struct Browser {
 
 impl Browser {
     pub fn new() -> (Self, Task<Message>) {
-        let gh_light = parse_code_map(GH_LIGHT);
-        let gh_dark = parse_code_map(GH_DARK);
-        let (app, app_init) = App::new(gh_light, gh_dark);
+        let (app, app_init) = App::new(parse_code_map(CODE_LIGHT), parse_code_map(CODE_DARK));
         let fonts_init = fonts::init().map(Message::Font);
         (
             Browser {

@@ -7,7 +7,10 @@ context_menu(
         menu::group([
             menu::group([
                 menu::item("Back").shortcut("⌘[").into(),
-                menu::item("Forward").disabled(true).shortcut("⌘]").into(),
+                menu::item("Forward")
+                    .disabled(true)
+                    .shortcut("⌘]")
+                    .into(),
                 menu::item("Reload").shortcut("⌘R").into(),
             ]),
             menu::separator(),

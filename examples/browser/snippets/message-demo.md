@@ -10,7 +10,8 @@ frame(
         message(bubble("Deploying to prod real quick."))
             .align(Right)
             .avatar(portrait(2, "ME")),
-        message(bubble("It's 4:55 PM. On a Friday.").style(Muted)).avatar(portrait(0, "R")),
+        message(bubble("It's 4:55 PM. On a Friday.").style(Muted))
+            .avatar(portrait(0, "R")),
         message(bubble("It's a one-line change."))
             .align(Right)
             .avatar(portrait(2, "ME"))

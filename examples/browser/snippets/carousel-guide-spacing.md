@@ -12,7 +12,9 @@ pub fn fixed<'a, Message: Clone + 'static>() -> View<'a, Message> {
         .into()
 }
 
-pub fn responsive<'a, Message: Clone + 'static>(window_width: f32) -> View<'a, Message> {
+pub fn responsive<'a, Message: Clone + 'static>(
+    window_width: f32,
+) -> View<'a, Message> {
     carousel(5, |index| text::p((index + 1).to_string()))
         .visible(3)
         .spacing(if window_width >= 768.0 { 16.0 } else { 8.0 })

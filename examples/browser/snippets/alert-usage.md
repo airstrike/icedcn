@@ -11,7 +11,10 @@ fn heads_up<'a, M: Clone + 'a>(enable: M) -> View<'a, M> {
     alert()
         .icon(icon::info().size(16).line_height(1.0))
         .title("Heads up!")
-        .description("You can add components and dependencies to your app using the cli.")
+        .description(
+            "You can add components and dependencies to your app \
+                      using the cli.",
+        )
         .action(button("Enable").style(button::Outline).on_press(enable))
         .max_width(448)
         .into()

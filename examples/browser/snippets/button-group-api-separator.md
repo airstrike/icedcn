@@ -11,6 +11,7 @@ use icedcn::widget::button::group;
 use icedcn::{View, widget::button};
 
 pub fn actions<'a>() -> View<'a> {
-    button::group![button("Button 1"), group::separator(), button("Button 2")].into()
+    button::group![button("Button 1"), group::separator(), button("Button 2")]
+        .into()
 }
 ```

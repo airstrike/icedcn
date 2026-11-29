@@ -7,7 +7,9 @@ menubar([
             menu::group([
                 menu::item("New Tab").shortcut("⌘T").into(),
                 menu::item("New Window").shortcut("⌘N").into(),
-                menu::item("New Incognito Window").disabled(true).into(),
+                menu::item("New Incognito Window")
+                    .disabled(true)
+                    .into(),
             ]),
             menu::separator(),
             menu::group([menu::sub(
@@ -66,7 +68,10 @@ menubar([
                 ]),
                 menu::separator(),
                 menu::group([
-                    menu::item("Reload").shortcut("⌘R").inset(true).into(),
+                    menu::item("Reload")
+                        .shortcut("⌘R")
+                        .inset(true)
+                        .into(),
                     menu::item("Force Reload")
                         .disabled(true)
                         .shortcut("⇧⌘R")
@@ -74,7 +79,9 @@ menubar([
                         .into(),
                 ]),
                 menu::separator(),
-                menu::group([menu::item("Toggle Fullscreen").inset(true).into()]),
+                menu::group([menu::item("Toggle Fullscreen")
+                    .inset(true)
+                    .into()]),
                 menu::separator(),
                 menu::group([menu::item("Hide Sidebar").inset(true).into()]),
             ])
@@ -86,9 +93,17 @@ menubar([
         move || {
             menu::group([
                 menu::group([
-                    menu::radio_item("Andy", "andy", Some(user), Choice::User).into(),
-                    menu::radio_item("Benoit", "benoit", Some(user), Choice::User).into(),
-                    menu::radio_item("Luis", "Luis", Some(user), Choice::User).into(),
+                    menu::radio_item("Andy", "andy", Some(user), Choice::User)
+                        .into(),
+                    menu::radio_item(
+                        "Benoit",
+                        "benoit",
+                        Some(user),
+                        Choice::User,
+                    )
+                    .into(),
+                    menu::radio_item("Luis", "Luis", Some(user), Choice::User)
+                        .into(),
                 ]),
                 menu::separator(),
                 menu::group([menu::item("Edit...").inset(true).into()]),

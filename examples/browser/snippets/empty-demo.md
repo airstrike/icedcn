@@ -9,7 +9,8 @@ empty::empty()
     .media(empty::media(icon::folder_code()).style(empty::Icon))
     .title("No Projects Yet")
     .description(
-        "You haven't created any projects yet. Get started by creating your first project.",
+        "You haven't created any projects yet. Get started by creating your \
+         first project.",
     )
     .content(
         column![

@@ -20,7 +20,10 @@ impl<'a, Message: 'a> Component<'a, Message, Theme> for Budget {
         None
     }
 
-    fn view(&self, state: &Self::State) -> impl Widget<Self::Event, Theme> + 'a {
+    fn view(
+        &self,
+        state: &Self::State,
+    ) -> impl Widget<Self::Event, Theme> + 'a {
         let [low, high] = state.unwrap_or([200., 800.]);
         Element::from(
             field(
@@ -30,7 +33,9 @@ impl<'a, Message: 'a> Component<'a, Message, Theme> for Budget {
                     .on_value_change(|values| values),
             )
             .label("Price Range")
-            .description(format!("Set your budget range (${low:.0} - {high:.0})."))
+            .description(format!(
+                "Set your budget range (${low:.0} - {high:.0})."
+            ))
             .description_above()
             .width(320),
         )

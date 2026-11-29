@@ -8,7 +8,10 @@ code_block::show_more(256, || {
             .line_numbers(true)
             .max_height(384),
     )
-    .header(code_block::header("src/notebook.rs").actions(code_block::copy_button(CODE)))
+    .header(
+        code_block::header("src/notebook.rs")
+            .actions(code_block::copy_button(CODE)),
+    )
 })
 
 const CODE: &str = r##"use icedcn::widget::{button, column, input, text};

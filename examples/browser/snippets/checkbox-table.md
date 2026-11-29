@@ -19,7 +19,9 @@ pub enum Change {
 impl Change {
     pub fn apply(self, users: &mut [User<'_>]) {
         match self {
-            Self::All(value) => users.iter_mut().for_each(|user| user.selected = value),
+            Self::All(value) => {
+                users.iter_mut().for_each(|user| user.selected = value)
+            }
             Self::Row(index, value) => {
                 if let Some(user) = users.get_mut(index) {
                     user.selected = value;

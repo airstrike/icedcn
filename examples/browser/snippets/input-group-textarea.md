@@ -19,8 +19,12 @@ fn editor<'a, M: Clone + 'a>(size: f32) -> View<'a, M> {
                     icon::file_code().size(16).line_height(1.0),
                     input_group::text("script.js").font(iced::Font::MONOSPACE),
                     space::horizontal(),
-                    input_group::button(icon::refresh_ccw().size(16).line_height(1.0)).square(),
-                    input_group::button(icon::copy().size(16).line_height(1.0)).square()
+                    input_group::button(
+                        icon::refresh_ccw().size(16).line_height(1.0)
+                    )
+                    .square(),
+                    input_group::button(icon::copy().size(16).line_height(1.0))
+                        .square()
                 ]
                 .spacing(4)
                 .width(Fill),
@@ -34,7 +38,11 @@ fn editor<'a, M: Clone + 'a>(size: f32) -> View<'a, M> {
                     input_group::text("Line 1, Column 1"),
                     space::horizontal(),
                     input_group::button(
-                        row!["Run", icon::corner_down_left().size(16).line_height(1.0)].spacing(4)
+                        row![
+                            "Run",
+                            icon::corner_down_left().size(16).line_height(1.0)
+                        ]
+                        .spacing(4)
                     )
                     .size(Size::Sm)
                     .height(32)

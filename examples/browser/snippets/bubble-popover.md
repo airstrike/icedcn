@@ -32,7 +32,8 @@ fn example<'a>() -> View<'a> {
                         ),
                         |_| popover::header(
                             "Command failed with exit code 1",
-                            "Could not open Cargo.lock: No such file or directory"
+                            "Could not open Cargo.lock: No such file or \
+                             directory"
                         )
                     ),
                     Right,

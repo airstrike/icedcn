@@ -2,7 +2,7 @@
 use crate::icon;
 use iced::widget::Text;
 use icedcn::widget::{button, dropdown_menu, menu};
-use icedcn::{View, Theme};
+use icedcn::{Theme, View};
 
 #[derive(Debug, Clone, Copy)]
 pub struct Preferences {
@@ -35,9 +35,12 @@ pub fn view<'a>(p: Preferences) -> View<'a, Preferences> {
                 item(icon::folder_search(), "Browse...")
             ];
             let theme = |g, label, value| {
-                menu::radio_item(caption(g, label), value, Some(p.theme), |theme| {
-                    Preferences { theme, ..p }
-                })
+                menu::radio_item(
+                    caption(g, label),
+                    value,
+                    Some(p.theme),
+                    |theme| Preferences { theme, ..p },
+                )
             };
             let appearance = menu::sub![
                 caption(icon::palette(), "Theme"),
@@ -79,9 +82,11 @@ pub fn view<'a>(p: Preferences) -> View<'a, Preferences> {
                 item(icon::download(), "Export").shortcut("⇧⌘E"),
                 menu::separator(),
                 menu::label("View"),
-                menu::checkbox_item(caption(icon::eye(), "Show Sidebar"), p.email, |email| {
-                    Preferences { email, ..p }
-                }),
+                menu::checkbox_item(
+                    caption(icon::eye(), "Show Sidebar"),
+                    p.email,
+                    |email| { Preferences { email, ..p } }
+                ),
                 menu::checkbox_item(
                     caption(icon::panels_top_left(), "Show Status Bar"),
                     p.sms,

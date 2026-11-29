@@ -49,7 +49,9 @@ command::dialog(
             command::item("Grid View")
                 .group("View")
                 .icon(icon::layout_grid),
-            command::item("List View").group("View").icon(icon::list),
+            command::item("List View")
+                .group("View")
+                .icon(icon::list),
             command::item("Zoom In")
                 .group("View")
                 .icon(icon::zoom_in)
@@ -85,7 +87,9 @@ command::dialog(
             command::item("Image Editor")
                 .group("Tools")
                 .icon(icon::image),
-            command::item("Code Editor").group("Tools").icon(icon::code),
+            command::item("Code Editor")
+                .group("Tools")
+                .icon(icon::code),
         ])
     },
 )

@@ -2,7 +2,7 @@
 use crate::icon;
 use iced::widget::Text;
 use icedcn::widget::{button, dropdown_menu, menu};
-use icedcn::{View, Theme};
+use icedcn::{Theme, View};
 
 pub fn view<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let caption = |glyph: Text<'a, Theme>, label: &'a str| {

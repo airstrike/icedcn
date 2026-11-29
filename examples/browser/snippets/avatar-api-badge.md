@@ -16,7 +16,8 @@ use icedcn::widget::avatar::badge;
 
 fn view<'a>() -> avatar::group::Group<'a, ()> {
     avatar::group![
-        avatar::badge(avatar(None).fallback("HR"), avatar::dot()).badge_style(badge::presence),
+        avatar::badge(avatar(None).fallback("HR"), avatar::dot())
+            .badge_style(badge::presence),
         avatar::badge(
             avatar(None).fallback("IC"),
             icon::plus().size(8).line_height(1.0),

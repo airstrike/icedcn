@@ -67,18 +67,14 @@ static ARTICLES: &[Article] = &[
             page::Block::Md("examples/browser/snippets/guide-theming-roles.md"),
             page::Block::Md("examples/browser/snippets/guide-theming-styles.md"),
             page::Block::Md("examples/browser/snippets/guide-theming-variants.md"),
-            page::Block::Example {
+            page::Block::Expanded {
                 id: "theming-variants",
-                title: "",
-                description: None,
                 snippet: "examples/browser/snippets/guide-theming-variants-demo.md",
             },
             page::Block::Md("examples/browser/snippets/guide-theming-variants-shared.md"),
             page::Block::Md("examples/browser/snippets/guide-theming-tweaks.md"),
-            page::Block::Example {
+            page::Block::Expanded {
                 id: "theming-tweaks",
-                title: "",
-                description: None,
                 snippet: "examples/browser/snippets/guide-theming-tweaks-demo.md",
             },
             page::Block::Md("examples/browser/snippets/guide-theming-tweaks-list.md"),

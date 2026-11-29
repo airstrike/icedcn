@@ -9,7 +9,8 @@ pub fn conversation<'a, Message: Clone + 'a>(
     sent: Option<&'a str>,
     preset: Preset,
 ) -> View<'a, Message> {
-    let previous = scroller::item(1, message(bubble(history).style(bubble::Ghost)));
+    let previous =
+        scroller::item(1, message(bubble(history).style(bubble::Ghost)));
     let incoming = sent.map(|text| {
         let user = message(bubble(text).style(bubble::Muted)).align(Right);
         let entrance = motion(user)

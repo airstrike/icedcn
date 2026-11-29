@@ -49,12 +49,12 @@
   .
   (token_tree))
 
-; Items inside a `use {...}` list — Helix tags these as @namespace, but
-; Tokyo Night colours them as fg (no specific TM rule, falls back to
-; `entity.name`). Override to @variable (higher CAPTURE_NAMES index =
-; wins over @namespace) which maps to foreground in our derivation.
-; PascalCase items (`Row`) are already handled by the existing
-; `(#match? @type "^[A-Z]")` rule on `(identifier)`, so this only
-; affects lowercase items (functions, modules).
+; Items inside a `use {...}` list. Helix tags them all @namespace, but a
+; lowercase item is as often a function as a module, so it reads as plain
+; text, and a PascalCase item is a type or variant (`View`, `Ghost`).
 (use_list
   (identifier) @variable)
+
+(use_list
+  ((identifier) @type
+    (#match? @type "^[A-Z]")))

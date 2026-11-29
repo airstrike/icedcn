@@ -8,6 +8,9 @@ block's loose statements are wrapped in a function returning a View, and
 a Message enum is generated from the variants it names. Names a snippet
 leaves to its page come from scripts/snippet-stubs.py.
 
+Also runs scripts/format-snippets.py --check, so every block stays as
+`cargo fmt` would format it.
+
 Exits non-zero when a snippet fails, listing each error by snippet. The
 generated file is removed afterwards; pass --keep to read it.
 """
@@ -250,4 +253,20 @@ if __name__=='__main__':
     if '--keep' not in sys.argv: os.remove(OUT)
     if run.returncode and not errors: sys.stderr.write(run.stderr); sys.exit(run.returncode)
     print(f'{n} blocks, {errors} errors')
-    sys.exit(1 if errors else 0)
+    fmt=subprocess.run([sys.executable,ROOT+'/scripts/format-snippets.py','--check'],cwd=ROOT)
+    # Code panels fit the snippets' rustfmt max_width; format-snippets.py breaks long strings.
+    width=int(re.search(r'(?m)^max_width\s*=\s*(\d+)',open(SNIP+'/rustfmt.toml').read())[1])
+    long=[]
+    for p in sorted(glob.glob(SNIP+'/*.md')):
+        s=open(p).read()
+        for m in FENCE.finditer(s):
+            first=s[:m.start(1)].count('\n')+1
+            # A raw string's lines are sample text a code block shows, such as the
+            # long clippy line the wrap toggle exists for.
+            sample={m[1][:r.start()].count('\n')+k for r in re.finditer(r'r(#*)".*?"\1',m[1],re.S)
+                    for k in range(1,r[0].count('\n')+1)}
+            long+=[f'{os.path.relpath(p,ROOT)}:{first+i}: {len(l)} columns'
+                   for i,l in enumerate(m[1].splitlines()) if len(l)>width and i not in sample]
+    for l in long: print(l)
+    print(f'{len(long)} lines over {width} columns')
+    sys.exit(1 if errors or fmt.returncode or long else 0)

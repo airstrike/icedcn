@@ -14,7 +14,10 @@ alert_dialog(
             a.header_content(
                 "Delete chat?",
                 rich_text([
-                    span("This will permanently delete this chat conversation. View "),
+                    span(
+                        "This will permanently delete this chat \
+                          conversation. View "
+                    ),
                     span("Settings").link(()).underline(true),
                     span(" delete any memories saved during this chat."),
                 ])

@@ -29,9 +29,13 @@ frame(
     column![
         message(
             column![
-                attachment("").vertical(true).width(96).media(cover.boxed()),
+                attachment("")
+                    .vertical(true)
+                    .width(96)
+                    .media(cover.boxed()),
                 bubble(
-                    "Here's the image. Can you add it to the PDF? Use it for the cover page."
+                    "Here's the image. Can you add it to the PDF? Use it \
+                        for the cover page."
                 )
             ]
             .align_x(Right)
@@ -40,8 +44,11 @@ frame(
         .align(Right),
         message(
             column![
-                bubble("Done. Here's the PDF with the image added as the cover page.")
-                    .style(Muted),
+                bubble(
+                    "Done. Here's the PDF with the image added as the \
+                        cover page."
+                )
+                .style(Muted),
                 attachment("sales-dashboard.pdf")
                     .width(250)
                     .description("PDF · 2.4 MB")

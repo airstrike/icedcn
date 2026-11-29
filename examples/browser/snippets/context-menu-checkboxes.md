@@ -13,9 +13,11 @@ context_menu(
                 Choice::Checked(1, v)
             })
             .into(),
-            menu::checkbox_item("Show Developer Tools", state.checked[2], |v| {
-                Choice::Checked(2, v)
-            })
+            menu::checkbox_item(
+                "Show Developer Tools",
+                state.checked[2],
+                |v| Choice::Checked(2, v),
+            )
             .into(),
         ])])
     },

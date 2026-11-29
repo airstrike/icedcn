@@ -10,7 +10,8 @@ alert_dialog(
         column![
             a.header(
                 "Allow accessory to connect?",
-                "Do you want to allow the USB accessory to connect to this device?",
+                "Do you want to allow the USB accessory to connect to this \
+                 device?",
             )
             .media(icon::bluetooth().size(24).line_height(1.0)),
             a.footer([

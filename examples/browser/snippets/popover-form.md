@@ -29,9 +29,15 @@ pub fn view<'a>(window_width: f32) -> View<'a> {
                 .into()
             };
             column![
-                popover::header("Dimensions", "Set the dimensions for the layer."),
-                field::group([dimension("Width", "100%"), dimension("Height", "25px"),])
-                    .spacing(16),
+                popover::header(
+                    "Dimensions",
+                    "Set the dimensions for the layer."
+                ),
+                field::group([
+                    dimension("Width", "100%"),
+                    dimension("Height", "25px"),
+                ])
+                .spacing(16),
             ]
             .width(Fill)
             .spacing(10)

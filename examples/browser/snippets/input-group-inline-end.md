@@ -9,7 +9,10 @@ fn inline_end<'a, M: Clone + 'a>(size: f32) -> View<'a, M> {
     container(
         field(
             input_group(input("Enter password").text_size(size).secure(true))
-                .addon(addon(icon::eye_off().size(16).line_height(1.0)).align(Align::InlineEnd)),
+                .addon(
+                    addon(icon::eye_off().size(16).line_height(1.0))
+                        .align(Align::InlineEnd),
+                ),
         )
         .label("Input")
         .description("Icon positioned at the end."),

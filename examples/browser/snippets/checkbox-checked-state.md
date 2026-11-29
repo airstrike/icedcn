@@ -4,7 +4,9 @@ use icedcn::widget::{checkbox, field, text};
 
 field(checkbox().default_checked(true))
     .orientation(field::Horizontal)
-    .label(text::label("Accept terms and conditions").line_height(Pixels(19.25)))
+    .label(
+        text::label("Accept terms and conditions").line_height(Pixels(19.25)),
+    )
     .width(224)
 ```
 

@@ -6,7 +6,8 @@ use icedcn::widget::{bubble, column, message, row, text};
 
 frame(
     column![
-        message(bubble("I already checked the logs.").style(Muted)).header("Olivia"),
+        message(bubble("I already checked the logs.").style(Muted))
+            .header("Olivia"),
         message(bubble(
             "Send the report to the team. Ping @alex if you need help."
         ))
@@ -14,7 +15,9 @@ frame(
         .footer(
             row![
                 text("Read").size(12.).medium(),
-                text("Yesterday").size(12.).weight(Weight::Normal)
+                text("Yesterday")
+                    .size(12.)
+                    .weight(Weight::Normal)
             ]
             .spacing(4)
         )

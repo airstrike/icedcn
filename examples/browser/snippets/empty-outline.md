@@ -45,8 +45,14 @@ stack![
         empty::empty()
             .media(empty::media(icon::cloud()).style(empty::Icon))
             .title("Cloud Storage Empty")
-            .description("Upload files to your cloud storage to access them anywhere.")
-            .content(button("Upload Files").style(button::Outline).size(Size::Sm))
+            .description(
+                "Upload files to your cloud storage to access them anywhere."
+            )
+            .content(
+                button("Upload Files")
+                    .style(button::Outline)
+                    .size(Size::Sm)
+            )
     ),
     canvas(Outline).width(Fill).height(Fill)
 ]

@@ -15,18 +15,40 @@ context_menu(
                         Choice::Person,
                     )
                     .into(),
-                    menu::radio_item("Colm Tuite", "colm", Some(state.person), Choice::Person)
-                        .into(),
+                    menu::radio_item(
+                        "Colm Tuite",
+                        "colm",
+                        Some(state.person),
+                        Choice::Person,
+                    )
+                    .into(),
                 ]),
             ]),
             menu::separator(),
             menu::group([
                 menu::label("Theme"),
                 menu::group([
-                    menu::radio_item("Light", "light", Some(state.theme), Choice::Theme).into(),
-                    menu::radio_item("Dark", "dark", Some(state.theme), Choice::Theme).into(),
-                    menu::radio_item("System", "system", Some(state.theme), Choice::Theme)
-                        .into(),
+                    menu::radio_item(
+                        "Light",
+                        "light",
+                        Some(state.theme),
+                        Choice::Theme,
+                    )
+                    .into(),
+                    menu::radio_item(
+                        "Dark",
+                        "dark",
+                        Some(state.theme),
+                        Choice::Theme,
+                    )
+                    .into(),
+                    menu::radio_item(
+                        "System",
+                        "system",
+                        Some(state.theme),
+                        Choice::Theme,
+                    )
+                    .into(),
                 ]),
             ]),
         ])

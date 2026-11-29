@@ -111,6 +111,13 @@ pub enum Block {
         snippet: &'static str,
     },
 
+    /// An untitled [`Block::Example`] whose code shows in full from the start,
+    /// with no "View Code" button. For guides, where the code is the point.
+    Expanded {
+        id: &'static str,
+        snippet: &'static str,
+    },
+
     /// An interactive `preview(id)` rendered as page-level prose (no card
     /// chrome). For typography demos and similar inline content.
     #[allow(dead_code)]
@@ -149,7 +156,7 @@ impl Block {
                     Some(*title)
                 }
             }
-            Block::Inline { .. } => None,
+            Block::Expanded { .. } | Block::Inline { .. } => None,
         }
     }
 
@@ -159,7 +166,7 @@ impl Block {
     fn path(&self) -> &'static str {
         match self {
             Block::Md(p) => p,
-            Block::Example { snippet, .. } => snippet,
+            Block::Example { snippet, .. } | Block::Expanded { snippet, .. } => snippet,
             Block::Inline { .. } => "",
             Block::Group { .. } => "",
         }
@@ -415,12 +422,16 @@ fn walk_blocks<'a>(
                 title,
                 *description,
                 snippet,
+                st.code_expanded.contains(&i),
                 st,
                 viewer,
                 page,
             ),
-            Block::Inline { id } => page.themed_preview(id, &viewer.theme),
-            Block::Group { title, .. } => heading_for(depth, *title),
+            Block::Expanded { id, snippet } => {
+                render_example(pi, i, depth, id, "", None, snippet, true, st, viewer, page)
+            }
+            Block::Inline { id } => prose(page.themed_preview(id, &viewer.theme)),
+            Block::Group { title, .. } => prose(heading_for(depth, *title)),
         };
 
         items.push(container(body).id(block_id).width(Fill).into());
@@ -440,11 +451,11 @@ fn render_md<'a>(
 ) -> iced::Element<'a, super::Message, Theme> {
     let mut col = column![].spacing(16).width(Fill);
     if let Some(t) = st.title(path) {
-        col = col.push(heading_for(depth, t.to_owned()));
+        col = col.push(prose(heading_for(depth, t.to_owned())));
     }
     match st.md_items.get(path) {
         Some(Some(items)) if !items.is_empty() => {
-            col = col.push(snippet(page_index, items, viewer).compose());
+            col = col.push(article(page_index, items, viewer));
         }
         Some(Some(_)) => {
             // Body is empty (heading-only file) — nothing to render below.
@@ -466,6 +477,7 @@ fn render_example<'a>(
     title: &'static str,
     description: Option<&'static str>,
     snippet_path: &'static str,
+    expanded: bool,
     st: &'a State,
     viewer: &'a SnippetViewer,
     page: &'a dyn Page,
@@ -477,35 +489,34 @@ fn render_example<'a>(
                 .md_items
                 .get(snippet_path)
                 .and_then(|opt| opt.as_ref())
-                .map(|items| {
-                    panel_snippet(
-                        page_index,
-                        items,
-                        viewer,
-                        !st.code_expanded.contains(&block_pos),
-                    )
-                })
+                .map(|items| panel_snippet(page_index, items, viewer, !expanded))
                 .unwrap_or_else(|| text("Missing snippet!").into());
             code_panel_with_border(
                 page_index,
                 block_pos,
                 body,
-                st.code_expanded.contains(&block_pos),
+                expanded,
                 (backdrop.border)(&viewer.theme).border,
             )
         });
 
     let description = description
         .and_then(|copy| st.descriptions().get(copy))
-        .map(|items| snippet(page_index, items, viewer).compose());
-    framed_example(
+        .map(|items| prose(snippet(page_index, items, viewer).compose()));
+    let columns = st
+        .md_items
+        .get(snippet_path)
+        .and_then(|items| items.as_deref())
+        .map_or(0, columns);
+    let example = framed_example(
         depth,
         title,
         description,
         page.docs_preview(id, &viewer.theme),
         code,
         backdrop,
-    )
+    );
+    fit(example, PANEL + columns as f32 * CHAR)
 }
 
 /// Render example-card chrome: an optional depth-aware heading
@@ -563,9 +574,9 @@ fn framed_example<'a>(
     }
 
     let mut col = column![].spacing(16).width(Fill);
-    col = col.push(heading_for(depth, title));
+    col = col.push(prose(heading_for(depth, title)));
     if let Some(d) = description {
-        col = col.push(d);
+        col = col.push(prose(d));
     }
     col = col.push(card_el);
     col.boxed()
@@ -773,6 +784,85 @@ pub fn snippet<'a>(
         .map(move |event| event.route(page_index))
         .boxed()
         .into()
+}
+
+/// The width of the docs column's text. Example cards and code blocks run
+/// wider, up to [`WIDE`].
+pub const PROSE: f32 = 640.0;
+
+/// The widest a code block or example card gets: 80 columns of code in an
+/// example's panel, the width snippets are formatted to
+/// (`examples/browser/snippets/rustfmt.toml`).
+pub const WIDE: f32 = PANEL + 80.0 * CHAR;
+
+/// The advance of 13px Geist Mono: 600 of 1000 units.
+const CHAR: f32 = 7.8;
+
+/// An example's code panel around its code: the card's 1px borders, 16px of
+/// padding, the line numbers and the gap after them on the left, and 15px to
+/// spare on the right.
+const PANEL: f32 = 2.0 + 16.0 + 24.0 + 24.0 + 15.0;
+
+/// A docs code block around its code: 16px of padding a side and 15px to spare.
+const BLOCK: f32 = 32.0 + 15.0;
+
+/// The longest line, in characters, of the code blocks in `items`.
+fn columns(items: &[markdown::Item]) -> usize {
+    items
+        .iter()
+        .filter_map(|item| match item {
+            markdown::Item::CodeBlock { code, .. } => code.lines().map(|l| l.chars().count()).max(),
+            _ => None,
+        })
+        .max()
+        .unwrap_or(0)
+}
+
+/// Centres `content` at [`PROSE`] wide, or wider up to [`WIDE`] when it needs
+/// `width` to show its code without scrolling.
+fn fit<'a>(
+    content: impl Into<View<'a, super::Message>>,
+    width: f32,
+) -> iced::Element<'a, super::Message, Theme> {
+    container(
+        container(content)
+            .width(Fill)
+            .max_width(width.clamp(PROSE, WIDE)),
+    )
+    .center_x(Fill)
+    .into()
+}
+
+/// Centres `content` at most [`PROSE`] wide in the docs column.
+pub fn prose<'a>(
+    content: impl Into<View<'a, super::Message>>,
+) -> iced::Element<'a, super::Message, Theme> {
+    container(container(content).width(Fill).max_width(PROSE))
+        .center_x(Fill)
+        .into()
+}
+
+/// A markdown article at [`PROSE`] width, with each code block as wide as its
+/// longest line needs, up to [`WIDE`].
+fn article<'a>(
+    page_index: usize,
+    items: &'a [markdown::Item],
+    viewer: &'a SnippetViewer,
+) -> iced::Element<'a, super::Message, Theme> {
+    let settings = snippet_settings(viewer);
+    let blocks = items.iter().enumerate().map(|(index, item)| {
+        let block = markdown::item(viewer, settings.clone(), item, index)
+            .map(move |event: Snippet| event.route(page_index))
+            .boxed();
+        let width = BLOCK + columns(std::slice::from_ref(item)) as f32 * CHAR;
+        fit(block, width)
+    });
+    blocks
+        .fold(
+            column![].spacing(settings.spacing).width(Fill),
+            |col, block| col.push(block),
+        )
+        .boxed()
 }
 
 /// What a rendered snippet publishes: a clicked link, or a code block's
@@ -1164,7 +1254,7 @@ impl State {
                 return true;
             }
             match block {
-                Block::Example { id, .. } => *id == fragment,
+                Block::Example { id, .. } | Block::Expanded { id, .. } => *id == fragment,
                 Block::Md(path) => Path::new(path)
                     .file_stem()
                     .and_then(|stem| stem.to_str())
@@ -1289,8 +1379,13 @@ impl State {
                 let code = flatten(self.blocks)
                     .get(*idx)
                     .and_then(|(b, _)| match b {
-                        Block::Example { snippet, .. } if !snippet.is_empty() => Some(*snippet),
+                        Block::Example { snippet, .. } | Block::Expanded { snippet, .. }
+                            if !snippet.is_empty() =>
+                        {
+                            Some(*snippet)
+                        }
                         Block::Example { .. }
+                        | Block::Expanded { .. }
                         | Block::Md(_)
                         | Block::Inline { .. }
                         | Block::Group { .. } => None,

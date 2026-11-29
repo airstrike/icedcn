@@ -2,7 +2,9 @@
 use iced::Fill;
 use icedcn::Horizontal;
 use icedcn::View;
-use icedcn::widget::{button, checkbox, column, field, row, select, separator, text, textarea};
+use icedcn::widget::{
+    button, checkbox, column, field, row, select, separator, text, textarea,
+};
 
 fn payment<'a, M: Clone + 'static>(
     required: impl Fn(&'a str, &'a str) -> field::Field<'a, M>,

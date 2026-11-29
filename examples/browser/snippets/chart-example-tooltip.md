@@ -4,7 +4,8 @@ use icedcn::Theme;
 use icedcn::widget::chart;
 use icedcn::widget::chart::{Data, bar, bars, data, hover, hyozu};
 
-const MONTHS: [&str; 6] = ["January", "February", "March", "April", "May", "June"];
+const MONTHS: [&str; 6] =
+    ["January", "February", "March", "April", "May", "June"];
 
 fn visitors() -> Data {
     data(
@@ -34,11 +35,17 @@ fn visitors() -> Data {
     .tooltip(
         hyozu::Tooltip::default()
             .tracking_line(false)
-            .category_band(hyozu::Color::themed(color!(0xf5f5f5), color!(0x262626))),
+            .category_band(hyozu::Color::themed(
+                color!(0xf5f5f5),
+                color!(0x262626),
+            )),
     )
 }
 
-fn view<'a, Message: 'a>(visitors: &'a Data, theme: &'a Theme) -> Element<'a, Message, Theme> {
+fn view<'a, Message: 'a>(
+    visitors: &'a Data,
+    theme: &'a Theme,
+) -> Element<'a, Message, Theme> {
     chart(visitors)
         .height(200)
         .padding(0)

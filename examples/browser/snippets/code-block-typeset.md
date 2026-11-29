@@ -11,8 +11,10 @@ column![
             .line_numbers(true)
     )
     .header(
-        code_block::header(code_block::title("src/index.rs").icon(icon::file_code()))
-            .actions(code_block::copy_button(CODE))
+        code_block::header(
+            code_block::title("src/index.rs").icon(icon::file_code())
+        )
+        .actions(code_block::copy_button(CODE))
     ),
     markdown::view(&after, settings),
 ]

@@ -12,7 +12,9 @@ enum Message {
 
 fn spacing_view(spacing: u16, login: Card<'_, Message>) -> View<'_, Message> {
     let choices = toggle_group(|| {
-        [16, 20, 24, 32].map(|n| toggle_group::item(n.to_string(), text::small(format!("{n}px"))))
+        [16, 20, 24, 32].map(|n| {
+            toggle_group::item(n.to_string(), text::small(format!("{n}px")))
+        })
     })
     .style(toggle_group::Outline)
     .size(Size::Sm)

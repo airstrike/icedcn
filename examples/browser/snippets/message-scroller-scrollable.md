@@ -9,7 +9,10 @@ pub enum Event {
     Latest,
 }
 
-pub fn view<'a>(rows: Vec<Item<'a, Event>>, reader: &Reader) -> Scroller<'a, Event> {
+pub fn view<'a>(
+    rows: Vec<Item<'a, Event>>,
+    reader: &Reader,
+) -> Scroller<'a, Event> {
     scroller(rows)
         .id("conversation")
         .default_scroll_position(Position::Start)
@@ -27,7 +30,9 @@ pub fn update(reader: &mut Reader, event: Event) -> Task<Event> {
             *reader = next;
             Task::none()
         }
-        Event::Latest => scroller::scroll_to("conversation", Target::End, Animation::Smooth),
+        Event::Latest => {
+            scroller::scroll_to("conversation", Target::End, Animation::Smooth)
+        }
     }
 }
 ```

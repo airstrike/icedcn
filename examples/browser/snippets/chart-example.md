@@ -4,7 +4,8 @@ use icedcn::Theme;
 use icedcn::widget::chart;
 use icedcn::widget::chart::{Data, bar, bars, data};
 
-const MONTHS: [&str; 6] = ["January", "February", "March", "April", "May", "June"];
+const MONTHS: [&str; 6] =
+    ["January", "February", "March", "April", "May", "June"];
 
 fn visitors() -> Data {
     data(
@@ -24,7 +25,10 @@ fn visitors() -> Data {
     .show_tooltip(false)
 }
 
-fn view<'a, Message: 'a>(visitors: &'a Data, theme: &'a Theme) -> Element<'a, Message, Theme> {
+fn view<'a, Message: 'a>(
+    visitors: &'a Data,
+    theme: &'a Theme,
+) -> Element<'a, Message, Theme> {
     chart(visitors)
         .height(200)
         .padding(0)

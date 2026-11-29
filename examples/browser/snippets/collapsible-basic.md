@@ -12,21 +12,33 @@ fn basic<'a, Message: Clone + 'static>() -> View<'a, Message> {
         card::content(
             collapsible(|c| {
                 let open = c.is_open();
-                let indicator = if open { icon::chevron_up() } else { icon::chevron_down() };
-                let surface = theme::container::Transparent + radius(radius::MD);
+                let indicator = if open {
+                    icon::chevron_up()
+                } else {
+                    icon::chevron_down()
+                };
+                let surface =
+                    theme::container::Transparent + radius(radius::MD);
                 let surface = if open { surface + Bg::Muted } else { surface };
                 container(
                     column![
                         c.trigger(
-                            button!["Product details", space::horizontal(), indicator.size(16).line_height(1.0)]
-                                .width(Fill)
-                                .style(button::Ghost)
+                            button![
+                                "Product details",
+                                space::horizontal(),
+                                indicator.size(16).line_height(1.0)
+                            ]
+                            .width(Fill)
+                            .style(button::Ghost)
                         ),
                         c.content(
                             column![
-                                text::small("This panel can be expanded or collapsed to reveal additional content.")
-                                    .line_height(LineHeight::Absolute(20.into()))
-                                    .width(Fill),
+                                text::small(
+                                    "This panel can be expanded or collapsed \
+                                     to reveal additional content."
+                                )
+                                .line_height(LineHeight::Absolute(20.into()))
+                                .width(Fill),
                                 button("Learn More").size(Size::Xs),
                             ]
                             .width(Fill)
@@ -43,7 +55,9 @@ fn basic<'a, Message: Clone + 'static>() -> View<'a, Message> {
             .width(Fill),
         )
         .padding([16, 16]),
-    ).gap(0).padding(0)
+    )
+    .gap(0)
+    .padding(0)
     .width(Fill.max(384))
     .into()
 }

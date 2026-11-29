@@ -11,14 +11,17 @@ let questions = vec![
             choice("refactor", "Refactor the data layer"),
             choice("docs", "Update the integration guide"),
         ]),
-    item("output", "What should the final handoff include?")
-        .required(true)
-        .description("Pick the level of detail needed for review.")
-        .choices([
-            choice("summary", "Summary only"),
-            choice("files", "Summary and changed files"),
-            choice("review", "Full review handoff"),
-        ]),
+    item(
+        "output",
+        "What should the final handoff include?",
+    )
+    .required(true)
+    .description("Pick the level of detail needed for review.")
+    .choices([
+        choice("summary", "Summary only"),
+        choice("files", "Summary and changed files"),
+        choice("review", "Full review handoff"),
+    ]),
 ];
 questionnaire(questions)
     .submit_label("Create task")

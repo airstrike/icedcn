@@ -22,18 +22,20 @@ let photos = [
     ("office-reference.jpg", "JPG · 940 KB", office),
 ];
 
-let previews = attachment::group(photos.into_iter().map(|(name, metadata, handle)| {
-    let picture = image(handle)
-        .width(102)
-        .height(102)
-        .content_fit(ContentFit::Cover)
-        .border_radius(10);
-    attachment(name)
-        .vertical(true)
-        .media(picture.boxed())
-        .description(metadata)
-        .into()
-}))
+let previews = attachment::group(photos.into_iter().map(
+    |(name, metadata, handle)| {
+        let picture = image(handle)
+            .width(102)
+            .height(102)
+            .content_fit(ContentFit::Cover)
+            .border_radius(10);
+        attachment(name)
+            .vertical(true)
+            .media(picture.boxed())
+            .description(metadata)
+            .into()
+    },
+))
 .fade_to(canvas);
 
 container(

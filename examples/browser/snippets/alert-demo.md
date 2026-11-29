@@ -5,15 +5,25 @@ use icedcn::View;
 use icedcn::widget::{alert, column};
 
 fn demo<'a, M: 'a>() -> View<'a, M> {
-    let notice =
-        |icon, title, description| alert().icon(icon).title(title).description(description);
+    let notice = |icon, title, description| {
+        alert().icon(icon).title(title).description(description)
+    };
     column![
-        notice(icon::circle_check().size(16).line_height(1.0),
+        notice(
+            icon::circle_check().size(16).line_height(1.0),
             "Payment successful",
-            "Your payment of $29.99 has been processed. A receipt has been sent to your email address."),
-        notice(icon::info().size(16).line_height(1.0),
+            "Your payment of $29.99 has been processed. A receipt has been \
+             sent to your email address."
+        ),
+        notice(
+            icon::info().size(16).line_height(1.0),
             "New feature available",
-            "We've added dark mode support. You can enable it in your account settings."),
-    ].width(Fill.max(448)).spacing(16).into()
+            "We've added dark mode support. You can enable it in your account \
+             settings."
+        ),
+    ]
+    .width(Fill.max(448))
+    .spacing(16)
+    .into()
 }
 ```

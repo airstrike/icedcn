@@ -13,7 +13,10 @@ fn icons<'a, M: Clone + 'a>(size: f32) -> View<'a, M> {
             .addon(addon(icon::mail().size(16).line_height(1.0))),
         input_group(input("Card number").text_size(size))
             .addon(addon(icon::credit_card().size(16).line_height(1.0),))
-            .addon(addon(icon::check().size(16).line_height(1.0)).align(Align::InlineEnd),),
+            .addon(
+                addon(icon::check().size(16).line_height(1.0))
+                    .align(Align::InlineEnd),
+            ),
         input_group(input("Card number").text_size(size)).addon(
             addon(
                 row![

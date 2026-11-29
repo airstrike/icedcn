@@ -2,8 +2,8 @@
 use crate::icon;
 use iced::widget::Space;
 use iced::{Alignment, Fill};
-use icedcn::theme::container::Transparent;
 use icedcn::theme::Bg;
+use icedcn::theme::container::Transparent;
 use icedcn::widget::{button, column, container, drawer, row, text};
 
 let goal = state.0.unwrap_or(350);
@@ -55,7 +55,11 @@ drawer(
                 container(column![controls, bars].spacing(12)).padding([0, 16]),
                 drawer::footer([
                     d.close(button("Submit").width(Fill)),
-                    d.close(button("Cancel").style(button::Outline).width(Fill))
+                    d.close(
+                        button("Cancel")
+                            .style(button::Outline)
+                            .width(Fill)
+                    )
                 ]),
             ]
             .width(Fill.max(384.)),

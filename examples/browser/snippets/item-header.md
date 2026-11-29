@@ -4,7 +4,10 @@ use iced::{ContentFit, Fill, Widget};
 use icedcn::widget::{Row, aspect_ratio, item};
 use std::sync::OnceLock;
 
-fn artwork(bytes: &'static [u8], handle: &OnceLock<image::Handle>) -> image::Image {
+fn artwork(
+    bytes: &'static [u8],
+    handle: &OnceLock<image::Handle>,
+) -> image::Image {
     image(
         handle
             .get_or_init(|| image::Handle::from_bytes(bytes))
@@ -37,7 +40,9 @@ static IMAGES: [OnceLock<image::Handle>; 3] = [const { OnceLock::new() }; 3];
 Row::with_children(models.into_iter().zip(&IMAGES).map(
     |((name, description, asset), cache)| {
         item::item([
-            item::header([aspect_ratio(artwork(asset, cache).boxed(), 1.0).into()]),
+            item::header([
+                aspect_ratio(artwork(asset, cache).boxed(), 1.0).into()
+            ]),
             item::content([
                 item::title(name).into(),
                 item::description(description).into(),

@@ -8,13 +8,18 @@ drawer(
             column![
                 drawer::header("Edit profile", description),
                 form(d),
-                drawer::footer([d.close(button("Cancel").style(button::Outline))]),
+                drawer::footer([
+                    d.close(button("Cancel").style(button::Outline))
+                ]),
             ]
             .into()
         } else {
-            column![dialog::header("Edit profile", description), form(d)]
-                .spacing(16)
-                .into()
+            column![
+                dialog::header("Edit profile", description),
+                form(d)
+            ]
+            .spacing(16)
+            .into()
         }
     },
 )

@@ -2,7 +2,7 @@
 use crate::icon;
 use iced::widget::Text;
 use icedcn::widget::{button, dropdown_menu, menu};
-use icedcn::{View, Theme};
+use icedcn::{Theme, View};
 
 pub fn view<'a>() -> View<'a> {
     dropdown_menu(
@@ -20,7 +20,10 @@ pub fn view<'a>() -> View<'a> {
         },
         |_| {
             let item = |glyph: Text<'a, Theme>, label| {
-                menu::item(menu::caption(glyph.size(16).line_height(1.0), label))
+                menu::item(menu::caption(
+                    glyph.size(16).line_height(1.0),
+                    label,
+                ))
             };
             menu::group![
                 item(icon::volume_off(), "Mute Conversation"),
@@ -30,7 +33,8 @@ pub fn view<'a>() -> View<'a> {
                 item(icon::share(), "Share Conversation"),
                 item(icon::copy(), "Copy Conversation"),
                 menu::separator(),
-                item(icon::trash(), "Delete Conversation").style(menu::Destructive),
+                item(icon::trash(), "Delete Conversation")
+                    .style(menu::Destructive),
             ]
         },
     )

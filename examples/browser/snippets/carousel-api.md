@@ -4,7 +4,7 @@ use iced::widget::responsive;
 use iced::{Element, Fill, Shrink, Widget};
 use icedcn::widget::column;
 use icedcn::widget::{carousel, container, text};
-use icedcn::{View, Theme, card};
+use icedcn::{Theme, View, card};
 
 fn slide<'a, Message: 'a>(
     index: usize,
@@ -61,7 +61,12 @@ impl<'a, Message: Clone + 'a> Component<'a, Message, Theme> for Example {
     type State = usize;
     type Event = usize;
 
-    fn update(&self, current: &mut usize, selected: usize, _: &iced::Renderer) -> Option<Message> {
+    fn update(
+        &self,
+        current: &mut usize,
+        selected: usize,
+        _: &iced::Renderer,
+    ) -> Option<Message> {
         *current = selected;
         None
     }

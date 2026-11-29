@@ -9,7 +9,8 @@ alert_dialog(
         column![
             a.header(
                 "Allow accessory to connect?",
-                "Do you want to allow the USB accessory to connect to this device?",
+                "Do you want to allow the USB accessory to connect to this \
+                 device?",
             ),
             a.footer([
                 a.cancel(button("Don't allow").style(button::Outline)),

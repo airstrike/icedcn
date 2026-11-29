@@ -21,13 +21,19 @@ let files: [(_, _, _, View<'_, Message>); 5] = [
         "market-research.pdf",
         "Processing document",
         State::Processing,
-        icon::file_text().size(16).selectable(false).into(),
+        icon::file_text()
+            .size(16)
+            .selectable(false)
+            .into(),
     ),
     (
         "financial-model.xlsx",
         "Upload failed. Try again.",
         State::Error,
-        icon::file_warning().size(16).selectable(false).into(),
+        icon::file_warning()
+            .size(16)
+            .selectable(false)
+            .into(),
     ),
     (
         "uploaded-report.pdf",
@@ -38,30 +44,36 @@ let files: [(_, _, _, View<'_, Message>); 5] = [
 ];
 
 container(
-    column(files.into_iter().map(|(name, description, state, media)| {
-        let mut card = attachment(name)
-            .media(media)
-            .description(description)
-            .state(state);
-        if state == State::Error {
-            card = card.action(tooltip(
-                attachment::action(icon::refresh_cw().size(12).selectable(false))
-                    .on_press(Message::Retry),
-                "Retry upload",
-            ));
-        }
-        let label = if state == State::Uploading {
-            "Cancel upload".into()
-        } else {
-            format!("Remove {name}")
-        };
-        card.action(tooltip(
-            attachment::action(icon::x().size(12).selectable(false))
-                .on_press(Message::Remove(name)),
-            label,
-        ))
-        .into()
-    }))
+    column(
+        files
+            .into_iter()
+            .map(|(name, description, state, media)| {
+                let mut card = attachment(name)
+                    .media(media)
+                    .description(description)
+                    .state(state);
+                if state == State::Error {
+                    card = card.action(tooltip(
+                        attachment::action(
+                            icon::refresh_cw().size(12).selectable(false),
+                        )
+                        .on_press(Message::Retry),
+                        "Retry upload",
+                    ));
+                }
+                let label = if state == State::Uploading {
+                    "Cancel upload".into()
+                } else {
+                    format!("Remove {name}")
+                };
+                card.action(tooltip(
+                    attachment::action(icon::x().size(12).selectable(false))
+                        .on_press(Message::Remove(name)),
+                    label,
+                ))
+                .into()
+            }),
+    )
     .spacing(8)
     .width(iced::Fill),
 )

@@ -9,8 +9,12 @@ container(
     empty::empty()
         .media(empty::media(icon::bell()).style(empty::Icon))
         .title("No Notifications")
-        .description("You're all caught up. New notifications will appear here.")
-        .content(button![icon::refresh_ccw(), "Refresh"].style(button::Outline)),
+        .description(
+            "You're all caught up. New notifications will appear here.",
+        )
+        .content(
+            button![icon::refresh_ccw(), "Refresh"].style(button::Outline),
+        ),
 )
 .width(Fill)
 .style(Transparent + Bg::Muted + alpha(0.3))

@@ -8,7 +8,8 @@ pub fn view<'a>() -> View<'a> {
     popover(
         |&p| {
             button::group![
-                button![icon::bot().size(16).line_height(1.0), "Copilot"].style(button::Outline),
+                button![icon::bot().size(16).line_height(1.0), "Copilot"]
+                    .style(button::Outline),
                 p.trigger(
                     button(icon::chevron_down().size(16).line_height(1.0))
                         .square()
@@ -24,8 +25,9 @@ pub fn view<'a>() -> View<'a> {
                     "Start a new task with Copilot",
                     "Describe your task in natural language."
                 ),
-                field(textarea("I need to..."))
-                    .description("Copilot will open a pull request for review.")
+                field(textarea("I need to...")).description(
+                    "Copilot will open a pull request for review."
+                )
             ]
             .spacing(12)
             .width(Fill)

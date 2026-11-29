@@ -21,9 +21,15 @@ use serde::Deserialize;
 use tree_sitter::QueryError;
 use tree_sitter_highlight::{HighlightConfiguration, HighlightEvent};
 
-/// Capture names recognised by the highlighter. Order matters only for
-/// presentation; lookups use longest-prefix match (e.g. `@function.macro`
-/// matches `function.macro` if present, else falls back to `function`).
+/// Capture names recognised by the highlighter. A query capture takes the
+/// name sharing the most of its dot-separated parts, so `@keyword.function`
+/// needs its own entry: without one it ties between `keyword` and
+/// `function`, and tree-sitter takes the first. A [`Map`] fills a name it
+/// has no style for from its parent (`keyword.function` from `keyword`).
+///
+/// `punctuation.bracket.1` to `.6` are bracket nesting depths, assigned by
+/// the [`Highlighter`] rather than a query, like VS Code's bracket pair
+/// colorization.
 ///
 /// Set covers Helix's tree-sitter conventions plus the legacy
 /// `tree-sitter-highlight` standard names. A [`Theme`] returns a
@@ -33,6 +39,7 @@ pub const CAPTURE_NAMES: &[&str] = &[
     "comment",
     "constant",
     "constant.builtin",
+    "constant.numeric",
     "constructor",
     "embedded",
     "function",
@@ -40,7 +47,12 @@ pub const CAPTURE_NAMES: &[&str] = &[
     "function.macro",
     "function.method",
     "keyword",
+    "keyword.control",
     "keyword.control.import",
+    "keyword.function",
+    "keyword.operator",
+    "keyword.special",
+    "keyword.storage",
     "label",
     "module",
     "namespace",
@@ -50,6 +62,12 @@ pub const CAPTURE_NAMES: &[&str] = &[
     "property.builtin",
     "punctuation",
     "punctuation.bracket",
+    "punctuation.bracket.1",
+    "punctuation.bracket.2",
+    "punctuation.bracket.3",
+    "punctuation.bracket.4",
+    "punctuation.bracket.5",
+    "punctuation.bracket.6",
     "punctuation.delimiter",
     "punctuation.special",
     "special",
@@ -61,6 +79,8 @@ pub const CAPTURE_NAMES: &[&str] = &[
     "type",
     "type.builtin",
     "type.enum",
+    "type.enum.variant",
+    "type.parameter",
     "variable",
     "variable.builtin",
     "variable.mutable",
@@ -246,6 +266,8 @@ impl Highlighter {
             }
         }
 
+        let flat = bracket_depths(code, flat);
+
         // Split flat spans on '\n' into lines.
         let mut lines: Vec<Line> = Vec::new();
         let mut current: Line = Vec::new();
@@ -270,6 +292,64 @@ impl Highlighter {
     }
 }
 
+/// Give each bracket outside strings and comments a `punctuation.bracket.N`
+/// capture for its nesting depth, cycling through six like VS Code. `<` and
+/// `>` count only where a query marked them as brackets (generics), since
+/// elsewhere they are operators.
+fn bracket_depths(
+    code: &str,
+    flat: Vec<(Range<usize>, Option<u32>)>,
+) -> Vec<(Range<usize>, Option<u32>)> {
+    let index = |name: &str| {
+        CAPTURE_NAMES
+            .iter()
+            .position(|n| *n == name)
+            .map(|i| i as u32)
+    };
+    let bracket = index("punctuation.bracket");
+    let depths: Vec<Option<u32>> = (1..=6)
+        .map(|depth| index(&format!("punctuation.bracket.{depth}")))
+        .collect();
+    let plain = |capture: Option<u32>| {
+        capture.is_none_or(|capture| CAPTURE_NAMES[capture as usize].starts_with("punctuation"))
+    };
+
+    let mut depth = 0usize;
+    let mut out = Vec::with_capacity(flat.len());
+    for (range, capture) in flat {
+        if !plain(capture) {
+            out.push((range, capture));
+            continue;
+        }
+        let mut run = range.start;
+        for (offset, c) in code[range.clone()].char_indices() {
+            let at = range.start + offset;
+            let opens = match c {
+                '(' | '[' | '{' => true,
+                ')' | ']' | '}' => false,
+                '<' if capture == bracket => true,
+                '>' if capture == bracket => false,
+                _ => continue,
+            };
+            if run < at {
+                out.push((run..at, capture));
+            }
+            if !opens {
+                depth = depth.saturating_sub(1);
+            }
+            out.push((at..at + 1, depths[depth % depths.len()]));
+            if opens {
+                depth += 1;
+            }
+            run = at + 1;
+        }
+        if run < range.end {
+            out.push((run..range.end, capture));
+        }
+    }
+    out
+}
+
 fn unstyled_line(line: &str) -> Line {
     vec![Span {
         text: line.to_owned(),
@@ -279,7 +359,8 @@ fn unstyled_line(line: &str) -> Line {
 
 // --- Themes (data) --------------------------------------------------------------
 //
-// The browser example loads its GitHub Light Default and GitHub Dark palettes from Shiki.
+// The browser example loads GitHub Light Default from Shiki, and icedcn dark: GitHub Dark
+// with a color for each kind of token it leaves plain.
 //
 // Custom themes:
 //
@@ -363,12 +444,29 @@ impl Map {
         I: IntoIterator<Item = (S, Style)>,
         S: AsRef<str>,
     {
-        let mut styles = vec![Style::default(); CAPTURE_NAMES.len()];
+        let mut styles = vec![None; CAPTURE_NAMES.len()];
         for (name, style) in entries {
             if let Some(idx) = CAPTURE_NAMES.iter().position(|n| *n == name.as_ref()) {
-                styles[idx] = style;
+                styles[idx] = Some(style);
             }
         }
+        // A name without a style takes its nearest styled parent's.
+        let styles = CAPTURE_NAMES
+            .iter()
+            .map(|name| {
+                let mut name = *name;
+                loop {
+                    let index = CAPTURE_NAMES.iter().position(|n| *n == name);
+                    if let Some(style) = index.and_then(|index| styles[index]) {
+                        return style;
+                    }
+                    let Some((parent, _)) = name.rsplit_once('.') else {
+                        return Style::default();
+                    };
+                    name = parent;
+                }
+            })
+            .collect();
         Self {
             styles,
             is_dark: false,
@@ -439,13 +537,87 @@ impl Map {
 /// specific first). The first scope that resolves to a token-color rule
 /// in the JSON wins.
 const CAPTURE_TO_TM_SCOPES: &[(&str, &[&str])] = &[
-    ("comment", &["comment"]),
-    ("string", &["string", "string.quoted"]),
     (
-        "string.regexp",
-        &["string.regexp", "source.regexp", "string"],
+        "attribute",
+        &["meta.attribute", "entity.other.attribute-name"],
     ),
-    ("string.special", &["string.special", "string"]),
+    ("comment", &["comment"]),
+    (
+        "constant",
+        &["constant.other", "variable.other.constant", "constant"],
+    ),
+    (
+        "constant.builtin",
+        &["constant.language", "support.constant", "constant"],
+    ),
+    ("constant.numeric", &["constant.numeric"]),
+    (
+        "constructor",
+        &["variable.other.enummember", "entity.name.type"],
+    ),
+    ("function", &["entity.name.function"]),
+    (
+        "function.builtin",
+        &["support.function", "entity.name.function"],
+    ),
+    (
+        "function.macro",
+        &["entity.name.function.macro", "entity.name.function"],
+    ),
+    (
+        "function.method",
+        &["entity.name.function.method", "entity.name.function"],
+    ),
+    ("keyword", &["keyword"]),
+    ("keyword.control", &["keyword.control", "keyword"]),
+    (
+        "keyword.control.import",
+        &["keyword.other.use", "keyword.control", "keyword"],
+    ),
+    (
+        "keyword.function",
+        &["keyword.other.fn", "storage.type.function", "keyword"],
+    ),
+    ("keyword.operator", &["keyword.operator", "keyword"]),
+    ("keyword.storage", &["storage.type", "storage", "keyword"]),
+    (
+        "label",
+        &[
+            "entity.name.type.lifetime",
+            "storage.modifier.lifetime",
+            "entity.name.label",
+        ],
+    ),
+    ("module", &["entity.name.namespace", "entity.name.module"]),
+    (
+        "namespace",
+        &["entity.name.namespace", "entity.name.module"],
+    ),
+    ("number", &["constant.numeric"]),
+    ("operator", &["keyword.operator", "keyword"]),
+    (
+        "property",
+        &["variable.other.property", "meta.property-name"],
+    ),
+    (
+        "property.builtin",
+        &["support.type.property-name", "meta.property-name"],
+    ),
+    ("punctuation", &["punctuation"]),
+    (
+        "punctuation.bracket",
+        &["punctuation.brackets", "punctuation"],
+    ),
+    (
+        "punctuation.delimiter",
+        &["punctuation.separator", "punctuation"],
+    ),
+    (
+        "punctuation.special",
+        &["punctuation.special", "punctuation"],
+    ),
+    ("special", &["keyword.operator", "keyword"]),
+    ("string", &["string", "string.quoted"]),
     (
         "string.escape",
         &[
@@ -453,72 +625,47 @@ const CAPTURE_TO_TM_SCOPES: &[(&str, &[&str])] = &[
             "string.regexp constant.character.escape",
         ],
     ),
-    ("number", &["constant.numeric"]),
     (
-        "constant",
-        &["constant", "variable.other.constant", "variable.language"],
+        "string.regexp",
+        &["string.regexp", "source.regexp", "string"],
     ),
-    (
-        "constant.builtin",
-        &[
-            "support.constant",
-            "constant.language",
-            "variable.language",
-            "constant",
-        ],
-    ),
-    ("keyword", &["keyword", "storage", "storage.type"]),
-    ("operator", &["keyword.operator", "keyword"]),
-    ("special", &["keyword.operator", "keyword"]),
-    ("function", &["entity.name.function"]),
-    (
-        "function.builtin",
-        &["support.function", "entity.name.function"],
-    ),
-    ("function.macro", &["entity.name.function"]),
-    ("function.method", &["entity.name.function"]),
-    ("constructor", &["entity.name.function", "entity.name.tag"]),
+    ("string.special", &["string.special", "string"]),
+    ("tag", &["entity.name.tag"]),
     (
         "type",
-        &["entity.name.type", "support.class", "entity.name.class"],
+        &["entity.name.type", "support.type", "support.class"],
     ),
-    ("type.builtin", &["support.type", "storage.type"]),
     (
-        "type.enum",
-        &["variable.other.enummember", "entity.name.type"],
-    ),
-    ("tag", &["entity.name.tag"]),
-    ("variable", &["variable", "variable.other"]),
-    ("variable.mutable", &["variable", "variable.other"]),
-    ("variable.builtin", &["variable.language"]),
-    ("variable.parameter", &["variable.parameter"]),
-    (
-        "variable.other.member",
+        "type.builtin",
         &[
-            "variable.other.property",
-            "meta.property-name",
-            "support.type.property-name",
+            "entity.name.type.primitive",
+            "support.type.primitive",
+            "entity.name.type",
         ],
     ),
+    ("type.enum", &["entity.name.type.enum", "entity.name.type"]),
     (
-        "attribute",
-        &["entity.other.attribute-name", "meta.attribute"],
-    ),
-    ("module", &["entity.name.namespace", "entity.name.module"]),
-    (
-        "namespace",
-        &["entity.name.namespace", "entity.name.module"],
-    ),
-    ("punctuation.bracket", &["punctuation"]),
-    ("label", &["entity.name.label"]),
-    (
-        "property",
-        &["meta.property-name", "variable.other.property"],
+        "type.enum.variant",
+        &["variable.other.enummember", "constant"],
     ),
     (
-        "property.builtin",
-        &["support.type.property-name", "meta.property-name"],
+        "type.parameter",
+        &["entity.name.type.parameter", "entity.name.type"],
     ),
+    (
+        "variable",
+        &["variable.other.readwrite", "variable.other", "variable"],
+    ),
+    ("variable.builtin", &["variable.language"]),
+    (
+        "variable.mutable",
+        &["variable.other.readwrite", "variable.other", "variable"],
+    ),
+    (
+        "variable.other.member",
+        &["variable.other.property", "meta.property-name"],
+    ),
+    ("variable.parameter", &["variable.parameter"]),
 ];
 
 /// VS Code theme JSON shape (just the bits we care about).
@@ -528,6 +675,8 @@ struct VsCodeTheme {
     r#type: Option<String>,
     #[serde(rename = "tokenColors", default)]
     token_colors: Vec<TokenRule>,
+    #[serde(default)]
+    colors: HashMap<String, String>,
 }
 
 #[derive(Deserialize)]
@@ -652,6 +801,17 @@ impl Map {
                 }
             }
         }
+        // VS Code colors brackets by depth from the workbench colors, not tokenColors.
+        for depth in 1..=6 {
+            let key = format!("editorBracketHighlight.foreground{depth}");
+            if let Some(color) = theme.colors.get(&key).and_then(|hex| parse_hex(hex)) {
+                let style = Style {
+                    color: Some(color),
+                    font: None,
+                };
+                entries.push((format!("punctuation.bracket.{depth}"), style));
+            }
+        }
         let is_dark = theme.r#type.as_deref() == Some("dark");
         Ok(Map::from_entries(entries).with_dark(is_dark))
     }
@@ -770,9 +930,17 @@ mod tests {
         let mut out = Vec::new();
         for (i, line) in lines.iter().enumerate() {
             for span in line {
+                // Bracket depth has its own test; the rest pin the queries.
                 let name = span
                     .capture
-                    .and_then(|idx| CAPTURE_NAMES.get(idx as usize).copied());
+                    .and_then(|idx| CAPTURE_NAMES.get(idx as usize).copied())
+                    .map(|name| {
+                        if name.starts_with("punctuation.bracket.") {
+                            "punctuation.bracket"
+                        } else {
+                            name
+                        }
+                    });
                 out.push((span.text.clone(), name));
             }
             if i + 1 < lines.len() {
@@ -817,6 +985,68 @@ mod tests {
             buf.push_str(&format!("  {mark} #{i:>3}: {e:?} | {a:?}\n"));
         }
         panic!("{buf}");
+    }
+
+    #[test]
+    fn brackets_take_their_depth() {
+        let code = "fn f(v: Vec<u8>) { g(a[b{c}], x < y) }";
+        let lines = Highlighter::new().highlight(code, "rust");
+        let depths: Vec<(&str, &str)> = lines[0]
+            .iter()
+            .filter_map(|span| {
+                let name = CAPTURE_NAMES[span.capture? as usize];
+                let depth = name.strip_prefix("punctuation.bracket.")?;
+                Some((span.text.as_str(), depth))
+            })
+            .collect();
+        assert_eq!(
+            depths,
+            [
+                ("(", "1"),
+                ("<", "2"),
+                (">", "2"),
+                (")", "1"),
+                ("{", "1"),
+                ("(", "2"),
+                ("[", "3"),
+                ("{", "4"),
+                ("}", "4"),
+                ("]", "3"),
+                (")", "2"),
+                ("}", "1"),
+            ]
+        );
+    }
+
+    #[test]
+    fn keyword_parts_resolve_to_keyword() {
+        let map = Map::from_entries([("keyword", fg(0xff0000)), ("function", fg(0x00ff00))]);
+        let stream = capture_stream("pub fn f() { let x = 1; }", "rust");
+        for word in ["pub", "fn", "let"] {
+            let (_, name) = stream.iter().find(|(text, _)| text == word).unwrap();
+            let name = name.unwrap();
+            assert!(name.starts_with("keyword"), "{word} is {name}");
+            assert_eq!(map.get_capture(name).color, fg(0xff0000).color, "{word}");
+        }
+    }
+
+    #[test]
+    fn use_list_types_and_items() {
+        assert_captures(
+            "use a::{View, card};",
+            "rust",
+            &[
+                ("use", Some("keyword.control.import")),
+                ("a", Some("namespace")),
+                ("::", Some("punctuation.delimiter")),
+                ("{", Some("punctuation.bracket")),
+                ("View", Some("type")),
+                (",", Some("punctuation.delimiter")),
+                ("card", Some("variable")),
+                ("}", Some("punctuation.bracket")),
+                (";", Some("punctuation.delimiter")),
+            ],
+        );
     }
 
     /// Macro bodies are opaque `token_tree` nodes in tree-sitter-rust, so

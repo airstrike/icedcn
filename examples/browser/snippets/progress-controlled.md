@@ -12,7 +12,12 @@ impl<'a> Component<'a, Message, Theme> for Controlled {
     type State = Option<f32>;
     type Event = f32;
 
-    fn update(&self, value: &mut Option<f32>, new: f32, _: &Renderer) -> Option<Message> {
+    fn update(
+        &self,
+        value: &mut Option<f32>,
+        new: f32,
+        _: &Renderer,
+    ) -> Option<Message> {
         *value = Some(new);
         None
     }

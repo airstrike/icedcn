@@ -5,10 +5,12 @@ use icedcn::widget::{field, pagination, row, select};
 
 row![
     field(
-        select(["10", "25", "50", "100"].map(|count| select::item(count, count)))
-            .default_value("25")
-            .icon(icon::chevron_down)
-            .width(80)
+        select(
+            ["10", "25", "50", "100"].map(|count| select::item(count, count))
+        )
+        .default_value("25")
+        .icon(icon::chevron_down)
+        .width(80)
     )
     .label("Rows per page")
     .orientation(Horizontal)

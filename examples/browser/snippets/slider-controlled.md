@@ -18,7 +18,10 @@ impl<'a> Component<'a, Message, Theme> for Temperature {
         *state = Some(values);
         None
     }
-    fn view(&self, state: &Self::State) -> impl Widget<Self::Event, Theme> + 'a {
+    fn view(
+        &self,
+        state: &Self::State,
+    ) -> impl Widget<Self::Event, Theme> + 'a {
         let values = state.unwrap_or([0.3, 0.7]);
         Element::from(
             column![

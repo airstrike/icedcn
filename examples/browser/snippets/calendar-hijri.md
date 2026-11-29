@@ -11,7 +11,8 @@ pub fn hijri<'a, Message: 'static>() -> Element<'a, Message, Theme> {
         .cell_size(32.)
         .padding(12.)
         .default_selected(Selection::single(
-            Date::from_ymd_opt(2025, 6, 12).expect("valid Solar Hijri example date"),
+            Date::from_ymd_opt(2025, 6, 12)
+                .expect("valid Solar Hijri example date"),
         ))
         .into()
 }

@@ -857,7 +857,7 @@ impl App {
         ]
         .spacing(8)
         .align_y(iced::Alignment::Start);
-        let page_header = column![title_row, Element::from(description)].spacing(8);
+        let page_header = page::prose(column![title_row, Element::from(description)].spacing(8));
 
         // The sidebar shows from `lg`, the table of contents from `xl`.
         let desktop = width >= 1024.0;
@@ -877,7 +877,7 @@ impl App {
             left: gutter,
         })
         .width(Fill)
-        .max_width(640);
+        .max_width(page::WIDE);
         // The column scrolls to the window's edge, like the page, and keeps the
         // `px-2` gutter and the table of contents' `--sidebar-width` clear.
         let content = container(article).center_x(Fill).padding(

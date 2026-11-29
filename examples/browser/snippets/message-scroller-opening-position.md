@@ -1,7 +1,10 @@
 ```rust
 use icedcn::widget::scroller::{Item, Position, Scroller, scroller};
 
-pub fn saved_thread<'a, M>(rows: Vec<Item<'a, M>>, opening: Position) -> Scroller<'a, M> {
+pub fn saved_thread<'a, M>(
+    rows: Vec<Item<'a, M>>,
+    opening: Position,
+) -> Scroller<'a, M> {
     scroller(rows).default_scroll_position(opening)
 }
 ```

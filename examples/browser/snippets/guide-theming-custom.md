@@ -56,7 +56,7 @@ For full control, `Spec::new` takes the function itself. It receives the theme a
 ```rust
 use icedcn::theme::button::{Spec, Status, Style, default};
 use icedcn::widget::button;
-use icedcn::{View, Theme};
+use icedcn::{Theme, View};
 
 fn notice(theme: &Theme, status: Status) -> Style {
     let alpha = if status == Status::Disabled { 0.5 } else { 1.0 };

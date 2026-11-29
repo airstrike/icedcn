@@ -28,7 +28,8 @@ fn event_card<'a, Message: Clone + 'a>(
             aspect_ratio(photo.boxed(), 16.0 / 9.0),
             card::header("Design systems meetup")
                 .description(
-                    "A practical talk on component APIs, accessibility, and shipping faster."
+                    "A practical talk on component APIs, accessibility, and \
+                     shipping faster."
                 )
                 .action(badge("Featured").style(badge::Secondary)),
             card::footer(button("View Event").width(Fill)),

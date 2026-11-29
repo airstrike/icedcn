@@ -3,7 +3,9 @@ use crate::icon;
 use iced::{Element, Fill, Pixels, Widget};
 use icedcn::theme::text::muted;
 use icedcn::widget::calendar::{Datelike, Selection, today};
-use icedcn::widget::{calendar, column, container, field, input, input_group, rule, text};
+use icedcn::widget::{
+    calendar, column, container, field, input, input_group, rule, text,
+};
 use icedcn::{Theme, card};
 
 #[derive(Clone, Debug)]
@@ -47,21 +49,22 @@ impl Hours {
     }
 
     pub fn view<'a>(&'a self, window_width: f32) -> Element<'a, Edit, Theme> {
-        let time_field = |label: &'a str, value: &str, edit: fn(String) -> Edit| {
-            let control = input("HH:mm:ss")
-                .value(value.to_owned())
-                .on_input(edit)
-                .text_size(if window_width < 768. { 16. } else { 14. });
-            field(
-                input_group(control).addon(input_group::addon(
-                    icon::clock()
-                        .size(16)
-                        .line_height(1.0)
-                        .style(|theme| muted(theme).into()),
-                )),
-            )
-            .label(text::label(label).line_height(Pixels(19.25)))
-        };
+        let time_field =
+            |label: &'a str, value: &str, edit: fn(String) -> Edit| {
+                let control = input("HH:mm:ss")
+                    .value(value.to_owned())
+                    .on_input(edit)
+                    .text_size(if window_width < 768. { 16. } else { 14. });
+                field(
+                    input_group(control).addon(input_group::addon(
+                        icon::clock()
+                            .size(16)
+                            .line_height(1.0)
+                            .style(|theme| muted(theme).into()),
+                    )),
+                )
+                .label(text::label(label).line_height(Pixels(19.25)))
+            };
         let start = time_field("Start Time", &self.start, Edit::Start);
         let end = time_field("End Time", &self.end, Edit::End);
         let day = today().with_day(12).expect("every month contains the 12th");

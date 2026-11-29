@@ -7,9 +7,13 @@ trace([
     trace::disclosure(
         || trace::line("Ran cargo --version").icon(icon::terminal().size(14)),
         || {
-            code_block(code_block::content(OUTPUT).wrap(true).max_height(256))
-                .size(Size::Sm)
-                .into()
+            code_block(
+                code_block::content(OUTPUT)
+                    .wrap(true)
+                    .max_height(256),
+            )
+            .size(Size::Sm)
+            .into()
         },
     )
     .default_open(true)
@@ -21,10 +25,14 @@ trace([
                 .status(trace::Status::Error)
         },
         || {
-            code_block(code_block::content(ERROR).wrap(true).max_height(256))
-                .size(Size::Sm)
-                .style(Destructive)
-                .into()
+            code_block(
+                code_block::content(ERROR)
+                    .wrap(true)
+                    .max_height(256),
+            )
+            .size(Size::Sm)
+            .style(Destructive)
+            .into()
         },
     )
     .default_open(true)

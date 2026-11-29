@@ -3,7 +3,7 @@ use crate::icon;
 use iced::widget::{Text, responsive};
 use iced::{Fill, Shrink, Widget};
 use icedcn::widget::{Row, button, container, dropdown_menu, menu};
-use icedcn::{View, Theme};
+use icedcn::{Theme, View};
 
 pub fn view<'a>(selected: &'static str) -> View<'a, &'static str> {
     responsive(move |area| {
@@ -15,7 +15,8 @@ pub fn view<'a>(selected: &'static str) -> View<'a, &'static str> {
         };
         let mut groups = Row::new().spacing(8).align_y(iced::Center);
         if area.width >= 320. {
-            groups = groups.push(button::group![square(icon::arrow_left())].into());
+            groups =
+                groups.push(button::group![square(icon::arrow_left())].into());
         }
         let more = dropdown_menu(
             move |m| {
@@ -31,7 +32,10 @@ pub fn view<'a>(selected: &'static str) -> View<'a, &'static str> {
                 };
                 let item = |glyph, label| menu::item(caption(glyph, label));
                 let labels = ["Personal", "Work", "Other"].map(|label| {
-                    menu::radio_item(label, label, Some(selected), |value| value).into()
+                    menu::radio_item(label, label, Some(selected), |value| {
+                        value
+                    })
+                    .into()
                 });
                 menu::group![
                     item(icon::mail_check(), "Mark as Read"),
@@ -51,7 +55,10 @@ pub fn view<'a>(selected: &'static str) -> View<'a, &'static str> {
         View::from(
             container(
                 groups
-                    .push(button::group![outline("Archive"), outline("Report")].into())
+                    .push(
+                        button::group![outline("Archive"), outline("Report")]
+                            .into(),
+                    )
                     .push(more.into()),
             )
             .center_x(Fill),

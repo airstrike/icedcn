@@ -19,7 +19,8 @@ pub struct Dates {
 impl Default for Dates {
     fn default() -> Self {
         let month = today();
-        let february = Date::from_ymd_opt(month.year(), 2, 12).expect("valid date");
+        let february =
+            Date::from_ymd_opt(month.year(), 2, 12).expect("valid date");
         Self {
             selected: Some(Selection::single(february)),
             month,
@@ -70,7 +71,10 @@ impl Dates {
         card(
             column![
                 container(picker).padding(12).center_x(Fill),
-                card::footer_with_spacing(Column::with_children(rows).spacing(8), 12.),
+                card::footer_with_spacing(
+                    Column::with_children(rows).spacing(8),
+                    12.
+                ),
             ]
             .spacing(0)
             .width(300),

@@ -3,7 +3,9 @@ use crate::icon;
 use iced::alignment::Horizontal;
 use iced::widget::component::Component;
 use iced::{Element, Fill, Widget};
-use icedcn::widget::{button, column, container, field, input_otp, row, space, text};
+use icedcn::widget::{
+    button, column, container, field, input_otp, row, space, text,
+};
 use icedcn::{Size, Theme, View, card};
 
 struct Verification {
@@ -61,16 +63,17 @@ impl<'a> Component<'a, Message, Theme> for Verification {
             );
         }
         let invalid = state.attempted && state.code.len() != 6;
-        let mut code = field(entry.group_size(3).cell_size(44., 48.).invalid(invalid))
-            .label(View::from(row![
-                text::label("Verification code"),
-                space::horizontal(),
-                button(row![icon::refresh_ccw(), "Resend Code"].spacing(4))
-                    .size(Size::Xs)
-                    .style(button::Outline)
-                    .on_press(Edit::Resend)
-            ]))
-            .description("I no longer have access to this email address.");
+        let mut code =
+            field(entry.group_size(3).cell_size(44., 48.).invalid(invalid))
+                .label(View::from(row![
+                    text::label("Verification code"),
+                    space::horizontal(),
+                    button(row![icon::refresh_ccw(), "Resend Code"].spacing(4))
+                        .size(Size::Xs)
+                        .style(button::Outline)
+                        .on_press(Edit::Resend)
+                ]))
+                .description("I no longer have access to this email address.");
         if invalid {
             code = code.error("Enter the six-character code.");
         }
@@ -82,13 +85,17 @@ impl<'a> Component<'a, Message, Theme> for Verification {
         Element::from(
             container(card(column![
                 card::header("Verify your login").description(
-                    "Enter the verification code we sent to your email address: m@example.com."
+                    "Enter the verification code we sent to your email \
+                     address: m@example.com."
                 ),
                 card::content(code),
                 card::footer(
                     column![
                         button(action).on_press(Edit::Verify).width(Fill),
-                        text::muted("Having trouble signing in? Contact support")
+                        text::muted(
+                            "Having trouble signing in? Contact \
+                                     support"
+                        )
                     ]
                     .spacing(8)
                 )

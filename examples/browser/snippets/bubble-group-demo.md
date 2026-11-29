@@ -20,8 +20,11 @@ fn example<'a>() -> View<'a> {
                     .reactions("👀", Left, Bottom)
                     .into()
             ]),
-            bubble("Want me to diff yesterday's you against today's you? It's a bit embarrassing.")
-                .style(Muted)
+            bubble(
+                "Want me to diff yesterday's you against today's you? It's \
+                    a bit embarrassing."
+            )
+            .style(Muted)
         ]
         .spacing(32)
         .width(Fill),

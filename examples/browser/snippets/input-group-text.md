@@ -12,8 +12,9 @@ fn text_addons<'a, M: Clone + 'a>(size: f32) -> View<'a, M> {
         input_group(input("example.com").text_size(size))
             .addon(addon(input_group::text("https://")))
             .addon(addon(input_group::text(".com")).align(Align::InlineEnd)),
-        input_group(input("Enter your username").text_size(size))
-            .addon(addon(input_group::text("@company.com")).align(Align::InlineEnd)),
+        input_group(input("Enter your username").text_size(size)).addon(
+            addon(input_group::text("@company.com")).align(Align::InlineEnd)
+        ),
         input_group(textarea("Enter your message").text_size(size)).addon(
             addon(
                 input_group::text("120 characters left")

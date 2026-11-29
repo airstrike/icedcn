@@ -10,18 +10,24 @@ let questions = vec![
             choice("incremental", "Incremental migration"),
             choice("cutover", "Single cutover"),
         ]),
-    item("verification", "How should the migration be verified?")
-        .required(true)
-        .multiple(true)
-        .description("These checks were selected during the previous session.")
-        .choices([
-            choice("tests", "Run migration tests"),
-            choice("typecheck", "Run the typecheck"),
-            choice("manual", "Perform a manual smoke test"),
-        ]),
-    item("notes", "Anything else the agent should remember?")
-        .description("This note was saved with the draft.")
-        .input("Saved migration note", ""),
+    item(
+        "verification",
+        "How should the migration be verified?",
+    )
+    .required(true)
+    .multiple(true)
+    .description("These checks were selected during the previous session.")
+    .choices([
+        choice("tests", "Run migration tests"),
+        choice("typecheck", "Run the typecheck"),
+        choice("manual", "Perform a manual smoke test"),
+    ]),
+    item(
+        "notes",
+        "Anything else the agent should remember?",
+    )
+    .description("This note was saved with the draft.")
+    .input("Saved migration note", ""),
 ];
 questionnaire(questions)
     .default_item("verification")

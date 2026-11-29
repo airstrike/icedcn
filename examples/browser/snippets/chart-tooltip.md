@@ -3,7 +3,7 @@ use crate::icon;
 use iced::Element;
 use icedcn::widget::chart::{self, tooltip};
 use icedcn::widget::{column, container, row, text};
-use icedcn::{View, Theme, theme};
+use icedcn::{Theme, View, theme};
 
 type Message = ();
 
@@ -32,12 +32,15 @@ fn view<'a>(window_width: f32) -> Element<'a, Message, Theme> {
     let name = panel(
         column![
             row![text("Name").size(14).medium(), icon::arrow_down()].spacing(8),
-            chart::tooltip([("Chrome", 1286, third), ("Firefox", 1000, fourth)])
-                .label("Browser")
-                .hide_label(true)
-                .indicator(tooltip::Dashed)
-                .font("Geist Mono")
-                .width(128),
+            chart::tooltip([
+                ("Chrome", 1286, third),
+                ("Firefox", 1000, fourth)
+            ])
+            .label("Browser")
+            .hide_label(true)
+            .indicator(tooltip::Dashed)
+            .font("Geist Mono")
+            .width(128),
         ]
         .spacing(8)
         .into(),
@@ -57,7 +60,8 @@ fn view<'a>(window_width: f32) -> Element<'a, Message, Theme> {
                 .hide_label(true)
                 .font("Geist Mono")
                 .width(128),
-            row![icon::arrow_up(), text("Indicator").size(14).medium()].spacing(8),
+            row![icon::arrow_up(), text("Indicator").size(14).medium()]
+                .spacing(8),
         ]
         .spacing(8)
         .into(),

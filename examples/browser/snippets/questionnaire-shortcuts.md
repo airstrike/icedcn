@@ -5,7 +5,9 @@ use icedcn::widget::questionnaire::{choice, item};
 let questions = vec![
     item("action", "What should the agent do next?")
         .required(true)
-        .description("Use the displayed shortcut or navigate with the keyboard.")
+        .description(
+            "Use the displayed shortcut or navigate with the keyboard.",
+        )
         .choices([
             choice("inspect", "Inspect the implementation"),
             choice("tests", "Run the relevant tests"),

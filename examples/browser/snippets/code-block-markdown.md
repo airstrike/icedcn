@@ -21,10 +21,9 @@ impl<'a> markdown::Viewer<'a, markdown::Uri, Theme> for Reply {
     ) -> Element<'a, markdown::Uri, Theme> {
         let language = language.unwrap_or("text");
         code_block(code_block::content(code).language(language))
-            .header(
-                code_block::header(language)
-                    .actions(code_block::copy_button(code).disabled(!self.complete)),
-            )
+            .header(code_block::header(language).actions(
+                code_block::copy_button(code).disabled(!self.complete),
+            ))
             .into()
     }
 }

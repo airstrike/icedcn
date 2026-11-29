@@ -2,7 +2,7 @@
 use iced::widget::responsive;
 use iced::{Element, Fill, Shrink, Widget};
 use icedcn::widget::{carousel, container, text};
-use icedcn::{View, Theme, card};
+use icedcn::{Theme, View, card};
 
 fn slide<'a, Message: 'a>(
     index: usize,
@@ -51,7 +51,9 @@ fn slide<'a, Message: 'a>(
     .into()
 }
 
-pub fn view<'a, Message: Clone + 'static>(window_width: f32) -> View<'a, Message> {
+pub fn view<'a, Message: Clone + 'static>(
+    window_width: f32,
+) -> View<'a, Message> {
     carousel(5, |index| slide(index, 24.0, 32.0, false, 4.0))
         .visible(if window_width < 1024.0 { 2 } else { 3 })
         .spacing(4.0)

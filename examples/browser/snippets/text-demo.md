@@ -8,8 +8,10 @@ let title = text::h1("Taxing Laughter: The Joke Tax Chronicles")
     .weight(Weight::ExtraBold)
     .line_height(Pixels(40.))
     .wrapping(text::Wrapping::Balanced);
-let lead = text::lead("Once upon a time, in a far-off land, there was a very lazy king.")
-    .line_height(Pixels(28.));
+let lead = text::lead(
+    "Once upon a time, in a far-off land, there was a very lazy king.",
+)
+.line_height(Pixels(28.));
 column![title, lead].width(Fill).spacing(24)
 ```
 

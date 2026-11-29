@@ -1,6 +1,9 @@
 ```rust
 use iced::widget::responsive;
-use iced::{Center, Element, Fill, Length, Pixels, Shrink, Subscription, Task, Widget, window};
+use iced::{
+    Center, Element, Fill, Length, Pixels, Shrink, Subscription, Task, Widget,
+    window,
+};
 use icedcn::widget::{Column, column, container, row, separator, text};
 use icedcn::{Theme, Vertical, theme};
 
@@ -53,9 +56,12 @@ impl Menu {
             .width(if cramped { Fill } else { Shrink })
             .align_y(Center);
             if wide {
-                items = items
-                    .push(separator().orientation(Vertical).into())
-                    .push(menu_item("Help", "Support & docs").width(width(4)).into());
+                items =
+                    items.push(separator().orientation(Vertical).into()).push(
+                        menu_item("Help", "Support & docs")
+                            .width(width(4))
+                            .into(),
+                    );
             }
             Element::from(container(items).center_x(Fill))
         })

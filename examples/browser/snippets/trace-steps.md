@@ -19,7 +19,11 @@ trace::disclosure(
                 },
             )
             .into(),
-            local("Read the last twelve build reports", "steps", index),
+            local(
+                "Read the last twelve build reports",
+                "steps",
+                index,
+            ),
             result(
                 "Checking the release profile",
                 icon::search,

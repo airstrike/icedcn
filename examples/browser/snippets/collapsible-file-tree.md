@@ -125,8 +125,10 @@ fn file_tree<'a, Message: Clone + 'static>() -> View<'a, Message> {
     card(
         column![
             card::header(View::from(header)).inset(12.),
-            card::content(column(FILE_TREE.iter().map(entry)).width(Fill).spacing(4))
-                .padding([0, 12]),
+            card::content(
+                column(FILE_TREE.iter().map(entry)).width(Fill).spacing(4)
+            )
+            .padding([0, 12]),
         ]
         .width(Fill)
         .padding([12, 0])

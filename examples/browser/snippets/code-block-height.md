@@ -2,7 +2,13 @@
 use icedcn::widget::code_block;
 
 let logs = (0..40)
-    .map(|i| format!("[{:02}] Indexed notebook in {}ms", i + 1, 12 + (i * 7) % 40))
+    .map(|i| {
+        format!(
+            "[{:02}] Indexed notebook in {}ms",
+            i + 1,
+            12 + (i * 7) % 40
+        )
+    })
     .collect::<Vec<_>>()
     .join("\n");
 

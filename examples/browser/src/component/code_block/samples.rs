@@ -41,10 +41,10 @@ fn search<'a>(query: &str, titles: &[&'a str]) -> Vec<&'a str> {
 pub const DEMO: &str = r##"use icedcn::{View, widget::{column, input, text}};
 
 #[derive(Clone, Debug)]
-pub enum Message { SearchChanged(String) }
+pub enum Message { Search(String) }
 
 pub fn view<'a>(query: &'a str, titles: &[&'a str]) -> View<'a, Message> {
-    let search = input("Find a notebook").value(query.to_owned()).on_input(Message::SearchChanged);
+    let search = input("Search").value(query).on_input(Message::Search);
     let mut results = column![search].spacing(8);
     for title in titles.iter().copied().filter(|title| title.contains(query)) {
         results = results.push(text::p(title).into());

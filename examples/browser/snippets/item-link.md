@@ -13,7 +13,8 @@ column![
     item::item([
         item::content([
             item::title("Visit our documentation").into(),
-            item::description("Learn how to get started with our components.").into()
+            item::description("Learn how to get started with our components.")
+                .into()
         ])
         .into(),
         item::actions([icon::chevron_right().size(16).into()])
@@ -28,7 +29,9 @@ column![
         item::actions([icon::external_link().size(16).into()])
     ])
     .style(item::Outline)
-    .on_press(Message::OpenUrl("https://github.com/airstrike/icedcn"))
+    .on_press(Message::OpenUrl(
+        "https://github.com/airstrike/icedcn"
+    ))
 ]
 .spacing(16)
 .width(Fill)

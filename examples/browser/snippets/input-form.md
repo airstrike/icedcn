@@ -38,7 +38,10 @@ impl Contact {
     }
 
     fn view<'a>(&self) -> View<'a, Edit> {
-        let entry = |label: &'a str, hint: &'a str, value: &str, edit: fn(String) -> Edit| {
+        let entry = |label: &'a str,
+                     hint: &'a str,
+                     value: &str,
+                     edit: fn(String) -> Edit| {
             field(
                 input(hint)
                     .width(Fill)
@@ -49,11 +52,15 @@ impl Contact {
             .label(label)
         };
         let mut name = entry("Name", "Evil Rabbit", &self.name, Edit::Name);
-        let mut email = entry("Email", "john@example.com", &self.email, Edit::Email)
-            .description("We'll never share your email with anyone.");
+        let mut email =
+            entry("Email", "john@example.com", &self.email, Edit::Email)
+                .description("We'll never share your email with anyone.");
         if self.submitted && self.name.is_empty() {
             name = name.error("Please fill out this field.");
-        } else if self.submitted && !self.email.is_empty() && !valid_email(&self.email) {
+        } else if self.submitted
+            && !self.email.is_empty()
+            && !valid_email(&self.email)
+        {
             email = email.error("Enter an email address.");
         }
         let country = select(
@@ -71,13 +78,15 @@ impl Contact {
             name.into(),
             email.into(),
             row![
-                entry("Phone", "+1 (555) 123-4567", &self.phone, Edit::Phone).width(Fill),
+                entry("Phone", "+1 (555) 123-4567", &self.phone, Edit::Phone)
+                    .width(Fill),
                 field(country).label("Country").width(Fill)
             ]
             .spacing(16)
             .width(Fill)
             .into(),
-            entry("Address", "123 Main St", &self.address, Edit::Address).into(),
+            entry("Address", "123 Main St", &self.address, Edit::Address)
+                .into(),
             row![
                 button("Cancel")
                     .style(button::Outline)

@@ -4,7 +4,8 @@ use icedcn::widget::{collapsible, sidebar};
 
 pub fn help<'a>() -> View<'a> {
     let group = collapsible(|c| {
-        let links = ["Support", "Feedback"].map(|name| sidebar::menu_button(name).into());
+        let links = ["Support", "Feedback"]
+            .map(|name| sidebar::menu_button(name).into());
         sidebar::group([
             c.trigger(sidebar::menu_button("Help")),
             c.content(sidebar::menu(links)),

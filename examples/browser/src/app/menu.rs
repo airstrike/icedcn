@@ -102,9 +102,9 @@ fn source(app: &App) -> String {
 
 fn first_source(blocks: &[page::Block]) -> Option<&'static str> {
     blocks.iter().find_map(|block| match block {
-        page::Block::Md(path) | page::Block::Example { snippet: path, .. } => {
-            (!path.is_empty()).then_some(*path)
-        }
+        page::Block::Md(path)
+        | page::Block::Example { snippet: path, .. }
+        | page::Block::Expanded { snippet: path, .. } => (!path.is_empty()).then_some(*path),
         page::Block::Group { children, .. } => first_source(children),
         page::Block::Inline { .. } => None,
     })

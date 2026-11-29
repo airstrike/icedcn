@@ -6,7 +6,8 @@ let samples = [
     (
         "toml",
         "Cargo.toml",
-        "[package]\nname = \"notebook\"\nversion = \"0.1.0\"\nedition = \"2024\"",
+        "[package]\nname = \"notebook\"\nversion = \"0.1.0\"\nedition = \
+         \"2024\"",
     ),
     (
         "rust",

@@ -11,7 +11,12 @@ use icedcn::{
 pub fn view<'a>() -> View<'a> {
     sheet(
         |s| s.trigger(button("Open").style(button::Outline)),
-        |_| sheet::header("Are you absolutely sure?", "This action cannot be undone."),
+        |_| {
+            sheet::header(
+                "Are you absolutely sure?",
+                "This action cannot be undone.",
+            )
+        },
     )
     .into()
 }

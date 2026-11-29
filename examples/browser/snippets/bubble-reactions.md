@@ -14,17 +14,29 @@ fn example<'a>() -> View<'a> {
                 .style(Muted)
                 .align(Right)
                 .reactions(row!["👍", "😮"].spacing(4), Left, Bottom),
-            bubble("Bold. Fine I'll add some tests. I'll let you know when they're done.")
-                .style(Muted)
-                .reactions(row!["👀", "🚀", "+2"].spacing(4), Right, Bottom),
-            bubble("Tests passed on the first try. All 142 of them. Looking good!")
-                .align(Right)
-                .reactions(row!["🎉", "👏"].spacing(4), Left, Top),
+            bubble(
+                "Bold. Fine I'll add some tests. I'll let you know when \
+                    they're done."
+            )
+            .style(Muted)
+            .reactions(
+                row!["👀", "🚀", "+2"].spacing(4),
+                Right,
+                Bottom
+            ),
+            bubble(
+                "Tests passed on the first try. All 142 of them. Looking \
+                    good!"
+            )
+            .align(Right)
+            .reactions(row!["🎉", "👏"].spacing(4), Left, Top),
             bubble("Are you sure I can run this command?")
                 .style(Destructive)
                 .reactions(
                     toast::trigger(
-                        button("Yes, run it").size(Size::Xs).style(button::Ghost),
+                        button("Yes, run it")
+                            .size(Size::Xs)
+                            .style(button::Ghost),
                         toast::toast("You clicked yes, running command...")
                             .kind(toast::Kind::Success)
                     ),

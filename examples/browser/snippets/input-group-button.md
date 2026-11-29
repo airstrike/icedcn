@@ -10,7 +10,11 @@ use icedcn::widget::code_block::copy_button;
 use icedcn::widget::input_group::{Align, addon};
 use icedcn::widget::{button, column, input, input_group, popover, text};
 
-fn buttons<'a, M: Clone + 'static>(size: f32, favorite: bool, toggle: M) -> View<'a, M> {
+fn buttons<'a, M: Clone + 'static>(
+    size: f32,
+    favorite: bool,
+    toggle: M,
+) -> View<'a, M> {
     let url = "https://github.com/airstrike/icedcn";
     let info = popover(
         |p| {
@@ -23,7 +27,10 @@ fn buttons<'a, M: Clone + 'static>(size: f32, favorite: bool, toggle: M) -> View
         |_| {
             column![
                 text::label("Your connection is not secure."),
-                text::small("You should not enter any sensitive information on this site.")
+                text::small(
+                    "You should not enter any sensitive information \
+                             on this site."
+                )
             ]
             .spacing(4)
             .into()
@@ -43,10 +50,12 @@ fn buttons<'a, M: Clone + 'static>(size: f32, favorite: bool, toggle: M) -> View
             .addon(addon(info))
             .addon(addon(input_group::text("https://")))
             .addon(
-                addon(input_group::button(star).square().on_press(toggle)).align(Align::InlineEnd),
+                addon(input_group::button(star).square().on_press(toggle))
+                    .align(Align::InlineEnd),
             ),
         input_group(input("Type to search...").text_size(size)).addon(
-            addon(input_group::button("Search").style(button::Secondary)).align(Align::InlineEnd),
+            addon(input_group::button("Search").style(button::Secondary))
+                .align(Align::InlineEnd),
         ),
     ]
     .spacing(24)

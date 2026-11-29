@@ -20,7 +20,9 @@ context_menu(
                     menu::separator(),
                     menu::group([menu::item("Developer Tools").into()]),
                     menu::separator(),
-                    menu::group([menu::item("Delete").style(menu::Destructive).into()]),
+                    menu::group([menu::item("Delete")
+                        .style(menu::Destructive)
+                        .into()]),
                 ],
             ),
         ])

@@ -14,7 +14,10 @@ pub fn view<'a>(checked: [bool; 3]) -> View<'a, [bool; 3]> {
             menu::group![
                 menu::label("Appearance"),
                 menu::checkbox_item("Status Bar", checked[0], |v| toggle(0, v)),
-                menu::checkbox_item("Activity Bar", checked[1], |v| toggle(1, v)).disabled(true),
+                menu::checkbox_item("Activity Bar", checked[1], |v| toggle(
+                    1, v
+                ))
+                .disabled(true),
                 menu::checkbox_item("Panel", checked[2], |v| toggle(2, v)),
             ]
         },

@@ -4,7 +4,7 @@ use iced::widget::responsive;
 use iced::{Element, Fill, Shrink, Widget};
 use icedcn::Orientation;
 use icedcn::widget::{carousel, container, text};
-use icedcn::{View, Theme, card};
+use icedcn::{Theme, View, card};
 
 fn slide<'a, Message: 'a>(
     index: usize,
