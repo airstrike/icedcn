@@ -278,6 +278,10 @@ impl page::Page for ComboboxPage {
             .align_offset(-4.),
             _ => unreachable!("unknown combobox preview id: {id}"),
         };
-        field.text_size(self.text_size).into()
+        if id == "multiple" {
+            field.into()
+        } else {
+            field.input_text_size(self.text_size).into()
+        }
     }
 }

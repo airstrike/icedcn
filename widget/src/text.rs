@@ -307,7 +307,7 @@ impl<'a, Message: 'a> Compose<Message> for Text<'a> {
         self.size = self.size.or(if self.card_title {
             from.card_title_size().or(Some(size::BASE.text_size()))
         } else {
-            from.size().map(Size::text_size)
+            from.text_size().map(Size::text_size)
         });
         self.weight = self.weight.or(from.weight().map(Into::into));
         self.font = self.font.or(from.font());

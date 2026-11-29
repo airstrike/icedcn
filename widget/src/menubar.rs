@@ -69,6 +69,7 @@ pub struct Menubar<'a, Message> {
     entries: Vec<Entry<'a, Message>>,
     width: Length,
     navigation: bool,
+    text_size: crate::Size,
     value: Option<Option<usize>>,
     on_change: Option<Box<dyn Fn(Option<usize>) -> Message + 'a>>,
     inherited: Inherited,
@@ -82,6 +83,7 @@ pub fn menubar<'a, Message>(
         entries: entries.into_iter().collect(),
         width: Length::Shrink,
         navigation: false,
+        text_size: text::size::SM,
         value: None,
         on_change: None,
         inherited: Inherited::default(),
@@ -95,6 +97,11 @@ impl<'a, Message> Menubar<'a, Message> {
     /// Set the width of the outer bar.
     pub fn width(mut self, width: impl Into<Length>) -> Self {
         self.width = width.into();
+        self
+    }
+    /// Set the menu triggers' text size and leading. Defaults to `text-sm`.
+    pub fn text_size(mut self, size: impl Into<crate::Size>) -> Self {
+        self.text_size = size.into();
         self
     }
     /// Control which menu is expanded.
@@ -153,6 +160,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
     fn view(&self, state: &State) -> impl Widget<Event<Message>, Theme, Renderer> + 'a {
         let active = self.value.unwrap_or(state.active);
         let navigation = self.navigation;
+        let text_size = self.text_size;
         let keyboard = state.keyboard;
         let mut items = row::Row::new()
             .align_y(Alignment::Center)
@@ -161,7 +169,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
             let is_open = active == Some(i);
             let expandable = matches!(entry.action, Action::Menu(_));
             let trigger = move || {
-                let label = text(entry.label.clone()).size(text::size::SM).medium();
+                let label = text(entry.label.clone()).size(text_size).medium();
                 let content: View<'a, Event<Message>> = if navigation && expandable {
                     row![label, text(if is_open { "⌃" } else { "⌄" }).size(12)]
                         .spacing(4)

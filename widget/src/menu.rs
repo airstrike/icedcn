@@ -48,6 +48,7 @@ pub use icedcn_core::theme::menu::item::{Destructive, Variant};
 /// when selected.
 pub struct Item<'a, Message> {
     content: View<'a, Message>,
+    text_size: Option<crate::Size>,
     shortcut: Option<&'a str>,
     on_select: Option<Message>,
     on_focus: Option<Message>,
@@ -75,6 +76,7 @@ enum Indicator {
 pub fn item<'a, Message>(content: impl Into<View<'a, Message>>) -> Item<'a, Message> {
     Item {
         content: content.into(),
+        text_size: None,
         shortcut: None,
         on_select: None,
         on_focus: None,
@@ -121,6 +123,12 @@ where
 }
 
 impl<'a, Message> Item<'a, Message> {
+    /// Set the label typography. Shortcuts and indicators retain their own sizes.
+    pub fn text_size(mut self, size: impl Into<crate::Size>) -> Self {
+        self.text_size = Some(size.into());
+        self
+    }
+
     /// Show a `MenuShortcut` at the end of the item.
     pub fn shortcut(mut self, shortcut: &'a str) -> Self {
         self.shortcut = Some(shortcut);
@@ -183,7 +191,11 @@ impl<'a, Message> Item<'a, Message> {
 impl<'a, Message: Clone + 'a> Compose<Message> for Item<'a, Message> {
     fn inherit(&mut self, from: &Inherited) {
         self.disabled |= from.is_disabled();
-        self.content.inherit(from);
+        self.content.inherit(
+            &self
+                .text_size
+                .map_or(*from, |size| from.with_text_size(size)),
+        );
     }
 
     fn compose<'b>(self: Box<Self>) -> Element<'b, Message, Theme, Renderer>
@@ -192,6 +204,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Item<'a, Message> {
     {
         let Item {
             mut content,
+            text_size,
             shortcut,
             on_select,
             on_focus,
@@ -207,6 +220,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Item<'a, Message> {
         content.inherit(
             &Inherited::default()
                 .with_size(crate::Size::Default)
+                .with_text_size(text_size.unwrap_or_default())
                 .with_selectable(false),
         );
         let mut line = row![container(content).width(Fill)]

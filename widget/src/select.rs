@@ -149,8 +149,9 @@ pub struct Select<'a, Message> {
     padding: Padding,
     size: Size,
     height: Option<f32>,
-    text_size: f32,
+    text_size: Option<f32>,
     line_height: LineHeight,
+    option_line_height: LineHeight,
     variant: Variant,
     trigger_paint: Option<TriggerPaint<'a>>,
     icon: Option<Box<dyn Fn() -> View<'a, Event> + 'a>>,
@@ -214,8 +215,9 @@ pub fn select<'a, Message>(entries: impl IntoIterator<Item = Entry>) -> Select<'
         padding: Padding::default().left(11).right(9),
         size: Size::Default,
         height: None,
-        text_size: 14.,
-        line_height: LineHeight::Absolute(20.into()),
+        text_size: None,
+        line_height: LineHeight::Relative(20. / 14.),
+        option_line_height: LineHeight::Relative(20. / 14.),
         variant: Variant::Default,
         trigger_paint: None,
         icon: None,
@@ -303,15 +305,22 @@ impl<'a, Message> Select<'a, Message> {
         self
     }
 
-    /// Set the trigger label and placeholder size in logical pixels (14 by default).
+    /// Set the size of the trigger, placeholder, built-in option labels and group headings.
+    /// Custom option content keeps its own typography.
     pub fn text_size(mut self, size: f32) -> Self {
-        self.text_size = size;
+        self.text_size = Some(size);
         self
     }
 
-    /// Set the trigger label and placeholder line height (20 logical pixels by default).
+    /// Set the trigger label and placeholder line height (20 logical pixels at the default 14px size).
     pub fn line_height(mut self, line_height: impl Into<LineHeight>) -> Self {
         self.line_height = line_height.into();
+        self
+    }
+
+    /// Set the line height of built-in option labels independently of the trigger.
+    pub fn option_line_height(mut self, line_height: impl Into<LineHeight>) -> Self {
+        self.option_line_height = line_height.into();
         self
     }
 
@@ -387,7 +396,13 @@ impl<'a, Message> Select<'a, Message> {
                 } => {
                     let chosen = current == Some(value.as_str());
                     let content = self.item_content.as_ref().map_or_else(
-                        || View::from(text::small(label.clone()).line_height(20. / 14.)),
+                        || {
+                            View::from(
+                                text::small(label.clone())
+                                    .size(self.text_size.unwrap_or(14.))
+                                    .line_height(self.option_line_height),
+                            )
+                        },
                         |content| content(value, label),
                     );
                     let value = value.clone();
@@ -398,11 +413,13 @@ impl<'a, Message> Select<'a, Message> {
                             .closes(false),
                     )
                 }
-                Entry::Label(label) => {
-                    Container::new(text::muted(label.clone()).size(12).line_height(16. / 12.))
-                        .padding([4, 6])
-                        .into()
-                }
+                Entry::Label(label) => Container::new(
+                    text::muted(label.clone())
+                        .size(self.text_size.unwrap_or(12.))
+                        .line_height(16. / 12.),
+                )
+                .padding([4, 6])
+                .into(),
                 Entry::Separator => menu::separator(),
                 Entry::Group(entries) => Container::new(menu::group(self.list(entries, current)))
                     .width(Fill)
@@ -413,18 +430,25 @@ impl<'a, Message> Select<'a, Message> {
     }
 }
 
-// Options use 14px text at 20px line height plus 4px vertical padding.
-// Headings use 12px text at 16px line height, separators 1px with 4px margins.
-fn row_center(entries: &[Entry], selected: &str, y: &mut f32) -> Option<f32> {
+// Match list()'s line heights, 4px row padding, 16px selected check and separators.
+fn row_center(
+    entries: &[Entry],
+    selected: &str,
+    y: &mut f32,
+    option_line: f32,
+    heading_line: f32,
+) -> Option<f32> {
     for entry in entries {
         match entry {
-            Entry::Item { value, .. } if value == selected => return Some(*y + 14.0),
-            Entry::Item { .. } => *y += 28.0,
-            Entry::Label(_) => *y += 24.0,
+            Entry::Item { value, .. } if value == selected => {
+                return Some(*y + (option_line.max(16.) + 8.) / 2.);
+            }
+            Entry::Item { .. } => *y += option_line + 8.,
+            Entry::Label(_) => *y += heading_line + 8.,
             Entry::Separator => *y += 9.0,
             Entry::Group(group) => {
                 *y += 4.;
-                if let Some(center) = row_center(group, selected, y) {
+                if let Some(center) = row_center(group, selected, y, option_line, heading_line) {
                     return Some(center);
                 }
                 *y += 4.;
@@ -508,7 +532,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Select<'a
             Some(label) => text::small(label).style(Foreground + alpha(opacity)),
             None => text::muted(self.placeholder.clone()).style(Muted + alpha(opacity)),
         }
-        .size(self.text_size)
+        .size(self.text_size.unwrap_or(14.))
         .line_height(self.line_height)
         .wrapping(Wrapping::None);
 
@@ -667,11 +691,18 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Select<'a
         let anchored = anchored(trigger, list);
         let anchored = if self.position == Position::ItemAligned && !enabled.is_empty() {
             let mut y = root_padding;
+            let option_line = self
+                .option_line_height
+                .to_absolute(self.text_size.unwrap_or(14.))
+                .0;
+            let heading_line = self.text_size.unwrap_or(12.) * (16. / 12.);
             let row = enabled
                 .get(active)
                 .map(|(value, _)| *value)
-                .and_then(|value| row_center(&self.entries, value, &mut y))
-                .unwrap_or(14.0);
+                .and_then(|value| {
+                    row_center(&self.entries, value, &mut y, option_line, heading_line)
+                })
+                .unwrap_or((option_line + 8.) / 2.);
             anchored
                 .side(anchored::Side::Right)
                 .at([1.0, height / 2.0])

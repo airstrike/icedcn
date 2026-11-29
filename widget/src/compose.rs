@@ -42,6 +42,7 @@ pub struct Inherited {
     card_gap: Option<f32>,
     join: Option<Join>,
     size: Option<Size>,
+    text_size: Option<Size>,
     weight: Option<Weight>,
     line_height: Option<LineHeight>,
     font: Option<iced_core::Font>,
@@ -120,6 +121,16 @@ impl Inherited {
         self
     }
 
+    /// Cascade typography without changing a child control's density or icon geometry.
+    pub fn with_text_size(mut self, size: impl Into<Size>) -> Self {
+        let size = size.into();
+        if size.leading().is_some() {
+            self.line_height = None;
+        }
+        self.text_size = Some(size);
+        self
+    }
+
     /// Cascade a font [`Weight`].
     pub fn with_weight(mut self, weight: impl Into<Weight>) -> Self {
         self.weight = Some(weight.into());
@@ -169,6 +180,15 @@ impl Inherited {
         self.size
     }
 
+    pub(crate) fn explicit_text_size(&self) -> Option<Size> {
+        self.text_size
+    }
+
+    /// Typography inherited by plain and rich text, including a control's default.
+    pub fn text_size(&self) -> Option<Size> {
+        self.text_size.or(self.size)
+    }
+
     /// The cascaded font weight, if any.
     pub fn weight(&self) -> Option<Weight> {
         self.weight
@@ -178,6 +198,10 @@ impl Inherited {
     /// cascaded `text-*` [`Size`].
     pub fn line_height(&self) -> Option<LineHeight> {
         self.line_height
+            .or(self
+                .text_size
+                .and_then(Size::leading)
+                .map(LineHeight::Relative))
             .or(self.size.and_then(Size::leading).map(LineHeight::Relative))
     }
 
@@ -206,6 +230,7 @@ impl Inherited {
             card_gap: self.card_gap.or(fallback.card_gap),
             join: self.join.or(fallback.join),
             size: self.size.or(fallback.size),
+            text_size: self.text_size.or(fallback.text_size),
             weight: self.weight.or(fallback.weight),
             // Our own `text-*` size replaces an inherited leading.
             line_height: self.line_height().or(fallback.line_height()),
@@ -573,6 +598,20 @@ mod tests {
                 .or(Inherited::default())
                 .is_disabled()
         );
+    }
+
+    #[test]
+    fn text_size_keeps_control_density_and_cascades_its_own_leading() {
+        let label = Size::Text {
+            size: 12.,
+            leading: 1.5,
+        };
+        let inherited = Inherited::default()
+            .with_size(Size::Lg)
+            .with_text_size(label);
+        assert_eq!(inherited.size(), Some(Size::Lg));
+        assert_eq!(inherited.text_size(), Some(label));
+        assert_eq!(inherited.line_height(), Some(LineHeight::Relative(1.5)));
     }
 
     #[test]

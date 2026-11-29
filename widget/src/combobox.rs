@@ -93,7 +93,9 @@ type Render<'a, T, Message> = dyn Fn(&T) -> View<'a, Message> + 'a;
 pub struct Combobox<'a, Message> {
     items: Vec<Item>,
     auto_highlight: bool,
-    text_size: f32,
+    text_size: Option<f32>,
+    input_text_size: Option<f32>,
+    option_line_height: Option<LineHeight>,
     clear: bool,
     invalid: bool,
     popup: bool,
@@ -175,7 +177,9 @@ pub fn options<'a, Message>(items: impl IntoIterator<Item = Item>) -> Combobox<'
     Combobox {
         items: items.into_iter().collect(),
         auto_highlight: false,
-        text_size: 14.,
+        text_size: None,
+        input_text_size: None,
+        option_line_height: None,
         clear: false,
         invalid: false,
         popup: false,
@@ -202,9 +206,22 @@ pub fn options<'a, Message>(items: impl IntoIterator<Item = Item>) -> Combobox<'
 }
 
 impl<'a, Message: 'a> Combobox<'a, Message> {
-    /// Set the editable text size in logical pixels. The field height stays fixed.
+    /// Set the size of all built-in text, including options, the search field,
+    /// chips, group headings and the empty message. Custom content keeps its own typography.
     pub fn text_size(mut self, size: f32) -> Self {
-        self.text_size = size;
+        self.text_size = Some(size);
+        self
+    }
+
+    /// Override only the editable text, for example to enlarge typing on a narrow screen.
+    pub fn input_text_size(mut self, size: f32) -> Self {
+        self.input_text_size = Some(size);
+        self
+    }
+
+    /// Set the leading of built-in option text, descriptions and the no-match message.
+    pub fn option_line_height(mut self, line_height: impl Into<LineHeight>) -> Self {
+        self.option_line_height = Some(line_height.into());
         self
     }
 
@@ -550,6 +567,13 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
     }
 
     fn view(&self, state: &State) -> impl Widget<Event<Message>, Theme, Renderer> + 'a {
+        let label_size = self.text_size.unwrap_or(14.);
+        let detail_size = self.text_size.unwrap_or(12.);
+        let input_size = self.input_text_size.unwrap_or(label_size);
+        let option_line = self
+            .option_line_height
+            .unwrap_or(LineHeight::Relative(20. / 14.));
+        let chip_height = (detail_size * (16. / 12.) + 5.).max(21.);
         let current = self.current(state).map(str::to_owned);
         let choice = current
             .as_deref()
@@ -589,7 +613,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
         let make_input = || {
             let input = input(self.placeholder.clone())
                 .value(query.to_owned())
-                .text_size(if self.multiple { 14. } else { self.text_size })
+                .text_size(input_size)
                 .on_input(Event::Query)
                 .disabled(self.disabled);
             let mut field: View<'a, Event<Message>> = if self.multiple {
@@ -598,7 +622,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                     let remove = button(Container::new(Icon::Remove.boxed()).width(12).height(12))
                         .style(button::Ghost)
                         .size(crate::Size::Xs)
-                        .height(21)
+                        .height(chip_height)
                         .width(24)
                         .map_style(|mut style| {
                             style.text_color = style.text_color.scale_alpha(0.5);
@@ -611,15 +635,15 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                         Container::new(
                             row![
                                 text::small(self.label(value).to_owned())
-                                    .size(12)
+                                    .size(detail_size)
                                     .medium()
-                                    .line_height(LineHeight::Absolute(16.into())),
+                                    .line_height(16. / 12.),
                                 remove,
                             ]
                             .spacing(0),
                         )
                         .padding(Padding::ZERO.left(6))
-                        .height(21)
+                        .height(chip_height)
                         .style(|theme: &Theme| theme::container::Style {
                             background: Some(theme.muted.base.into()),
                             text_color: Some(theme.neutral.foreground),
@@ -730,13 +754,21 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                 .boxed()
                 .into()
             } else {
-                let child =
-                    button(row![text::small(label.to_owned()).width(Fill), chevron()].width(Fill))
-                        .width(width)
-                        .style(button::Outline)
-                        .weight(Weight::Normal)
-                        .disabled(self.disabled)
-                        .on_press(Event::Set(!open));
+                let child = button(
+                    row![
+                        text::small(label.to_owned())
+                            .size(label_size)
+                            .line_height(20. / 14.)
+                            .width(Fill),
+                        chevron()
+                    ]
+                    .width(Fill),
+                )
+                .width(width)
+                .style(button::Outline)
+                .weight(Weight::Normal)
+                .disabled(self.disabled)
+                .on_press(Event::Set(!open));
                 let mut child: View<'a, Event<Message>> = child.into();
                 child.inherit(&inherited);
                 Keys {
@@ -762,10 +794,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                 0
             },
             width,
-            (!self.popup).then_some((
-                self.text_size,
-                if self.leading.is_some() { 49. } else { 29. },
-            )),
+            (!self.popup).then_some((input_size, if self.leading.is_some() { 49. } else { 29. })),
         );
         if !open && !self.popup && !self.disabled {
             field = field.open_on_input(Event::Focus);
@@ -789,8 +818,8 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                         rows.push(
                             Container::new(
                                 text::muted(name.clone())
-                                    .size(12)
-                                    .line_height(LineHeight::Absolute(16.into())),
+                                    .size(detail_size)
+                                    .line_height(16. / 12.),
                             )
                             .padding([6, 8])
                             .into(),
@@ -808,17 +837,23 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                 } else if let Some(detail) = &item.description {
                     crate::column![
                         text::small(item.label.clone())
+                            .size(label_size)
                             .medium()
-                            .line_height(LineHeight::Absolute(19.25.into())),
-                        text::muted(detail.clone())
-                            .size(12)
-                            .line_height(LineHeight::Absolute(18.into())),
+                            .line_height(
+                                self.option_line_height
+                                    .unwrap_or(LineHeight::Relative(19.25 / 14.))
+                            ),
+                        text::muted(detail.clone()).size(detail_size).line_height(
+                            self.option_line_height
+                                .unwrap_or(LineHeight::Relative(18. / 12.))
+                        ),
                     ]
                     .spacing(0)
                     .into()
                 } else {
                     text::small(item.label.clone())
-                        .line_height(LineHeight::Absolute(20.into()))
+                        .size(label_size)
+                        .line_height(option_line)
                         .into()
                 };
                 label.inherit(&inherited);
@@ -873,8 +908,8 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
             let body: View<'a, Event<Message>> = if empty {
                 Container::new(
                     text::muted(self.empty.clone())
-                        .size(14)
-                        .line_height(LineHeight::Absolute(20.into())),
+                        .size(label_size)
+                        .line_height(option_line),
                 )
                 .center_x(Fill)
                 .padding([8, 0])

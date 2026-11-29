@@ -671,7 +671,7 @@ impl<'a, Message: 'a> Compose<Message> for RichText<'a> {
         self.leading = self.leading.or(from.line_height());
         // Spans that set no size or weight of their own take the inherited
         // one, so `.size(Sm)` on an enclosing button cascades into them.
-        if let Some(size) = from.size() {
+        if let Some(size) = from.text_size() {
             let pixels = size.text_size();
             if self.size.is_none() {
                 self.size = Some(Pixels(pixels));

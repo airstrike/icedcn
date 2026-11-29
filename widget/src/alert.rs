@@ -43,6 +43,8 @@ pub struct Alert<'a, Message> {
     icon: Option<View<'a, Message>>,
     title: Option<text::Text<'a>>,
     description: Option<text::Text<'a>>,
+    title_size: Size,
+    description_size: Size,
     description_wrapping: Wrapping,
     description_font: Option<Font>,
     action: Option<View<'a, Message>>,
@@ -56,6 +58,8 @@ pub fn alert<'a, Message: 'a>() -> Alert<'a, Message> {
         icon: None,
         title: None,
         description: None,
+        title_size: text::size::SM,
+        description_size: text::size::SM,
         description_wrapping: Wrapping::Word,
         description_font: None,
         action: None,
@@ -71,16 +75,31 @@ impl<'a, Message: 'a> Alert<'a, Message> {
         self
     }
 
-    /// Set the title text. Rendered at `text-sm` with medium weight.
+    /// Set the medium-weight title text.
     pub fn title(mut self, title: impl IntoFragment<'a>) -> Self {
-        self.title = Some(text::Text::new(title).size(text::size::SM).medium());
+        self.title = Some(text::Text::new(title).size(self.title_size).medium());
         self
     }
 
-    /// Set the description text, rendered at `text-sm` in the style's
-    /// description color.
+    /// Set the title's text size and leading. Defaults to `text-sm`.
+    pub fn title_size(mut self, size: impl Into<Size>) -> Self {
+        self.title_size = size.into();
+        self.title = self.title.map(|title| title.size(self.title_size));
+        self
+    }
+
+    /// Set the description text, rendered in the style's description color.
     pub fn description(mut self, description: impl IntoFragment<'a>) -> Self {
-        self.description = Some(text::Text::new(description).size(text::size::SM));
+        self.description = Some(text::Text::new(description).size(self.description_size));
+        self
+    }
+
+    /// Set the description's text size and leading. Defaults to `text-sm`.
+    pub fn description_size(mut self, size: impl Into<Size>) -> Self {
+        self.description_size = size.into();
+        self.description = self
+            .description
+            .map(|text| text.size(self.description_size));
         self
     }
 
@@ -160,6 +179,7 @@ impl<'a, Message: 'a> Compose<Message> for Alert<'a, Message> {
             action,
             style,
             max_width,
+            ..
         } = *self;
 
         let description = description.map(|t| {

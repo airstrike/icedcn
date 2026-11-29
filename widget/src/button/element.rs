@@ -60,6 +60,7 @@ where
     join: Option<super::group::Join>,
     content: Vec<View<'a, Message, Theme, Renderer>>,
     size: Option<Size>,
+    text_size: Option<Size>,
     weight: Option<crate::Weight>,
     height: Option<Length>,
     padding: Option<Padding>,
@@ -93,6 +94,7 @@ pub fn button<'a, Message: Clone + 'a>(
         join: None,
         content: vec![content.into()],
         size: None,
+        text_size: None,
         weight: None,
         height: None,
         padding: None,
@@ -174,6 +176,12 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
     /// Set the size variant
     pub fn size(mut self, size: impl Into<Size>) -> Self {
         self.size = Some(size.into());
+        self
+    }
+
+    /// Set the label typography independently of the button's height, padding and gap.
+    pub fn text_size(mut self, size: impl Into<Size>) -> Self {
+        self.text_size = Some(size.into());
         self
     }
 
@@ -324,15 +332,19 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>>
 {
     fn from(mut btn: Button<'a, Message>) -> Self {
         let size = btn.size.unwrap_or_default();
+        let label = btn.text_size.unwrap_or(size);
         let h = btn.size_height();
         let mut inherited = Inherited::default()
             .with_size(size)
             .with_weight(btn.weight.unwrap_or(crate::Weight::Medium))
             .with_selectable(false)
             .with_disabled(btn.disabled);
+        if let Some(label) = btn.text_size {
+            inherited = inherited.with_text_size(label);
+        }
         // `text-[0.8rem]` (Sm) and custom sizes replace the base `text-sm`,
         // so their leading is the one around the button.
-        if let Some(leading) = btn.leading.filter(|_| size.leading().is_none()) {
+        if let Some(leading) = btn.leading.filter(|_| label.leading().is_none()) {
             inherited = inherited.with_line_height(leading);
         }
         for child in &mut btn.content {
@@ -482,6 +494,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Button<'a, Message> {
         self.join = self.join.or(from.join());
         self.weight = self.weight.or(from.weight());
         self.size = self.size.or(from.size());
+        self.text_size = self.text_size.or(from.explicit_text_size());
         self.leading = self.leading.or(from.line_height());
         self.code_action = self.code_action.or(from.code_actions());
         self.disabled |= from.is_disabled();
