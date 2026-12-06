@@ -27,7 +27,7 @@ sweeten = ["icedcn_widget/sweeten"]
 symbols = ["icedcn_widget/symbols"]
 
 [dependencies]
-fount = { git = "https://github.com/airstrike/fount", rev = "319c642bdca4181bea76b11933697326b1a424f2", optional = true }
+fount = { git = "https://github.com/airstrike/fount", branch = "dev", optional = true }
 icedcn_core.workspace = true
 icedcn_widget.workspace = true
 iced_core.workspace = true
@@ -59,7 +59,7 @@ rust-version = "1.85"
 icedcn = { path = "." }
 icedcn_core = { path = "./core" }
 icedcn_widget = { path = "./widget", default-features = false }
-hyozu = { git = "https://github.com/airstrike/hyozu", rev = "e28ddc619773e47bf91e36ce545f17cce705c8a6" }
+hyozu = { git = "https://github.com/veere-ai/hyozu", branch = "dev" }
 
 # Dependents pick the renderer. Examples opt into iced's defaults themselves.
 iced = { version = "0.15.0-dev", default-features = false }
