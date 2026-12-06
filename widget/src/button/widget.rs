@@ -849,7 +849,7 @@ where
         _renderer: &Renderer,
     ) -> mouse::Interaction {
         if cursor.is_over(layout.bounds()) && !self.disabled {
-            self.interaction.unwrap_or_default()
+            self.interaction.clone().unwrap_or_default()
         } else {
             mouse::Interaction::default()
         }
