@@ -61,7 +61,7 @@ impl NativeSelectPage {
 }
 
 /// A prompt option followed by three fruits.
-fn fruits(prompt: &str) -> [native_select::Item; 4] {
+fn fruits(prompt: &str) -> [native_select::Item<'_>; 4] {
     [
         native_select::item("", prompt),
         native_select::item("apple", "Apple"),

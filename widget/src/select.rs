@@ -32,6 +32,7 @@ use icedcn_core::theme::container::Style;
 use icedcn_core::theme::popover::content;
 use icedcn_core::theme::select::trigger;
 use icedcn_core::theme::text::{Foreground, Muted};
+use std::borrow::Cow;
 use std::rc::Rc;
 
 use crate::button::widget::{self, Button};
@@ -48,28 +49,29 @@ use iced_core::widget::Id;
 pub use iced_widget::anchored::{Align, Side};
 pub use icedcn_core::theme::select::{Invalid, Variant};
 
-/// A part of a select's list.
+/// A part of a select's list, borrowing its text for the view's lifetime
+/// where the caller can lend it.
 #[derive(Debug, Clone, PartialEq)]
-pub enum Entry {
+pub enum Entry<'a> {
     /// A `SelectItem`: a value and its label.
     Item {
         /// The value published when chosen.
-        value: String,
+        value: Cow<'a, str>,
         /// The label shown in the list and in the trigger.
-        label: String,
+        label: Cow<'a, str>,
         /// Whether to skip this item during pointer and keyboard selection.
         disabled: bool,
     },
     /// A `SelectLabel`.
-    Label(String),
+    Label(Cow<'a, str>),
     /// A `SelectSeparator`.
     Separator,
     /// A `SelectGroup`.
-    Group(Vec<Entry>),
+    Group(Vec<Entry<'a>>),
 }
 
 /// A `SelectItem` publishing `value`, shown as `label`.
-pub fn item(value: impl Into<String>, label: impl Into<String>) -> Entry {
+pub fn item<'a>(value: impl Into<Cow<'a, str>>, label: impl Into<Cow<'a, str>>) -> Entry<'a> {
     Entry::Item {
         value: value.into(),
         label: label.into(),
@@ -78,21 +80,21 @@ pub fn item(value: impl Into<String>, label: impl Into<String>) -> Entry {
 }
 
 /// A `SelectLabel`.
-pub fn label(label: impl Into<String>) -> Entry {
+pub fn label<'a>(label: impl Into<Cow<'a, str>>) -> Entry<'a> {
     Entry::Label(label.into())
 }
 
 /// A `SelectSeparator`.
-pub fn separator() -> Entry {
+pub fn separator<'a>() -> Entry<'a> {
     Entry::Separator
 }
 
 /// A `SelectGroup`.
-pub fn group(entries: impl IntoIterator<Item = Entry>) -> Entry {
+pub fn group<'a>(entries: impl IntoIterator<Item = Entry<'a>>) -> Entry<'a> {
     Entry::Group(entries.into_iter().collect())
 }
 
-impl Entry {
+impl Entry<'_> {
     /// Disable an item: it dims and cannot be chosen.
     pub fn disabled(self, disabled: bool) -> Self {
         match self {
@@ -111,7 +113,7 @@ impl Entry {
                 value,
                 label,
                 disabled,
-            } => Box::new(std::iter::once((value.as_str(), label.as_str(), *disabled))),
+            } => Box::new(std::iter::once((value.as_ref(), label.as_ref(), *disabled))),
             Entry::Group(entries) => Box::new(entries.iter().flat_map(Entry::items)),
             Entry::Label(_) | Entry::Separator => Box::new(std::iter::empty()),
         }
@@ -132,7 +134,7 @@ type ItemContent<'a> = Box<dyn Fn(&str, &str) -> View<'a, Event> + 'a>;
 type TriggerPaint<'a> = Rc<dyn Fn(&Theme, widget::Status, bool, bool) -> widget::Style + 'a>;
 /// A field choosing one value from a list.
 pub struct Select<'a, Message> {
-    entries: Vec<Entry>,
+    entries: Vec<Entry<'a>>,
     position: Position,
     side: Side,
     align: Align,
@@ -195,7 +197,7 @@ impl Default for State {
 
 /// Create an uncontrolled [`Select`] over `entries`, showing its
 /// placeholder while nothing is chosen.
-pub fn select<'a, Message>(entries: impl IntoIterator<Item = Entry>) -> Select<'a, Message> {
+pub fn select<'a, Message>(entries: impl IntoIterator<Item = Entry<'a>>) -> Select<'a, Message> {
     Select {
         entries: entries.into_iter().collect(),
         position: Position::ItemAligned,
@@ -385,7 +387,7 @@ impl<'a, Message> Select<'a, Message> {
         self.value.as_deref().or(state.value.as_deref())
     }
 
-    fn list(&self, entries: &[Entry], current: Option<&str>) -> Vec<View<'a, Event>> {
+    fn list(&self, entries: &[Entry<'a>], current: Option<&str>) -> Vec<View<'a, Event>> {
         entries
             .iter()
             .map(|entry| match entry {
@@ -394,7 +396,7 @@ impl<'a, Message> Select<'a, Message> {
                     label,
                     disabled,
                 } => {
-                    let chosen = current == Some(value.as_str());
+                    let chosen = current == Some(value.as_ref());
                     let content = self.item_content.as_ref().map_or_else(
                         || {
                             View::from(
@@ -408,9 +410,11 @@ impl<'a, Message> Select<'a, Message> {
                     let value = value.clone();
 
                     View::from(
-                        menu::checkbox_item(content, chosen, move |_| Event::Choose(value.clone()))
-                            .disabled(*disabled)
-                            .closes(false),
+                        menu::checkbox_item(content, chosen, move |_| {
+                            Event::Choose(value.clone().into_owned())
+                        })
+                        .disabled(*disabled)
+                        .closes(false),
                     )
                 }
                 Entry::Label(label) => Container::new(
@@ -432,7 +436,7 @@ impl<'a, Message> Select<'a, Message> {
 
 // Match list()'s line heights, 4px row padding, 16px selected check and separators.
 fn row_center(
-    entries: &[Entry],
+    entries: &[Entry<'_>],
     selected: &str,
     y: &mut f32,
     option_line: f32,

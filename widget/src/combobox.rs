@@ -45,6 +45,7 @@ use icedcn_core::theme::scrollable::hidden;
 use icedcn_core::theme::text_input::Invalid;
 use icedcn_core::theme::{self, text_input};
 use keys::Keys;
+use std::borrow::Cow;
 use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 use widget::Button;
 
@@ -54,19 +55,20 @@ use crate::input_group::{self, input_group};
 use crate::{column, input, menu, scrollable, text};
 
 /// A searchable option; its stable value can differ from the text displayed.
+/// Its text borrows where the caller can lend it.
 #[derive(Clone, Debug)]
-pub struct Item {
+pub struct Item<'a> {
     /// Stable value published when this option is chosen.
-    pub value: String,
+    pub value: Cow<'a, str>,
     /// Searchable display label.
-    pub label: String,
+    pub label: Cow<'a, str>,
     /// Optional secondary text.
-    pub description: Option<String>,
+    pub description: Option<Cow<'a, str>>,
     /// Optional group heading.
-    pub group: Option<String>,
+    pub group: Option<Cow<'a, str>>,
 }
 /// Make an option whose label can be customized independently of its value.
-pub fn item(value: impl Into<String>, label: impl Into<String>) -> Item {
+pub fn item<'a>(value: impl Into<Cow<'a, str>>, label: impl Into<Cow<'a, str>>) -> Item<'a> {
     Item {
         value: value.into(),
         label: label.into(),
@@ -74,14 +76,14 @@ pub fn item(value: impl Into<String>, label: impl Into<String>) -> Item {
         group: None,
     }
 }
-impl Item {
+impl<'a> Item<'a> {
     /// Secondary text displayed below the option's label.
-    pub fn description(mut self, value: impl Into<String>) -> Self {
+    pub fn description(mut self, value: impl Into<Cow<'a, str>>) -> Self {
         self.description = Some(value.into());
         self
     }
     /// Group consecutive options under a heading.
-    pub fn group(mut self, label: impl Into<String>) -> Self {
+    pub fn group(mut self, label: impl Into<Cow<'a, str>>) -> Self {
         self.group = Some(label.into());
         self
     }
@@ -91,7 +93,7 @@ type Render<'a, T, Message> = dyn Fn(&T) -> View<'a, Message> + 'a;
 
 /// An input choosing one of its items by filtering them as you type.
 pub struct Combobox<'a, Message> {
-    items: Vec<Item>,
+    items: Vec<Item<'a>>,
     auto_highlight: bool,
     text_size: Option<f32>,
     input_text_size: Option<f32>,
@@ -104,7 +106,7 @@ pub struct Combobox<'a, Message> {
     defaults: Vec<String>,
     on_selection_change: Option<Box<dyn Fn(Vec<String>) -> Message + 'a>>,
     leading: Option<Box<dyn Fn() -> View<'a, Message> + 'a>>,
-    format_item: Option<Box<Render<'a, Item, Message>>>,
+    format_item: Option<Box<Render<'a, Item<'a>, Message>>>,
     trigger: Option<Box<Render<'a, str, Message>>>,
     content_width: Option<f32>,
     align_offset: f32,
@@ -165,7 +167,7 @@ pub struct State {
 
 /// Create an uncontrolled [`Combobox`] over `items`.
 pub fn combobox<'a, Message>(
-    items: impl IntoIterator<Item = impl Into<String>>,
+    items: impl IntoIterator<Item = impl Into<Cow<'a, str>>>,
 ) -> Combobox<'a, Message> {
     options(items.into_iter().map(|value| {
         let value = value.into();
@@ -173,7 +175,7 @@ pub fn combobox<'a, Message>(
     }))
 }
 /// Create a combobox with structured values, descriptions or grouped options.
-pub fn options<'a, Message>(items: impl IntoIterator<Item = Item>) -> Combobox<'a, Message> {
+pub fn options<'a, Message>(items: impl IntoIterator<Item = Item<'a>>) -> Combobox<'a, Message> {
     Combobox {
         items: items.into_iter().collect(),
         auto_highlight: false,
@@ -338,12 +340,12 @@ impl<'a, Message: 'a> Combobox<'a, Message> {
         self.items
             .iter()
             .find(|item| item.value == value)
-            .map_or(value, |item| item.label.as_str())
+            .map_or(value, |item| item.label.as_ref())
     }
     /// Render an option's content through the ordinary Compose/View cascade.
     pub fn format_item<Content: Into<View<'a, Message>>>(
         mut self,
-        render: impl Fn(&Item) -> Content + 'a,
+        render: impl Fn(&Item<'a>) -> Content + 'a,
     ) -> Self {
         self.format_item = Some(Box::new(move |item| render(item).into()));
         self
@@ -402,7 +404,7 @@ impl<'a, Message: 'a> Combobox<'a, Message> {
             state
                 .visible
                 .iter()
-                .position(|&index| self.current(state) == Some(self.items[index].value.as_str()))
+                .position(|&index| self.current(state) == Some(self.items[index].value.as_ref()))
         } else {
             None
         };
@@ -550,7 +552,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
             }
             Event::Submit => {
                 let index = *state.visible.get(state.highlight?)?;
-                let value = self.items.get(index)?.value.clone();
+                let value = self.items.get(index)?.value.to_string();
                 self.choose(state, value)
             }
             Event::Choose(value) => self.choose(state, value),
@@ -828,9 +830,11 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                     group = item.group.as_deref();
                 }
                 let chosen = if self.multiple {
-                    self.selected(state).contains(&item.value)
+                    self.selected(state)
+                        .iter()
+                        .any(|value| *value == item.value)
                 } else {
-                    current.as_deref() == Some(item.value.as_str())
+                    current.as_deref() == Some(item.value.as_ref())
                 };
                 let mut label: View<'a, Event<Message>> = if let Some(render) = &self.format_item {
                     render(item).map(Event::App)
@@ -890,7 +894,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                     .translate(false)
                     .disabled(self.disabled)
                     .class(paint)
-                    .on_press(Event::Choose(item.value.clone()));
+                    .on_press(Event::Choose(item.value.to_string()));
                 let hit = mouse_area(option);
                 let hit = if active {
                     hit

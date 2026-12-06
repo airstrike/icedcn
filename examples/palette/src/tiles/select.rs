@@ -5,7 +5,7 @@ use icedcn::widget::{View, native_select};
 
 use crate::Message;
 
-pub fn trigger<'a>(selected: &str, options: &[&str]) -> View<'a, Message> {
+pub fn trigger<'a>(selected: &str, options: &[&'a str]) -> View<'a, Message> {
     native_select(
         options
             .iter()

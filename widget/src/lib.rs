@@ -316,7 +316,7 @@ pub fn radio_group<'a, Message>(
 
 /// Create an uncontrolled [`NativeSelect`] over `items`, showing the first.
 pub fn native_select<'a, Message>(
-    items: impl IntoIterator<Item = native_select::Item>,
+    items: impl IntoIterator<Item = native_select::Item<'a>>,
 ) -> NativeSelect<'a, Message> {
     native_select::native_select(items)
 }
@@ -473,14 +473,14 @@ pub fn dropdown_menu<'a, Message>(
 
 /// Create an uncontrolled [`Select`] over `entries`.
 pub fn select<'a, Message>(
-    entries: impl IntoIterator<Item = select::Entry>,
+    entries: impl IntoIterator<Item = select::Entry<'a>>,
 ) -> Select<'a, Message> {
     select::select(entries)
 }
 
 /// Create an uncontrolled [`Combobox`] over `items`.
 pub fn combobox<'a, Message>(
-    items: impl IntoIterator<Item = impl Into<String>>,
+    items: impl IntoIterator<Item = impl Into<std::borrow::Cow<'a, str>>>,
 ) -> Combobox<'a, Message> {
     combobox::combobox(items)
 }

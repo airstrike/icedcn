@@ -17,6 +17,7 @@
 //! Use `.style(native_select::Invalid)` to indicate a validation error.
 
 use crate::button::widget;
+use std::borrow::Cow;
 use std::fmt;
 use std::rc::Rc;
 
@@ -32,17 +33,24 @@ use crate::{Size, select};
 
 pub use icedcn_core::theme::native_select::{Default, Invalid};
 
-/// One choice of a [`NativeSelect`] (`NativeSelectOption`).
+/// One choice of a [`NativeSelect`] (`NativeSelectOption`), borrowing its
+/// text where the caller can lend it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Item {
+pub enum Item<'a> {
     /// A selectable option, identified by its value.
-    Option { value: String, label: String },
+    Option {
+        value: Cow<'a, str>,
+        label: Cow<'a, str>,
+    },
     /// A labeled group whose heading cannot be selected.
-    Group { label: String, options: Vec<Item> },
+    Group {
+        label: Cow<'a, str>,
+        options: Vec<Item<'a>>,
+    },
 }
 
 /// Create a selectable option.
-pub fn item(value: impl Into<String>, label: impl Into<String>) -> Item {
+pub fn item<'a>(value: impl Into<Cow<'a, str>>, label: impl Into<Cow<'a, str>>) -> Item<'a> {
     Item::Option {
         value: value.into(),
         label: label.into(),
@@ -50,15 +58,18 @@ pub fn item(value: impl Into<String>, label: impl Into<String>) -> Item {
 }
 
 /// Group related options under a noninteractive heading.
-pub fn group(label: impl Into<String>, options: impl IntoIterator<Item = Item>) -> Item {
+pub fn group<'a>(
+    label: impl Into<Cow<'a, str>>,
+    options: impl IntoIterator<Item = Item<'a>>,
+) -> Item<'a> {
     Item::Group {
         label: label.into(),
         options: options.into_iter().collect(),
     }
 }
 
-impl Item {
-    fn entries(&self) -> select::Entry {
+impl<'a> Item<'a> {
+    fn entries(&self) -> select::Entry<'a> {
         match self {
             Self::Option { value, label } => select::item(value.clone(), label.clone()),
             Self::Group { label, options } => select::group(
@@ -80,7 +91,7 @@ impl Item {
         }
     }
 }
-impl fmt::Display for Item {
+impl fmt::Display for Item<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Option { label, .. } | Self::Group { label, .. } => f.write_str(label),
@@ -93,7 +104,7 @@ type Paint<'a> = Rc<dyn Fn(&Theme, Status) -> Style + 'a>;
 
 /// A field that picks one of a list of options.
 pub struct NativeSelect<'a, Message> {
-    items: Vec<Item>,
+    items: Vec<Item<'a>>,
     value: Option<String>,
     default_value: Option<String>,
     on_value_change: Option<Box<dyn Fn(String) -> Message + 'a>>,
@@ -111,7 +122,7 @@ pub struct State {
 
 /// Create an uncontrolled [`NativeSelect`] over `items`, showing the first.
 pub fn native_select<'a, Message>(
-    items: impl IntoIterator<Item = Item>,
+    items: impl IntoIterator<Item = Item<'a>>,
 ) -> NativeSelect<'a, Message> {
     let style: StyleFn<'a, Theme> = Default.into();
 
@@ -172,7 +183,7 @@ impl<'a, Message> NativeSelect<'a, Message> {
         self
     }
 
-    fn selected<'s>(&'s self, state: &'s State) -> Option<&'s Item> {
+    fn selected<'s>(&'s self, state: &'s State) -> Option<&'s Item<'a>> {
         let value = self
             .value
             .as_deref()

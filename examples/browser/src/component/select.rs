@@ -79,7 +79,7 @@ impl SelectPage {
     }
 }
 
-fn fruits() -> [select::Entry; 5] {
+fn fruits() -> [select::Entry<'static>; 5] {
     [
         select::item("apple", "Apple"),
         select::item("banana", "Banana"),
@@ -89,7 +89,7 @@ fn fruits() -> [select::Entry; 5] {
     ]
 }
 
-fn zone(label: &str, items: &[(&str, &str)]) -> select::Entry {
+fn zone<'a>(label: &'a str, items: &[(&'a str, &'a str)]) -> select::Entry<'a> {
     select::group(
         std::iter::once(select::label(label)).chain(
             items
