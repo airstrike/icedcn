@@ -1,8 +1,12 @@
 //! Combine iced's pointer hover intent with keyboard focus in one anchored overlay.
 //! Placement, clipping, escape, and pointer travel between layers stay in iced.
+//! Hints and revealed surfaces fade in and out on nova's timings; the fade
+//! advances on redraws and drawing only reads its opacity.
+use crate::animation::{self, Fade};
 use crate::operation::focus;
 use iced_core::keyboard::{self, Key, key::Named};
 use iced_core::shell::Bus;
+use iced_core::time::Instant;
 use iced_core::touch;
 use iced_core::widget::{
     Meta, Operation,
@@ -10,18 +14,32 @@ use iced_core::widget::{
 };
 use iced_core::{
     Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
-    renderer,
+    renderer, window,
 };
 use iced_widget::Widget as _;
 use iced_widget::{Anchored, Renderer, anchored};
 use icedcn_core::Theme;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::time::Duration;
 
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Mode {
     Hint,
     Submenu,
+    /// A surface shown while the pointer is over its trigger or itself,
+    /// with no arrow, and which a press doesn't dismiss.
+    Reveal,
+}
+
+impl Mode {
+    /// How long the surface fades in and out.
+    fn fade(self) -> Duration {
+        match self {
+            Self::Hint => animation::TOOLTIP,
+            Self::Reveal => animation::POPOVER,
+            Self::Submenu => Duration::ZERO,
+        }
+    }
 }
 enum Input<Message> {
     App(Message),
@@ -121,6 +139,12 @@ pub(crate) struct Interaction<'a, Message> {
     default_open: bool,
     on_change: Option<Box<dyn Fn(bool) -> Message + 'a>>,
 }
+/// The tree state: hover and focus intent, and the surface's fade.
+struct Memory {
+    state: Cell<State>,
+    fade: RefCell<Fade>,
+}
+
 #[derive(Default, Clone, Copy)]
 struct State {
     hovered: bool,
@@ -154,6 +178,7 @@ impl<'a, M: 'a> Interaction<'a, M> {
         inner = match mode {
             Mode::Hint => inner.arrow([10., 5.], |theme: &Theme| theme.neutral.foreground.into()),
             Mode::Submenu => inner.min_width(96),
+            Mode::Reveal => inner,
         };
         Self {
             inner: Some(inner),
@@ -178,11 +203,27 @@ impl<'a, M: 'a> Interaction<'a, M> {
             .as_mut()
             .expect("anchor is installed between updates")
     }
-    fn sync(&mut self, state: State) {
-        self.inner = self
-            .inner
-            .take()
-            .map(|inner| inner.open(self.controlled.unwrap_or(state.open())));
+    /// The open state the anchor shows: open, or still fading out.
+    fn sync(&mut self, state: State, fading: bool) {
+        let open = self.controlled.unwrap_or(state.open()) || fading;
+        self.inner = self.inner.take().map(|inner| inner.open(open));
+    }
+
+    /// Fade toward the open state, and keep frames coming while it runs.
+    fn fade(&self, memory: &Memory, event: &Event, shell: &mut Shell<'_, M>) {
+        let state = memory.state.get();
+        let mut fade = memory.fade.borrow_mut();
+        let was = fade.is_visible();
+        fade.show(self.controlled.unwrap_or(state.open()), Instant::now());
+        if let Event::Window(window::Event::RedrawRequested(now)) = event
+            && fade.advance(*now)
+        {
+            shell.request_redraw();
+        }
+        if was != fade.is_visible() {
+            shell.invalidate_overlay();
+            shell.request_redraw();
+        }
     }
 }
 fn notify<M>(
@@ -227,16 +268,26 @@ fn dispatch<M>(
 impl<M> Meta for Interaction<'_, M> {}
 impl<'a, M: 'a> Widget<M, Theme, Renderer> for Interaction<'a, M> {
     fn tag(&self) -> tree::Tag {
-        tree::Tag::of::<Cell<State>>()
+        tree::Tag::of::<Memory>()
     }
     fn state(&self) -> tree::State {
-        tree::State::new(Cell::new(State {
+        let state = State {
             initial: self.default_open,
             ..State::default()
-        }))
+        };
+        let mut fade = Fade::new(self.mode.fade());
+        if self.controlled.unwrap_or(state.open()) {
+            // A surface open from the start shows from the first frame.
+            fade = Fade::shown(self.mode.fade());
+        }
+        tree::State::new(Memory {
+            state: Cell::new(state),
+            fade: RefCell::new(fade),
+        })
     }
     fn diff(&mut self, tree: &mut Tree) {
-        self.sync(tree.state.downcast_ref::<Cell<State>>().get());
+        let memory = tree.state.downcast_ref::<Memory>();
+        self.sync(memory.state.get(), memory.fade.borrow().is_visible());
         tree.diff_children(std::slice::from_mut(self.inner_mut()));
     }
     fn size(&self) -> Size<Length> {
@@ -257,7 +308,8 @@ impl<'a, M: 'a> Widget<M, Theme, Renderer> for Interaction<'a, M> {
         shell: &mut Shell<'_, M>,
         viewport: &Rectangle,
     ) {
-        let cell = tree.state.downcast_ref::<Cell<State>>();
+        let memory = tree.state.downcast_ref::<Memory>();
+        let cell = &memory.state;
         let mut state = cell.get();
         let previous = state.open();
         let tree = &mut tree.children[0];
@@ -338,6 +390,7 @@ impl<'a, M: 'a> Widget<M, Theme, Renderer> for Interaction<'a, M> {
         };
         notify(old, state, self.on_change.as_deref(), shell);
         cell.set(state);
+        self.fade(memory, event, shell);
     }
     fn operate(
         &mut self,
@@ -390,9 +443,11 @@ impl<'a, M: 'a> Widget<M, Theme, Renderer> for Interaction<'a, M> {
         translation: Vector,
         window: Size,
     ) -> Vec<overlay::Element<'b, M, Theme, Renderer>> {
-        let cell = tree.state.downcast_ref::<Cell<State>>();
+        let memory = tree.state.downcast_ref::<Memory>();
+        let cell = &memory.state;
         let mut state = cell.get();
-        self.sync(state);
+        let fade = &memory.fade;
+        self.sync(state, fade.borrow().is_visible());
         let Some(inner) = self.inner.as_mut() else {
             return Vec::new();
         };
@@ -418,6 +473,7 @@ impl<'a, M: 'a> Widget<M, Theme, Renderer> for Interaction<'a, M> {
                 overlay::Element::new(Box::new(Layer {
                     inner,
                     cell,
+                    fade,
                     mode: self.mode,
                     primary: true,
                     controlled: self.controlled,
@@ -430,6 +486,7 @@ impl<'a, M: 'a> Widget<M, Theme, Renderer> for Interaction<'a, M> {
 struct Layer<'a, M> {
     inner: overlay::Element<'a, Input<M>, Theme, Renderer>,
     cell: &'a Cell<State>,
+    fade: &'a RefCell<Fade>,
     mode: Mode,
     primary: bool,
     controlled: Option<bool>,
@@ -443,7 +500,22 @@ impl<M> overlay::Overlay<M, Theme, Renderer> for Layer<'_, M> {
         style: &renderer::Style,
         cursor: mouse::Cursor,
     ) {
-        self.inner.as_overlay().draw(renderer, theme, style, cursor);
+        let opacity = self.fade.borrow().opacity();
+        if opacity >= 1.0 {
+            self.inner.as_overlay().draw(renderer, theme, style, cursor);
+            return;
+        }
+        if opacity <= 0.0 {
+            return;
+        }
+        // iced has no group opacity, so the surface fades through its
+        // colors, at the opacity the last redraw advanced to.
+        let style = renderer::Style {
+            text_color: style.text_color.scale_alpha(opacity),
+        };
+        self.inner
+            .as_overlay()
+            .draw(renderer, &theme.faded(opacity), &style, cursor);
     }
     fn operate(&mut self, renderer: &Renderer, op: &mut dyn Operation) {
         self.inner.as_overlay_mut().operate(renderer, op);
@@ -529,6 +601,7 @@ impl<M> overlay::Overlay<M, Theme, Renderer> for Layer<'_, M> {
                 overlay::Element::new(Box::new(Layer {
                     inner,
                     cell: self.cell,
+                    fade: self.fade,
                     mode: self.mode,
                     primary: false,
                     controlled: self.controlled,

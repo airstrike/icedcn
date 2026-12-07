@@ -89,6 +89,36 @@ impl Theme {
         &self.design
     }
 
+    /// This theme with every color at `opacity` of its alpha, for drawing
+    /// content that fades in or out. The surfaces and text drawn from it
+    /// fade together, since iced has no group opacity.
+    #[must_use]
+    pub fn faded(&self, opacity: f32) -> Self {
+        let mut design = self.design.clone();
+        for palette in [
+            &mut design.neutral,
+            &mut design.primary,
+            &mut design.secondary,
+            &mut design.muted,
+            &mut design.accent,
+            &mut design.destructive,
+            &mut design.info,
+            &mut design.success,
+            &mut design.warning,
+            &mut design.card,
+            &mut design.popover,
+            &mut design.code,
+        ] {
+            *palette = palette.scale_alpha(opacity);
+        }
+        design.sidebar = design.sidebar.scale_alpha(opacity);
+        design.input = design.input.scale_alpha(opacity);
+        for color in &mut design.chart {
+            *color = color.scale_alpha(opacity);
+        }
+        Self::new(design)
+    }
+
     /// Resolve a tint to its concrete `Palette`. Returned by value —
     /// `Palette` is `Copy`.
     pub fn tinted(&self, tint: Tint) -> Palette {

@@ -53,3 +53,33 @@ pub struct SidebarPair {
     pub base: Color,
     pub foreground: Color,
 }
+
+impl Palette {
+    /// This palette with every color's alpha scaled by `factor`, for
+    /// content fading in or out.
+    #[must_use]
+    pub const fn scale_alpha(mut self, factor: f32) -> Self {
+        self.base = self.base.scale_alpha(factor);
+        self.foreground = self.foreground.scale_alpha(factor);
+        self.border = self.border.scale_alpha(factor);
+        self.ring = self.ring.scale_alpha(factor);
+        self.tint_text = self.tint_text.scale_alpha(factor);
+        self
+    }
+}
+
+impl SidebarPalette {
+    /// This palette with every color's alpha scaled by `factor`.
+    #[must_use]
+    pub const fn scale_alpha(mut self, factor: f32) -> Self {
+        self.background = self.background.scale_alpha(factor);
+        self.foreground = self.foreground.scale_alpha(factor);
+        self.primary.base = self.primary.base.scale_alpha(factor);
+        self.primary.foreground = self.primary.foreground.scale_alpha(factor);
+        self.accent.base = self.accent.base.scale_alpha(factor);
+        self.accent.foreground = self.accent.foreground.scale_alpha(factor);
+        self.border = self.border.scale_alpha(factor);
+        self.ring = self.ring.scale_alpha(factor);
+        self
+    }
+}

@@ -1,11 +1,12 @@
 use browser::component::tooltip::TooltipPage;
 use iced::keyboard::key::Named;
+use iced::time::Instant;
 use iced::touch::{self, Finger};
-use iced::{Element, Event, Fill, Point, Size, mouse};
+use iced::{Element, Event, Fill, Point, Size, mouse, window};
 use iced_test::core::widget::operation::{Operation, Outcome, focusable};
 use iced_test::{Simulator, simulator};
 use icedcn::Theme;
-use icedcn::widget::{button, container, tooltip};
+use icedcn::widget::{animation, button, container, tooltip};
 
 #[derive(Clone, Debug, PartialEq)]
 enum Message {
@@ -15,6 +16,12 @@ enum Message {
 
 fn frame<M: 'static>(ui: &mut Simulator<'_, M, Theme>) {
     ui.draw(&Theme::light());
+}
+
+/// Let a closing hint finish its fade-out.
+fn settle<M: 'static>(ui: &mut Simulator<'_, M, Theme>) {
+    let later = Instant::now() + animation::TOOLTIP * 2;
+    ui.simulate([Event::Window(window::Event::RedrawRequested(later))]);
 }
 
 fn move_to<M: 'static>(ui: &mut Simulator<'_, M, Theme>, position: Point) {
@@ -105,7 +112,11 @@ fn an_initially_open_hint_dismisses_and_a_controlled_hint_requests_dismissal() {
             ui = ui.rebuild(view(false));
             frame(&mut ui);
         }
-        assert!(ui.find("Hint").is_err());
+        settle(&mut ui);
+        assert!(
+            ui.find("Hint").is_err(),
+            "the hint is gone once it fades out"
+        );
     }
 }
 

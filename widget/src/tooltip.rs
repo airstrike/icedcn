@@ -25,7 +25,8 @@ use iced_core::Pixels;
 use iced_widget::{Renderer, Widget, anchored};
 use icedcn_core::Padding;
 use icedcn_core::Theme;
-use icedcn_core::theme::tooltip::content;
+use icedcn_core::theme::container::Style;
+use icedcn_core::theme::tooltip;
 
 use crate::Size;
 use crate::compose::{Compose, Inherited, View};
@@ -39,6 +40,7 @@ pub struct Tooltip<'a, Message> {
     position: anchored::Position,
     delay: Duration,
     padding: Padding,
+    style: fn(&Theme) -> Style,
     default_open: bool,
     open: Option<bool>,
     on_open_change: Option<Box<dyn Fn(bool) -> Message + 'a>>,
@@ -56,6 +58,7 @@ pub fn tooltip<'a, Message: 'a>(
         position: anchored::Position::new(Side::Top).offset(10),
         delay: Duration::ZERO,
         padding: [6, 12].into(),
+        style: tooltip::content,
         default_open: false,
         open: None,
         on_open_change: None,
@@ -85,6 +88,13 @@ impl<'a, Message: 'a> Tooltip<'a, Message> {
     /// shows (`delayDuration`, none by default).
     pub fn delay(mut self, delay: Duration) -> Self {
         self.delay = delay;
+        self
+    }
+
+    /// Set the hint panel's appearance (nova's `rounded-md
+    /// bg-foreground text-background` by default).
+    pub fn style(mut self, style: fn(&Theme) -> Style) -> Self {
+        self.style = style;
         self
     }
 
@@ -129,7 +139,7 @@ impl<'a, Message: 'a> Compose<Message> for Tooltip<'a, Message> {
         let panel = crate::container(self.content)
             .padding(self.padding)
             .max_width(320)
-            .style(|theme: &Theme| content(theme));
+            .style(self.style);
 
         Interaction::new(
             self.trigger.compose(),

@@ -60,6 +60,7 @@ pub mod progress;
 pub mod questionnaire;
 pub mod radio;
 pub mod resizable;
+pub mod reveal;
 pub mod rich_text;
 pub mod row;
 pub mod rule;
@@ -141,6 +142,7 @@ pub use progress::Progress;
 pub use questionnaire::questionnaire;
 pub use radio::Radio;
 pub use resizable::resizable;
+pub use reveal::Reveal;
 pub use rich_text::{RichText, Span, rich_text, span};
 pub use row::Row;
 pub use scroll_area::scroll_area;
@@ -483,6 +485,15 @@ pub fn combobox<'a, Message>(
     items: impl IntoIterator<Item = impl Into<std::borrow::Cow<'a, str>>>,
 ) -> Combobox<'a, Message> {
     combobox::combobox(items)
+}
+
+/// Create a [`Reveal`] floating `content` over `trigger`'s top-right
+/// corner while `trigger` is hovered.
+pub fn reveal<'a, Message: 'a>(
+    trigger: impl Into<View<'a, Message>>,
+    content: impl Into<View<'a, Message>>,
+) -> Reveal<'a, Message> {
+    reveal::reveal(trigger, content)
 }
 
 /// Create a [`HoverCard`] showing `content` while `trigger` is hovered.
