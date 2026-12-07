@@ -53,7 +53,6 @@ license = "MIT"
 repository = "https://github.com/airstrike/icedcn"
 categories = ["gui"]
 keywords = ["gui", "iced", "graphics", "interface", "widgets"]
-rust-version = "1.85"
 
 [workspace.dependencies]
 icedcn = { path = "." }
@@ -68,7 +67,6 @@ iced_graphics = "0.15.0-dev"
 iced_renderer = "0.15.0-dev"
 iced_runtime = "0.15.0-dev"
 iced_highlighter = "0.15.0-dev"
-iced_selector = "0.15.0-dev"
 iced_test = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 iced_widget = { version = "0.15.0-dev", features = ["qr_code"] }
 # Sweeten ships an enhanced data-grid `Table` (border, sticky header,
@@ -98,7 +96,7 @@ split-debuginfo = "packed"
 opt-level = 3
 
 [patch.crates-io]
-iced = { git = "https://github.com/airstrike/iced.git", branch = "dev", features = ["qr_code"] }
+iced = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 iced_core = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 iced_runtime = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 iced_selector = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
