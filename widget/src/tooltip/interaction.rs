@@ -137,6 +137,7 @@ pub(crate) struct Interaction<'a, Message> {
     mode: Mode,
     controlled: Option<bool>,
     default_open: bool,
+    show_on_focus: bool,
     on_change: Option<Box<dyn Fn(bool) -> Message + 'a>>,
 }
 /// The tree state: hover and focus intent, and the surface's fade.
@@ -184,12 +185,18 @@ impl<'a, M: 'a> Interaction<'a, M> {
             inner: Some(inner),
             controlled,
             default_open: false,
+            show_on_focus: true,
             on_change,
             mode,
         }
     }
     pub(crate) fn default_open(mut self, open: bool) -> Self {
         self.default_open = open;
+        self
+    }
+    /// Whether keyboard focus on the trigger shows a hint.
+    pub(crate) fn show_on_focus(mut self, show: bool) -> Self {
+        self.show_on_focus = show;
         self
     }
 
@@ -344,7 +351,7 @@ impl<'a, M: 'a> Widget<M, Theme, Renderer> for Interaction<'a, M> {
             state.suppress_hover = true;
         }
         if self.mode == Mode::Hint && focus != state.focused {
-            state.keyboard = focus && !state.pointer;
+            state.keyboard = self.show_on_focus && focus && !state.pointer;
             state.initial = false;
         }
         state.focused = focus;

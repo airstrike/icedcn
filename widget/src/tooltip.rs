@@ -42,6 +42,7 @@ pub struct Tooltip<'a, Message> {
     padding: Padding,
     style: fn(&Theme) -> Style,
     default_open: bool,
+    show_on_focus: bool,
     open: Option<bool>,
     on_open_change: Option<Box<dyn Fn(bool) -> Message + 'a>>,
 }
@@ -60,6 +61,7 @@ pub fn tooltip<'a, Message: 'a>(
         padding: [6, 12].into(),
         style: tooltip::content,
         default_open: false,
+        show_on_focus: true,
         open: None,
         on_open_change: None,
     }
@@ -110,6 +112,13 @@ impl<'a, Message: 'a> Tooltip<'a, Message> {
         self
     }
 
+    /// Whether keyboard focus on the trigger shows the tooltip (`true` by
+    /// default). With `false`, only a resting pointer shows it.
+    pub fn show_on_focus(mut self, show: bool) -> Self {
+        self.show_on_focus = show;
+        self
+    }
+
     /// Control the tooltip: it shows exactly when `open` is, and hovering
     /// only publishes [`on_open_change`](Self::on_open_change).
     pub fn open(mut self, open: bool) -> Self {
@@ -151,6 +160,7 @@ impl<'a, Message: 'a> Compose<Message> for Tooltip<'a, Message> {
             self.on_open_change,
         )
         .default_open(self.default_open)
+        .show_on_focus(self.show_on_focus)
         .boxed()
     }
 }
