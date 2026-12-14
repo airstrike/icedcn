@@ -116,7 +116,9 @@ impl<Message> Widget<Message, Theme, Renderer> for Avatar<'_, Message> {
                     .width(Fill)
                     .height(Fill)
                     .content_fit(ContentFit::Cover)
-                    .border_radius(f32::MAX);
+                    // A finite radius: the renderer scales it by the display
+                    // factor, and f32::MAX overflows to infinity, which draws square.
+                    .border_radius(bounds.width.min(bounds.height) / 2.0);
                 <Image as Widget<Message, Theme, Renderer>>::draw(
                     &image, tree, renderer, theme, inherited, layout, cursor, viewport,
                 );
