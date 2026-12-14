@@ -53,6 +53,7 @@ static ARTICLES: &[Article] = &[
         blocks: &[
             page::Block::Md("examples/browser/snippets/guide-installation-dependency.md"),
             page::Block::Md("examples/browser/snippets/guide-installation-window.md"),
+            page::Block::Md("examples/browser/snippets/guide-installation-web.md"),
             page::Block::Md("examples/browser/snippets/guide-installation-icons.md"),
             page::Block::Md("examples/browser/snippets/guide-installation-browser.md"),
         ],

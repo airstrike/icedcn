@@ -71,6 +71,9 @@ fn new_generates_a_standalone_git_application() {
         include_bytes!("../templates/fonts/Geist.ttf")
     );
     assert!(destination.join("fonts/OFL.txt").is_file());
+    let index = fs::read_to_string(destination.join("index.html")).unwrap();
+    assert!(index.contains("<title>my-app</title>"));
+    assert!(index.contains(r#"<link data-trunk rel="rust" />"#));
     let toolchain = fs::read_to_string(destination.join("rust-toolchain.toml")).unwrap();
     let toolchain: Value = toml::from_str(&toolchain).unwrap();
     assert_eq!(

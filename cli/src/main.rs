@@ -82,6 +82,7 @@ fn scaffold(path: &Path) -> Result<()> {
         ("rust-toolchain.toml", toolchain::TEMPLATE),
         ("src/main.rs", include_str!("../templates/main.rs")),
         ("src/theme.rs", include_str!("../templates/theme.rs")),
+        ("index.html", include_str!("../templates/index.html")),
         (".gitignore", "/target\n"),
     ] {
         fs::write(path.join(relative), content.replace("__NAME__", name))
