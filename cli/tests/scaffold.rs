@@ -63,6 +63,14 @@ fn new_generates_a_standalone_git_application() {
             .as_str(),
         Some("https://github.com/airstrike/cosmic-text")
     );
+    let main = fs::read_to_string(destination.join("src/main.rs")).unwrap();
+    assert!(main.contains(r#".fonts([include_bytes!("../fonts/Geist.ttf")])"#));
+    assert!(main.contains(r#".font("Geist".into())"#));
+    assert_eq!(
+        fs::read(destination.join("fonts/Geist.ttf")).unwrap(),
+        include_bytes!("../templates/fonts/Geist.ttf")
+    );
+    assert!(destination.join("fonts/OFL.txt").is_file());
     let toolchain = fs::read_to_string(destination.join("rust-toolchain.toml")).unwrap();
     let toolchain: Value = toml::from_str(&toolchain).unwrap();
     assert_eq!(

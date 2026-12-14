@@ -38,6 +38,8 @@ impl Counter {
 fn main() -> iced::Result {
     iced::application(Counter::default, Counter::update, Counter::view)
         .title("My icedcn application")
+        .fonts([include_bytes!("../fonts/Geist.ttf")])
+        .font("Geist".into())
         .run()
 }
 ```
@@ -49,4 +51,4 @@ cargo check
 cargo run
 ```
 
-Commit the generated `Cargo.lock` with your application. This example follows the system appearance and uses the system font. See [Typography](icedcn://component/typography) for text helpers and [Icons](icedcn://guide/installation#icons) for the generated icon module used by other examples.
+Commit the generated `Cargo.lock` with your application. This example follows the system appearance and embeds Geist from `fonts/Geist.ttf`. Download it from the [Geist releases](https://github.com/vercel/geist-font/releases), or use any TTF and pass its family name to `.font`. A web build has no system fonts, so its text needs an embedded font. `icedcn new` includes Geist. See [Typography](icedcn://component/typography) for text helpers and [Icons](icedcn://guide/installation#icons) for the generated icon module used by other examples.

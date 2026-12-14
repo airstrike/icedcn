@@ -61,5 +61,7 @@ fn main() -> iced::Result {
         .theme(Counter::theme)
         .subscription(Counter::subscription)
         .window_size([640.0, 480.0])
+        .fonts([include_bytes!("../fonts/Geist.ttf")])
+        .font("Geist".into())
         .run()
 }

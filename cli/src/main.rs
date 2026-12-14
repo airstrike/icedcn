@@ -87,5 +87,20 @@ fn scaffold(path: &Path) -> Result<()> {
         fs::write(path.join(relative), content.replace("__NAME__", name))
             .with_context(|| format!("cannot write {relative}"))?;
     }
+
+    fs::create_dir(path.join("fonts")).context("cannot create the fonts directory")?;
+    for (relative, content) in [
+        (
+            "fonts/Geist.ttf",
+            include_bytes!("../templates/fonts/Geist.ttf").as_slice(),
+        ),
+        (
+            "fonts/OFL.txt",
+            include_bytes!("../templates/fonts/OFL.txt").as_slice(),
+        ),
+    ] {
+        fs::write(path.join(relative), content)
+            .with_context(|| format!("cannot write {relative}"))?;
+    }
     Ok(())
 }

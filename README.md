@@ -123,6 +123,8 @@ impl Counter {
 fn main() -> iced::Result {
     iced::application(Counter::default, Counter::update, Counter::view)
         .title("My icedcn application")
+        .fonts([include_bytes!("../fonts/Geist.ttf")])
+        .font("Geist".into())
         .run()
 }
 ```
@@ -134,7 +136,7 @@ cargo check
 cargo run
 ```
 
-This example follows the system appearance and uses the system font. Choose a
+This example follows the system appearance and embeds Geist from `fonts/Geist.ttf`. Download it from the [Geist releases](https://github.com/vercel/geist-font/releases), or use any TTF and pass its family name to `.font`. A web build has no system fonts, so its text needs an embedded font. `icedcn new` includes Geist. Choose a
 variant with `.style(button::Outline)` or `.style(button::Destructive)`.
 Controls such as inputs and checkboxes can keep their own state; supply a value
 and a change handler when your application needs to own it. See
