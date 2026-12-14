@@ -45,8 +45,9 @@ use crate::core::{
 };
 
 use crate::core::Length::Fill;
-use crate::core::widget::{Operation, operation};
+use crate::core::widget::Operation;
 use crate::operation::control::Control;
+use crate::operation::focus;
 use iced_widget::slider;
 use icedcn_core::Orientation;
 use std::cell::Cell;
@@ -340,10 +341,10 @@ where
         }
         state
             .focus
-            .resize_with(self.value.values().len(), Focus::default);
+            .resize_with(self.value.values().len(), focus::State::default);
         if self.is_disabled {
             state.dragging = None;
-            state.focus.fill(Focus::default());
+            state.focus.fill(focus::State::default());
         }
     }
 
@@ -381,6 +382,7 @@ where
         operation.custom(None, layout.bounds(), &mut state.control);
         for focus in &mut state.focus {
             operation.focusable(None, layout.bounds(), focus);
+            operation.custom(None, layout.bounds(), focus);
         }
     }
 
@@ -408,9 +410,15 @@ where
 
         if !self.is_disabled && !state.focus.is_empty() {
             if state.control.take_activation() {
-                state.focus[0].0 = true;
+                state.focus[0].press();
             }
-            let focus = state.focus.iter().position(|f| f.0);
+            let focus = state.focus.iter().position(|f| f.focused);
+            if let Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) = event
+                && let Some(i) = focus
+                && state.focus[i].key(key)
+            {
+                shell.request_redraw();
+            }
             let geometry = Geometry::new(bounds, self.orientation, state.shape.get());
             let at = |point: Point| {
                 let fraction = geometry.fraction(point);
@@ -434,7 +442,7 @@ where
             if let Some((point, pointer)) = press {
                 if state.dragging.is_none() {
                     let point = point.filter(|p| bounds.contains(*p) && viewport.contains(*p));
-                    state.focus.fill(Focus::default());
+                    state.focus.fill(focus::State::default());
                     if let Some(point) = point {
                         let values = self.value.values();
                         let grabbed = values
@@ -456,7 +464,7 @@ where
                                 (index, Vector::ZERO, Some(candidate))
                             }
                         };
-                        state.focus[index].0 = true;
+                        state.focus[index].press();
                         if state.keyboard_modifiers.command() {
                             if let Some(default) = self.default {
                                 next = self.clamp(default);
@@ -491,8 +499,8 @@ where
                             let value = at(position - drag.grab);
                             let index = handoff(self.value.values(), drag.index, value);
                             if index != drag.index {
-                                state.focus[drag.index].0 = false;
-                                state.focus[index].0 = true;
+                                state.focus[drag.index].focused = false;
+                                state.focus[index].press();
                                 drag.index = index;
                             }
                             target = Some((index, value));
@@ -576,7 +584,7 @@ where
             Status::Disabled
         } else if state.dragging.is_some() {
             Status::Dragged
-        } else if hovered || state.focus.iter().any(|f| f.0) {
+        } else if hovered || state.focus.iter().any(|f| f.ring()) {
             Status::Hovered
         } else {
             Status::Active
@@ -704,7 +712,7 @@ where
             if let Some(ring) = style.ring
                 && ring.width > 0.0
                 && (values.len() == 1
-                    || state.focus.get(i).is_some_and(|f| f.0)
+                    || state.focus.get(i).is_some_and(|f| f.ring())
                     || _cursor.is_over(handle_bounds))
             {
                 renderer.fill_quad(
@@ -911,25 +919,11 @@ enum Pointer {
     Touch(touch::Finger),
 }
 
-#[derive(Default, Clone)]
-struct Focus(bool);
-impl operation::Focusable for Focus {
-    fn is_focused(&self) -> bool {
-        self.0
-    }
-    fn focus(&mut self) {
-        self.0 = true;
-    }
-    fn unfocus(&mut self) {
-        self.0 = false;
-    }
-}
-
 struct State {
     /// The value of an uncontrolled slider, kept across rebuilds.
     uncontrolled: Vec<f64>,
     dragging: Option<Drag>,
-    focus: Vec<Focus>,
+    focus: Vec<focus::State>,
     /// The thumb's shape as last drawn, which only the theme knows.
     shape: Cell<Option<HandleShape>>,
     control: Control,

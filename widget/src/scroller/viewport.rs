@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use super::{Animation, Position, Reader, Target};
+use crate::operation::focus;
 use crate::scrollable::widget::{
     animate_transcript_offset, set_transcript_offset, transcript_offset,
 };
@@ -104,7 +105,7 @@ struct State {
     pending: Option<(Target, Animation)>,
     reported: Option<Reader>,
     measured_at: Option<(f32, f32)>,
-    focused: bool,
+    focus: focus::State,
     released: bool,
     // Item jumps and automatic turn placement reserve different top insets.
     pin: Option<(u64, f32)>,
@@ -112,13 +113,13 @@ struct State {
 }
 impl Focusable for State {
     fn is_focused(&self) -> bool {
-        self.focused
+        self.focus.focused
     }
     fn focus(&mut self) {
-        self.focused = true;
+        self.focus.focus();
     }
     fn unfocus(&mut self) {
-        self.focused = false;
+        self.focus.unfocus();
     }
 }
 impl State {
@@ -371,6 +372,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Viewport<'_, Message> {
     ) {
         let state = tree.state.downcast_mut::<State>();
         op.focusable(self.id.as_ref(), layout.bounds(), state);
+        op.custom(self.id.as_ref(), layout.bounds(), &mut state.focus);
         let mut navigation = Navigation(None);
         op.custom(self.id.as_ref(), layout.bounds(), &mut navigation);
         if let Some((target, animation)) = navigation.0 {
@@ -421,9 +423,13 @@ impl<Message> Widget<Message, Theme, Renderer> for Viewport<'_, Message> {
         }
         self.child.update(t, event, l, c, r, shell, v);
         if let Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) = event {
-            state.focused = inside && !shell.is_event_captured();
+            state.focus.focused = inside && !shell.is_event_captured();
+            state.focus.keyboard = false;
         }
-        if state.focused
+        if let Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) = event {
+            let _ = state.focus.key(key);
+        }
+        if state.focus.focused
             && !shell.is_event_captured()
             && let Event::Keyboard(keyboard::Event::KeyPressed {
                 key: Key::Named(key),

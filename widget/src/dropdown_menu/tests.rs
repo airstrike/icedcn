@@ -70,10 +70,10 @@ impl Operation for Indicators {
     }
 
     fn custom(&mut self, _: Option<&Id>, _: Rectangle, state: &mut dyn Any) {
-        if let Some(visible) = state.downcast_ref::<focus::Visible>()
+        if let Some(visible) = state.downcast_ref::<focus::State>()
             && let Some(last) = self.0.last_mut()
         {
-            last.1 = visible.0;
+            last.1 = visible.keyboard;
         }
     }
 }

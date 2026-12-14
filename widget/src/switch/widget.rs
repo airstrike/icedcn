@@ -289,23 +289,21 @@ struct State<P: text::Paragraph> {
     animation: Animation<bool>,
     now: Option<Instant>,
     last_is_toggled: bool,
-    focused: bool,
+    focus: focus::State,
     key_down: Option<Named>,
     pointer_down: Option<Pointer>,
-    indicator: focus::Visible,
     ring: focus::Ring,
 }
 
 impl<P: text::Paragraph> Focusable for State<P> {
     fn is_focused(&self) -> bool {
-        self.focused
+        self.focus.focused
     }
     fn focus(&mut self) {
-        self.focused = true;
-        self.indicator.0 = true;
+        self.focus.focus();
     }
     fn unfocus(&mut self) {
-        self.focused = false;
+        self.focus.unfocus();
         self.key_down = None;
         self.pointer_down = None;
     }
@@ -362,10 +360,9 @@ where
                 .easing(Easing::EaseOut),
             now: None,
             last_is_toggled: self.is_toggled,
-            focused: false,
+            focus: focus::State::default(),
             key_down: None,
             pointer_down: None,
-            indicator: focus::Visible::default(),
             ring: focus::Ring::default(),
         })
     }
@@ -403,9 +400,9 @@ where
 
         if !self.is_disabled {
             operation.focusable(None, layout.bounds(), state);
-            operation.custom(None, layout.bounds(), &mut state.indicator);
+            operation.custom(None, layout.bounds(), &mut state.focus);
         }
-        state.ring.visible = state.focused && state.indicator.0 && !self.is_disabled;
+        state.ring.visible = state.focus.ring() && !self.is_disabled;
         state.ring.disabled = self.is_disabled;
         operation.custom(None, layout.bounds(), &mut state.ring);
         state.control.set_checked(self.is_toggled);
@@ -480,8 +477,7 @@ where
         // A linked label (Field) pressed this toggler through the `activate`
         // operation; act on it like a click.
         if state.control.take_activation() && !self.is_disabled {
-            state.focused = true;
-            state.indicator.0 = false;
+            state.focus.press();
             self.toggle(state, shell);
         }
 
@@ -523,7 +519,7 @@ where
                 cursor.is_over(target) && cursor.is_over(*viewport),
             ),
         };
-        let previous = (state.focused, state.indicator.0);
+        let previous = state.focus;
         if self.is_disabled {
             state.unfocus();
         } else {
@@ -533,9 +529,9 @@ where
                     if state.pointer_down.is_some() {
                         return;
                     }
-                    state.focused = hit && !shell.is_event_captured();
-                    state.pointer_down = state.focused.then_some(pointer);
-                    state.indicator.0 = false;
+                    state.focus.focused = hit && !shell.is_event_captured();
+                    state.pointer_down = state.focus.focused.then_some(pointer);
+                    state.focus.keyboard = false;
                     state.key_down = None;
                     if state.pointer_down.is_some() {
                         shell.capture_event();
@@ -559,8 +555,8 @@ where
                 Event::Keyboard(keyboard::Event::KeyPressed {
                     key: Key::Named(key @ (Named::Space | Named::Enter)),
                     ..
-                }) if state.focused && !shell.is_event_captured() => {
-                    state.indicator.0 = true;
+                }) if state.focus.focused && !shell.is_event_captured() => {
+                    state.focus.keyboard = true;
                     state.key_down = Some(*key);
                     shell.capture_event();
                 }
@@ -569,15 +565,18 @@ where
                     ..
                 }) if state.key_down == Some(*key) => {
                     state.key_down = None;
-                    if state.focused && !shell.is_event_captured() {
+                    if state.focus.focused && !shell.is_event_captured() {
                         self.toggle(state, shell);
                     }
+                }
+                Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) => {
+                    let _ = state.focus.key(key);
                 }
                 Event::Window(window::Event::Unfocused) => state.unfocus(),
                 _ => {}
             }
         }
-        if previous != (state.focused, state.indicator.0) {
+        if previous != state.focus {
             shell.request_redraw();
         }
 
@@ -692,12 +691,11 @@ where
             _ => theme.style(&self.class, track_status),
         };
 
-        let style =
-            if state.focused && state.indicator.0 && !self.is_disabled && !state.ring.delegated {
-                theme.focused(style)
-            } else {
-                style
-            };
+        let style = if state.focus.ring() && !self.is_disabled && !state.ring.delegated {
+            theme.focused(style)
+        } else {
+            style
+        };
 
         if self.label.is_some() {
             let (label_layout, _) = children.next().unwrap();

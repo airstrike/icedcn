@@ -30,6 +30,10 @@
 //! }
 //! ```
 use super::group::{Join, join};
+use std::time::Duration;
+
+use crate::core::Animation;
+use crate::core::animation::Easing;
 use crate::core::border::{self, Border};
 use crate::core::keyboard;
 use crate::core::keyboard::key;
@@ -339,11 +343,11 @@ where
 
 #[derive(Debug, Clone)]
 struct State {
-    is_focused: bool,
-    indicator: focus::Visible,
+    focus: focus::State,
     was_focused: bool,
     is_pressed: bool,
-    hover: crate::core::Animation<bool>,
+    hover: Animation<bool>,
+    ring: Animation<bool>,
     frame: Instant,
     text: Vec<Rectangle>,
 }
@@ -354,7 +358,7 @@ impl State {
             Status::Disabled
         } else if is_hovered && self.is_pressed {
             Status::Pressed
-        } else if self.is_focused && self.indicator.0 {
+        } else if self.focus.ring() {
             Status::Focused { is_hovered }
         } else if is_hovered {
             Status::Hovered
@@ -367,34 +371,37 @@ impl State {
 impl Default for State {
     fn default() -> Self {
         Self {
-            is_focused: false,
-            indicator: focus::Visible::default(),
+            focus: focus::State::default(),
             was_focused: false,
             is_pressed: false,
             frame: Instant::now(),
             text: Vec::new(),
-            hover: crate::core::Animation::new(false)
-                .easing(crate::core::animation::Easing::Custom(
-                    // Smooth hover transitions over 150 ms.
-                    |t| crate::animation::cubic_bezier(0.4, 0.0, 0.2, 1.0, t),
-                ))
-                .duration(std::time::Duration::from_millis(150)),
+            hover: transition(),
+            ring: transition(),
         }
     }
 }
 
+/// Nova's 150 ms `transition-all`, for hover colors and the focus ring.
+fn transition() -> Animation<bool> {
+    Animation::new(false)
+        .easing(Easing::Custom(|t| {
+            crate::animation::cubic_bezier(0.4, 0.0, 0.2, 1.0, t)
+        }))
+        .duration(Duration::from_millis(150))
+}
+
 impl operation::Focusable for State {
     fn is_focused(&self) -> bool {
-        self.is_focused
+        self.focus.focused
     }
 
     fn focus(&mut self) {
-        self.is_focused = true;
-        self.indicator.0 = true;
+        self.focus.focus();
     }
 
     fn unfocus(&mut self) {
-        self.is_focused = false;
+        self.focus.unfocus();
         self.is_pressed = false;
     }
 }
@@ -425,9 +432,8 @@ where
         tree.diff_children(std::slice::from_mut(&mut self.content));
         if self.disabled {
             let state = tree.state.downcast_mut::<State>();
-            state.is_focused = false;
+            state.focus = focus::State::default();
             state.is_pressed = false;
-            state.indicator.0 = false;
         }
 
         let size = self.content.size();
@@ -507,7 +513,7 @@ where
         if !self.disabled {
             let state = tree.state.downcast_mut::<State>();
             operation.focusable(self.id.as_ref(), layout.bounds(), state);
-            operation.custom(self.id.as_ref(), layout.bounds(), &mut state.indicator);
+            operation.custom(self.id.as_ref(), layout.bounds(), &mut state.focus);
         }
 
         operation.container(None, layout.bounds(), viewport);
@@ -557,15 +563,15 @@ where
         // Detect focus changes from operations (e.g., Tab key)
         {
             let state = tree.state.downcast_mut::<State>();
-            if state.is_focused != state.was_focused {
-                if state.is_focused {
+            if state.focus.focused != state.was_focused {
+                if state.focus.focused {
                     if let Some(on_focus) = &self.on_focus {
                         shell.publish(on_focus.clone());
                     }
                 } else if let Some(on_blur) = &self.on_blur {
                     shell.publish(on_blur.clone());
                 }
-                state.was_focused = state.is_focused;
+                state.was_focused = state.focus.focused;
             }
         }
 
@@ -578,19 +584,19 @@ where
                 if cursor.is_over(bounds) {
                     if !self.disabled {
                         state.is_pressed = true;
-                        state.indicator.0 = false;
+                        state.focus.keyboard = false;
                         shell.capture_event();
 
-                        if !state.is_focused {
-                            state.is_focused = true;
+                        if !state.focus.focused {
+                            state.focus.focused = true;
                             state.was_focused = true;
                             if let Some(on_focus) = &self.on_focus {
                                 shell.publish(on_focus.clone());
                             }
                         }
                     }
-                } else if state.is_focused {
-                    state.is_focused = false;
+                } else if state.focus.focused {
+                    state.focus.focused = false;
                     state.was_focused = false;
                     if let Some(on_blur) = &self.on_blur {
                         shell.publish(on_blur.clone());
@@ -616,8 +622,7 @@ where
             Event::Window(window::Event::Unfocused) => {
                 let state = tree.state.downcast_mut::<State>();
                 state.is_pressed = false;
-                state.is_focused = false;
-                state.indicator.0 = false;
+                state.focus.focused = false;
             }
             Event::Touch(touch::Event::FingerLost { .. }) => {
                 let state = tree.state.downcast_mut::<State>();
@@ -627,8 +632,8 @@ where
             Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) => {
                 let state = tree.state.downcast_mut::<State>();
 
-                if state.is_focused && !self.disabled {
-                    state.indicator.0 = true;
+                if state.focus.focused && !self.disabled {
+                    let _ = state.focus.key(key);
                     match key.as_ref() {
                         keyboard::Key::Named(key::Named::Enter)
                         | keyboard::Key::Named(key::Named::Space) => {
@@ -655,6 +660,13 @@ where
                 state.hover.go_mut(should_hover, *now);
             }
             if self.animate_hover && state.hover.is_animating(*now) {
+                shell.request_redraw();
+            }
+            let ringed = state.focus.ring() && !self.disabled;
+            if ringed != state.ring.value() {
+                state.ring.go_mut(ringed, *now);
+            }
+            if state.ring.is_animating(*now) {
                 shell.request_redraw();
             }
         }
@@ -739,6 +751,18 @@ where
         } else {
             theme.style(&self.class, status)
         };
+
+        // Nova's `transition-all` fades the ring in and out with the colors.
+        if status != Status::Disabled && state.ring.is_animating(now) {
+            let shown = state.ring.interpolate(0.0, 1.0, now);
+            style.ring = theme
+                .style(&self.class, Status::Focused { is_hovered: false })
+                .ring
+                .map(|mut ring| {
+                    ring.color.a *= shown;
+                    ring
+                });
+        }
 
         if let Some(join) = self.join {
             let before = style.border.radius;

@@ -29,8 +29,8 @@ impl Operation for Indicators {
     }
 
     fn custom(&mut self, _: Option<&Id>, _: Rectangle, state: &mut dyn Any) {
-        if let Some(visible) = state.downcast_ref::<focus::Visible>() {
-            self.0.last_mut().expect("indicator follows its control").1 = visible.0;
+        if let Some(visible) = state.downcast_ref::<focus::State>() {
+            self.0.last_mut().expect("indicator follows its control").1 = visible.keyboard;
         }
     }
 }
@@ -138,4 +138,38 @@ fn default_open_keeps_visible_initial_focus() {
     let mut ui = Simulator::with_size(Default::default(), Size::new(1440., 900.), view(true));
     ui.draw(&Theme::light());
     focused(&mut ui, 0, true, 2);
+}
+
+#[derive(Default)]
+struct Bounds(Vec<Rectangle>);
+
+impl Operation for Bounds {
+    fn traverse(&mut self, visit: &mut dyn FnMut(&mut dyn Operation)) {
+        visit(self);
+    }
+
+    fn focusable(&mut self, _: Option<&Id>, bounds: Rectangle, _: &mut dyn Focusable) {
+        self.0.push(bounds);
+    }
+}
+
+#[test]
+fn a_click_that_closes_a_keyboard_opened_dialog_returns_focus_without_a_ring() {
+    let mut ui = Simulator::with_size(Default::default(), Size::new(1440., 900.), view(false));
+    ui.draw(&Theme::light());
+    ui.operate(&mut focus::select(Some(0)));
+    ui.tap_key(Named::Enter);
+    ui = rebuild(ui);
+    focused(&mut ui, 0, true, 2);
+
+    let mut bounds = Bounds::default();
+    ui.operate(&mut bounds);
+    ui.point_at(bounds.0[0].center());
+    ui.simulate(simulator::click());
+    ui = rebuild(ui);
+    ui.simulate([Event::Window(window::Event::RedrawRequested(
+        Instant::now() + Duration::from_millis(180),
+    ))]);
+    ui = rebuild(ui);
+    focused(&mut ui, 0, false, 1);
 }

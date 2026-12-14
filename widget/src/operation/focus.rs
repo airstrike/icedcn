@@ -1,5 +1,7 @@
 //! Scoped focus traversal for controls that own their keyboard navigation.
 use super::scroll::Reveal;
+use iced_core::keyboard::Key;
+use iced_core::keyboard::key::Named;
 use iced_core::widget::operation::{
     self, Focusable, Outcome, Scrollable, Text, TextInput, focusable,
 };
@@ -7,9 +9,140 @@ use iced_core::widget::{Id, Operation};
 use iced_core::{Rectangle, Size, Vector};
 use std::any::Any;
 
-/// Whether the focused control should show a keyboard focus indicator.
-#[derive(Debug, Default, Clone, Copy)]
-pub(crate) struct Visible(pub bool);
+/// A control's focus, and whether the keyboard brought or is driving it.
+///
+/// A control hands this to operations through `custom`, right after its
+/// `focusable`, so focus moves can read and set the keyboard flag. Bare
+/// [`Focusable::focus`] comes from iced's own traversal (Tab), so it counts
+/// as keyboard focus; operations that know better rewrite the flag.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct State {
+    pub focused: bool,
+    pub keyboard: bool,
+}
+
+impl State {
+    /// Whether a focus ring shows, like the browser's `:focus-visible`.
+    pub fn ring(self) -> bool {
+        self.focused && self.keyboard
+    }
+
+    /// A pointer pressed the control and focused it.
+    pub fn press(&mut self) {
+        self.focused = true;
+        self.keyboard = false;
+    }
+
+    /// A key press while focused shows the ring, unless the key is a
+    /// modifier on its own. Returns whether the ring changed.
+    pub fn key(&mut self, key: &Key) -> bool {
+        if !self.focused || self.keyboard || is_modifier(key) {
+            return false;
+        }
+        self.keyboard = true;
+        true
+    }
+}
+
+impl Focusable for State {
+    fn is_focused(&self) -> bool {
+        self.focused
+    }
+
+    fn focus(&mut self) {
+        self.focused = true;
+        self.keyboard = true;
+    }
+
+    fn unfocus(&mut self) {
+        self.focused = false;
+    }
+}
+
+/// Whether `key` is a modifier pressed on its own, which never shows a ring.
+pub(crate) fn is_modifier(key: &Key) -> bool {
+    matches!(
+        key,
+        Key::Named(
+            Named::Shift
+                | Named::Control
+                | Named::Alt
+                | Named::AltGraph
+                | Named::Super
+                | Named::Meta
+                | Named::Hyper
+                | Named::Fn
+                | Named::FnLock
+                | Named::CapsLock
+                | Named::NumLock
+                | Named::ScrollLock
+                | Named::Symbol
+                | Named::SymbolLock
+        )
+    )
+}
+
+struct Current(Option<bool>);
+
+impl Operation<Option<bool>> for Current {
+    fn traverse(&mut self, visit: &mut dyn FnMut(&mut dyn Operation<Option<bool>>)) {
+        visit(self);
+    }
+    fn custom(&mut self, _: Option<&Id>, _: Rectangle, state: &mut dyn Any) {
+        if let Some(focus) = state.downcast_ref::<State>()
+            && focus.focused
+        {
+            self.0 = Some(focus.keyboard);
+        }
+    }
+    fn finish(&self) -> Outcome<Option<bool>> {
+        Outcome::Some(self.0)
+    }
+}
+
+/// Focus `target`, showing its ring only if the control focused now shows one.
+pub(crate) fn copy(target: Id) -> impl Operation {
+    operation::then(Current(None), move |keyboard| {
+        to(target.clone(), keyboard.unwrap_or(false))
+    })
+}
+
+/// Focus `target` with the given keyboard flag. Every other control unfocuses.
+pub(crate) fn to(target: Id, keyboard: bool) -> impl Operation {
+    Focus {
+        target,
+        keyboard,
+        hit: false,
+    }
+}
+
+struct Focus {
+    target: Id,
+    keyboard: bool,
+    hit: bool,
+}
+
+impl<T> Operation<T> for Focus {
+    fn traverse(&mut self, visit: &mut dyn FnMut(&mut dyn Operation<T>)) {
+        visit(self);
+    }
+    fn focusable(&mut self, id: Option<&Id>, _: Rectangle, state: &mut dyn Focusable) {
+        self.hit = id == Some(&self.target);
+        if self.hit {
+            state.focus();
+        } else {
+            state.unfocus();
+        }
+    }
+    fn custom(&mut self, _: Option<&Id>, _: Rectangle, state: &mut dyn Any) {
+        if self.hit
+            && let Some(focus) = state.downcast_mut::<State>()
+        {
+            focus.keyboard = self.keyboard;
+            self.hit = false;
+        }
+    }
+}
 
 /// A control's focus decoration can be painted by a surrounding Field card.
 #[derive(Debug, Default)]
@@ -35,11 +168,11 @@ pub(crate) fn select(target: Option<usize>) -> impl Operation {
 }
 
 /// Return focus with the modality that opened or operated a modal.
-pub(crate) fn restore(target: Option<usize>, visible: bool) -> impl Operation {
+pub(crate) fn restore(target: Option<usize>, keyboard: bool) -> impl Operation {
     Select {
         target,
         current: 0,
-        visible,
+        keyboard,
         bounds: None,
     }
 }
@@ -49,7 +182,7 @@ pub(crate) fn reveal(index: usize, scroll: &Id, mut visit: impl FnMut(&mut dyn O
     let mut target = Select {
         target: Some(index),
         current: 0,
-        visible: true,
+        keyboard: true,
         bounds: None,
     };
     visit(&mut target);
@@ -62,11 +195,11 @@ pub(crate) fn reveal(index: usize, scroll: &Id, mut visit: impl FnMut(&mut dyn O
 }
 
 /// Focus a descendant and select its text for replacement or copying.
-pub(crate) fn enter(index: usize, visible: bool, mut visit: impl FnMut(&mut dyn Operation)) {
+pub(crate) fn enter(index: usize, keyboard: bool, mut visit: impl FnMut(&mut dyn Operation)) {
     let mut focus = Select {
         target: Some(index),
         current: 0,
-        visible,
+        keyboard,
         bounds: None,
     };
     visit(&mut focus);
@@ -96,7 +229,7 @@ impl Operation for SelectText {
 struct Select {
     target: Option<usize>,
     current: usize,
-    visible: bool,
+    keyboard: bool,
     bounds: Option<Rectangle>,
 }
 impl Operation for Select {
@@ -114,9 +247,9 @@ impl Operation for Select {
     }
     fn custom(&mut self, _: Option<&Id>, _: Rectangle, state: &mut dyn Any) {
         if self.current.checked_sub(1) == self.target
-            && let Some(indicator) = state.downcast_mut::<Visible>()
+            && let Some(focus) = state.downcast_mut::<State>()
         {
-            indicator.0 = self.visible;
+            focus.keyboard = self.keyboard;
         }
     }
 }
@@ -194,7 +327,7 @@ impl Operation for Roving<'_> {
         self.operation.text(id, bounds, state);
     }
     fn custom(&mut self, id: Option<&Id>, bounds: Rectangle, state: &mut dyn Any) {
-        if !self.hidden || !state.is::<Visible>() {
+        if !self.hidden || !state.is::<State>() {
             self.operation.custom(id, bounds, state);
         }
     }
@@ -213,3 +346,6 @@ impl Operation for Roving<'_> {
         self.operation.text_input(id, bounds, state);
     }
 }
+
+#[cfg(test)]
+mod tests;

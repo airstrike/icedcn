@@ -30,11 +30,10 @@ pub(super) struct Badge<'a, Message> {
 }
 
 struct State {
-    focused: bool,
-    indicator: focus::Visible,
+    focus: focus::State,
     pressed: bool,
     hover: Animation<bool>,
-    focus: Animation<bool>,
+    ring: Animation<bool>,
     frame: Instant,
     text: Vec<Rectangle>,
 }
@@ -50,11 +49,10 @@ fn transition() -> Animation<bool> {
 impl Default for State {
     fn default() -> Self {
         Self {
-            focused: false,
-            indicator: focus::Visible::default(),
+            focus: focus::State::default(),
             pressed: false,
             hover: transition(),
-            focus: transition(),
+            ring: transition(),
             frame: Instant::now(),
             text: Vec::new(),
         }
@@ -63,14 +61,13 @@ impl Default for State {
 
 impl Focusable for State {
     fn is_focused(&self) -> bool {
-        self.focused
+        self.focus.focused
     }
     fn focus(&mut self) {
-        self.focused = true;
-        self.indicator.0 = true;
+        self.focus.focus();
     }
     fn unfocus(&mut self) {
-        self.focused = false;
+        self.focus.unfocus();
         self.pressed = false;
     }
 }
@@ -82,7 +79,7 @@ impl<Message> Badge<'_, Message> {
         Status {
             hovered,
             pressed: state.pressed,
-            focused: state.focused && state.indicator.0,
+            focused: state.focus.ring(),
             interactive: self.on_press.is_some(),
             disabled: self.disabled,
             invalid: self.invalid,
@@ -103,9 +100,8 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for Badge<'_, Message> {
         tree.diff_children(std::slice::from_mut(&mut self.content));
         if self.disabled || self.on_press.is_none() {
             let state = tree.state.downcast_mut::<State>();
-            state.focused = false;
+            state.focus = focus::State::default();
             state.pressed = false;
-            state.indicator.0 = false;
         }
     }
 
@@ -158,7 +154,7 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for Badge<'_, Message> {
         if self.on_press.is_some() && !self.disabled {
             let state = tree.state.downcast_mut::<State>();
             operation.focusable(None, layout.bounds(), state);
-            operation.custom(None, layout.bounds(), &mut state.indicator);
+            operation.custom(None, layout.bounds(), &mut state.focus);
         }
         operation.container(None, layout.bounds(), viewport);
         operation.traverse(&mut |operation| {
@@ -205,8 +201,7 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for Badge<'_, Message> {
                 Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) => {
                     if hit {
                         state.pressed = true;
-                        state.focused = true;
-                        state.indicator.0 = false;
+                        state.focus.press();
                         shell.capture_event();
                     } else {
                         state.unfocus();
@@ -224,8 +219,7 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for Badge<'_, Message> {
                 Event::Touch(touch::Event::FingerPressed { position, .. }) => {
                     if layout.bounds().contains(*position) && viewport.contains(*position) {
                         state.pressed = true;
-                        state.focused = true;
-                        state.indicator.0 = false;
+                        state.focus.press();
                         shell.capture_event();
                     } else {
                         state.unfocus();
@@ -247,8 +241,8 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for Badge<'_, Message> {
                 | Event::Window(window::Event::Unfocused) => {
                     state.pressed = false;
                 }
-                Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) if state.focused => {
-                    state.indicator.0 = true;
+                Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) if state.focus.focused => {
+                    let _ = state.focus.key(key);
                     if matches!(
                         key.as_ref(),
                         keyboard::Key::Named(Named::Enter | Named::Space)
@@ -273,11 +267,11 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for Badge<'_, Message> {
             state.hover.go_mut(status.hovered, now);
             shell.request_redraw();
         }
-        if status.focused != state.focus.value() {
-            state.focus.go_mut(status.focused, now);
+        if status.focused != state.ring.value() {
+            state.ring.go_mut(status.focused, now);
             shell.request_redraw();
         }
-        if state.hover.is_animating(now) || state.focus.is_animating(now) {
+        if state.hover.is_animating(now) || state.ring.is_animating(now) {
             shell.request_redraw();
         }
         if !matches!(event, Event::Window(window::Event::RedrawRequested(_))) && interactive {
@@ -302,7 +296,7 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for Badge<'_, Message> {
         let state = tree.state.downcast_ref::<State>();
         let status = self.status(state, cursor.is_over(clip));
         let hover = state.hover.interpolate(0.0, 1.0, state.frame);
-        let focus = state.focus.interpolate(0.0, 1.0, state.frame);
+        let focus = state.ring.interpolate(0.0, 1.0, state.frame);
         let paint = |focused| {
             let a = (self.style)(
                 theme,

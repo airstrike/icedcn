@@ -160,7 +160,9 @@ struct Focus {
     placement: Option<Placement>,
     enter: bool,
     restore: Option<usize>,
-    pointer_opened: bool,
+    /// Whether the last press was a pointer's, which focus moved by opening
+    /// or closing copies: no ring after a click, a ring after a key.
+    pointer: bool,
     drag: Option<(touch::Finger, Point)>,
 }
 
@@ -232,10 +234,12 @@ where
                 | Event::Touch(touch::Event::FingerPressed { .. })
                     if cursor.is_over(child_layout.bounds()) =>
                 {
-                    focus.pointer_opened = true;
+                    focus.pointer = true;
                 }
-                Event::Keyboard(keyboard::Event::KeyPressed { .. }) => {
-                    focus.pointer_opened = false;
+                Event::Keyboard(keyboard::Event::KeyPressed { key, .. })
+                    if !focus::is_modifier(key) =>
+                {
+                    focus.pointer = false;
                 }
                 _ => {}
             }
@@ -354,7 +358,7 @@ where
                 child_layout,
                 viewport,
                 renderer,
-                &mut focus::restore(Some(index), !focus.pointer_opened),
+                &mut focus::restore(Some(index), !focus.pointer),
             );
         }
         let mut overlays = self.base.overlay(
@@ -421,7 +425,7 @@ where
 
             let layout = Layout::new(size).move_to(position);
             if std::mem::take(&mut focus.enter) {
-                focus::enter(0, !focus.pointer_opened, |operation| {
+                focus::enter(0, !focus.pointer, |operation| {
                     panel.operate(
                         panel_tree,
                         layout,
@@ -447,7 +451,7 @@ where
                     && self.drawer_height.is_none()
                     && self.side_width.is_none(),
                 drag: self.drawer_height.map(|_| &mut focus.drag),
-                pointer_opened: &mut focus.pointer_opened,
+                pointer: &mut focus.pointer,
             })));
         }
 
@@ -482,7 +486,7 @@ struct Panel<'a, 'b, Message, Theme, Renderer> {
     scrim: fn(&Theme) -> Color,
     sheet: bool,
     drag: Option<&'b mut Option<(touch::Finger, Point)>>,
-    pointer_opened: &'b mut bool,
+    pointer: &'b mut bool,
 }
 
 impl<Message, Theme, Renderer> Panel<'_, '_, Message, Theme, Renderer> {
@@ -609,8 +613,17 @@ where
         {
             shell.request_redraw();
         }
-        if matches!(event, Event::Keyboard(keyboard::Event::KeyPressed { .. })) {
-            *self.pointer_opened = false;
+        match event {
+            Event::Keyboard(keyboard::Event::KeyPressed { key, .. })
+                if !focus::is_modifier(key) =>
+            {
+                *self.pointer = false;
+            }
+            Event::Mouse(mouse::Event::ButtonPressed(_))
+            | Event::Touch(touch::Event::FingerPressed { .. }) => {
+                *self.pointer = true;
+            }
+            _ => {}
         }
         if let Some(drag) = self.drag.as_deref_mut() {
             match *event {

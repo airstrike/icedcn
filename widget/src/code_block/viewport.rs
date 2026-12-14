@@ -1,6 +1,7 @@
 //! Focus and keyboard navigation around the native scrollable; scrolling stays native.
 use std::any::Any;
 
+use crate::operation::focus;
 use iced_core::Widget;
 use iced_core::keyboard::{self, Key, key::Named};
 use iced_core::widget::operation::scrollable::AbsoluteOffset;
@@ -43,29 +44,25 @@ impl<'a, Message> Viewport<'a, Message> {
 }
 #[derive(Default)]
 struct State {
-    focused: bool,
-    keyboard: bool,
+    focus: focus::State,
     metrics: Metrics,
     /// Where the code starts past the pinned line numbers.
     gutter: f32,
 }
 impl Focusable for State {
     fn is_focused(&self) -> bool {
-        self.focused
+        self.focus.focused
     }
     fn focus(&mut self) {
-        self.focused = true;
-        self.keyboard = true;
+        self.focus.focus();
     }
     fn unfocus(&mut self) {
-        self.focused = false;
+        self.focus.unfocus();
     }
 }
 pub(super) fn focused(tree: &Tree) -> bool {
-    (tree.tag == tree::Tag::of::<State>() && {
-        let s = tree.state.downcast_ref::<State>();
-        s.focused && s.keyboard
-    }) || super::editor::focused(tree)
+    (tree.tag == tree::Tag::of::<State>() && { tree.state.downcast_ref::<State>().focus.ring() })
+        || super::editor::focused(tree)
         || tree.children.iter().any(focused)
 }
 #[derive(Default, Clone, Copy)]
@@ -239,7 +236,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Viewport<'_, Message> {
     fn diff(&mut self, tree: &mut Tree) {
         tree.diff_children(std::slice::from_mut(&mut self.content));
         if !self.focusable {
-            tree.state.downcast_mut::<State>().focused = false;
+            tree.state.downcast_mut::<State>().focus.focused = false;
         }
     }
     fn size(&self) -> Size<Length> {
@@ -297,11 +294,9 @@ impl<Message> Widget<Message, Theme, Renderer> for Viewport<'_, Message> {
         operation: &mut dyn Operation,
     ) {
         if self.focusable {
-            operation.focusable(
-                self.id.as_ref(),
-                layout.bounds(),
-                tree.state.downcast_mut::<State>(),
-            );
+            let state = tree.state.downcast_mut::<State>();
+            operation.focusable(self.id.as_ref(), layout.bounds(), state);
+            operation.custom(self.id.as_ref(), layout.bounds(), &mut state.focus);
         }
         self.content
             .operate(&mut tree.children[0], layout, viewport, renderer, operation);
@@ -318,11 +313,16 @@ impl<Message> Widget<Message, Theme, Renderer> for Viewport<'_, Message> {
     ) {
         if let Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) = event {
             let state = tree.state.downcast_mut::<State>();
-            state.focused =
+            state.focus.focused =
                 self.focusable && cursor.is_over(layout.bounds()) && !shell.is_event_captured();
-            state.keyboard = false;
+            state.focus.keyboard = false;
         }
-        if tree.state.downcast_ref::<State>().focused
+        if let Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) = event
+            && tree.state.downcast_mut::<State>().focus.key(key)
+        {
+            shell.request_redraw();
+        }
+        if tree.state.downcast_ref::<State>().focus.focused
             && !shell.is_event_captured()
             && let Event::Keyboard(keyboard::Event::KeyPressed {
                 key: Key::Named(key),
@@ -353,7 +353,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Viewport<'_, Message> {
                 renderer,
                 &mut scroll,
             );
-            tree.state.downcast_mut::<State>().keyboard = true;
+            tree.state.downcast_mut::<State>().focus.keyboard = true;
             shell.capture_event();
             shell.request_redraw();
             return;

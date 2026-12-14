@@ -39,6 +39,7 @@ use super::value::Value;
 use crate::button::group::{Join, join};
 use crate::edit::{self, Command, Intent, Motion, Platform, kill};
 use crate::input_otp::Slots;
+use crate::operation::focus;
 
 use crate::core::Animation;
 use std::marker::PhantomData;
@@ -1136,6 +1137,13 @@ where
         operation.text_input(self.id.as_ref(), layout.bounds(), state);
         if !self.is_disabled {
             operation.focusable(self.id.as_ref(), layout.bounds(), state);
+            // Text entry always shows its ring, so its focus reads as keyboard
+            // focus and a write to the copy is moot.
+            let mut ring = focus::State {
+                focused: state.is_focused(),
+                keyboard: true,
+            };
+            operation.custom(self.id.as_ref(), layout.bounds(), &mut ring);
         }
     }
 

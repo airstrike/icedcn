@@ -68,6 +68,7 @@ use crate::core::{
     self, Background, Color, Event, InputMethod, Layout, Length, Padding, Pixels, Point, Rectangle,
     Shadow, Shell, Size, Vector, Widget,
 };
+use crate::operation::focus;
 
 pub use operation::scrollable::{AbsoluteOffset, RelativeOffset};
 
@@ -699,6 +700,7 @@ where
 
         if self.focus_group && content.width > bounds.width {
             operation.focusable(self.id.as_ref(), bounds, state);
+            operation.custom(self.id.as_ref(), bounds, &mut state.focus);
         }
         operation.scrollable(self.id.as_ref(), bounds, content, translation, state);
         operation.container(self.id.as_ref(), content_bounds, &viewport);
@@ -769,8 +771,11 @@ where
         let mouse_over_scrollbar = scrollbars.is_mouse_over(cursor);
         let last_offsets = (state.offset_x, state.offset_y);
 
+        if let Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) = event {
+            let _ = state.focus.key(key);
+        }
         if self.focus_group
-            && state.focused
+            && state.focus.focused
             && !shell.is_event_captured()
             && let Event::Keyboard(keyboard::Event::KeyPressed {
                 key: Key::Named(key),
@@ -895,9 +900,10 @@ where
                     Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
                 )
             {
-                state.focused = !shell.is_event_captured()
+                state.focus.focused = !shell.is_event_captured()
                     && cursor_over_scrollable.is_some()
                     && content.width > bounds.width;
+                state.focus.keyboard = false;
             }
             let update = state.update(
                 event,
@@ -1485,7 +1491,7 @@ struct Update {
 
 #[derive(Debug, Clone)]
 struct State {
-    focused: bool,
+    focus: focus::State,
     focused_child: Option<(widget::Id, Rectangle)>,
     offset_y: Offset,
     offset_x: Offset,
@@ -1509,13 +1515,13 @@ struct State {
 
 impl Focusable for State {
     fn is_focused(&self) -> bool {
-        self.focused
+        self.focus.focused
     }
     fn focus(&mut self) {
-        self.focused = true;
+        self.focus.focus();
     }
     fn unfocus(&mut self) {
-        self.focused = false;
+        self.focus.unfocus();
     }
 }
 
@@ -1743,7 +1749,7 @@ impl Axis {
 impl Default for State {
     fn default() -> Self {
         Self {
-            focused: false,
+            focus: focus::State::default(),
             focused_child: None,
             offset_y: Offset::Absolute(0.0),
             offset_x: Offset::Absolute(0.0),

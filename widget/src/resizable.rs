@@ -1,6 +1,7 @@
 //! Two panels separated by a draggable, keyboard-operable divider. Nest groups
 //! to build a pane arrangement with independent axes.
 use crate::compose::{Compose, Inherited, View};
+use crate::operation::focus;
 use iced_core::border;
 use iced_core::keyboard::{self, Key, key::Named};
 use iced_core::widget::operation::Focusable;
@@ -142,17 +143,17 @@ enum Pointer {
 struct State {
     value: Option<f32>,
     dragging: Option<Pointer>,
-    focus: bool,
+    focus: focus::State,
 }
 impl Focusable for State {
     fn is_focused(&self) -> bool {
-        self.focus
+        self.focus.focused
     }
     fn focus(&mut self) {
-        self.focus = true;
+        self.focus.focus();
     }
     fn unfocus(&mut self) {
-        self.focus = false;
+        self.focus.unfocus();
     }
 }
 impl<Message> Panes<'_, Message> {
@@ -237,6 +238,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Panes<'_, Message> {
         let state = tree.state.downcast_mut::<State>();
         let divider = self.separator(layout.bounds(), self.current(state), 10.0);
         operation.focusable(None, divider, state);
+        operation.custom(None, divider, &mut state.focus);
         for (panel, (layout, state)) in self
             .children
             .iter_mut()
@@ -272,8 +274,9 @@ impl<Message> Widget<Message, Theme, Renderer> for Panes<'_, Message> {
             && state.dragging.is_none()
         {
             let inside = hit.contains(point) && viewport.contains(point);
-            if inside != state.focus {
-                state.focus = inside;
+            if inside != state.focus.focused {
+                state.focus.focused = inside;
+                state.focus.keyboard = false;
                 shell.request_redraw();
             }
             if inside {
@@ -281,6 +284,11 @@ impl<Message> Widget<Message, Theme, Renderer> for Panes<'_, Message> {
                 shell.capture_event();
                 return;
             }
+        }
+        if let Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) = event
+            && state.focus.key(key)
+        {
+            shell.request_redraw();
         }
         let next = match event {
             Event::Mouse(mouse::Event::CursorMoved { position })
@@ -311,7 +319,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Panes<'_, Message> {
                 key: Key::Named(key),
                 modifiers,
                 ..
-            }) if state.focus => {
+            }) if state.focus.focused => {
                 let step = if modifiers.shift() { 0.10 } else { 0.01 };
                 match (self.axis, key) {
                     (_, Named::Home) => Some(0.0),
@@ -400,9 +408,9 @@ impl<Message> Widget<Message, Theme, Renderer> for Panes<'_, Message> {
         let divider = self.separator(
             layout.bounds(),
             self.current(state),
-            if state.focus { 2.0 } else { 1.0 },
+            if state.focus.ring() { 2.0 } else { 1.0 },
         );
-        let color = if state.focus {
+        let color = if state.focus.ring() {
             theme.neutral.ring
         } else {
             theme.neutral.border

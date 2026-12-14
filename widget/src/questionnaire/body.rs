@@ -10,7 +10,7 @@ use iced_core::widget::{
 use iced_core::window;
 use iced_core::{
     Element, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
-    renderer,
+    renderer, touch,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
@@ -28,6 +28,9 @@ struct State {
     start: Option<Instant>,
     phase: f32,
     focus_first: bool,
+    /// Whether the last press was a key, so the next item's first control
+    /// shows its ring only after a keyboard answer.
+    keyboard: bool,
     invalid: bool,
 }
 impl Meta for Body<'_> {}
@@ -41,6 +44,7 @@ impl Widget<Event, Theme, Renderer> for Body<'_> {
             start: None,
             phase: 1.,
             focus_first: false,
+            keyboard: false,
             invalid: false,
         })
     }
@@ -81,13 +85,15 @@ impl Widget<Event, Theme, Renderer> for Body<'_> {
             .next()
             .expect("the questionnaire item has one child");
 
-        if std::mem::take(&mut tree.state.downcast_mut::<State>().focus_first) {
+        let state = tree.state.downcast_mut::<State>();
+        if std::mem::take(&mut state.focus_first) {
+            let keyboard = state.keyboard;
             self.content.operate(
                 child_tree,
                 child_layout,
                 viewport,
                 renderer,
-                &mut focus::select(Some(0)),
+                &mut focus::restore(Some(0), keyboard),
             );
             shell.request_redraw();
         }
@@ -102,6 +108,18 @@ impl Widget<Event, Theme, Renderer> for Body<'_> {
             viewport,
         );
         let state = tree.state.downcast_mut::<State>();
+        match event {
+            iced_core::Event::Keyboard(keyboard::Event::KeyPressed { key, .. })
+                if !focus::is_modifier(key) =>
+            {
+                state.keyboard = true;
+            }
+            iced_core::Event::Mouse(mouse::Event::ButtonPressed(_))
+            | iced_core::Event::Touch(touch::Event::FingerPressed { .. }) => {
+                state.keyboard = false;
+            }
+            _ => {}
+        }
         if self.animate
             && state.phase < 1.
             && let iced_core::Event::Window(window::Event::RedrawRequested(now)) = event

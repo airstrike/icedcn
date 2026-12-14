@@ -736,6 +736,12 @@ impl<Message> Widget<Message, Theme, Renderer> for Textarea<'_, Message> {
         })
         .focused
         .is_some();
+        // Text entry always shows its ring, so its focus reads as keyboard focus.
+        let mut ring = focus::State {
+            focused: state.focused,
+            keyboard: true,
+        };
+        operation.custom(None, layout.bounds(), &mut ring);
     }
 
     fn overlay<'b>(

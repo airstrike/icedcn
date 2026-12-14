@@ -33,6 +33,8 @@ use iced_core::{
 use iced_core::Renderer as _;
 
 use icedcn_core::Theme;
+
+use crate::operation::focus;
 use icedcn_core::theme::accordion::{self, Status};
 
 /// Duration of the opening and closing animation.
@@ -130,21 +132,19 @@ struct ItemState<Key> {
     /// Whether the cursor is currently inside this item's trigger row —
     /// drives the catalog's `Status::Hovered` branch.
     hovered: bool,
-    focused: bool,
-    focus_visible: bool,
+    focus: focus::State,
     pressed: bool,
 }
 
 impl<Key> Focusable for ItemState<Key> {
     fn is_focused(&self) -> bool {
-        self.focused
+        self.focus.focused
     }
     fn focus(&mut self) {
-        self.focused = true;
-        self.focus_visible = true;
+        self.focus.focus();
     }
     fn unfocus(&mut self) {
-        self.focused = false;
+        self.focus.unfocus();
         self.pressed = false;
     }
 }
@@ -158,8 +158,7 @@ impl<Key> ItemState<Key> {
                 .duration(TRANSITION_DURATION)
                 .easing(Easing::Custom(crate::animation::ease_out)),
             hovered: false,
-            focused: false,
-            focus_visible: false,
+            focus: focus::State::default(),
             pressed: false,
         }
     }
@@ -413,6 +412,7 @@ impl<Message, Key: Clone + PartialEq + 'static> Widget<Message, Theme, iced_widg
 
             if !item.disabled {
                 operation.focusable(None, trigger_layout.bounds(), header);
+                operation.custom(None, trigger_layout.bounds(), &mut header.focus);
             }
             item.trigger
                 .operate(trigger_tree, trigger_layout, viewport, renderer, operation);
@@ -473,13 +473,20 @@ impl<Message, Key: Clone + PartialEq + 'static> Widget<Message, Theme, iced_widg
             }
         }
 
+        if let Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) = event
+            && let Some(item) = state.items.iter_mut().find(|item| item.focus.focused)
+            && item.focus.key(key)
+        {
+            shell.request_redraw();
+        }
+
         // Hover + click handling per item.
         let mut clicked = None;
         if let Event::Keyboard(keyboard::Event::KeyPressed {
             key: keyboard::Key::Named(key),
             ..
         }) = event
-            && let Some(index) = state.items.iter().position(|item| item.focused)
+            && let Some(index) = state.items.iter().position(|item| item.focus.focused)
             && !self.items[index].disabled
         {
             let enabled = || {
@@ -526,7 +533,7 @@ impl<Message, Key: Clone + PartialEq + 'static> Widget<Message, Theme, iced_widg
         ) && let Some(index) = state
             .items
             .iter()
-            .position(|item| item.focused && item.pressed)
+            .position(|item| item.focus.focused && item.pressed)
             && !self.items[index].disabled
         {
             state.items[index].pressed = false;
@@ -567,8 +574,8 @@ impl<Message, Key: Clone + PartialEq + 'static> Widget<Message, Theme, iced_widg
                 Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
                 | Event::Touch(touch::Event::FingerPressed { .. }) => {
                     s.pressed = over;
-                    s.focused = over;
-                    s.focus_visible = false;
+                    s.focus.focused = over;
+                    s.focus.keyboard = false;
                     if over {
                         shell.capture_event();
                     }
@@ -729,7 +736,7 @@ impl<Message, Key: Clone + PartialEq + 'static> Widget<Message, Theme, iced_widg
                 Status::Disabled {
                     is_open: is_open_now,
                 }
-            } else if item_state.focused && item_state.focus_visible {
+            } else if item_state.focus.ring() {
                 Status::Focused {
                     is_open: is_open_now,
                 }

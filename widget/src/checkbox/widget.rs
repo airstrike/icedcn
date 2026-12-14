@@ -292,24 +292,22 @@ struct Internal<P: text::Paragraph> {
     /// outside and dragging in (or pressing in and dragging out before
     /// release) must not toggle.
     is_pressed: bool,
-    is_focused: bool,
-    indicator: focus::Visible,
+    focus: focus::State,
     ring: focus::Ring,
     space_pressed: bool,
 }
 
 impl<P: text::Paragraph> Focusable for Internal<P> {
     fn is_focused(&self) -> bool {
-        self.is_focused
+        self.focus.focused
     }
 
     fn focus(&mut self) {
-        self.is_focused = true;
-        self.indicator.0 = true;
+        self.focus.focus();
     }
 
     fn unfocus(&mut self) {
-        self.is_focused = false;
+        self.focus.unfocus();
         self.space_pressed = false;
     }
 }
@@ -375,8 +373,7 @@ where
             now: None,
             last_is_marked: self.state.is_marked(),
             is_pressed: false,
-            is_focused: false,
-            indicator: focus::Visible::default(),
+            focus: focus::State::default(),
             ring: focus::Ring::default(),
             space_pressed: false,
         })
@@ -461,14 +458,13 @@ where
         viewport: &Rectangle,
     ) {
         let internal = tree.state.downcast_mut::<Internal<Renderer::Paragraph>>();
-        let was_focused = (internal.is_focused, internal.indicator.0);
+        let was_focused = internal.focus;
         // Nova's pseudo-element enlarges the target without changing layout.
         let is_over =
             cursor.is_over(layout.bounds().expand([8.0, 12.0])) && cursor.is_over(*viewport);
 
         if internal.control.take_activation() && !self.is_disabled {
-            internal.is_focused = true;
-            internal.indicator.0 = false;
+            internal.focus.press();
             self.toggle(internal, shell);
         }
 
@@ -481,8 +477,8 @@ where
                 | Event::Touch(touch::Event::FingerPressed { .. }) => {
                     internal.space_pressed = false;
                     internal.is_pressed = is_over && !shell.is_event_captured();
-                    internal.is_focused = internal.is_pressed;
-                    internal.indicator.0 = false;
+                    internal.focus.focused = internal.is_pressed;
+                    internal.focus.keyboard = false;
                     if internal.is_pressed {
                         shell.capture_event();
                     }
@@ -500,9 +496,9 @@ where
                     internal.is_pressed = false;
                 }
                 Event::Keyboard(keyboard::Event::KeyPressed { key, .. })
-                    if internal.is_focused && !shell.is_event_captured() =>
+                    if internal.focus.focused && !shell.is_event_captured() =>
                 {
-                    internal.indicator.0 = true;
+                    let _ = internal.focus.key(key);
                     if matches!(key, Key::Named(Named::Space)) {
                         internal.space_pressed = true;
                         shell.capture_event();
@@ -516,7 +512,7 @@ where
                     ..
                 }) => {
                     if std::mem::take(&mut internal.space_pressed)
-                        && internal.is_focused
+                        && internal.focus.focused
                         && !shell.is_event_captured()
                     {
                         self.toggle(internal, shell);
@@ -530,7 +526,7 @@ where
             }
         }
 
-        if was_focused != (internal.is_focused, internal.indicator.0) {
+        if was_focused != internal.focus {
             shell.request_redraw();
         }
         if let Event::Window(window::Event::RedrawRequested(now)) = event {
@@ -655,7 +651,7 @@ where
             _ => theme.style(&self.class, current_status),
         };
 
-        let style = if internal.is_focused && internal.indicator.0 && !self.is_disabled {
+        let style = if internal.focus.ring() && !self.is_disabled {
             if internal.ring.delegated {
                 theme.delegated(style, self.state.is_marked())
             } else {
@@ -804,9 +800,9 @@ where
 
         if !self.is_disabled {
             operation.focusable(None, layout.bounds(), internal);
-            operation.custom(None, layout.bounds(), &mut internal.indicator);
+            operation.custom(None, layout.bounds(), &mut internal.focus);
         }
-        internal.ring.visible = internal.is_focused && internal.indicator.0 && !self.is_disabled;
+        internal.ring.visible = internal.focus.ring() && !self.is_disabled;
         internal.ring.disabled = self.is_disabled;
         operation.custom(None, layout.bounds(), &mut internal.ring);
         internal.control.set_checked(self.state.is_marked());
