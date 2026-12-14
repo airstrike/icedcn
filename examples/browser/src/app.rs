@@ -15,7 +15,7 @@ use iced::Widget;
 use iced::font::set_defaults;
 use iced::mouse::Interaction;
 use iced::theme::Mode;
-use iced::widget::{column, operation, responsive, row, space, stack};
+use iced::widget::{column, keyed_column, operation, responsive, row, space, stack};
 use iced::{clipboard, system, window};
 use icedcn::widget::scrollable;
 use route::Route;
@@ -54,6 +54,10 @@ pub struct App {
     stars: Option<u64>,
     current_page: usize,
     pages: Vec<Box<dyn page::Page>>,
+    /// Builds each component page again for a reload.
+    constructors: Vec<fn(usize) -> Box<dyn page::Page>>,
+    /// Bumped by a reload, so the page's widgets start over too.
+    generation: u64,
     component_count: usize,
     gh_light: Map,
     gh_dark: Map,
@@ -92,6 +96,8 @@ pub enum Message {
     FocusNext,
     FocusPrevious,
     SelectArticle,
+    /// Rebuild the current page from scratch, like a browser's reload.
+    Reload,
     Fonts(bool),
     Navigate(usize, Option<usize>),
     Stars(Option<u64>),
@@ -186,7 +192,7 @@ impl App {
         ];
 
         let width = 1440.;
-        for (i, ctor) in constructors.into_iter().enumerate() {
+        for (i, ctor) in constructors.iter().enumerate() {
             let mut page = ctor(i);
             page.window_width(width);
             pages.push(page);
@@ -286,6 +292,8 @@ impl App {
             stars: None,
             current_page: 0,
             pages,
+            constructors,
+            generation: 0,
             component_count,
             gh_light,
             gh_dark,
@@ -537,6 +545,24 @@ impl App {
                 },
                 |_| Message::AttachmentSaved(Ok(())),
             ),
+            Message::Reload => {
+                let Route::Page(index) = self.destination else {
+                    return Task::none();
+                };
+                let mut page = match self.constructors.get(index) {
+                    Some(constructor) => constructor(index),
+                    None => {
+                        match guide::pages(self.component_count).nth(index - self.component_count) {
+                            Some(page) => page,
+                            None => return Task::none(),
+                        }
+                    }
+                };
+                page.window_width(self.width);
+                self.pages[index] = page;
+                self.generation += 1;
+                self.update_inner(Message::SelectPage(index))
+            }
             Message::SelectPage(page) => {
                 if page >= self.pages.len() {
                     return Task::none();
@@ -862,7 +888,11 @@ impl App {
         // The sidebar shows from `lg`, the table of contents from `xl`.
         let desktop = width >= 1024.0;
         let wide = width >= 1280.0;
-        let page_body = page::body(current, &self.snippet_viewer, wide);
+        let page_body = keyed_column([(
+            self.generation,
+            Element::from(page::body(current, &self.snippet_viewer, wide)),
+        )])
+        .boxed();
 
         // `max-w-160 px-4 py-6 md:px-0 lg:py-8` below `--top-spacing` (16px at `lg`).
         let gutter = if width >= 768.0 { 0.0 } else { 16.0 };

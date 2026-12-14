@@ -93,6 +93,9 @@ pub(super) fn shortcuts() -> Subscription<Message> {
             Key::Character("a") if modifiers == keyboard::Modifiers::COMMAND => {
                 Some(Message::SelectArticle)
             }
+            Key::Character("r") if modifiers == keyboard::Modifiers::COMMAND => {
+                Some(Message::Reload)
+            }
             Key::Character("k") if modifiers.command() || modifiers.control() => {
                 Some(Message::SearchShortcut)
             }
