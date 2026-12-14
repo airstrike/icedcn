@@ -85,14 +85,14 @@ pub fn muted(theme: &Theme) -> Style {
 /// Primary-coloured link text.
 pub fn link(theme: &Theme) -> Style {
     Style {
-        color: Some(theme.primary.base),
+        color: Some(theme.primary.tint_text),
     }
 }
 
 /// Destructive (error) text color.
 pub fn destructive(theme: &Theme) -> Style {
     Style {
-        color: Some(theme.destructive.base),
+        color: Some(theme.destructive.tint_text),
     }
 }
 
@@ -326,7 +326,7 @@ fn universal_muted() -> style::StyleFn<Box<dyn Fn(Palette, status::Status) -> st
 fn universal_link() -> style::StyleFn<Box<dyn Fn(Palette, status::Status) -> style::Style>> {
     style::StyleFn {
         inner: Box::new(|p, _s| style::Style {
-            text_color: Some(p.base),
+            text_color: Some(p.tint_text),
             ..style::Style::default()
         }),
         tint: style::Tint::Primary,
@@ -336,7 +336,7 @@ fn universal_link() -> style::StyleFn<Box<dyn Fn(Palette, status::Status) -> sty
 fn universal_destructive() -> style::StyleFn<Box<dyn Fn(Palette, status::Status) -> style::Style>> {
     style::StyleFn {
         inner: Box::new(|p, _s| style::Style {
-            text_color: Some(p.base),
+            text_color: Some(p.tint_text),
             ..style::Style::default()
         }),
         tint: style::Tint::Destructive,

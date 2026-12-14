@@ -39,7 +39,7 @@ pub fn default(theme: &Theme, _status: Status) -> Style {
             shape: HandleShape::Circle {
                 radius: THUMB_RADIUS,
             },
-            background: Background::Color(Color::WHITE),
+            background: Background::Color(theme.primary.foreground.into()),
             border_width: 1.0,
             border_color: theme.neutral.ring.into(),
         },

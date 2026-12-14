@@ -614,7 +614,11 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer> for D
             .dismiss_outside(self.dismiss_outside)
             .margin(self.margin)
             .top(self.top)
-            .backdrop(self.backdrop)
+            .backdrop(self.backdrop, |theme| {
+                theme
+                    .controls
+                    .map_or_else(|| theme.shadow(0.1).into(), |paints| paints.scrim.into())
+            })
             .animation(state.closing, || Event::Exited)
             .side_height(drawer_height, self.sheet_height);
         if self.responsive.is_some() || self.compact.is_some() || self.footer.is_some() {

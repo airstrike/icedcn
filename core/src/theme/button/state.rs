@@ -180,7 +180,9 @@ impl Spec {
         // Browsers paint border boxes on device pixels; a centered button lands on
         // half points, where an unsnapped 1px border smears into two faint rows.
         paint.snap = true;
-        paint.border.radius = if status.small { 8.0 } else { 10.0 }.into();
+        paint.border.radius = theme
+            .control_radius(if status.small { 8.0 } else { 10.0 })
+            .into();
         if status.anchor && status.hovered && matches!(self.kind, Variant::Default) {
             paint.background = Some(theme.primary.base.alpha(0.8).into());
         }
@@ -198,6 +200,46 @@ impl Spec {
                     paint.text_color = theme.secondary.foreground;
                 }
                 _ => {}
+            }
+        }
+        if let Some(controls) = theme.controls {
+            paint.border.width = controls.edge;
+            let raised = (status.hovered || status.expanded) && !status.disabled;
+            let neutral = if raised { theme.accent } else { theme.neutral };
+            match self.kind {
+                Variant::Outline => {
+                    paint.background = Some(neutral.base.into());
+                    paint.text_color = neutral.foreground;
+                    paint.border.color = theme.input;
+                }
+                Variant::Destructive => {
+                    paint.background = raised.then(|| theme.accent.base.into());
+                    paint.text_color = theme.destructive.tint_text;
+                }
+                Variant::Link => paint.text_color = theme.primary.tint_text,
+                Variant::Default => {
+                    let (fill, ink) = if raised {
+                        (theme.primary.tint_text, controls.on_action_hover)
+                    } else {
+                        (theme.primary.base, theme.primary.foreground)
+                    };
+                    paint.background = Some(fill.into());
+                    paint.text_color = ink;
+                }
+                Variant::Secondary => {
+                    let pair = if raised {
+                        theme.accent
+                    } else {
+                        theme.secondary
+                    };
+                    paint.background = Some(pair.base.into());
+                    paint.text_color = pair.foreground;
+                }
+                Variant::Ghost => {
+                    paint.background = raised.then(|| neutral.base.into());
+                    paint.text_color = neutral.foreground;
+                }
+                Variant::Sidebar | Variant::SidebarActive | Variant::Custom => {}
             }
         }
         let destructive = matches!(self.kind, Variant::Destructive);
@@ -225,7 +267,11 @@ impl Spec {
             );
         }
         // `disabled:opacity-50` composites the element, tweaked colors included.
-        if fade && status.disabled {
+        if fade && status.disabled && theme.controls.is_some() {
+            paint.background = paint.background.map(|_| theme.card.base.into());
+            paint.text_color = theme.muted.foreground;
+            paint.border.color = theme.input;
+        } else if fade && status.disabled {
             paint.background = paint.background.map(|bg| bg.scale_alpha(0.5));
             paint.text_color = paint.text_color.alpha(paint.text_color.a * 0.5);
             paint.border.color = paint.border.color.alpha(paint.border.color.a * 0.5);
@@ -250,6 +296,22 @@ fn rings(
     dark: bool,
     paint: &mut super::Style,
 ) -> Option<Border> {
+    if let Some(controls) = theme.controls {
+        if status.invalid || status.focused && !status.disabled {
+            let color = if status.invalid || destructive {
+                theme.destructive.base
+            } else {
+                theme.neutral.ring
+            };
+            paint.border.color = color;
+            return Some(Border {
+                color: color.into(),
+                width: controls.edge,
+                ..Border::default()
+            });
+        }
+        return None;
+    }
     let mut ring = None;
     if status.focused && !status.disabled {
         paint.border.color = if destructive {

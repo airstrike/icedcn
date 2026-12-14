@@ -602,11 +602,13 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                 Some(icon) => icon().map(Event::App),
                 None => Container::new(Icon::Chevron.boxed())
                     .style(move |theme: &Theme| theme::container::Style {
-                        text_color: Some(theme.muted.foreground.scale_alpha(if disabled {
-                            0.25
-                        } else {
-                            1.
-                        })),
+                        text_color: Some(theme.muted.foreground.scale_alpha(
+                            if disabled && theme.controls.is_none() {
+                                0.25
+                            } else {
+                                1.
+                            },
+                        )),
                         ..Default::default()
                     })
                     .into(),
@@ -626,10 +628,6 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                         .size(crate::Size::Xs)
                         .height(chip_height)
                         .width(24)
-                        .map_style(|mut style| {
-                            style.text_color = style.text_color.scale_alpha(0.5);
-                            style
-                        })
                         .padding(0)
                         .translate(false)
                         .on_press(Event::Choose(value.clone()));
@@ -650,7 +648,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                             background: Some(theme.muted.base.into()),
                             text_color: Some(theme.neutral.foreground),
                             border: icedcn_core::Border {
-                                radius: 4.0.into(),
+                                radius: theme.control_radius(4.).into(),
                                 ..Default::default()
                             },
                             ..Default::default()
@@ -687,6 +685,9 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                 if self.popup {
                     group = group.style(Box::new(|theme: &Theme, status| {
                         let mut style = text_input::default(theme, status);
+                        if theme.controls.is_some() {
+                            return style;
+                        }
                         style.background = theme.input.scale_alpha(0.3).into();
                         if !matches!(status, text_input::Status::Focused { .. }) {
                             style.border.color = theme.input.scale_alpha(0.3);

@@ -12,7 +12,7 @@ pub fn content(theme: &Theme) -> Style {
         background: Some(theme.neutral.foreground.into()),
         text_color: Some(theme.neutral.base),
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.overlay_radius(radius::MD).into(),
             ..Border::default()
         },
         ..Style::default()

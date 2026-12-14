@@ -135,7 +135,9 @@ pub fn default(theme: &Theme, status: Status) -> Style {
 
     // Multiply by the input color’s existing alpha. White at 15% opacity becomes 4.5% at this
     // strength.
-    let unchecked_bg = if dark {
+    let unchecked_bg = if theme.controls.is_some() {
+        theme.muted.base
+    } else if dark {
         p.input.scale_alpha(0.3)
     } else {
         Color::TRANSPARENT
@@ -146,7 +148,7 @@ pub fn default(theme: &Theme, status: Status) -> Style {
             background: p.primary.base.into(),
             icon_color: p.primary.foreground,
             border: Border {
-                radius: radius::XS.into(),
+                radius: theme.control_radius(radius::XS).into(),
                 width: 1.0,
                 color: p.primary.base,
             },
@@ -158,7 +160,7 @@ pub fn default(theme: &Theme, status: Status) -> Style {
             background: unchecked_bg.into(),
             icon_color: p.primary.foreground,
             border: Border {
-                radius: radius::XS.into(),
+                radius: theme.control_radius(radius::XS).into(),
                 width: 1.0,
                 color: p.input,
             },
@@ -170,6 +172,16 @@ pub fn default(theme: &Theme, status: Status) -> Style {
     match status {
         // Nova has no `:hover` rule — Hovered must equal Active.
         Status::Active { .. } | Status::Hovered { .. } => active,
+        Status::Disabled { .. } if theme.controls.is_some() => Style {
+            background: theme.card.base.into(),
+            icon_color: theme.muted.foreground,
+            text_color: Some(theme.muted.foreground),
+            border: Border {
+                color: theme.input,
+                ..active.border
+            },
+            ring: None,
+        },
         Status::Disabled { .. } => Style {
             // `disabled:opacity-50` — multiply every channel by 0.5. Use
             // `scale_alpha` so colors keep their *own* base alpha (matters
@@ -193,6 +205,20 @@ pub fn invalid(theme: &Theme, status: Status) -> Style {
     let dark = is_dark(theme);
     let checked = is_checked(status);
     let base = default(theme, status);
+
+    if let Some(controls) = theme.controls {
+        return Style {
+            border: Border {
+                color: theme.destructive.base,
+                ..base.border
+            },
+            ring: Some(Ring {
+                color: theme.destructive.base,
+                width: controls.edge,
+            }),
+            ..base
+        };
+    }
 
     // Invalid border color: destructive (or primary if also checked).
     let invalid_border = if checked {

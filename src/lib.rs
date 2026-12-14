@@ -20,7 +20,9 @@ pub mod core {
 }
 pub use icedcn_core::padding;
 pub use icedcn_core::theme;
-pub use icedcn_core::{Color, Design, FontFamily, Gap, Padding, Palette, Space, Theme};
+pub use icedcn_core::{
+    Color, Controls, Design, FontFamily, Gap, Padding, Palette, Radii, Space, Theme,
+};
 pub use icedcn_core::{font_size, height, icon_size, radius, spacing};
 
 // Layout-axis primitive shared across widgets (Field, ButtonGroup, ...).

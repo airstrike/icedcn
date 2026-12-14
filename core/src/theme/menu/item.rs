@@ -37,6 +37,11 @@ pub fn style(theme: &Theme, status: Status, variant: Variant) -> Style {
             theme.accent.base,
             theme.accent.foreground,
         ),
+        Variant::Destructive if theme.controls.is_some() => (
+            theme.destructive.tint_text,
+            theme.accent.base,
+            theme.destructive.tint_text,
+        ),
         Variant::Destructive => (
             theme.destructive.base,
             theme
@@ -51,7 +56,7 @@ pub fn style(theme: &Theme, status: Status, variant: Variant) -> Style {
         background: None,
         text_color: text.into(),
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             ..Border::default()
         }
         .into(),
@@ -66,7 +71,12 @@ pub fn style(theme: &Theme, status: Status, variant: Variant) -> Style {
             ..base
         },
         Status::Disabled => Style {
-            text_color: text.alpha(0.5).into(),
+            text_color: if theme.controls.is_some() {
+                theme.muted.foreground
+            } else {
+                text.alpha(0.5)
+            }
+            .into(),
             ..base
         },
     }

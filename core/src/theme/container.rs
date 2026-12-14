@@ -91,7 +91,7 @@ pub fn card(theme: &Theme) -> Style {
     Style {
         background: Some(p.card.base.into()),
         border: Border {
-            radius: radius::XL.into(),
+            radius: theme.card_radius(radius::XL).into(),
             width: 1.0,
             color: p.neutral.foreground.alpha(0.10),
         },
@@ -106,8 +106,8 @@ pub fn card_preview(theme: &Theme) -> Style {
         background: Some(p.neutral.base.into()),
         border: Border {
             radius: crate::Radius {
-                top_left: radius::LG,
-                top_right: radius::LG,
+                top_left: theme.card_radius(radius::LG),
+                top_right: theme.card_radius(radius::LG),
                 bottom_right: 0.0,
                 bottom_left: 0.0,
             },
@@ -124,7 +124,7 @@ pub fn card_muted(theme: &Theme) -> Style {
     Style {
         background: Some(p.muted.base.into()),
         border: Border {
-            radius: radius::LG.into(),
+            radius: theme.card_radius(radius::LG).into(),
             width: 1.0,
             color: p.neutral.border,
         },
@@ -137,7 +137,7 @@ pub fn inline_code(theme: &Theme) -> Style {
     Style {
         background: Some(theme.muted.base.into()),
         border: Border {
-            radius: 4.0.into(),
+            radius: theme.control_radius(4.0).into(),
             ..Border::default()
         },
         ..Style::default()
@@ -151,7 +151,7 @@ pub fn code_block(theme: &Theme) -> Style {
     Style {
         background: Some(theme.code.base.into()),
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.card_radius(radius::MD).into(),
             width: 0.0,
             color: Color::TRANSPARENT,
         },
@@ -171,8 +171,8 @@ pub fn code_block_panel(theme: &Theme) -> Style {
             radius: crate::Radius {
                 top_left: 0.0,
                 top_right: 0.0,
-                bottom_left: radius::LG,
-                bottom_right: radius::LG,
+                bottom_left: theme.card_radius(radius::LG),
+                bottom_right: theme.card_radius(radius::LG),
             },
             width: 0.0,
             color: Color::TRANSPARENT,
@@ -187,12 +187,12 @@ pub fn sidebar_inset(theme: &Theme) -> Style {
     Style {
         background: Some(p.neutral.base.into()),
         border: Border {
-            radius: radius::LG.into(),
+            radius: theme.card_radius(radius::LG).into(),
             width: 1.0,
             color: p.neutral.border,
         },
         shadow: Shadow {
-            color: Color::BLACK.alpha(0.05),
+            color: theme.shadow(0.05),
             offset: Vector::new(0.0, 1.0),
             blur_radius: 2.0,
         },
@@ -221,8 +221,8 @@ pub fn code_fade_overlay(theme: &Theme) -> Style {
             radius: crate::Radius {
                 top_left: 0.0,
                 top_right: 0.0,
-                bottom_left: radius::LG,
-                bottom_right: radius::LG,
+                bottom_left: theme.card_radius(radius::LG),
+                bottom_right: theme.card_radius(radius::LG),
             },
             width: 0.0,
             color: Color::TRANSPARENT,
@@ -238,7 +238,7 @@ pub fn destructive(theme: &Theme) -> Style {
         text_color: Some(theme.destructive.base),
         border: Border {
             width: 1.0,
-            radius: radius::LG.into(),
+            radius: theme.card_radius(radius::LG).into(),
             color: theme
                 .destructive
                 .base
@@ -670,19 +670,6 @@ fn background_impl(p: Palette) -> style::Style {
     }
 }
 
-fn card_preview_impl(p: Palette) -> style::Style {
-    style::Style {
-        fill: Some(p.base.into()),
-        border_radius: Some(crate::Radius {
-            top_left: radius::LG,
-            top_right: radius::LG,
-            bottom_right: 0.0,
-            bottom_left: 0.0,
-        }),
-        ..style::Style::default()
-    }
-}
-
 fn empty_impl(_p: Palette, _s: status::Status) -> style::Style {
     style::Style::default()
 }
@@ -696,7 +683,7 @@ pub fn intrinsic_card(theme: &Theme) -> style::Style {
         fill: Some(theme.card.base.into()),
         border_width: Some(1.0),
         border_color: Some(theme.neutral.border),
-        border_radius: Some(radius::LG.into()),
+        border_radius: Some(theme.card_radius(radius::LG).into()),
         ..style::Style::default()
     }
 }
@@ -706,7 +693,7 @@ pub fn intrinsic_card_muted(theme: &Theme) -> style::Style {
         fill: Some(theme.muted.base.into()),
         border_width: Some(1.0),
         border_color: Some(theme.neutral.border),
-        border_radius: Some(radius::LG.into()),
+        border_radius: Some(theme.card_radius(radius::LG).into()),
         ..style::Style::default()
     }
 }
@@ -714,7 +701,7 @@ pub fn intrinsic_card_muted(theme: &Theme) -> style::Style {
 pub fn intrinsic_code_block(theme: &Theme) -> style::Style {
     style::Style {
         fill: Some(theme.code.base.into()),
-        border_radius: Some(radius::MD.into()),
+        border_radius: Some(theme.card_radius(radius::MD).into()),
         ..style::Style::default()
     }
 }
@@ -724,9 +711,9 @@ pub fn intrinsic_sidebar_inset(theme: &Theme) -> style::Style {
         fill: Some(theme.neutral.base.into()),
         border_width: Some(1.0),
         border_color: Some(theme.neutral.border),
-        border_radius: Some(radius::LG.into()),
+        border_radius: Some(theme.card_radius(radius::LG).into()),
         shadow: Some(Shadow {
-            color: Color::BLACK.alpha(0.05),
+            color: theme.shadow(0.05),
             offset: Vector::new(0.0, 1.0),
             blur_radius: 2.0,
         }),
@@ -750,8 +737,8 @@ pub fn intrinsic_code_fade_overlay(theme: &Theme) -> style::Style {
         border_radius: Some(crate::Radius {
             top_left: 0.0,
             top_right: 0.0,
-            bottom_left: radius::LG,
-            bottom_right: radius::LG,
+            bottom_left: theme.card_radius(radius::LG),
+            bottom_right: theme.card_radius(radius::LG),
         }),
         ..style::Style::default()
     }
@@ -780,7 +767,7 @@ impl From<Card> for style::StyleFn<fn(Palette, status::Status) -> style::Style> 
 
 impl From<CardPreview> for style::StyleFn<BoxedFn> {
     fn from(_: CardPreview) -> Self {
-        lift(card_preview_impl, style::Tint::Neutral)
+        lift(background_impl, style::Tint::Neutral)
     }
 }
 
@@ -887,7 +874,15 @@ impl<'a> From<Card> for iced_widget::container::StyleFn<'a, Theme> {
 impl<'a> From<CardPreview> for iced_widget::container::StyleFn<'a, Theme> {
     fn from(t: CardPreview) -> Self {
         let sf: style::StyleFn<_> = t.into();
-        sf.into()
+        bridge_with(sf, |theme| style::Style {
+            border_radius: Some(crate::Radius {
+                top_left: theme.card_radius(radius::LG),
+                top_right: theme.card_radius(radius::LG),
+                bottom_right: 0.0,
+                bottom_left: 0.0,
+            }),
+            ..style::Style::default()
+        })
     }
 }
 

@@ -113,6 +113,12 @@ impl Theme {
         }
         design.sidebar = design.sidebar.scale_alpha(opacity);
         design.input = design.input.scale_alpha(opacity);
+        if let Some(controls) = &mut design.controls {
+            controls.shadow = controls.shadow.scale_alpha(opacity);
+            controls.scrim = controls.scrim.scale_alpha(opacity);
+            controls.selection = controls.selection.scale_alpha(opacity);
+            controls.on_action_hover = controls.on_action_hover.scale_alpha(opacity);
+        }
         for color in &mut design.chart {
             *color = color.scale_alpha(opacity);
         }
@@ -135,6 +141,32 @@ impl Theme {
         }
     }
 
+    pub fn control_radius(&self, nova: f32) -> f32 {
+        self.radii.map_or(nova, |radii| radii.control)
+    }
+
+    pub fn overlay_radius(&self, nova: f32) -> f32 {
+        self.radii.map_or(nova, |radii| radii.overlay)
+    }
+
+    pub fn card_radius(&self, nova: f32) -> f32 {
+        self.radii.map_or(nova, |radii| radii.card)
+    }
+
+    pub fn shadow(&self, alpha: f32) -> crate::Color {
+        self.controls.map_or_else(
+            || crate::Color::BLACK.alpha(alpha),
+            |controls| controls.shadow,
+        )
+    }
+
+    pub fn focus(&self, alpha: f32) -> crate::Color {
+        match self.controls {
+            Some(_) => self.neutral.ring,
+            None => self.neutral.ring.alpha(alpha),
+        }
+    }
+
     pub fn iced_theme(&self) -> &iced_core::Theme {
         &self.design.theme
     }
@@ -143,6 +175,9 @@ impl Theme {
     /// softened to the same 30% wash text inputs use). In dark mode the
     /// primary is near white, so the wash is thinner to stay dark.
     pub fn selection(&self) -> iced_core::Color {
+        if let Some(controls) = self.controls {
+            return controls.selection.into();
+        }
         let primary = &self.design.primary;
         let alpha = if primary.is_dark { 0.15 } else { 0.3 };
         primary.base.alpha(alpha).into()

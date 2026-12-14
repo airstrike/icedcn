@@ -27,6 +27,28 @@ impl From<Invalid> for Variant {
 
 /// A select trigger's surface for its status.
 pub fn trigger(theme: &Theme, status: Status, variant: Variant) -> Style {
+    if theme.controls.is_some() {
+        use super::field;
+        let state = match (status, variant) {
+            (Status::Disabled, _) => field::Status::Disabled,
+            (_, Variant::Invalid) => field::Status::Invalid,
+            (Status::Active, Variant::Default) => field::Status::Rest,
+            (Status::Hovered, Variant::Default) => field::Status::Hovered,
+            (Status::Pressed, Variant::Default) => field::Status::Pressed,
+        };
+        let (fill, border) = field::surface(theme, state, radius::LG, 1.);
+        return Style {
+            background: Some(fill.into()),
+            text_color: if state == field::Status::Disabled {
+                theme.muted.foreground
+            } else {
+                theme.neutral.foreground
+            }
+            .into(),
+            border: border.into(),
+            ..Style::default()
+        };
+    }
     let is_dark = theme.neutral.base.l < 0.5;
     let input_a = theme.input.a;
 
@@ -46,7 +68,7 @@ pub fn trigger(theme: &Theme, status: Status, variant: Variant) -> Style {
         background: Some(background.into()),
         text_color: theme.neutral.foreground.into(),
         border: Border {
-            radius: radius::LG.into(),
+            radius: theme.control_radius(radius::LG).into(),
             width: 1.0,
             color: border.over(background),
         }

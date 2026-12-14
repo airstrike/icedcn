@@ -20,8 +20,8 @@ pub fn footer(theme: &Theme) -> Style {
             radius: Radius {
                 top_left: 0.0,
                 top_right: 0.0,
-                bottom_right: radius::XL,
-                bottom_left: radius::XL,
+                bottom_right: theme.overlay_radius(radius::XL),
+                bottom_left: theme.overlay_radius(radius::XL),
             },
             ..Border::default()
         },
@@ -35,7 +35,7 @@ pub fn media(theme: &Theme) -> Style {
         background: Some(theme.muted.base.into()),
         text_color: Some(theme.neutral.foreground),
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             ..Border::default()
         },
         ..Style::default()

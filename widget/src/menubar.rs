@@ -262,7 +262,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
             frame = frame.padding(3).height(32).style(|theme: &Theme| {
                 let mut style = Style::default();
                 style.border.width = 1.;
-                style.border.radius = radius::LG.into();
+                style.border.radius = theme.control_radius(radius::LG).into();
                 style.border.color = theme.neutral.border;
                 style
             });

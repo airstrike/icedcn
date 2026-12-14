@@ -348,13 +348,15 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                 .on_press(Event::Choose(index))
                 .style(Box::new(move |theme: &Theme, _| widget::Style {
                     background: active.then(|| theme.muted.base.into()),
-                    text_color: if disabled {
+                    text_color: if disabled && theme.controls.is_some() {
+                        theme.muted.foreground.into()
+                    } else if disabled {
                         theme.popover.foreground.scale_alpha(0.5).into()
                     } else {
                         theme.popover.foreground.into()
                     },
                     border: iced_core::Border {
-                        radius: if modal { 10. } else { 6. }.into(),
+                        radius: theme.control_radius(if modal { 10. } else { 6. }).into(),
                         ..Default::default()
                     },
                     ..widget::Style::default()
@@ -392,18 +394,25 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
             None => {
                 let icon = container(Icon::Search.boxed()).style(|theme: &Theme| {
                     theme::container::Style {
-                        text_color: Some(theme.muted.foreground.scale_alpha(0.5)),
+                        text_color: Some(if theme.controls.is_some() {
+                            theme.muted.foreground
+                        } else {
+                            theme.muted.foreground.scale_alpha(0.5)
+                        }),
                         ..Default::default()
                     }
                 });
                 let field = input_group(search)
                     .addon(input_group::addon(icon))
-                    .style(Box::new(|theme: &Theme, _| {
+                    .style(Box::new(|theme: &Theme, status| {
+                        if theme.controls.is_some() {
+                            return control(theme, status);
+                        }
                         let mut style = control(theme, Status::Active);
                         style.background = theme.input.scale_alpha(0.3).into();
                         style.border = Border::default()
                             .width(1)
-                            .rounded(10)
+                            .rounded(theme.control_radius(10.))
                             .color(theme.input.scale_alpha(0.3));
                         style.ring = None;
                         style
@@ -434,7 +443,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                     background: Some(theme.popover.base.into()),
                     text_color: Some(theme.popover.foreground),
                     border: Border::default()
-                        .rounded(14)
+                        .rounded(theme.overlay_radius(14.))
                         .width(if modal { 0 } else { 1 })
                         .color(theme.neutral.border),
                     ..Default::default()

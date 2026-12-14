@@ -25,13 +25,12 @@ use iced_core::Length::Fill;
 use iced_core::{Alignment, Element, Length, Padding};
 use iced_widget::component::{self, Component};
 use iced_widget::text::LineHeight;
+use iced_widget::text::StyleFn;
 use iced_widget::{Renderer, Space, Widget, anchored};
 use icedcn_core::Theme;
-use icedcn_core::theme::alpha;
 use icedcn_core::theme::container::Style;
 use icedcn_core::theme::popover::content;
 use icedcn_core::theme::select::trigger;
-use icedcn_core::theme::text::{Foreground, Muted};
 use std::borrow::Cow;
 use std::rc::Rc;
 
@@ -532,10 +531,23 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Select<'a
         let has_value = chosen.is_some();
         let disabled = self.disabled || self.inherited.is_disabled();
         let opacity = if disabled { 0.5 } else { 1. };
+        let ink: StyleFn<'a, Theme> = Box::new(move |theme| {
+            let color = match (theme.controls.is_some(), has_value, disabled) {
+                (true, true, false) => theme.neutral.foreground,
+                (true, _, _) => theme.muted.foreground,
+                (false, true, _) => theme.neutral.foreground.scale_alpha(opacity),
+                (false, false, _) => theme.muted.foreground.scale_alpha(opacity),
+            };
+            iced_widget::text::Style {
+                color: Some(color.into()),
+                selection: None,
+            }
+        });
         let value = match chosen {
-            Some(label) => text::small(label).style(Foreground + alpha(opacity)),
-            None => text::muted(self.placeholder.clone()).style(Muted + alpha(opacity)),
+            Some(label) => text::small(label),
+            None => text::muted(self.placeholder.clone()),
         }
+        .style(ink)
         .size(self.text_size.unwrap_or(14.))
         .line_height(self.line_height)
         .wrapping(Wrapping::None);
@@ -559,7 +571,11 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Select<'a
             None => Icon::Chevron.boxed().into(),
         };
         let chevron = Container::new(chevron).style(move |theme: &Theme| Style {
-            text_color: Some(theme.muted.foreground.scale_alpha(opacity)),
+            text_color: Some(if theme.controls.is_some() {
+                theme.muted.foreground
+            } else {
+                theme.muted.foreground.scale_alpha(opacity)
+            }),
             ..Style::default()
         });
         let inner_width = if matches!(self.width, Length::Shrink | Length::Fit) {
@@ -584,6 +600,24 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Select<'a
                     || {
                         let mut style: widget::Style =
                             trigger(theme, status.into(), variant).into();
+                        if theme.controls.is_some() {
+                            use icedcn_core::theme::field;
+                            let state = if variant == Variant::Invalid {
+                                Some(field::Status::Invalid)
+                            } else if opened {
+                                Some(field::Status::Selected)
+                            } else if matches!(status, widget::Status::Focused { .. }) {
+                                Some(field::Status::Focused)
+                            } else {
+                                None
+                            };
+                            if let Some(state) = state {
+                                let (fill, border) = field::surface(theme, state, 10., 1.);
+                                style.background = Some(fill.into());
+                                style.border = border.into();
+                            }
+                            return style;
+                        }
                         if variant == Variant::Invalid
                             || matches!(status, widget::Status::Focused { .. })
                         {

@@ -3,7 +3,41 @@
 
 use super::Theme;
 use super::container::Style;
-use crate::{Border, radius};
+use crate::{Border, Color, radius};
+
+/// Surface states shared by input boxes and picker triggers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Status {
+    Rest,
+    Hovered,
+    Pressed,
+    Selected,
+    Focused,
+    Invalid,
+    Disabled,
+}
+
+/// Opaque field and edge from the active design. The caller supplies the
+/// geometry to use when a design has no control metrics.
+pub fn surface(theme: &Theme, status: Status, radius: f32, width: f32) -> (Color, Border) {
+    let (fill, color) = match status {
+        Status::Rest => (theme.muted.base, theme.input),
+        Status::Hovered => (theme.accent.base, theme.input),
+        Status::Pressed => (theme.secondary.base, theme.neutral.ring),
+        Status::Selected => (theme.accent.base, theme.neutral.ring),
+        Status::Focused => (theme.muted.base, theme.neutral.ring),
+        Status::Invalid => (theme.muted.base, theme.destructive.base),
+        Status::Disabled => (theme.card.base, theme.input),
+    };
+    (
+        fill,
+        Border {
+            radius: theme.control_radius(radius).into(),
+            width: theme.controls.map_or(width, |controls| controls.edge),
+            color,
+        },
+    )
+}
 
 // --- Variant fns -------------------------------------------------------------
 
@@ -13,7 +47,7 @@ pub fn card(theme: &Theme) -> Style {
     Style {
         background: None,
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             width: 1.0,
             color: p.neutral.border,
         },
@@ -24,6 +58,14 @@ pub fn card(theme: &Theme) -> Style {
 /// Checked field card with a primary-tinted background and border. Dark themes use a stronger
 /// fill and a subtler border.
 pub fn card_active(theme: &Theme) -> Style {
+    if theme.controls.is_some() {
+        let (fill, border) = surface(theme, Status::Selected, radius::MD, 1.);
+        return Style {
+            background: Some(fill.into()),
+            border,
+            ..Style::default()
+        };
+    }
     use crate::Background;
     let p = theme;
     let dark = p.neutral.base.l < 0.5;
@@ -31,7 +73,7 @@ pub fn card_active(theme: &Theme) -> Style {
     Style {
         background: Some(Background::Color(p.primary.base.alpha(bg_alpha))),
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             width: 1.0,
             color: p.primary.base.alpha(border_alpha),
         },

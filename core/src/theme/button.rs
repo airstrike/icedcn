@@ -105,7 +105,7 @@ pub fn default(theme: &Theme, status: Status) -> Style {
         background: Some(p.primary.base.into()),
         text_color: p.primary.foreground,
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             ..Border::default()
         },
         ..Style::default()
@@ -129,7 +129,7 @@ pub fn secondary(theme: &Theme, status: Status) -> Style {
         background: Some(p.secondary.base.into()),
         text_color: p.secondary.foreground,
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             ..Border::default()
         },
         ..Style::default()
@@ -177,7 +177,7 @@ pub fn outline(theme: &Theme, status: Status) -> Style {
         background: Some(bg.into()),
         text_color: p.neutral.foreground,
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             width: 1.0,
             color: border_color,
         },
@@ -230,7 +230,7 @@ pub fn ghost(theme: &Theme, status: Status) -> Style {
         background: None,
         text_color: p.neutral.foreground,
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             ..Border::default()
         },
         ..Style::default()
@@ -266,7 +266,7 @@ pub fn destructive(theme: &Theme, status: Status) -> Style {
         background: Some(p.destructive.base.alpha(rest_alpha).into()),
         text_color: p.destructive.base,
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             ..Border::default()
         },
         ..Style::default()
@@ -304,7 +304,7 @@ pub fn sidebar(theme: &Theme, status: Status) -> Style {
         background: None,
         text_color: sb.foreground,
         border: Border {
-            radius: radius::SM.into(),
+            radius: theme.control_radius(radius::SM).into(),
             ..Border::default()
         },
         ..Style::default()
@@ -334,7 +334,7 @@ pub fn sidebar_active(theme: &Theme, status: Status) -> Style {
         background: Some(p.accent.base.into()),
         text_color: p.accent.foreground,
         border: Border {
-            radius: radius::SM.into(),
+            radius: theme.control_radius(radius::SM).into(),
             width: 1.0,
             color: p.accent.base,
         },
@@ -668,9 +668,9 @@ sink!(StyleFn<'a, Theme>, Spec, tweaks);
 
 /// Button's universal-Style intrinsic default: MD radius — the structural
 /// chrome every button shares. Fill / text / border come from the tag.
-pub fn intrinsic_default(_theme: &Theme, _status: status::Status) -> style::Style {
+pub fn intrinsic_default(theme: &Theme, _status: status::Status) -> style::Style {
     style::Style {
-        border_radius: Some(radius::MD.into()),
+        border_radius: Some(theme.control_radius(radius::MD).into()),
         ..style::Style::default()
     }
 }
@@ -699,7 +699,6 @@ fn default_impl(p: Palette, status: status::Status) -> style::Style {
     style::Style {
         fill: Some(fill.into()),
         text_color: Some(text),
-        border_radius: Some(radius::MD.into()),
         ..style::Style::default()
     }
 }
@@ -714,7 +713,6 @@ fn secondary_impl(p: Palette, status: status::Status) -> style::Style {
     style::Style {
         fill: Some(p.base.alpha(fill_alpha).into()),
         text_color: Some(p.foreground.alpha(text_alpha)),
-        border_radius: Some(radius::MD.into()),
         ..style::Style::default()
     }
 }
@@ -734,7 +732,6 @@ fn destructive_impl(p: Palette, status: status::Status) -> style::Style {
     style::Style {
         fill: Some(p.base.alpha(alpha).into()),
         text_color: Some(p.base.alpha(text_alpha)),
-        border_radius: Some(radius::MD.into()),
         ..style::Style::default()
     }
 }
@@ -762,7 +759,7 @@ fn sidebar_active_impl(p: Palette, status: status::Status) -> style::Style {
         text_color: Some(p.foreground.alpha(alpha)),
         border_width: Some(1.0),
         border_color: Some(p.base.alpha(alpha)),
-        border_radius: Some(radius::SM.into()),
+
         ..style::Style::default()
     }
 }
@@ -818,7 +815,7 @@ pub fn intrinsic_outline(theme: &Theme, status: status::Status) -> style::Style 
         text_color: Some(text),
         border_width: Some(1.0),
         border_color: Some(border),
-        border_radius: Some(radius::MD.into()),
+        border_radius: Some(theme.control_radius(radius::MD).into()),
         ..style::Style::default()
     }
 }
@@ -839,7 +836,7 @@ pub fn intrinsic_ghost(theme: &Theme, status: status::Status) -> style::Style {
     style::Style {
         fill,
         text_color: Some(text),
-        border_radius: Some(radius::MD.into()),
+        border_radius: Some(theme.control_radius(radius::MD).into()),
         ..style::Style::default()
     }
 }
@@ -856,7 +853,7 @@ pub fn intrinsic_sidebar(theme: &Theme, status: status::Status) -> style::Style 
     style::Style {
         fill,
         text_color: Some(text),
-        border_radius: Some(radius::SM.into()),
+        border_radius: Some(theme.control_radius(radius::SM).into()),
         ..style::Style::default()
     }
 }
@@ -977,7 +974,10 @@ impl<'a> From<Sidebar> for iced_widget::button::StyleFn<'a, Theme> {
 impl<'a> From<SidebarActive> for iced_widget::button::StyleFn<'a, Theme> {
     fn from(t: SidebarActive) -> Self {
         let sf: style::StyleFn<_> = t.into();
-        sf.into()
+        bridge_with(sf, |theme, _| style::Style {
+            border_radius: Some(theme.control_radius(radius::SM).into()),
+            ..style::Style::default()
+        })
     }
 }
 

@@ -18,7 +18,7 @@ pub fn list(theme: &Theme) -> container::Style {
     container::Style {
         background: Some(theme.muted.base.into()),
         border: Border {
-            radius: radius::LG.into(),
+            radius: theme.control_radius(radius::LG).into(),
             width: 0.0,
             color: Color::TRANSPARENT,
         },
@@ -30,6 +30,35 @@ pub fn list(theme: &Theme) -> container::Style {
 pub fn trigger(theme: &Theme, status: button::Status, is_active: bool) -> button::Style {
     let p = theme;
     let dark = p.neutral.is_dark;
+
+    if let Some(controls) = theme.controls {
+        let raised = matches!(status, button::Status::Hovered | button::Status::Pressed);
+        let disabled = matches!(status, button::Status::Disabled);
+        return button::Style {
+            background: if is_active {
+                Some(p.secondary.base.into())
+            } else if raised {
+                Some(p.accent.base.into())
+            } else {
+                None
+            },
+            text_color: if disabled || !(is_active || raised) {
+                p.muted.foreground
+            } else {
+                p.neutral.foreground
+            },
+            border: Border {
+                color: if is_active {
+                    p.primary.base
+                } else {
+                    Color::TRANSPARENT
+                },
+                width: controls.edge,
+                radius: theme.control_radius(radius::MD).into(),
+            },
+            ..button::Style::default()
+        };
+    }
 
     let idle_text = if dark {
         p.muted.foreground
@@ -50,7 +79,7 @@ pub fn trigger(theme: &Theme, status: button::Status, is_active: bool) -> button
             background: None,
             text_color,
             border: Border {
-                radius: radius::MD.into(),
+                radius: theme.control_radius(radius::MD).into(),
                 width: 1.0,
                 color: Color::TRANSPARENT,
             },
@@ -68,12 +97,12 @@ pub fn trigger(theme: &Theme, status: button::Status, is_active: bool) -> button
         background: Some(background.into()),
         text_color,
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             width: 1.0,
             color: border_color,
         },
         shadow: Shadow {
-            color: Color::BLACK.alpha(0.05),
+            color: theme.shadow(0.05),
             offset: Vector::new(0.0, 1.0),
             blur_radius: 2.0,
         },

@@ -15,6 +15,9 @@ impl Catalog for Theme {
 }
 
 fn default(theme: &Theme, status: Status) -> Style {
+    if theme.controls.is_some() {
+        return super::native_select::default(theme, status);
+    }
     let background = match status {
         Status::Hovered | Status::Opened { .. } => theme.muted.base.alpha(0.5),
         Status::Active | Status::Disabled => Color::TRANSPARENT,
@@ -26,7 +29,7 @@ fn default(theme: &Theme, status: Status) -> Style {
         handle_color: theme.muted.foreground.into(),
         background: background.into(),
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             width: 1.0,
             color: theme.input,
         }

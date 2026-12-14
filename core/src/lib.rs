@@ -20,7 +20,7 @@ pub use background::Background;
 pub use border::{Border, Radius, radius};
 pub use color::{Color, oklch, oklch_alpha};
 pub use constants::*;
-pub use design::{Design, FontFamily};
+pub use design::{Controls, Design, FontFamily, Radii};
 pub use orientation::Orientation;
 // Re-export the variants at module scope so a bare `Vertical` /
 // `Horizontal` import from `icedcn_core` (or, transitively, from `icedcn`)

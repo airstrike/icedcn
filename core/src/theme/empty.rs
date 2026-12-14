@@ -16,7 +16,7 @@ pub fn icon(theme: &Theme) -> Style {
         text_color: Some(theme.neutral.foreground),
         background: Some(theme.muted.base.into()),
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             ..Border::default()
         },
         ..Style::default()

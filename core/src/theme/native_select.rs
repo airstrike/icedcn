@@ -11,6 +11,28 @@ fn is_dark(theme: &Theme) -> bool {
 
 /// The default select field.
 pub fn default(theme: &Theme, status: Status) -> Style {
+    if theme.controls.is_some() {
+        use super::field;
+        let state = match status {
+            Status::Disabled => field::Status::Disabled,
+            Status::Active => field::Status::Rest,
+            Status::Hovered => field::Status::Hovered,
+            Status::Opened { .. } => field::Status::Selected,
+        };
+        let (fill, border) = field::surface(theme, state, radius::MD, 1.);
+        return Style {
+            text_color: if state == field::Status::Disabled {
+                theme.muted.foreground
+            } else {
+                theme.neutral.foreground
+            }
+            .into(),
+            placeholder_color: theme.muted.foreground.into(),
+            handle_color: theme.muted.foreground.into(),
+            background: fill.into(),
+            border: border.into(),
+        };
+    }
     let input_a = theme.input.a;
     let background = match (is_dark(theme), status) {
         (true, Status::Hovered | Status::Opened { .. }) => theme.input.alpha(input_a * 0.5),
@@ -24,7 +46,7 @@ pub fn default(theme: &Theme, status: Status) -> Style {
         handle_color: theme.muted.foreground.into(),
         background: background.into(),
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             width: 1.0,
             color: theme.input,
         }
@@ -49,7 +71,7 @@ pub fn default(theme: &Theme, status: Status) -> Style {
 /// An invalid select field: a destructive border.
 pub fn invalid(theme: &Theme, status: Status) -> Style {
     let style = default(theme, status);
-    let border = if is_dark(theme) {
+    let border = if theme.controls.is_none() && is_dark(theme) {
         theme.destructive.base.alpha(0.5)
     } else {
         theme.destructive.base

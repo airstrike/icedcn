@@ -16,7 +16,7 @@ impl Catalog for Theme {
     }
 
     fn link_color(&self) -> iced_core::Color {
-        self.primary.base.into()
+        self.primary.tint_text.into()
     }
 
     /// Inline code uses a muted background and the body text color.
@@ -25,7 +25,7 @@ impl Catalog for Theme {
             padding: padding::horizontal(2),
             highlight: Highlight {
                 background: iced_core::Background::Color(self.muted.base.into()),
-                border: border::rounded(4),
+                border: border::rounded(self.control_radius(4.)),
             },
             color: self.neutral.foreground.into(),
         }
@@ -43,7 +43,7 @@ impl Catalog for Theme {
                 text_color: Some(t.muted.foreground),
                 background: Some(t.muted.base.into()),
                 border: crate::Border {
-                    radius: crate::radius::MD.into(),
+                    radius: t.card_radius(crate::radius::MD).into(),
                     ..crate::Border::default()
                 },
                 ..Style::default()

@@ -21,12 +21,12 @@ pub fn tooltip(theme: &Theme) -> container::Style {
         background: Some(theme.neutral.base.into()),
         text_color: Some(theme.neutral.foreground),
         border: crate::Border {
-            radius: 8.0.into(),
+            radius: theme.overlay_radius(8.0).into(),
             width: 1.0,
             color: theme.neutral.border.scale_alpha(0.5),
         },
         shadow: crate::Shadow {
-            color: color!(0x000000, 0.1).into(),
+            color: theme.shadow(0.1),
             offset: Vector::new(0.0, 20.0),
             blur_radius: 25.0,
         },
@@ -44,7 +44,7 @@ impl hyozu::Design for Theme {
     }
 
     fn text_pair(&self) -> Pair {
-        Pair::new(color!(0x000000), color!(0xffffff))
+        Pair::new(self.neutral.foreground.into(), self.neutral.base.into())
     }
 
     fn data_colors(&self) -> Vec<Color> {

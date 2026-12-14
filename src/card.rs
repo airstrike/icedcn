@@ -562,8 +562,8 @@ fn footer_style(theme: &Theme) -> Style {
         background: Some(theme.muted.base.alpha(0.50).into()),
         border: Border {
             radius: Radius {
-                bottom_right: radius::XL,
-                bottom_left: radius::XL,
+                bottom_right: theme.card_radius(radius::XL),
+                bottom_left: theme.card_radius(radius::XL),
                 ..Radius::default()
             },
             ..Border::default()

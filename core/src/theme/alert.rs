@@ -24,7 +24,7 @@ pub fn default(theme: &Theme) -> Style {
         background: Some(p.card.base.into()),
         text_color: Some(p.card.foreground),
         border: Border {
-            radius: radius::LG.into(),
+            radius: theme.card_radius(radius::LG).into(),
             width: 1.0,
             color: p.neutral.border,
         },
@@ -39,7 +39,7 @@ pub fn destructive(theme: &Theme) -> Style {
         background: Some(p.card.base.into()),
         text_color: Some(p.destructive.base),
         border: Border {
-            radius: radius::LG.into(),
+            radius: theme.card_radius(radius::LG).into(),
             width: 1.0,
             color: p.neutral.border,
         },
@@ -203,7 +203,7 @@ pub fn intrinsic_default(theme: &Theme) -> style::Style {
         text_color: Some(theme.card.foreground),
         border_width: Some(1.0),
         border_color: Some(theme.neutral.border),
-        border_radius: Some(radius::LG.into()),
+        border_radius: Some(theme.card_radius(radius::LG).into()),
         ..style::Style::default()
     }
 }

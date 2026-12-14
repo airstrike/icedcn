@@ -22,7 +22,7 @@ pub fn default(theme: &Theme) -> Style {
             .then(|| theme.input.scale_alpha(0.3).into()),
         border: Border {
             width: 1.0,
-            radius: radius::LG.into(),
+            radius: theme.card_radius(radius::LG).into(),
             color: theme.input,
         },
         ..Style::default()

@@ -219,7 +219,7 @@ fn auto_scroll_overlay(theme: &Theme) -> AutoScroll {
             color: p.neutral.border.into(),
         },
         shadow: Shadow {
-            color: Color::BLACK.scale_alpha(0.3),
+            color: theme.shadow(0.3).into(),
             offset: Vector::ZERO,
             blur_radius: 2.0,
         },

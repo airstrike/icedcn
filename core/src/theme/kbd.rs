@@ -15,7 +15,7 @@ pub fn default(theme: &Theme) -> Style {
         background: Some(theme.muted.base.into()),
         text_color: Some(theme.muted.foreground),
         border: Border {
-            radius: radius::SM.into(),
+            radius: theme.control_radius(radius::SM).into(),
             ..Border::default()
         },
         ..Style::default()

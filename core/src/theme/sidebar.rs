@@ -13,10 +13,12 @@ use super::Theme;
 use super::container::Style;
 use super::tweak::{Tweak, TweakSet};
 use super::variant::spec;
+#[cfg(test)]
+use crate::Color;
 use crate::palette::Palette;
 use crate::style;
 use crate::style::status;
-use crate::{Background, Border, Color, Shadow, radius};
+use crate::{Background, Border, Shadow, radius};
 
 // --- Variant fns -------------------------------------------------------------
 
@@ -34,12 +36,12 @@ pub fn floating(theme: &Theme) -> Style {
     Style {
         background: Some(sb.background.into()),
         border: Border {
-            radius: radius::LG.into(),
+            radius: theme.card_radius(radius::LG).into(),
             width: 1.0,
             color: sb.border,
         },
         shadow: Shadow {
-            color: Color::BLACK.alpha(0.1),
+            color: theme.shadow(0.1),
             offset: Vector::new(0.0, 2.0),
             blur_radius: 8.0,
         },
@@ -209,9 +211,9 @@ pub fn intrinsic_default_floating(theme: &Theme) -> style::Style {
         fill: Some(sb.background.into()),
         border_width: Some(1.0),
         border_color: Some(sb.border),
-        border_radius: Some(radius::LG.into()),
+        border_radius: Some(theme.card_radius(radius::LG).into()),
         shadow: Some(Shadow {
-            color: Color::BLACK.alpha(0.1),
+            color: theme.shadow(0.1),
             offset: Vector::new(0.0, 2.0),
             blur_radius: 8.0,
         }),

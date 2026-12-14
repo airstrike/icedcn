@@ -305,10 +305,10 @@ fn header<'a, Message: 'a>(
         .boxed()
 }
 
-fn empty_style(_theme: &Theme) -> Style {
+fn empty_style(theme: &Theme) -> Style {
     Style {
         border: Border {
-            radius: radius::XL.into(),
+            radius: theme.card_radius(radius::XL).into(),
             ..Border::default()
         },
         ..Style::default()

@@ -73,6 +73,7 @@ pub struct Modal<'a, Message, Theme, Renderer> {
     margin: f32,
     top: Option<f32>,
     backdrop: bool,
+    scrim: fn(&Theme) -> Color,
 }
 
 impl<'a, Message, Theme, Renderer> Modal<'a, Message, Theme, Renderer> {
@@ -109,6 +110,7 @@ impl<'a, Message, Theme, Renderer> Modal<'a, Message, Theme, Renderer> {
             margin: 16.,
             top: None,
             backdrop: true,
+            scrim: |_| Color::BLACK.scale_alpha(0.1),
         }
     }
 
@@ -125,7 +127,8 @@ impl<'a, Message, Theme, Renderer> Modal<'a, Message, Theme, Renderer> {
         self.margin = margin;
         self
     }
-    pub(super) fn backdrop(mut self, visible: bool) -> Self {
+    pub(super) fn backdrop(mut self, visible: bool, scrim: fn(&Theme) -> Color) -> Self {
+        self.scrim = scrim;
         self.backdrop = visible;
         self
     }
@@ -439,6 +442,7 @@ where
                 opened: focus.opened,
                 placement: self.placement,
                 backdrop: self.backdrop,
+                scrim: self.scrim,
                 sheet: matches!(self.placement, Placement::Side(_))
                     && self.drawer_height.is_none()
                     && self.side_width.is_none(),
@@ -475,6 +479,7 @@ struct Panel<'a, 'b, Message, Theme, Renderer> {
     opened: Option<Instant>,
     placement: Placement,
     backdrop: bool,
+    scrim: fn(&Theme) -> Color,
     sheet: bool,
     drag: Option<&'b mut Option<(touch::Finger, Point)>>,
     pointer_opened: &'b mut bool,
@@ -549,7 +554,7 @@ where
                         bounds: viewport,
                         ..renderer::Quad::default()
                     },
-                    Background::Color(Color::from_rgba(0.0, 0.0, 0.0, 0.1 * (1. - progress))),
+                    Background::Color((self.scrim)(theme).scale_alpha(1. - progress)),
                 );
             }
 

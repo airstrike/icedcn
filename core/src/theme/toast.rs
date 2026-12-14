@@ -6,7 +6,7 @@ use iced_core::Vector;
 use super::Theme;
 use super::button;
 use super::container::Style;
-use crate::{Border, Color, Shadow, radius};
+use crate::{Border, Shadow, radius};
 
 /// A toast card.
 pub fn card(theme: &Theme) -> Style {
@@ -14,12 +14,12 @@ pub fn card(theme: &Theme) -> Style {
         background: Some(theme.popover.base.into()),
         text_color: Some(theme.popover.foreground),
         border: Border {
-            radius: radius::LG.into(),
+            radius: theme.overlay_radius(radius::LG).into(),
             width: 1.0,
             color: theme.neutral.border,
         },
         shadow: Shadow {
-            color: Color::BLACK.alpha(0.1),
+            color: theme.shadow(0.1),
             offset: Vector::new(0.0, 4.0),
             blur_radius: 12.0,
         },
@@ -38,7 +38,7 @@ pub fn action(theme: &Theme, status: button::Status) -> button::Style {
         background: Some(background.into()),
         text_color: theme.popover.base,
         border: Border {
-            radius: radius::XS.into(),
+            radius: theme.control_radius(radius::XS).into(),
             ..Border::default()
         },
         ..button::Style::default()
@@ -47,9 +47,8 @@ pub fn action(theme: &Theme, status: button::Status) -> button::Style {
 
 /// The supporting line in a notification.
 pub fn description(theme: &Theme) -> iced_widget::text::Style {
-    let shade = if theme.neutral.base.l < 0.5 { 232 } else { 63 };
     iced_widget::text::Style {
-        color: Some(iced_core::Color::from_rgb8(shade, shade, shade)),
+        color: Some(theme.muted.foreground.into()),
         ..Default::default()
     }
 }

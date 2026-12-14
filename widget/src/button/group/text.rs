@@ -49,7 +49,7 @@ impl<'a, Message: 'a> Compose<Message> for Text<'a, Message> {
                 let mut style = text_input::default(theme, status);
                 style.background = theme.muted.base.into();
                 style.border.color = theme.neutral.border;
-                style.border.radius = radius::LG.into();
+                style.border.radius = theme.control_radius(radius::LG).into();
                 style.ring = None;
                 style
             }),

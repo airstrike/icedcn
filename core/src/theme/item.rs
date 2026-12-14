@@ -11,10 +11,10 @@ use super::tweak::Tweak;
 use crate::{Border, Color, radius};
 
 /// Default item: a transparent 1px border on a large radius.
-pub fn default(_theme: &Theme) -> Style {
+pub fn default(theme: &Theme) -> Style {
     Style {
         border: Border {
-            radius: radius::LG.into(),
+            radius: theme.card_radius(radius::LG).into(),
             width: 1.0,
             color: Color::TRANSPARENT,
         },
@@ -38,10 +38,10 @@ pub fn muted(theme: &Theme) -> Style {
 }
 
 /// Image media paint: `rounded-sm`.
-pub fn image(_theme: &Theme) -> Style {
+pub fn image(theme: &Theme) -> Style {
     Style {
         border: Border {
-            radius: radius::SM.into(),
+            radius: theme.control_radius(radius::SM).into(),
             ..Border::default()
         },
         ..Style::default()

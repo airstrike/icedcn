@@ -155,6 +155,30 @@ fn is_dark(theme: &Theme) -> bool {
 /// A light input is transparent. Dark inputs apply the Nova input token
 /// at 30% opacity. Focus changes the border to the ring color.
 pub fn default(theme: &Theme, status: Status) -> Style {
+    if let Some(controls) = theme.controls {
+        use super::field;
+        let state = match status {
+            Status::Active => field::Status::Rest,
+            Status::Disabled => field::Status::Disabled,
+            Status::Hovered => field::Status::Hovered,
+            Status::Focused { .. } => field::Status::Focused,
+        };
+        let (fill, border) = field::surface(theme, state, radius::LG, 1.);
+        let text = if state == field::Status::Disabled {
+            theme.muted.foreground
+        } else {
+            theme.neutral.foreground
+        };
+        return Style {
+            background: fill.into(),
+            border,
+            value: text,
+            placeholder: theme.muted.foreground,
+            icon: text,
+            selection: controls.selection,
+            ring: None,
+        };
+    }
     let p = theme;
     let dark = is_dark(theme);
 
@@ -167,7 +191,7 @@ pub fn default(theme: &Theme, status: Status) -> Style {
     let active = Style {
         background: bg.into(),
         border: Border {
-            radius: radius::LG.into(),
+            radius: theme.control_radius(radius::LG).into(),
             width: 1.0,
             // The CSS border overlays the surface. Iced paints them side by side.
             color: p.input.over(bg),
@@ -191,7 +215,7 @@ pub fn default(theme: &Theme, status: Status) -> Style {
             // palette.ring with 50% alpha. Rendered by the vendored widget
             // as an expanded fill_quad behind the main fill.
             ring: Some(Ring {
-                color: p.neutral.ring.alpha(0.5),
+                color: theme.focus(0.5),
                 width: 3.0,
             }),
             ..active
@@ -216,6 +240,11 @@ pub fn default(theme: &Theme, status: Status) -> Style {
 
 /// Nova invalid border and three-pixel validation ring.
 pub fn invalid(theme: &Theme, status: Status) -> Style {
+    if theme.controls.is_some() {
+        let mut style = default(theme, status);
+        style.border.color = theme.destructive.base;
+        return style;
+    }
     let mut style = default(theme, status);
     let destructive = theme.destructive.base;
     let dark = is_dark(theme);

@@ -55,11 +55,32 @@ impl Default for FontFamily {
     }
 }
 
+/// Corner radii in logical pixels. With no scale each widget uses its Nova size.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Radii {
+    pub control: f32,
+    pub overlay: f32,
+    pub card: f32,
+}
+
+/// Precomputed paints for a design with opaque field states and contrast-checked
+/// labels. Leave these unset to use Nova's translucent variants.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Controls {
+    pub shadow: Color,
+    pub scrim: Color,
+    pub selection: Color,
+    pub on_action_hover: Color,
+    pub edge: f32,
+}
+
 /// Complete design configuration — per-role palettes, surfaces, sidebar,
 /// fonts, and the derived iced Theme.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Design {
     pub name: String,
+    pub radii: Option<Radii>,
+    pub controls: Option<Controls>,
 
     // Intent palettes — selectable via `Tint`.
     pub neutral: Palette,
@@ -380,6 +401,8 @@ fn build(
     let theme = iced_core::Theme::custom(name.clone(), seed);
     Design {
         name,
+        radii: None,
+        controls: None,
         neutral,
         primary,
         secondary,
@@ -407,6 +430,62 @@ mod tests {
     use super::{Accent, Base, Design, FontFamily};
     use crate::{Theme, oklch};
     use iced_core::{Font, font};
+
+    #[test]
+    fn controls_follow_their_design_in_both_style_paths() {
+        use super::{Controls, Radii};
+        use crate::theme::button::state::Status;
+        use crate::theme::{button, container, dialog, popover, select, text_input};
+        use iced_widget::button::StyleFn;
+
+        for mut design in [Design::dark(), Design::light()] {
+            let shadow = design.neutral.base.alpha(0.37);
+            let selection = design.accent.base;
+            design.radii = Some(Radii {
+                control: 3.,
+                overlay: 7.,
+                card: 5.,
+            });
+            design.controls = Some(Controls {
+                shadow,
+                selection,
+                scrim: design.neutral.base,
+                on_action_hover: design.primary.foreground,
+                edge: 1.5,
+            });
+            let theme = Theme::new(design);
+            assert_eq!(theme.selection(), selection.into());
+            assert_eq!(popover::content(&theme).shadow.color, shadow);
+            assert_eq!(popover::content(&theme).border.radius.top_left, 7.);
+            assert_eq!(dialog::content(&theme).border.radius.top_right, 7.);
+            assert_eq!(container::card(&theme).border.radius.top_right, 5.);
+            let spec = button::Spec::from(button::Outline);
+            let status = Status {
+                focused: true,
+                ..Status::default()
+            };
+            let style = spec.resolve_state(&theme, status);
+            assert_eq!(style.paint.border.radius.top_right, 3.);
+            assert_eq!(style.ring.unwrap().color, theme.neutral.ring.into());
+            let stock: StyleFn<'_, Theme> = button::Default.into();
+            assert_eq!(
+                stock(&theme, button::Status::Active).border.radius.top_left,
+                3.
+            );
+            for (button, field) in [
+                (button::Status::Active, text_input::Status::Active),
+                (button::Status::Hovered, text_input::Status::Hovered),
+                (button::Status::Disabled, text_input::Status::Disabled),
+            ] {
+                let trigger = select::trigger(&theme, button, select::Variant::Default);
+                let input = text_input::default(&theme, field);
+                assert_eq!(trigger.border, input.border.into());
+                assert_eq!(trigger.background, Some(input.background.into()));
+                assert_eq!(trigger.border.width, 1.5);
+                assert_eq!(trigger.border.radius.top_left, 3.);
+            }
+        }
+    }
 
     #[test]
     fn iced_mode_selects_the_design_with_a_light_fallback() {

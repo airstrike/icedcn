@@ -16,7 +16,7 @@ pub fn default(theme: &Theme, status: Status) -> Style {
         background: None,
         text_color: theme.neutral.foreground,
         border: Border {
-            radius: radius::MD.into(),
+            radius: theme.control_radius(radius::MD).into(),
             width: 0.0,
             color: Color::TRANSPARENT,
         },

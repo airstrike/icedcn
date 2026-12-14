@@ -113,7 +113,7 @@ pub fn default(theme: &Theme, status: Status) -> Style {
 
     let ring = match status {
         Status::Focused { .. } => Some(Ring {
-            color: p.neutral.ring.alpha(0.5),
+            color: theme.focus(0.5),
             width: 3.0,
         }),
         Status::Active { .. } | Status::Hovered { .. } | Status::Disabled { .. } => None,
@@ -127,7 +127,7 @@ pub fn default(theme: &Theme, status: Status) -> Style {
         ring,
         disabled_alpha: 0.5,
         border: Border::default(),
-        trigger_radius: crate::Radius::from(crate::radius::LG),
+        trigger_radius: crate::Radius::from(theme.control_radius(crate::radius::LG)),
     }
 }
 
