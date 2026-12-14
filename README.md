@@ -50,7 +50,7 @@ Create `rust-toolchain.toml` in the project root:
 
 ```toml
 [toolchain]
-channel = "nightly-2026-07-11"
+channel = "nightly-2026-11-26"
 ```
 
 Replace the generated `[dependencies]` section in your application's `Cargo.toml` with:
@@ -65,6 +65,8 @@ iced = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 iced_core = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 iced_widget = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 iced_runtime = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
+iced_graphics = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
+iced_renderer = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 
 [patch."https://github.com/hecrj/cosmic-text.git"]
 cosmic-text = { git = "https://github.com/airstrike/cosmic-text", branch = "dev" }

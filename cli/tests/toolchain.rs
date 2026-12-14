@@ -5,7 +5,7 @@ use std::process::{Command, Output};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-const CHANNEL: &str = "nightly-2026-07-11";
+const CHANNEL: &str = "nightly-2026-11-26";
 const TEMPLATE: &str = include_str!("../templates/rust-toolchain.toml");
 
 fn directory() -> PathBuf {

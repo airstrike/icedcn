@@ -11,4 +11,4 @@ The repository separates theme data from widget behavior:
 | `palette` | Interactive palette example. |
 | `highlight` | Syntax highlighting example. |
 
-The checkout currently selects `nightly-2026-07-11` in `rust-toolchain.toml`. Run commands from the repository root so Rust's toolchain selection and Cargo's workspace configuration apply consistently.
+The checkout currently selects `nightly-2026-11-26` in `rust-toolchain.toml`. Run commands from the repository root so Rust's toolchain selection and Cargo's workspace configuration apply consistently.

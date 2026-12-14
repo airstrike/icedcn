@@ -45,7 +45,14 @@ fn new_generates_a_standalone_git_application() {
         assert!(!dependency.contains_key("path"));
         assert!(!dependency.contains_key("workspace"));
     }
-    for name in ["iced", "iced_core", "iced_widget", "iced_runtime"] {
+    for name in [
+        "iced",
+        "iced_core",
+        "iced_widget",
+        "iced_runtime",
+        "iced_graphics",
+        "iced_renderer",
+    ] {
         assert_eq!(
             manifest["patch"]["crates-io"][name]["git"].as_str(),
             Some("https://github.com/airstrike/iced.git")
@@ -60,7 +67,7 @@ fn new_generates_a_standalone_git_application() {
     let toolchain: Value = toml::from_str(&toolchain).unwrap();
     assert_eq!(
         toolchain["toolchain"]["channel"].as_str(),
-        Some("nightly-2026-07-11")
+        Some("nightly-2026-11-26")
     );
     for file in ["src/main.rs", "src/theme.rs", ".gitignore"] {
         let contents = fs::read_to_string(destination.join(file)).unwrap();
