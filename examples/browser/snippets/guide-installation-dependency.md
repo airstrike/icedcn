@@ -3,7 +3,7 @@
 Install Rust with [rustup](https://rustup.rs/), then install the icedcn CLI:
 
 ```sh
-cargo install --git https://github.com/airstrike/icedcn --branch master icedcn_cli --locked
+cargo install --git https://github.com/airstrike/icedcn icedcn_cli
 icedcn new my-app
 cd my-app
 cargo run
