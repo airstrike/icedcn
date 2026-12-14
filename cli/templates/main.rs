@@ -6,13 +6,14 @@ use icedcn::Theme;
 use icedcn::widget::{button, center, column, text};
 
 struct Counter {
-    value: u32,
+    value: i64,
     theme: Theme,
 }
 
 #[derive(Debug, Clone)]
 enum Message {
     Increment,
+    Decrement,
     Mode(Mode),
 }
 
@@ -29,7 +30,8 @@ impl Counter {
 
     fn update(&mut self, message: Message) {
         match message {
-            Message::Increment => self.value = self.value.saturating_add(1),
+            Message::Increment => self.value += 1,
+            Message::Decrement => self.value -= 1,
             Message::Mode(mode) => self.theme = theme::create(mode),
         }
     }
@@ -37,8 +39,9 @@ impl Counter {
     fn view(&self) -> Element<'_, Message, Theme> {
         center(
             column![
+                button("Increment").on_press(Message::Increment),
                 text::h1(self.value.to_string()),
-                button("Add one").on_press(Message::Increment),
+                button("Decrement").on_press(Message::Decrement),
             ]
             .spacing(16)
             .align_x(iced::Center),

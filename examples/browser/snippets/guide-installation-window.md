@@ -9,25 +9,28 @@ use icedcn::widget::{button, column, text};
 
 #[derive(Default)]
 struct Counter {
-    count: u32,
+    value: i64,
 }
 
 #[derive(Debug, Clone)]
 enum Message {
     Increment,
+    Decrement,
 }
 
 impl Counter {
     fn update(&mut self, message: Message) {
         match message {
-            Message::Increment => self.count += 1,
+            Message::Increment => self.value += 1,
+            Message::Decrement => self.value -= 1,
         }
     }
 
     fn view(&self) -> Element<'_, Message, Theme> {
         column![
-            text(format!("Count: {}", self.count)),
             button("Increment").on_press(Message::Increment),
+            text(self.value.to_string()).size(50),
+            button("Decrement").on_press(Message::Decrement),
         ]
         .spacing(12)
         .padding(24)
