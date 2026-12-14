@@ -18,6 +18,7 @@ cargo install --locked trunk
     <link data-trunk rel="rust" />
     <style>
       html, body { margin: 0; height: 100%; }
+      canvas { outline: none; }
     </style>
   </head>
   <body></body>
