@@ -15,7 +15,7 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::sync::{LazyLock, RwLock};
 
-use iced_core::{Color, Font, font};
+use iced_core::{Code, Color, Font, font};
 use serde::Deserialize;
 
 use tree_sitter::QueryError;
@@ -238,7 +238,7 @@ impl Highlighter {
     /// line, capture = `None`).
     pub fn highlight(&mut self, code: &str, language: &str) -> Vec<Line> {
         let Some(config) = config_for(language) else {
-            return code.split('\n').map(unstyled_line).collect();
+            return fallback(code, language);
         };
 
         let events = match self
@@ -349,6 +349,45 @@ fn bracket_depths(
         }
     }
     out
+}
+
+/// Tokenize a language without a registered grammar (TOML, shell, ...) with
+/// iced's highlighter, naming each token after the capture a grammar would
+/// use so themes color it the same way.
+fn fallback(code: &str, language: &str) -> Vec<Line> {
+    let mut parser = iced_highlighter::Parser::new(&iced_highlighter::Settings {
+        token: language.to_owned(),
+    });
+    code.split('\n')
+        .map(|line| {
+            parser
+                .parse_line(line)
+                .map(|(range, token)| Span {
+                    text: line[range].to_owned(),
+                    capture: capture(token),
+                })
+                .collect()
+        })
+        .collect()
+}
+
+fn capture(token: Code) -> Option<u32> {
+    let name = match token {
+        Code::Comment => "comment",
+        Code::String => "string",
+        Code::Keyword | Code::Invalid => "keyword",
+        Code::Constant => "constant",
+        Code::Function => "function",
+        Code::Type | Code::Support => "type",
+        Code::Variable => "variable",
+        Code::Punctuation => "punctuation",
+        Code::Path => "namespace",
+        Code::Other => return None,
+    };
+    CAPTURE_NAMES
+        .iter()
+        .position(|capture| *capture == name)
+        .map(|index| index as u32)
 }
 
 fn unstyled_line(line: &str) -> Line {
@@ -1356,5 +1395,29 @@ row![
                 (";", Some("punctuation.delimiter")),
             ],
         );
+    }
+
+    #[test]
+    fn languages_without_a_grammar_fall_back_to_iceds_highlighter() {
+        let toml = capture_stream("[patch]\niced = { branch = \"dev\" }", "toml");
+        assert!(
+            toml.contains(&("dev".to_owned(), Some("string"))),
+            "{toml:?}"
+        );
+        assert!(
+            toml.contains(&("patch".to_owned(), Some("type"))),
+            "{toml:?}"
+        );
+        let text: String = Highlighter::new()
+            .highlight("cargo run\nicedcn new my-app", "sh")
+            .iter()
+            .map(|line| {
+                line.iter()
+                    .map(|span| span.text.as_str())
+                    .collect::<String>()
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert_eq!(text, "cargo run\nicedcn new my-app");
     }
 }
