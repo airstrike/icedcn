@@ -9,9 +9,7 @@ use icedcn_core::theme;
 /// A small badge displaying a count or label — h-5 (20px), text-xs (12px),
 /// font-medium, with muted foreground. Used for notification counts or
 /// status indicators next to menu items.
-pub fn menu_badge<'a, Message: 'a>(
-    label: impl iced_core::text::IntoFragment<'a>,
-) -> Container<'a, Message> {
+pub fn menu_badge<'a>(label: impl iced_core::text::IntoFragment<'a>) -> Container<Text<'a>> {
     let text = Text::new(label)
         .size(12.0)
         .medium()

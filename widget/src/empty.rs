@@ -143,20 +143,20 @@ impl<'a, Message: 'a> Compose<Message> for Empty<'a, Message> {
 }
 
 /// Empty media slot.
-pub struct Media<'a, Message> {
-    content: View<'a, Message>,
+pub struct Media<W> {
+    content: W,
     frame: Option<Frame>,
 }
 
 /// Create an unframed empty media slot.
-pub fn media<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Media<'a, Message> {
+pub fn media<W>(content: W) -> Media<W> {
     Media {
-        content: content.into(),
+        content,
         frame: None,
     }
 }
 
-impl<'a, Message: 'a> Media<'a, Message> {
+impl<W> Media<W> {
     /// Set the media style: `empty::Icon` puts the content on a muted tile.
     pub fn style(mut self, frame: impl Into<Frame>) -> Self {
         self.frame = Some(frame.into());
@@ -164,21 +164,9 @@ impl<'a, Message: 'a> Media<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Media<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(media: Media<'a, Message>) -> Self {
-        Box::new(media).compose()
-    }
-}
+crate::compose::from_child!(Media { frame });
 
-impl<'a, Message: 'a> From<Media<'a, Message>> for View<'a, Message> {
-    fn from(widget: Media<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Media<'a, Message> {
+impl<Message, W: Compose<Message>> Compose<Message> for Media<W> {
     fn inherit(&mut self, from: &Inherited) {
         self.content.inherit(from);
     }
@@ -186,6 +174,7 @@ impl<'a, Message: 'a> Compose<Message> for Media<'a, Message> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
+        Message: 'b,
     {
         let Media { mut content, frame } = *self;
 
@@ -194,7 +183,7 @@ impl<'a, Message: 'a> Compose<Message> for Media<'a, Message> {
             content.inherit(&Inherited::default().with_size(Size::Default));
         }
 
-        let mut inner = iced_widget::container(content.compose())
+        let mut inner = iced_widget::container(Box::new(content).compose())
             .align_x(Horizontal::Center)
             .align_y(Vertical::Center);
 

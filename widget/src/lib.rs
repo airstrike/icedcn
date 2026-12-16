@@ -97,7 +97,7 @@ pub use iced_widget::{QRCode, qr_code};
 pub use accordion::Accordion;
 pub use alert::Alert;
 pub use alert_dialog::AlertDialog;
-pub use aspect_ratio::AspectRatio;
+pub use aspect_ratio::{AspectRatio, aspect_ratio};
 pub use attachment::attachment;
 pub use avatar::Avatar;
 pub use badge::Badge;
@@ -116,6 +116,7 @@ pub use column::Column;
 pub use combobox::Combobox;
 pub use command::command;
 pub use compose::{Compose, Inherited, View};
+pub use container::Container;
 pub use context_menu::ContextMenu;
 pub use data_table::data_table;
 pub use date_picker::{DatePicker, date_picker};
@@ -130,7 +131,7 @@ pub use input::Input;
 pub use input_group::InputGroup;
 pub use input_otp::{InputOtp, input_otp};
 pub use item::{Item, Media};
-pub use kbd::Kbd;
+pub use kbd::{Kbd, kbd};
 pub use marker::{Marker, marker};
 pub use menubar::menubar;
 pub use message::message;
@@ -184,19 +185,15 @@ pub fn column<'a, Message: 'a>(
 }
 
 /// Create a [`Container`] wrapping the given content.
-pub fn container<'a, Message: 'a>(
-    content: impl Into<View<'a, Message>>,
-) -> container::Container<'a, Message> {
-    container::Container::new(content)
+pub fn container<W>(content: W) -> Container<W> {
+    Container::new(content)
 }
 
 /// Create a [`Container`] that centers its content (both axes), filling
 /// the available space. Mirrors `iced::widget::center` but returns our
 /// wrapped Container so the tweak-aware `.style()` is available.
-pub fn center<'a, Message: 'a>(
-    content: impl Into<View<'a, Message>>,
-) -> container::Container<'a, Message> {
-    container::Container::new(content).center(iced_core::Length::Fill)
+pub fn center<W>(content: W) -> Container<W> {
+    Container::new(content).center(iced_core::Length::Fill)
 }
 
 /// Create a [`Row`] with the given children.
@@ -283,11 +280,6 @@ pub fn separator() -> separator::Separator {
     separator::separator()
 }
 
-/// Create a [`Kbd`] showing `content`.
-pub fn kbd<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Kbd<'a, Message> {
-    kbd::kbd(content)
-}
-
 /// Create an off, uncontrolled [`Toggle`] showing `content`.
 pub fn toggle<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Toggle<'a, Message> {
     toggle::toggle(content)
@@ -354,14 +346,6 @@ pub fn toaster<'a, Message: 'a>(
 /// Create an [`Alert`].
 pub fn alert<'a, Message: 'a>() -> Alert<'a, Message> {
     alert::alert()
-}
-
-/// Constrain `content` to a width-to-height ratio with an [`AspectRatio`] widget.
-pub fn aspect_ratio<'a, Message: 'a>(
-    content: impl Into<View<'a, Message>>,
-    ratio: f32,
-) -> AspectRatio<'a, Message> {
-    aspect_ratio::aspect_ratio(content, ratio)
 }
 
 /// Create an [`Avatar`] from an optional image handle.

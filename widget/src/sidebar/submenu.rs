@@ -51,8 +51,6 @@ pub fn submenu_item<'a, Message: 'a>(
 
 /// A 28px-high submenu slot. Pass an interactive menu button as its content
 /// when a destination should publish a navigation message.
-pub fn submenu_button<'a, Message: 'a>(
-    content: impl Into<View<'a, Message>>,
-) -> Container<'a, Message> {
+pub fn submenu_button<W>(content: W) -> Container<W> {
     Container::new(content).width(Fill).height(28)
 }

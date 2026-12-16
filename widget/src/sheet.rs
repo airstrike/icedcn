@@ -91,7 +91,7 @@ impl<'a, Message> Sheet<'a, Message> {
 pub(crate) fn panel<'a, Message: 'a>(
     body: View<'a, Message>,
     side: Side,
-) -> Container<'a, Message> {
+) -> Container<View<'a, Message>> {
     let (height, edge) = match side {
         Side::Left => (Fill, [0, 1, 0, 0]),
         Side::Right => (Fill, [0, 0, 0, 1]),
@@ -106,7 +106,7 @@ pub(crate) fn panel<'a, Message: 'a>(
             text_color: Some(theme.popover.foreground),
             ..Style::default()
         });
-    Container::new(surface)
+    Container::new(View::from(surface))
         .width(Fill)
         .height(height)
         .padding(edge)
@@ -169,7 +169,7 @@ pub fn content<'a, Message: 'a>(
 
 fn actions_column<'a, Message: 'a>(
     actions: impl IntoIterator<Item = View<'a, Message>>,
-) -> Container<'a, Message> {
+) -> Container<Column<'a, Message>> {
     Container::new(
         Column::with_children(actions)
             .stretch()

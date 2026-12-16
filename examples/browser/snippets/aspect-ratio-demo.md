@@ -1,15 +1,15 @@
 ```rust
-use iced::widget::image;
-use iced::{ContentFit, Fill, Widget};
+use iced::widget::{Image, image};
+use iced::{ContentFit, Fill};
 use icedcn::radius;
-use icedcn::widget::aspect_ratio;
+use icedcn::widget::{AspectRatio, aspect_ratio};
 
-fn preview<'a>(photo: image::Handle) -> aspect_ratio::AspectRatio<'a, ()> {
+fn preview(photo: image::Handle) -> AspectRatio<Image> {
     let photo = image(photo)
         .width(Fill)
         .height(Fill)
         .content_fit(ContentFit::Cover)
         .border_radius(radius::LG);
-    aspect_ratio(photo.boxed(), 16.0 / 9.0).max_width(384)
+    aspect_ratio(photo, 16.0 / 9.0).max_width(384)
 }
 ```

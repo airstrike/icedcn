@@ -224,7 +224,7 @@ fn terms<'a>() -> View<'a, Message> {
     .into()
 }
 
-fn cover_image<'a>(theme: &Theme) -> Element<'a, Message, Theme> {
+fn cover_image(theme: &Theme) -> image::Image {
     static LIGHT: LazyLock<image::Handle> = LazyLock::new(|| {
         image::Handle::from_bytes(include_bytes!("../../assets/card-cover-light.png").as_slice())
     });
@@ -244,7 +244,6 @@ fn cover_image<'a>(theme: &Theme) -> Element<'a, Message, Theme> {
         top_right: radius::XL,
         ..Default::default()
     })
-    .boxed()
 }
 
 pub struct CardPage {

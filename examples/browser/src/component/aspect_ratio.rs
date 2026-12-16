@@ -1,5 +1,5 @@
 use iced::widget::image;
-use iced::{ContentFit, Fill, Task, Widget};
+use iced::{ContentFit, Fill, Task};
 use icedcn::widget::{aspect_ratio, container};
 use icedcn::{Theme, radius};
 use std::sync::LazyLock;
@@ -129,7 +129,7 @@ impl page::Page for AspectRatioPage {
             "portrait" => (9.0 / 16.0, 160, 384),
             _ => unreachable!("unknown aspect_ratio preview id: {id}"),
         };
-        container(aspect_ratio(photo.boxed(), ratio).max_width(max_width))
+        container(aspect_ratio(photo, ratio).max_width(max_width))
             .center_x(Fill)
             .center_y(frame_height)
             .into()

@@ -1,6 +1,6 @@
 ```rust
 use iced::widget::image;
-use iced::{ContentFit, Fill, Shrink, Widget};
+use iced::{ContentFit, Fill, Shrink};
 use icedcn::widget::{column, item};
 use std::sync::OnceLock;
 
@@ -52,7 +52,7 @@ static COVERS: [OnceLock<image::Handle>; 3] = [const { OnceLock::new() }; 3];
 column(rows.into_iter().zip(&COVERS).map(
     |((title, album, artist, duration, cover), cache)| {
         item::item([
-            item::media(artwork(cover, cache).boxed())
+            item::media(artwork(cover, cache))
                 .style(item::Image)
                 .into(),
             item::content([

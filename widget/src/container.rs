@@ -2,7 +2,7 @@ use iced_widget::Widget;
 mod element;
 pub mod widget;
 
-use crate::compose::{Compose, Inherited, View};
+use crate::compose::{Compose, Inherited};
 use iced_core::alignment::{Horizontal, Vertical};
 use iced_core::widget::Id;
 use iced_core::{Length, Padding, Pixels};
@@ -11,13 +11,18 @@ use iced_widget::container::StyleFn;
 use icedcn_core::Theme;
 use icedcn_core::theme::container::IntoStyle;
 
-/// Create a [`Container`] wrapping the given content.
+/// Align and style a child while keeping its type.
 ///
-/// ```ignore
-/// container(text::h1("Hello")).padding(16).center_x(Fill)
 /// ```
-pub struct Container<'a, Message> {
-    content: View<'a, Message>,
+/// use iced_widget::{Image, image};
+/// use icedcn_widget::{Container, center};
+///
+/// fn preview(handle: image::Handle) -> Container<Image> {
+///     center(image(handle)).padding(16)
+/// }
+/// ```
+pub struct Container<W> {
+    content: W,
     id: Option<Id>,
     width: Length,
     height: Length,
@@ -29,10 +34,10 @@ pub struct Container<'a, Message> {
     style: Option<StyleFn<'static, Theme>>,
 }
 
-impl<'a, Message: 'a> Container<'a, Message> {
-    pub fn new(content: impl Into<View<'a, Message>>) -> Self {
+impl<W> Container<W> {
+    pub fn new(content: W) -> Self {
         Self {
-            content: content.into(),
+            content,
             id: None,
             width: Length::Shrink,
             height: Length::Shrink,
@@ -150,21 +155,19 @@ impl<'a, Message: 'a> Container<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Container<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(c: Container<'a, Message>) -> Self {
-        Box::new(c).compose()
-    }
-}
+crate::compose::from_child!(Container {
+    id,
+    width,
+    height,
+    padding,
+    align_x,
+    align_y,
+    clip,
+    fit_content,
+    style,
+});
 
-impl<'a, Message: 'a> From<Container<'a, Message>> for View<'a, Message> {
-    fn from(widget: Container<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Container<'a, Message> {
+impl<Message, W: Compose<Message>> Compose<Message> for Container<W> {
     fn has_card_footer(&self) -> bool {
         self.content.has_card_footer()
     }
@@ -176,8 +179,9 @@ impl<'a, Message: 'a> Compose<Message> for Container<'a, Message> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
+        Message: 'b,
     {
-        let mut c = widget::Container::new(self.content.compose())
+        let mut c = widget::Container::new(Box::new(self.content).compose())
             .width(self.width)
             .height(self.height)
             .padding(self.padding)

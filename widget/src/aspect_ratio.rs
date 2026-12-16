@@ -4,10 +4,13 @@
 //! The widget fills the available width by default and computes the height as `width / ratio`.
 //! Apply visual styles directly to its child.
 //!
-//! ```ignore
-//! use icedcn::widget::aspect_ratio;
+//! ```
+//! use iced_widget::{Image, image};
+//! use icedcn_widget::{AspectRatio, aspect_ratio};
 //!
-//! aspect_ratio(my_image, 16.0 / 9.0).max_width(384.0)
+//! fn photo(handle: image::Handle) -> AspectRatio<Image> {
+//!     aspect_ratio(image(handle), 16.0 / 9.0).max_width(384)
+//! }
 //! ```
 //!
 //! Use [`AspectRatio::max_width`] to cap the available width, or
@@ -20,8 +23,6 @@ use iced_core::overlay;
 use iced_core::renderer;
 use iced_core::widget::{Meta, Operation, Tree};
 use iced_core::{Element, Event, Layout, Length, Pixels, Rectangle, Shell, Size, Vector, Widget};
-use iced_widget::Renderer;
-
 use icedcn_core::Theme;
 
 use crate::compose::{Compose, Inherited, View};
@@ -29,30 +30,33 @@ use crate::compose::{Compose, Inherited, View};
 /// Constrains a child to the given width divided by height. For example, `16.0 / 9.0` produces
 /// a widescreen frame. Use [`AspectRatio::width`] or [`AspectRatio::max_width`] to control its
 /// width.
-pub struct AspectRatio<'a, Message, Renderer = iced_widget::Renderer>
-where
-    Renderer: iced_core::Renderer,
-{
-    // A slot can receive inherited props until iced diffs the widget.
-    pending: Option<View<'a, Message, Theme, Renderer>>,
-    content: Option<Element<'a, Message, Theme, Renderer>>,
+///
+/// An iced child implements [`Widget`] directly. For an icedcn child, convert the
+/// aspect ratio into a [`View`] to pass down inherited settings before layout.
+pub struct AspectRatio<W> {
+    content: W,
     ratio: f32,
     width: Length,
     max_width: f32,
 }
 
-impl<'a, Message: 'a, Renderer> AspectRatio<'a, Message, Renderer>
-where
-    Renderer: iced_core::Renderer + 'a,
-{
+impl<W> AspectRatio<W> {
     /// Wrap `content` and constrain it to the given `width / height` ratio.
-    pub fn new(content: impl Into<View<'a, Message, Theme, Renderer>>, ratio: f32) -> Self {
+    pub fn new(content: W, ratio: f32) -> Self {
         Self {
-            pending: Some(content.into()),
-            content: None,
+            content,
             ratio,
             width: Length::Fill,
             max_width: f32::INFINITY,
+        }
+    }
+
+    fn map_content<C>(self, f: impl FnOnce(W) -> C) -> AspectRatio<C> {
+        AspectRatio {
+            content: f(self.content),
+            ratio: self.ratio,
+            width: self.width,
+            max_width: self.max_width,
         }
     }
 
@@ -71,27 +75,18 @@ where
 }
 
 /// Constrain the child to a width-to-height ratio, such as `16.0 / 9.0`.
-pub fn aspect_ratio<'a, Message: 'a>(
-    content: impl Into<View<'a, Message>>,
-    ratio: f32,
-) -> AspectRatio<'a, Message> {
+pub fn aspect_ratio<W>(content: W, ratio: f32) -> AspectRatio<W> {
     AspectRatio::new(content, ratio)
 }
 
-impl<Message, Renderer> Meta for AspectRatio<'_, Message, Renderer> where
-    Renderer: iced_core::Renderer
-{
-}
+impl<W> Meta for AspectRatio<W> {}
 
-impl<'a, Message: 'a, Renderer> Widget<Message, Theme, Renderer>
-    for AspectRatio<'a, Message, Renderer>
+impl<W, Message, Theme, Renderer> Widget<Message, Theme, Renderer> for AspectRatio<W>
 where
-    Renderer: iced_core::Renderer + 'a,
+    Renderer: iced_core::Renderer,
+    W: Widget<Message, Theme, Renderer>,
 {
     fn diff(&mut self, tree: &mut Tree) {
-        if let Some(slot) = self.pending.take() {
-            self.content = Some(slot.compose());
-        }
         tree.diff_children(std::slice::from_mut(&mut self.content));
     }
 
@@ -218,48 +213,78 @@ where
     }
 }
 
-impl<'a, Message: 'a> From<AspectRatio<'a, Message, Renderer>>
-    for Element<'a, Message, Theme, Renderer>
+// Keep native iced widgets concrete. Only icedcn parents need a View to
+// pass inherited properties to the child before it becomes an Element.
+impl<'a, W, Message: 'a, Renderer: iced_core::Renderer + 'a> From<AspectRatio<W>>
+    for View<'a, Message, Theme, Renderer>
+where
+    W: Into<View<'a, Message, Theme, Renderer>>,
 {
-    fn from(widget: AspectRatio<'a, Message, Renderer>) -> Self {
-        widget._boxed()
+    fn from(widget: AspectRatio<W>) -> Self {
+        View::new(widget.map_content(Into::into))
     }
 }
 
-impl<'a, Message: 'a> From<AspectRatio<'a, Message, Renderer>> for View<'a, Message> {
-    fn from(widget: AspectRatio<'a, Message, Renderer>) -> Self {
-        View::new(widget)
+impl<'a, W, Message: 'a, Renderer: iced_core::Renderer + 'a> From<AspectRatio<W>>
+    for Element<'a, Message, Theme, Renderer>
+where
+    W: Into<View<'a, Message, Theme, Renderer>>,
+{
+    fn from(widget: AspectRatio<W>) -> Self {
+        widget.map_content(|child| child.into().compose())._boxed()
     }
 }
 
-impl<'a, Message: 'a, Renderer: iced_core::Renderer + 'a> Compose<Message, Theme, Renderer>
-    for AspectRatio<'a, Message, Renderer>
+impl<W, Message, Renderer> Compose<Message, Theme, Renderer> for AspectRatio<W>
+where
+    W: Compose<Message, Theme, Renderer>,
+    Renderer: iced_core::Renderer,
 {
     fn inherit(&mut self, inherited: &Inherited) {
-        if let Some(child) = &mut self.pending {
-            child.inherit(inherited);
-        }
+        self.content.inherit(inherited);
     }
 
     fn compose<'b>(self: Box<Self>) -> Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
+        Message: 'b,
     {
-        (*self)._boxed()
+        self.map_content(|child| Box::new(child).compose())._boxed()
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::aspect_ratio;
+    use super::{AspectRatio, aspect_ratio};
     use crate::{Inherited, View, button, container};
     use iced_core::Length::Fill;
     use iced_core::widget::Id;
     use iced_core::{Element, Length, Point, Size};
     use iced_test::Simulator;
     use iced_test::simulator::click;
-    use iced_widget::Space;
+    use iced_widget::{Image, Space, image};
     use icedcn_core::Theme;
+
+    #[test]
+    fn a_photo_works_with_different_message_types() {
+        fn photo() -> AspectRatio<Image> {
+            aspect_ratio(image("photo.png"), 16.0 / 9.0)
+        }
+
+        let _: View<'_, bool> = photo().into();
+        let _: View<'_, String> = View::new(photo());
+        let _: Simulator<'_, u32, Theme, ()> = Simulator::new(photo());
+    }
+
+    #[test]
+    fn a_native_child_forwards_its_message_without_a_view() {
+        let child = iced_widget::button(Space::new().width(40).height(40)).on_press(42);
+        let mut ui: Simulator<'_, i32, Theme, ()> =
+            Simulator::new(aspect_ratio(child, 1.0).width(64));
+        ui.point_at(Point::new(10.0, 10.0));
+        ui.simulate(click());
+        assert_eq!(ui.drain().collect::<Vec<_>>(), [42]);
+    }
 
     #[test]
     fn an_oversized_or_bounded_width_respects_its_available_space() {
@@ -278,17 +303,16 @@ mod tests {
     }
 
     #[test]
-    fn disabled_reaches_interactive_children() {
-        let mut content: View<'_, bool> = aspect_ratio(
-            button(Space::new().width(40).height(40)).on_press(true),
-            1.0,
-        )
-        .width(64)
-        .into();
-        content.inherit(&Inherited::default().with_disabled(true));
-        let mut ui = Simulator::new(content.compose());
-        ui.point_at(Point::new(10.0, 10.0));
-        ui.simulate(click());
-        assert_eq!(ui.drain().count(), 0);
+    fn an_icedcn_child_respects_inherited_disabled_state() {
+        let message = String::from("pressed");
+        for disabled in [false, true] {
+            let child = button(Space::new().width(40).height(40)).on_press(message.as_str());
+            let mut content: View<'_, &str> = aspect_ratio(child, 1.0).width(64).into();
+            content.inherit(&Inherited::default().with_disabled(disabled));
+            let mut ui = Simulator::new(content.compose());
+            ui.point_at(Point::new(10.0, 10.0));
+            ui.simulate(click());
+            assert!(ui.drain().eq((!disabled).then_some("pressed")));
+        }
     }
 }

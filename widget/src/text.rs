@@ -505,7 +505,7 @@ pub fn inline_code<'a>(content: impl IntoFragment<'a>) -> crate::rich_text::Rich
 pub fn table<'a, M: 'a, const N: usize>(
     headers: [impl IntoFragment<'a>; N],
     rows: impl IntoIterator<Item = [impl IntoFragment<'a>; N]>,
-) -> crate::container::Container<'a, M> {
+) -> crate::Container<crate::table::Grid<'a, M>> {
     use crate::table::{self, Track};
     use icedcn_core::Border;
     use icedcn_core::theme::container::Style;

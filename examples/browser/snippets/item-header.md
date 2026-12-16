@@ -1,6 +1,6 @@
 ```rust
 use iced::widget::image;
-use iced::{ContentFit, Fill, Widget};
+use iced::{ContentFit, Fill};
 use icedcn::widget::{Row, aspect_ratio, item};
 use std::sync::OnceLock;
 
@@ -40,9 +40,7 @@ static IMAGES: [OnceLock<image::Handle>; 3] = [const { OnceLock::new() }; 3];
 Row::with_children(models.into_iter().zip(&IMAGES).map(
     |((name, description, asset), cache)| {
         item::item([
-            item::header([
-                aspect_ratio(artwork(asset, cache).boxed(), 1.0).into()
-            ]),
+            item::header([aspect_ratio(artwork(asset, cache), 1.0).into()]),
             item::content([
                 item::title(name).into(),
                 item::description(description).into(),

@@ -3,7 +3,7 @@ Select the light or dark cover when your application theme changes. Prepare the 
 ```rust
 use iced::border;
 use iced::widget::image;
-use iced::{ContentFit, Fill, Widget};
+use iced::{ContentFit, Fill};
 use icedcn::widget::{aspect_ratio, badge, button, column};
 use icedcn::{Theme, card, radius};
 
@@ -25,7 +25,7 @@ fn event_card<'a, Message: Clone + 'a>(
 
     card(
         column![
-            aspect_ratio(photo.boxed(), 16.0 / 9.0),
+            aspect_ratio(photo, 16.0 / 9.0),
             card::header("Design systems meetup")
                 .description(
                     "A practical talk on component APIs, accessibility, and \

@@ -1,9 +1,8 @@
 //! SidebarMenuSkeleton: loading placeholder, h-8, rounded-md, muted bg
 
-use crate::compose::View;
 use crate::container::Container;
 use iced_core::Length::Fill;
-use iced_widget::{Widget, space};
+use iced_widget::{Space, space};
 use icedcn_core::radius;
 use icedcn_core::theme::container::Style;
 use icedcn_core::{Border, Theme};
@@ -13,10 +12,8 @@ use icedcn_core::{Border, Theme};
 /// A loading placeholder with h-8 (32px) height, rounded-md corners,
 /// and muted background. Used as a shimmer/placeholder while menu
 /// items are loading.
-pub fn menu_skeleton<'a, Message: 'a>() -> Container<'a, Message> {
-    let spacer: iced_core::Element<'a, Message, Theme, iced_widget::Renderer> =
-        space::horizontal().boxed();
-    Container::new(View::from(spacer))
+pub fn menu_skeleton() -> Container<Space> {
+    Container::new(space::horizontal())
         .width(Fill)
         .height(32)
         .style(|theme: &Theme| Style {

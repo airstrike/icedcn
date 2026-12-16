@@ -17,12 +17,12 @@ use iced_core::{
 };
 use icedcn_core::Theme;
 
-use crate::compose::{Compose, Inherited, View};
+use crate::compose::{Compose, Inherited};
 
 /// An entrance that plays once when its content mounts. Layout and input use
 /// the child's final position throughout the transition.
-pub struct Motion<'a, Message> {
-    content: View<'a, Message>,
+pub struct Motion<W> {
+    content: W,
     preset: Preset,
     animate: bool,
     theme: Option<fn(&Theme, f32) -> Theme>,
@@ -30,16 +30,16 @@ pub struct Motion<'a, Message> {
 
 /// Animate the arrival of a child. In lists, keep stable row keys and use
 /// [`Motion::animate`] to distinguish new rows from restored history.
-pub fn motion<'a, Message>(content: impl Into<View<'a, Message>>) -> Motion<'a, Message> {
+pub fn motion<W>(content: W) -> Motion<W> {
     Motion {
-        content: content.into(),
+        content,
         preset: Preset::default(),
         animate: true,
         theme: None,
     }
 }
 
-impl<'a, Message> Motion<'a, Message> {
+impl<W> Motion<W> {
     /// Select the entrance at mount time.
     pub fn preset(mut self, preset: Preset) -> Self {
         self.preset = preset;
@@ -61,7 +61,13 @@ impl<'a, Message> Motion<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Motion<'a, Message> {
+crate::compose::from_child!(Motion {
+    preset,
+    animate,
+    theme,
+});
+
+impl<Message, W: Compose<Message>> Compose<Message> for Motion<W> {
     fn inherit(&mut self, from: &Inherited) {
         self.content.inherit(from);
     }
@@ -69,34 +75,16 @@ impl<'a, Message: 'a> Compose<Message> for Motion<'a, Message> {
     fn compose<'b>(self: Box<Self>) -> Element<'b, Message, Theme, iced_widget::Renderer>
     where
         Self: 'b,
+        Message: 'b,
     {
-        Surface {
-            content: self.content.compose(),
-            entrance: self.animate.then_some(self.preset),
+        Motion {
+            content: Box::new(self.content).compose(),
+            preset: self.preset,
+            animate: self.animate,
             theme: self.theme,
         }
         ._boxed()
     }
-}
-
-impl<'a, Message: 'a> From<Motion<'a, Message>> for View<'a, Message> {
-    fn from(motion: Motion<'a, Message>) -> Self {
-        View::new(motion)
-    }
-}
-
-impl<'a, Message: 'a> From<Motion<'a, Message>>
-    for Element<'a, Message, Theme, iced_widget::Renderer>
-{
-    fn from(motion: Motion<'a, Message>) -> Self {
-        Box::new(motion).compose()
-    }
-}
-
-struct Surface<W, T> {
-    content: W,
-    entrance: Option<Preset>,
-    theme: Option<fn(&T, f32) -> T>,
 }
 
 struct Playing {
@@ -121,19 +109,24 @@ impl State {
     }
 }
 
-impl<W: Meta, T> Meta for Surface<W, T> {
+impl<W: Meta> Meta for Motion<W> {
     fn is_void(&self) -> bool {
         self.content.is_void()
     }
 }
 
-impl<Message, T, R: Renderer, W: Widget<Message, T, R>> Widget<Message, T, R> for Surface<W, T> {
+impl<Message, R, W> Widget<Message, Theme, R> for Motion<W>
+where
+    R: Renderer,
+    W: Widget<Message, Theme, R>,
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }
 
     fn state(&self) -> tree::State {
-        tree::State::new(State(self.entrance.map(|preset| {
+        let entrance = self.animate.then_some(self.preset);
+        tree::State::new(State(entrance.map(|preset| {
             Playing {
                 preset,
                 timeline: Animation::new(0.0)
@@ -191,7 +184,7 @@ impl<Message, T, R: Renderer, W: Widget<Message, T, R>> Widget<Message, T, R> fo
         &self,
         tree: &Tree,
         renderer: &mut R,
-        theme: &T,
+        theme: &Theme,
         style: &renderer::Style,
         layout: Layout,
         cursor: mouse::Cursor,
@@ -258,7 +251,7 @@ impl<Message, T, R: Renderer, W: Widget<Message, T, R>> Widget<Message, T, R> fo
         viewport: &Rectangle,
         translation: Vector,
         window: Size,
-    ) -> Vec<overlay::Element<'b, Message, T, R>> {
+    ) -> Vec<overlay::Element<'b, Message, Theme, R>> {
         self.content.overlay(
             &mut tree.children[0],
             layout,
@@ -278,16 +271,14 @@ mod tests {
     use iced_widget::Space;
     use std::time::Duration;
 
-    fn row(width: f32, preset: Option<Preset>) -> Element<'static, (), (), ()> {
-        Surface {
-            content: Space::new().width(width).height(28),
-            entrance: preset,
-            theme: None,
-        }
-        ._boxed()
+    fn row(width: f32, preset: Option<Preset>) -> Element<'static, (), Theme, ()> {
+        motion(Space::new().width(width).height(28))
+            .preset(preset.unwrap_or_default())
+            .animate(preset.is_some())
+            ._boxed()
     }
 
-    fn frame(row: &mut Element<'_, (), (), ()>, tree: &mut Tree, now: Instant) -> RedrawRequest {
+    fn frame(row: &mut Element<'_, (), Theme, ()>, tree: &mut Tree, now: Instant) -> RedrawRequest {
         let layout = Layout::new(tree.size);
         let mut bus = Bus::new();
         let mut shell = Shell::new(&Headless, Waker::noop(), &mut bus);

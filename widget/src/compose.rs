@@ -1,22 +1,16 @@
 //! Composition: the [`Compose`] trait, the type-erased [`View`] and the
 //! [`Inherited`] props a parent cascades into its children.
 //!
-//! Every icedcn widget is a builder that implements [`Compose`]. A parent
-//! holds its children as [`View`]s, pushes its cascading props into them with
-//! [`View::inherit`] and only then turns them into iced [`Element`]s with
-//! [`View::compose`]. That ordering is what lets `button!["Fork", icon]` size
-//! its text and icon from the button's [`Size`] without the caller repeating
-//! it.
+//! A parent can store a concrete child or use a [`View`] to mix different
+//! child types. It calls [`Compose::inherit`] before [`Compose::compose`] so
+//! `button!["Fork", icon]` can size its text and icon from the button's [`Size`].
 //!
-//! Each [`Compose`] implementor also provides `From<Self> for View`, so APIs
-//! take `impl Into<View>`. The stock iced widgets icedcn composes with are
-//! listed at the bottom of this module; any other widget joins through its
-//! [`Element`] (`.boxed()`). Neither can be a blanket impl. iced implements
-//! `Widget` for `&str`, so a blanket over every iced widget would claim string
-//! children and compose them as raw iced text, outside the cascade, and
-//! overlap with `From<&str> for View`. A blanket `From<C: Compose>` overlaps
-//! with `From<View> for View` and `From<&str>`, because a downstream crate
-//! may implement `Compose<ItsMessage>` for either.
+//! Widgets join a [`View`] through individual `From` implementations. The
+//! stock iced widgets supported directly are listed below. Others can join
+//! through their [`Element`] (`.boxed()`). A blanket conversion for iced
+//! widgets would turn `&str` into raw iced text and bypass inheritance.
+//! A blanket conversion for [`Compose`] would conflict with the identity
+//! conversion for [`View`].
 
 use crate::Size;
 use crate::Weight;
@@ -249,7 +243,7 @@ impl Inherited {
 ///
 /// The trait takes no lifetime so that `Box<dyn Compose + 'a>` (and therefore
 /// [`View<'a>`]) is covariant in `'a`, like [`Element`]: the produced
-/// element's lifetime is picked by the caller through `Self: 'a`.
+/// element's lifetime is chosen by the caller and bounded by the builder and message.
 pub trait Compose<Message, T = Theme, R = Renderer> {
     /// Whether this composition contains a footer belonging to the current Card.
     /// Nested Card roots stop the search at their own boundary.
@@ -267,13 +261,15 @@ pub trait Compose<Message, T = Theme, R = Renderer> {
     /// `from` to their children.
     fn inherit(&mut self, _from: &Inherited) {}
 
-    /// Turn into an iced [`Element`].
+    /// Turn into an iced [`Element`]. A parent may store the resulting child
+    /// element, so its messages must live as long as the element.
     fn compose<'a>(self: Box<Self>) -> Element<'a, Message, T, R>
     where
-        Self: 'a;
+        Self: 'a,
+        Message: 'a;
 }
 
-/// A type-erased [`Compose`]: the child every icedcn widget slot carries.
+/// A type-erased [`Compose`] for storing different kinds of children together.
 ///
 /// Covariant in `'a` (just like [`Element`]) so children of different
 /// lifetimes can sit side by side in [`column!`](crate::column!) and
@@ -322,6 +318,28 @@ impl<'a, Message: 'a, T: 'a, R: 'a> View<'a, Message, T, R> {
             slot: self,
             mapper: Box::new(f),
         })
+    }
+}
+
+// A typed parent can hold either a concrete Compose child or an erased View.
+impl<Message, T, R> Compose<Message, T, R> for View<'_, Message, T, R> {
+    fn has_card_footer(&self) -> bool {
+        self.0.has_card_footer()
+    }
+
+    fn is_button_group(&self) -> bool {
+        self.0.is_button_group()
+    }
+
+    fn inherit(&mut self, from: &Inherited) {
+        self.0.inherit(from);
+    }
+
+    fn compose<'a>(self: Box<Self>) -> Element<'a, Message, T, R>
+    where
+        Self: 'a,
+    {
+        self.0.compose()
     }
 }
 
@@ -398,6 +416,33 @@ impl<'a, Message, T, R> Compose<Message, T, R> for Element<'a, Message, T, R> {
     }
 }
 
+// Keep a single child concrete until its parent needs a View. Converting
+// the child here preserves the normal string, mapped view and widget inputs.
+macro_rules! from_child {
+    ($name:ident { $($field:ident),* $(,)? }) => {
+        impl<'a, Message: 'a, W: Into<$crate::View<'a, Message>>> From<$name<W>>
+            for $crate::View<'a, Message>
+        {
+            fn from(widget: $name<W>) -> Self {
+                Self::new($name {
+                    content: widget.content.into(),
+                    $($field: widget.$field,)*
+                })
+            }
+        }
+
+        impl<'a, Message: 'a, W: Into<$crate::View<'a, Message>>> From<$name<W>>
+            for iced_core::Element<'a, Message, icedcn_core::Theme, iced_widget::Renderer>
+        {
+            fn from(widget: $name<W>) -> Self {
+                $crate::View::from(widget).compose()
+            }
+        }
+    };
+}
+
+pub(crate) use from_child;
+
 /// Implement [`Compose`] and `From<_> for View` for a stock iced widget: no
 /// props to receive, boxed on compose.
 macro_rules! compose_widget {
@@ -430,6 +475,7 @@ compose_widget!(iced_widget::Column<El<'a, Message>> where + Clone);
 compose_widget!(iced_widget::Container<'a, El<'a, Message>, Theme> where + Clone);
 compose_widget!(iced_widget::Float<'a, El<'a, Message>, Theme> where + Clone);
 compose_widget!(iced_widget::Grid<El<'a, Message>> where + Clone);
+compose_widget!(iced_widget::Image);
 compose_widget!(iced_widget::MouseArea<'a, Message, El<'a, Message>> where + Clone);
 compose_widget!(iced_widget::Pin<El<'a, Message>> where + Clone);
 compose_widget!(iced_widget::ProgressBar<'a, Theme>);
@@ -612,6 +658,60 @@ mod tests {
         assert_eq!(inherited.size(), Some(Size::Lg));
         assert_eq!(inherited.text_size(), Some(label));
         assert_eq!(inherited.line_height(), Some(LineHeight::Relative(1.5)));
+    }
+
+    #[test]
+    fn typed_children_work_with_different_message_types() {
+        use crate::{Container, Kbd, Motion, center, empty, item, kbd, motion};
+        use iced_widget::{Image, image};
+
+        fn shortcut(label: &str) -> Container<Motion<Kbd<&str>>> {
+            center(motion(kbd(label)))
+        }
+
+        let label = String::from("Ctrl");
+        let _: View<'_, u8> = shortcut(&label).into();
+        let _: El<'_, String> = shortcut(&label).into();
+
+        let cover: item::Media<Image> = item::media(image("cover.png")).style(item::Image);
+        let icon: empty::Media<Image> = empty::media(image("icon.png")).style(empty::Icon);
+        let _: View<'_, bool> = cover.into();
+        let _: El<'_, bool> = icon.into();
+    }
+
+    #[test]
+    fn keycaps_set_the_size_of_a_typed_child() {
+        use crate::{container, kbd, motion};
+
+        let seen = Rc::new(Cell::new(None));
+        let mut view: View<'_, bool> = View::new(container(motion(kbd(Probe(seen.clone())))));
+        view.inherit(&Inherited::default().with_size(Size::Lg));
+        let _ = view.compose();
+        assert_eq!(seen.get(), Some(Size::Xs));
+    }
+
+    #[test]
+    fn nested_wrappers_forward_disabled_state_and_mapped_messages() {
+        use crate::{button, container, empty, item, motion};
+        use iced_core::Point;
+        use iced_test::Simulator;
+        use iced_test::simulator::click;
+        use iced_widget::Space;
+
+        let message = String::from("press");
+        for disabled in [false, true] {
+            let child: View<'_, &str> = button(Space::new().width(40).height(40))
+                .on_press(message.as_str())
+                .into();
+            let media = item::media(empty::media(child.map(str::to_owned)));
+            let mut view: View<'_, String> = container(motion(media).animate(false)).into();
+            view.inherit(&Inherited::default().with_disabled(disabled));
+
+            let mut ui = Simulator::new(view.compose());
+            ui.point_at(Point::new(10.0, 10.0));
+            ui.simulate(click());
+            assert!(ui.drain().eq((!disabled).then_some(&message).cloned()));
+        }
     }
 
     #[test]

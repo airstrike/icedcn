@@ -42,20 +42,28 @@ macro_rules! __kbd_group {
 }
 
 /// A keyboard key.
-pub struct Kbd<'a, Message> {
-    content: View<'a, Message>,
+///
+/// ```
+/// use icedcn_widget::{Kbd, kbd};
+///
+/// fn shortcut(label: &str) -> Kbd<&str> {
+///     kbd(label).style(kbd::Tooltip)
+/// }
+/// ```
+pub struct Kbd<W> {
+    content: W,
     style: Spec,
 }
 
 /// Create a [`Kbd`] showing `content`.
-pub fn kbd<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Kbd<'a, Message> {
+pub fn kbd<W>(content: W) -> Kbd<W> {
     Kbd {
-        content: content.into(),
+        content,
         style: Default.into(),
     }
 }
 
-impl<'a, Message: 'a> Kbd<'a, Message> {
+impl<W> Kbd<W> {
     /// Set the style: `kbd::Tooltip` inside tooltip content, or a tweaked
     /// `Spec`.
     pub fn style(mut self, style: impl Into<Spec>) -> Self {
@@ -64,39 +72,35 @@ impl<'a, Message: 'a> Kbd<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Kbd<'a, Message> {
+crate::compose::from_child!(Kbd { style });
+
+impl<Message, W: Compose<Message>> Compose<Message> for Kbd<W> {
+    fn inherit(&mut self, from: &Inherited) {
+        // `text-xs font-medium`, icons at `size-3`.
+        self.content.inherit(
+            &from
+                .with_size(Size::Xs)
+                .with_text_size(Size::Xs)
+                .with_weight(Weight::Medium),
+        );
+    }
+
     fn compose<'b>(mut self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
+        Message: 'b,
     {
-        // `text-xs font-medium`, icons at `size-3`.
-        self.content.inherit(
-            &Inherited::default()
-                .with_size(Size::Xs)
-                .with_weight(Weight::Medium),
-        );
+        self.inherit(&Inherited::default());
 
         // `h-5 min-w-5 px-1`, centered.
-        crate::container(self.content)
+        let key = crate::container(self.content)
             .height(20)
             .min_width(20)
             .padding([0, 4])
             .align_x(Horizontal::Center)
             .align_y(Vertical::Center)
-            .style(self.style)
-            .into()
-    }
-}
-
-impl<'a, Message: 'a> From<Kbd<'a, Message>> for View<'a, Message> {
-    fn from(kbd: Kbd<'a, Message>) -> Self {
-        View::new(kbd)
-    }
-}
-
-impl<'a, Message: 'a> From<Kbd<'a, Message>> for iced_core::Element<'a, Message, Theme, Renderer> {
-    fn from(kbd: Kbd<'a, Message>) -> Self {
-        Box::new(kbd).compose()
+            .style(self.style);
+        Box::new(key).compose()
     }
 }
 

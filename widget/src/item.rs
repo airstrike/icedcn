@@ -31,7 +31,7 @@ use icedcn_core::theme::container::Spec;
 use icedcn_core::theme::media::Frame;
 use icedcn_core::{Gap, Orientation, Theme};
 
-use crate::compose::{Compose, View};
+use crate::compose::{Compose, Inherited, View};
 use crate::text;
 
 pub use icedcn_core::theme::item::{Default, Icon, Image, Muted, Outline};
@@ -280,20 +280,20 @@ pub fn description<'a>(content: impl iced_core::text::IntoFragment<'a>) -> text:
 }
 
 /// Item media slot.
-pub struct Media<'a, Message> {
-    content: View<'a, Message>,
+pub struct Media<W> {
+    content: W,
     frame: Option<Frame>,
 }
 
 /// Create an unframed item media slot.
-pub fn media<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Media<'a, Message> {
+pub fn media<W>(content: W) -> Media<W> {
     Media {
-        content: content.into(),
+        content,
         frame: None,
     }
 }
 
-impl<'a, Message: 'a> Media<'a, Message> {
+impl<W> Media<W> {
     /// Set the media style: `item::Icon` or `item::Image`.
     pub fn style(mut self, frame: impl Into<Frame>) -> Self {
         self.frame = Some(frame.into());
@@ -301,40 +301,31 @@ impl<'a, Message: 'a> Media<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Media<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(media: Media<'a, Message>) -> Self {
-        Box::new(media).compose()
-    }
-}
+crate::compose::from_child!(Media { frame });
 
-impl<'a, Message: 'a> From<Media<'a, Message>> for View<'a, Message> {
-    fn from(widget: Media<'a, Message>) -> Self {
-        View::new(widget)
+impl<Message, W: Compose<Message>> Compose<Message> for Media<W> {
+    fn inherit(&mut self, from: &Inherited) {
+        self.content.inherit(from);
     }
-}
 
-impl<'a, Message: 'a> Compose<Message> for Media<'a, Message> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
+        Message: 'b,
     {
         let Media { content, frame } = *self;
-        let container = crate::container(content.compose())
+        let mut container = crate::container(content)
             .align_x(Horizontal::Center)
             .align_y(Vertical::Center);
 
-        let Some(frame) = frame else {
-            return container.into();
-        };
+        if let Some(frame) = frame {
+            if let Some(tile) = frame.tile() {
+                container = container.width(tile).height(tile);
+            }
+            container = container.clip(frame.clip()).style(frame.paint());
+        }
 
-        let container = match frame.tile() {
-            Some(tile) => container.width(tile).height(tile),
-            None => container,
-        };
-
-        container.clip(frame.clip()).style(frame.paint()).into()
+        Box::new(container).compose()
     }
 }
 

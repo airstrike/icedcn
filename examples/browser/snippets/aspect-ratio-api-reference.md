@@ -1,10 +1,10 @@
 ### AspectRatio
 
-The `AspectRatio` component displays content within a desired ratio.
+An `AspectRatio<W>` sizes its child `W` to a fixed width-to-height ratio. A helper returning `AspectRatio<Image>` works with any message type.
 
 | Argument or builder | Type | Default | Required |
 | --- | --- | --- | --- |
-| `content` | `impl Into<View>` | — | Yes |
+| `content` | `W` | — | Yes |
 | `ratio` | `f32` (width divided by height) | — | Yes |
 | `.width(width)` | `impl Into<Length>` | `Length::Fill` | No |
 | `.max_width(width)` | `impl Into<Pixels>` | Unbounded | No |

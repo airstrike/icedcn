@@ -1,9 +1,8 @@
 //! SidebarInput: h-8 text input with sidebar styling
 
-use crate::compose::View;
 use crate::container::Container;
 use iced_core::Length::Fill;
-use iced_widget::Widget;
+use iced_widget::{TextInput, text_input};
 use icedcn_core::Theme;
 
 /// Create a sidebar text input.
@@ -14,13 +13,8 @@ pub fn input<'a, Message: Clone + 'a>(
     placeholder: &'a str,
     value: &'a str,
     on_input: impl Fn(String) -> Message + 'a,
-) -> Container<'a, Message> {
-    let text_input: iced_core::Element<'a, Message, Theme, iced_widget::Renderer> =
-        iced_widget::text_input(placeholder, value)
-            .on_input(on_input)
-            .size(14.0)
-            .boxed();
-    Container::new(View::from(text_input))
+) -> Container<TextInput<'a, Message, Theme>> {
+    Container::new(text_input(placeholder, value).on_input(on_input).size(14.0))
         .width(Fill)
         .height(32)
 }

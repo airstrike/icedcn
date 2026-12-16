@@ -1,6 +1,6 @@
 use super::avatar::{alex_handle, evilrabbit_handle, maxleiter_handle};
 use iced::widget::image;
-use iced::{ContentFit, Fill, Shrink, Task, Widget};
+use iced::{ContentFit, Fill, Shrink, Task};
 use std::sync::OnceLock;
 
 use icedcn::widget::{
@@ -315,9 +315,7 @@ impl page::Page for ItemPage {
                 column(rows.into_iter().zip(&COVERS).map(
                     |((title, album, artist, duration, cover), cache)| {
                         item::item([
-                            item::media(artwork(cover, cache).boxed())
-                                .style(item::Image)
-                                .into(),
+                            item::media(artwork(cover, cache)).style(item::Image).into(),
                             item::content([
                                 item::title(format!("{title} - {album}")).into(),
                                 item::description(artist).into(),
@@ -378,7 +376,7 @@ impl page::Page for ItemPage {
                 Row::with_children(models.into_iter().zip(&IMAGES).map(
                     |((name, description, asset), cache)| {
                         item::item([
-                            item::header([aspect_ratio(artwork(asset, cache).boxed(), 1.0).into()]),
+                            item::header([aspect_ratio(artwork(asset, cache), 1.0).into()]),
                             item::content([
                                 item::title(name).into(),
                                 item::description(description).into(),
