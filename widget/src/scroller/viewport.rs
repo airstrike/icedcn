@@ -9,8 +9,8 @@ use iced_core::keyboard::{Key, key::Named};
 use iced_core::widget::operation::Focusable;
 use iced_core::widget::{Id, Meta, Operation, Tree, tree};
 use iced_core::{
-    Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, keyboard, layout,
-    mouse, overlay, renderer, touch,
+    Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, keyboard, layout, mouse,
+    overlay, renderer, touch,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
@@ -39,8 +39,8 @@ impl Default for Options {
         }
     }
 }
-pub(super) struct Viewport<'a, Message> {
-    pub child: Element<'a, Message, Theme, Renderer>,
+pub(super) struct Viewport<'a, Message, W> {
+    pub child: W,
     pub ids: Vec<(u64, bool)>,
     pub options: Options,
     pub id: Option<Id>,
@@ -173,8 +173,10 @@ impl State {
         }
     }
 }
-impl<Message> Meta for Viewport<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for Viewport<'_, Message> {
+impl<Message, W> Meta for Viewport<'_, Message, W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Viewport<'_, Message, W>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }

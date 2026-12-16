@@ -8,7 +8,7 @@ pub enum Event {
     Jump(u64),
 }
 
-pub fn view(rows: Vec<Item<'_, Event>>) -> Scroller<'_, Event> {
+pub fn view<'a, W>(rows: Vec<Item<W>>) -> Scroller<'a, Event, W> {
     scroller(rows).id("conversation")
 }
 

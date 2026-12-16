@@ -9,10 +9,10 @@ pub enum Event {
     Latest,
 }
 
-pub fn view<'a>(
-    rows: Vec<Item<'a, Event>>,
+pub fn view<'a, W>(
+    rows: Vec<Item<W>>,
     reader: &Reader,
-) -> Scroller<'a, Event> {
+) -> Scroller<'a, Event, W> {
     scroller(rows)
         .id("conversation")
         .default_scroll_position(Position::Start)

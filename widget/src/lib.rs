@@ -214,9 +214,7 @@ where
 /// the `default` fn in core's theme/scrollable — 1px transparent rail,
 /// 2px scroller at faint `palette.muted.foreground` alpha. Variant
 /// overrides via `.class(theme::scrollable::Hidden)` and friends.
-pub fn scrollable<'a, Message: 'a>(
-    content: impl Into<View<'a, Message>>,
-) -> scrollable::Scrollable<'a, Message> {
+pub fn scrollable<'a, Message, W>(content: W) -> scrollable::Scrollable<'a, Message, W> {
     scrollable::scrollable(content)
 }
 

@@ -651,3 +651,14 @@ fn a_finished_parent_fling_does_not_reserve_the_next_contact() {
     assert_eq!(after.article, before.article);
     assert_eq!(after.snippet_y, 10.);
 }
+
+#[test]
+fn a_borrowed_row_can_be_used_with_different_reader_messages() {
+    use icedcn_widget::View;
+    let title = String::from("Earlier");
+    let row = || scroller::item(7, title.as_str()).anchor(true);
+    let _: View<'_, Reader> = scroller([row()]).on_reader_change(|reader| reader).into();
+    let _: View<'_, bool> = scroller([row()])
+        .on_reader_change(|reader| reader.can_scroll_down)
+        .into();
+}

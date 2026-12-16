@@ -48,20 +48,20 @@ pub struct Reader {
     pub visible: Vec<u64>,
 }
 /// One transcript row. Its key must be unique within this viewport.
-pub struct Item<'a, Message> {
+pub struct Item<W> {
     id: u64,
     anchor: bool,
-    content: View<'a, Message>,
+    content: W,
 }
 /// A stable application key identifies an item across insertions and wrapping.
-pub fn item<'a, Message: 'a>(id: u64, content: impl Into<View<'a, Message>>) -> Item<'a, Message> {
+pub fn item<W>(id: u64, content: W) -> Item<W> {
     Item {
         id,
         anchor: false,
-        content: content.into(),
+        content,
     }
 }
-impl<Message> Item<'_, Message> {
+impl<W> Item<W> {
     pub fn anchor(mut self, is_anchor: bool) -> Self {
         self.anchor = is_anchor;
         self
@@ -69,8 +69,9 @@ impl<Message> Item<'_, Message> {
 }
 
 /// A native vertical scroll region. Following is opt-in and history preservation is on.
-pub struct Scroller<'a, Message> {
-    items: Vec<Item<'a, Message>>,
+pub struct Scroller<'a, Message, W> {
+    items: Vec<Item<W>>,
+    inherited: Inherited,
     height: Length,
     spacing: f32,
     padding: f32,
@@ -80,11 +81,12 @@ pub struct Scroller<'a, Message> {
     on_reader: Option<Box<dyn Fn(Reader) -> Message + 'a>>,
 }
 /// Mount keyed rows in a transcript that defaults to the last anchored turn.
-pub fn scroller<'a, Message>(
-    items: impl IntoIterator<Item = Item<'a, Message>>,
-) -> Scroller<'a, Message> {
+pub fn scroller<'a, Message, W>(
+    items: impl IntoIterator<Item = Item<W>>,
+) -> Scroller<'a, Message, W> {
     Scroller {
         items: items.into_iter().collect(),
+        inherited: Inherited::default(),
         height: Length::Fill,
         spacing: 12.0,
         padding: 16.0,
@@ -94,7 +96,7 @@ pub fn scroller<'a, Message>(
         on_reader: None,
     }
 }
-impl<'a, Message> Scroller<'a, Message> {
+impl<'a, Message, W> Scroller<'a, Message, W> {
     pub fn height(mut self, height: impl Into<Length>) -> Self {
         self.height = height.into();
         self
@@ -156,24 +158,28 @@ impl<'a, Message> Scroller<'a, Message> {
         self
     }
 }
-impl<'a, Message: 'a> Compose<Message> for Scroller<'a, Message> {
+impl<'a, Message: 'a, W: Into<View<'a, Message>> + 'a> Compose<Message>
+    for Scroller<'a, Message, W>
+{
     fn inherit(&mut self, from: &Inherited) {
-        for item in &mut self.items {
-            item.content.inherit(from);
-        }
+        self.inherited = self.inherited.or(*from);
     }
     fn compose<'b>(self: Box<Self>) -> Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
     {
         let ids = self.items.iter().map(|i| (i.id, i.anchor)).collect();
-        let content = column(self.items.into_iter().map(|i| i.content.compose()))
-            .width(Fill)
-            .spacing(self.spacing)
-            .padding(self.padding);
-        let scroll = scroll_area(content.boxed()).width(Fill).height(self.height);
+        let content = column(self.items.into_iter().map(|item| {
+            let mut content = item.content.into();
+            content.inherit(&self.inherited);
+            content.compose()
+        }))
+        .width(Fill)
+        .spacing(self.spacing)
+        .padding(self.padding);
+        let scroll = scroll_area(content).width(Fill).height(self.height);
         let viewport = viewport::Viewport {
-            child: scroll.into(),
+            child: scroll.into_widget(),
             ids,
             options: self.options,
             id: self.id,
@@ -190,13 +196,17 @@ impl<'a, Message: 'a> Compose<Message> for Scroller<'a, Message> {
         }
     }
 }
-impl<'a, Message: 'a> From<Scroller<'a, Message>> for View<'a, Message> {
-    fn from(view: Scroller<'a, Message>) -> Self {
+impl<'a, Message: 'a, W: Into<View<'a, Message>> + 'a> From<Scroller<'a, Message, W>>
+    for View<'a, Message>
+{
+    fn from(view: Scroller<'a, Message, W>) -> Self {
         View::new(view)
     }
 }
-impl<'a, Message: 'a> From<Scroller<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(view: Scroller<'a, Message>) -> Self {
+impl<'a, Message: 'a, W: Into<View<'a, Message>> + 'a> From<Scroller<'a, Message, W>>
+    for Element<'a, Message, Theme, Renderer>
+{
+    fn from(view: Scroller<'a, Message, W>) -> Self {
         Box::new(view).compose()
     }
 }

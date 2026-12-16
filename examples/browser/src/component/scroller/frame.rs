@@ -148,7 +148,9 @@ impl Demo {
             let history_end = (self == Self::History).then(|| {
                 scroller::item(
                     u64::MAX,
-                    marker("End of Conversation").style(marker::Separator),
+                    marker("End of Conversation")
+                        .style(marker::Separator)
+                        .into(),
                 )
             });
             scroller(items.chain(history_end))

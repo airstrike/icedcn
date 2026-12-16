@@ -32,9 +32,7 @@ pub fn scrollbar() -> Scrollbar {
 /// [`iced_widget::scrollable`] but flows through our [`Compose`](crate::Compose) system
 /// so size/weight propagation and the thin [`scrollbar`] shape are
 /// picked up automatically.
-pub fn scrollable<'a, Message: 'a>(
-    content: impl Into<View<'a, Message>>,
-) -> Scrollable<'a, Message> {
+pub fn scrollable<'a, Message, W>(content: W) -> Scrollable<'a, Message, W> {
     Scrollable::new(content)
 }
 
@@ -44,8 +42,8 @@ pub fn scrollable<'a, Message: 'a>(
 /// `iced_widget::scrollable::StyleFn` so `core::theme::scrollable::*`
 /// variants flow through unchanged. Bridge laundering to the vendored
 /// widget happens at [`Compose::compose`](crate::Compose::compose) time.
-pub struct Scrollable<'a, Message> {
-    content: View<'a, Message>,
+pub struct Scrollable<'a, Message, W> {
+    content: W,
     id: Option<Id>,
     width: Length,
     height: Length,
@@ -59,12 +57,12 @@ pub struct Scrollable<'a, Message> {
     style: Option<iced_widget::scrollable::StyleFn<'static, Theme>>,
 }
 
-impl<'a, Message: 'a> Scrollable<'a, Message> {
+impl<'a, Message, W> Scrollable<'a, Message, W> {
     /// Create a new scrollable wrapping the given content, scrolling
     /// vertically with the thin [`scrollbar`].
-    pub fn new(content: impl Into<View<'a, Message>>) -> Self {
+    pub fn new(content: W) -> Self {
         Self {
-            content: content.into(),
+            content,
             id: None,
             width: Length::Shrink,
             height: Length::Shrink,
@@ -223,30 +221,26 @@ impl<'a, Message: 'a> Scrollable<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Scrollable<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(s: Scrollable<'a, Message>) -> Self {
-        Box::new(s).compose()
+impl<'a, Message: 'a, W> Scrollable<'a, Message, W> {
+    fn map_content<T>(self, f: impl FnOnce(W) -> T) -> Scrollable<'a, Message, T> {
+        Scrollable {
+            content: f(self.content),
+            id: self.id,
+            width: self.width,
+            height: self.height,
+            direction: self.direction,
+            auto_scroll: self.auto_scroll,
+            focus_group: self.focus_group,
+            visibility: self.visibility,
+            hide_delay: self.hide_delay,
+            fade: self.fade,
+            on_scroll: self.on_scroll,
+            style: self.style,
+        }
     }
-}
 
-impl<'a, Message: 'a> From<Scrollable<'a, Message>> for View<'a, Message> {
-    fn from(widget: Scrollable<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Scrollable<'a, Message> {
-    fn inherit(&mut self, from: &Inherited) {
-        self.content.inherit(from);
-    }
-
-    fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
-    where
-        Self: 'b,
-    {
-        let mut s = widget::Scrollable::with_direction(self.content.compose(), self.direction)
+    pub(crate) fn into_widget(self) -> widget::Scrollable<'a, Message, W, Theme> {
+        let mut s = widget::Scrollable::with_direction(self.content, self.direction)
             .width(self.width)
             .height(self.height)
             .auto_scroll(self.auto_scroll)
@@ -273,6 +267,40 @@ impl<'a, Message: 'a> Compose<Message> for Scrollable<'a, Message> {
             });
         }
 
-        s.boxed()
+        s
+    }
+}
+
+impl<'a, Message: 'a, W: Into<View<'a, Message>>> From<Scrollable<'a, Message, W>>
+    for iced_core::Element<'a, Message, Theme, Renderer>
+{
+    fn from(scroll: Scrollable<'a, Message, W>) -> Self {
+        scroll
+            .map_content(|child| child.into().compose())
+            .into_widget()
+            .boxed()
+    }
+}
+
+impl<'a, Message: 'a, W: Into<View<'a, Message>>> From<Scrollable<'a, Message, W>>
+    for View<'a, Message>
+{
+    fn from(scroll: Scrollable<'a, Message, W>) -> Self {
+        View::new(scroll.map_content(Into::into))
+    }
+}
+
+impl<'a, Message: 'a, W: Compose<Message>> Compose<Message> for Scrollable<'a, Message, W> {
+    fn inherit(&mut self, from: &Inherited) {
+        self.content.inherit(from);
+    }
+
+    fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
+    where
+        Self: 'b,
+    {
+        self.map_content(|child| Box::new(child).compose())
+            .into_widget()
+            .boxed()
     }
 }

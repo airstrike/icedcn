@@ -1,16 +1,17 @@
 ```rust
+use icedcn::View;
 use icedcn::widget::{bubble, message, scroller};
-use scroller::Scroller;
 
 pub fn live_reply<'a, M: Clone + 'a>(
     question: &'a str,
     reply: &'a str,
-) -> Scroller<'a, M> {
+) -> View<'a, M> {
     scroller([
         scroller::item(1, message(bubble(question))).anchor(true),
         scroller::item(2, message(bubble(reply).style(bubble::Ghost))),
     ])
     .auto_scroll(true)
+    .into()
 }
 ```
 

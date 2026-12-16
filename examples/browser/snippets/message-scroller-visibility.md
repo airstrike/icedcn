@@ -6,7 +6,7 @@ pub enum Event {
     Reading(Reader),
 }
 
-pub fn transcript(rows: Vec<Item<'_, Event>>) -> Scroller<'_, Event> {
+pub fn transcript<'a, W>(rows: Vec<Item<W>>) -> Scroller<'a, Event, W> {
     scroller(rows).on_reader_change(Event::Reading)
 }
 

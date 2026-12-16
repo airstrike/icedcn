@@ -1,18 +1,20 @@
 ```rust
+use icedcn::View;
 use icedcn::widget::{bubble, marker, message, scroller};
-use scroller::{Item, Scroller};
+use scroller::Item;
 
 pub fn add_rocky<'a, M: Clone + 'a>(
-    history: impl IntoIterator<Item = Item<'a, M>>,
+    history: impl IntoIterator<Item = Item<View<'a, M>>>,
     joined_key: u64,
     reply_key: u64,
     body: &'a str,
-) -> Scroller<'a, M> {
+) -> View<'a, M> {
     let joined = marker("Rocky has joined the chat").style(marker::Separator);
     let reply = message(bubble(body).style(bubble::Tinted)).header("Rocky");
     scroller(history.into_iter().chain([
-        scroller::item(joined_key, joined).anchor(true),
-        scroller::item(reply_key, reply),
+        scroller::item(joined_key, joined.into()).anchor(true),
+        scroller::item(reply_key, reply.into()),
     ]))
+    .into()
 }
 ```
