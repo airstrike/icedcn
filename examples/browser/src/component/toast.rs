@@ -55,7 +55,7 @@ impl Page {
 
 /// An outline button raising `toast`.
 fn raise<'a>(label: &'a str, toast: toast::Toast<Message>) -> View<'a, Message> {
-    toast::trigger(button(label).style(button::Outline), toast)
+    toast::trigger(button(label).style(button::Outline), toast).into()
 }
 
 /// "Event has been created" toast.

@@ -59,8 +59,8 @@ fn can_activate(event: &Event) -> bool {
 struct Dismiss(u64);
 
 /// Content with a stack of toasts over it.
-pub struct Toaster<'a, Message> {
-    content: Element<'a, Message, Theme, Renderer>,
+pub struct Toaster<'a, Message, W> {
+    content: W,
     position: Position,
     duration: Duration,
     icons: Icons<'a, Message>,
@@ -75,10 +75,10 @@ struct Card<'a, Message> {
     element: Element<'a, Message, Theme, Renderer>,
 }
 
-impl<'a, Message> Toaster<'a, Message> {
+impl<'a, Message, W> Toaster<'a, Message, W> {
     /// Show the toasts raised in `content` at `position` for `duration`.
     pub fn new(
-        content: Element<'a, Message, Theme, Renderer>,
+        content: W,
         position: Position,
         duration: Duration,
         icons: Icons<'a, Message>,
@@ -93,7 +93,7 @@ impl<'a, Message> Toaster<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> Toaster<'a, Message> {
+impl<'a, Message: Clone + 'a, W> Toaster<'a, Message, W> {
     /// `flex items-center gap-1.5 p-4` around the icon, the title over the
     /// description, and the action.
     fn card(&self, id: u64, toast: &Toast<Message>) -> Element<'a, Message, Theme, Renderer> {
@@ -152,10 +152,10 @@ impl<'a, Message: Clone + 'a> Toaster<'a, Message> {
     }
 }
 
-impl<Message> Meta for Toaster<'_, Message> {}
+impl<Message, W> Meta for Toaster<'_, Message, W> {}
 
-impl<'a, Message: Clone + Send + 'static> Widget<Message, Theme, Renderer>
-    for Toaster<'a, Message>
+impl<'a, Message: Clone + Send + 'static, W: Widget<Message, Theme, Renderer>>
+    Widget<Message, Theme, Renderer> for Toaster<'a, Message, W>
 {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State<Message>>()
@@ -186,16 +186,18 @@ impl<'a, Message: Clone + Send + 'static> Widget<Message, Theme, Renderer>
             })
             .collect();
 
-        let mut children: Vec<&mut Element<'a, Message, Theme, Renderer>> =
-            std::iter::once(&mut self.content)
-                .chain(self.cards.iter_mut().map(|card| &mut card.element))
-                .collect();
-
-        tree.diff_children_custom(
-            &mut children,
-            |tree, element| tree.diff(&mut **element),
-            |element| Tree::new(&**element),
-        );
+        // The base keeps its tree while the number of live cards changes.
+        if tree.children.is_empty() {
+            tree.children.push(Tree::new(&self.content));
+        }
+        tree.children[0].diff(&mut self.content);
+        tree.children.truncate(1 + self.cards.len());
+        for (index, card) in self.cards.iter_mut().enumerate() {
+            if tree.children.len() == index + 1 {
+                tree.children.push(Tree::new(&card.element));
+            }
+            tree.children[index + 1].diff(&mut card.element);
+        }
     }
 
     fn size(&self) -> Size<Length> {

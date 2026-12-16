@@ -558,6 +558,14 @@ fn an_alert_dialog_ignores_presses_outside_and_closes_from_cancel() {
 /// with an action publishing [`Message::Inner`]. The toast's card sits at
 /// the bottom right; its 16px action button (no text in the null renderer)
 /// spans x 968..984, y 704..728.
+#[test]
+fn toast_icons_accept_borrowed_concrete_content() {
+    let label = String::from("Saved");
+    let _: Element<'_, Message, Theme, Renderer> = toaster(Space::new())
+        .icons(|kind| matches!(kind, toast::Kind::Success).then_some(label.as_str()))
+        .into();
+}
+
 fn toasting<'a>() -> Element<'a, Message, Theme, Renderer> {
     toaster(toast::trigger(
         button(block(40.0, 20.0)),

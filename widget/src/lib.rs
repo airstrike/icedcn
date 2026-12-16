@@ -313,12 +313,7 @@ pub fn input_group<'a, Message>(
 
 pub use alert_dialog::alert_dialog;
 
-/// Create a [`toast::Toaster`] showing the toasts raised inside `content`.
-pub fn toaster<'a, Message: 'a>(
-    content: impl Into<View<'a, Message>>,
-) -> toast::Toaster<'a, Message> {
-    toast::toaster(content)
-}
+pub use toast::toaster;
 
 /// Create an [`Alert`].
 pub fn alert<'a>() -> Alert<'a> {

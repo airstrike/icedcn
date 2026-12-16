@@ -10,5 +10,6 @@ fn description<'a>() -> View<'a> {
         toast::toast("Event has been created")
             .description("Monday, January 3rd at 6:00pm"),
     )
+    .into()
 }
 ```

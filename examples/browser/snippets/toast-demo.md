@@ -16,5 +16,6 @@ fn show_toast<'a>() -> View<'a, Message> {
             .description("Sunday, December 03, 2023 at 9:00 AM")
             .action("Undo", Message::Undo),
     )
+    .into()
 }
 ```

@@ -149,6 +149,7 @@ fn suggestion<'a>(label: &'a str, notice: &'a str) -> View<'a, Message> {
         bubble(label).style(Tinted).align(Right).interactive(true),
         toast::toast(notice),
     )
+    .into()
 }
 
 fn review<'a>() -> View<'a, Message> {

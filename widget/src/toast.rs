@@ -140,17 +140,8 @@ impl<Message> Toast<Message> {
 
 /// Make `child` raise `toast` when pressed. The child keeps its own
 /// handlers.
-pub fn trigger<'a, Message>(
-    child: impl Into<View<'a, Message>>,
-    toast: Toast<Message>,
-) -> View<'a, Message>
-where
-    Message: Clone + Send + 'static,
-{
-    View::new(Trigger {
-        child: child.into(),
-        toast,
-    })
+pub fn trigger<Message, W>(child: W, toast: Toast<Message>) -> Trigger<Message, W> {
+    Trigger { child, toast }
 }
 
 /// A [`Task`] that raises `toast` in the toasters of the interface.
@@ -199,12 +190,17 @@ where
 struct Raise<Message>(Toast<Message>);
 
 /// A child that raises a toast when pressed.
-struct Trigger<'a, Message> {
-    child: View<'a, Message>,
+pub struct Trigger<Message, W> {
+    child: W,
     toast: Toast<Message>,
 }
 
-impl<'a, Message: Clone + Send + 'static> Compose<Message> for Trigger<'a, Message> {
+crate::compose::from_slots!([W; Clone + Send + 'static] Trigger<Message,W>, |widget| Trigger {
+    child: widget.child.into(),
+    toast: widget.toast,
+});
+
+impl<'a, Message: Clone + Send + 'static> Compose<Message> for Trigger<Message, View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         self.child.inherit(from);
     }
@@ -259,24 +255,24 @@ fn default_icon<'a, Message: 'a>(kind: Kind) -> Option<View<'a, Message>> {
 type Icons<'a, Message> = Box<dyn Fn(Kind) -> Option<View<'a, Message>> + 'a>;
 
 /// Displays toasts raised inside its content.
-pub struct Toaster<'a, Message> {
-    content: View<'a, Message>,
+pub struct Toaster<'a, Message, W> {
+    content: W,
     position: Position,
     duration: Duration,
     icons: Icons<'a, Message>,
 }
 
 /// Create a [`Toaster`] showing the toasts raised inside `content`.
-pub fn toaster<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Toaster<'a, Message> {
+pub fn toaster<'a, Message: 'a, W>(content: W) -> Toaster<'a, Message, W> {
     Toaster {
-        content: content.into(),
+        content,
         position: Position::BottomRight,
         duration: Duration::from_secs(4),
         icons: Box::new(default_icon),
     }
 }
 
-impl<'a, Message: 'a> Toaster<'a, Message> {
+impl<'a, Message, W> Toaster<'a, Message, W> {
     /// Stack toasts at `position` (bottom right by default).
     pub fn position(mut self, position: Position) -> Self {
         self.position = position;
@@ -292,27 +288,25 @@ impl<'a, Message: 'a> Toaster<'a, Message> {
     /// Build the icons of the toast kinds, typically lucide's
     /// `circle-check`, `info`, `triangle-alert` and `octagon-x`; `None`
     /// leaves a kind without one.
-    pub fn icons(mut self, icons: impl Fn(Kind) -> Option<View<'a, Message>> + 'a) -> Self {
-        self.icons = Box::new(icons);
+    pub fn icons<I: Into<View<'a, Message>>>(
+        mut self,
+        icons: impl Fn(Kind) -> Option<I> + 'a,
+    ) -> Self {
+        self.icons = Box::new(move |kind| icons(kind).map(Into::into));
         self
     }
 }
 
-impl<'a, Message: Clone + Send + 'static> From<Toaster<'a, Message>> for View<'a, Message> {
-    fn from(toaster: Toaster<'a, Message>) -> Self {
-        View::new(toaster)
-    }
-}
+crate::compose::from_slots!([W; Clone + Send + 'static] Toaster<'a, Message, W>, |widget| Toaster {
+    content: widget.content.into(),
+    position: widget.position,
+    duration: widget.duration,
+    icons: widget.icons,
+});
 
-impl<'a, Message: Clone + Send + 'static> From<Toaster<'a, Message>>
-    for Element<'a, Message, Theme, Renderer>
+impl<'a, Message: Clone + Send + 'static> Compose<Message>
+    for Toaster<'a, Message, View<'a, Message>>
 {
-    fn from(toaster: Toaster<'a, Message>) -> Self {
-        Box::new(toaster).compose()
-    }
-}
-
-impl<'a, Message: Clone + Send + 'static> Compose<Message> for Toaster<'a, Message> {
     fn inherit(&mut self, from: &Inherited) {
         self.content.inherit(from);
     }

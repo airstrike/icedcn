@@ -22,7 +22,9 @@ pub(super) struct Region {
     previous: Option<usize>,
 }
 
-impl<Message: Clone + Send + 'static> Toaster<'_, Message> {
+impl<Message: Clone + Send + 'static, W: Widget<Message, icedcn_core::Theme, Renderer>>
+    Toaster<'_, Message, W>
+{
     /// Enter the notification list on Alt+T. Ordinary Tab remains in the application
     /// until the user chooses the list. Its tab stops are each card and its action.
     pub(super) fn navigate(

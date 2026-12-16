@@ -32,6 +32,7 @@ fn types<'a>() -> View<'a, Message> {
             button(label).style(button::Outline),
             toast::toast(title).kind(kind),
         )
+        .into()
     });
     Row::with_children(buttons)
         .push(
