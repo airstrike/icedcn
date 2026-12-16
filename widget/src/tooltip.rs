@@ -34,9 +34,9 @@ use crate::compose::{Compose, Inherited, View};
 pub use iced_widget::anchored::{Align, Side};
 
 /// A trigger that shows a hint while hovered.
-pub struct Tooltip<'a, Message> {
-    trigger: View<'a, Message>,
-    content: View<'a, Message>,
+pub struct Tooltip<'a, Message, T, C> {
+    trigger: T,
+    content: C,
     position: anchored::Position,
     delay: Duration,
     padding: Padding,
@@ -48,13 +48,10 @@ pub struct Tooltip<'a, Message> {
 }
 
 /// Create a [`Tooltip`] showing `content` while `trigger` is hovered.
-pub fn tooltip<'a, Message: 'a>(
-    trigger: impl Into<View<'a, Message>>,
-    content: impl Into<View<'a, Message>>,
-) -> Tooltip<'a, Message> {
+pub fn tooltip<'a, Message, T, C>(trigger: T, content: C) -> Tooltip<'a, Message, T, C> {
     Tooltip {
-        trigger: trigger.into(),
-        content: content.into(),
+        trigger,
+        content,
         // Include the arrow height in the distance between the trigger and panel.
         position: anchored::Position::new(Side::Top).offset(10),
         delay: Duration::ZERO,
@@ -67,7 +64,7 @@ pub fn tooltip<'a, Message: 'a>(
     }
 }
 
-impl<'a, Message: 'a> Tooltip<'a, Message> {
+impl<'a, Message, T, C> Tooltip<'a, Message, T, C> {
     /// Set the side of the trigger the tooltip appears on.
     pub fn side(mut self, side: Side) -> Self {
         self.position = self.position.side(side);
@@ -133,7 +130,9 @@ impl<'a, Message: 'a> Tooltip<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Tooltip<'a, Message> {
+impl<'a, Message: 'a> Compose<Message>
+    for Tooltip<'a, Message, View<'a, Message>, View<'a, Message>>
+{
     fn inherit(&mut self, from: &Inherited) {
         self.trigger.inherit(from);
     }
@@ -165,16 +164,15 @@ impl<'a, Message: 'a> Compose<Message> for Tooltip<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Tooltip<'a, Message>> for View<'a, Message> {
-    fn from(tooltip: Tooltip<'a, Message>) -> Self {
-        View::new(tooltip)
-    }
-}
-
-impl<'a, Message: 'a> From<Tooltip<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(tooltip: Tooltip<'a, Message>) -> Self {
-        Box::new(tooltip).compose()
-    }
-}
+crate::compose::from_slots!([T, C] Tooltip<'a, Message, T, C>, |widget| Tooltip {
+    trigger: widget.trigger.into(),
+    content: widget.content.into(),
+    position: widget.position,
+    delay: widget.delay,
+    padding: widget.padding,
+    style: widget.style,
+    default_open: widget.default_open,
+    show_on_focus: widget.show_on_focus,
+    open: widget.open,
+    on_open_change: widget.on_open_change,
+});

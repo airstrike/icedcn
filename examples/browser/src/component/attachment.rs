@@ -205,7 +205,7 @@ fn photos(state: &FilesState, interactive: bool) -> View<'static, Edit> {
                         attachment::trigger(body).on_press(Edit::Open(url)).into()
                     });
                 }
-                card.into()
+                card
             }),
     )
     .fade_to(canvas)
@@ -304,7 +304,6 @@ fn tiles(state: &FilesState) -> View<'static, Edit> {
                     .description(meta)
                     .width(256)
                     .action(action(name, false))
-                    .into()
             }),
     )
     .fade_to(canvas)

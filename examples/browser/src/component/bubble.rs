@@ -208,15 +208,14 @@ fn demo() -> View<'static, Message> {
     frame(
         column![
             bubble("Hey there! what's up?").align(Right),
-            bubble::group([
-                bubble("Hey! Want to see chat bubbles?").style(Muted).into(),
+            bubble::group![
+                bubble("Hey! Want to see chat bubbles?").style(Muted),
                 bubble(
                     "I can group messages, switch sides, and keep the whole thread easy to scan."
                 )
                 .style(Muted)
                 .reactions("👍", Right, Bottom)
-                .into()
-            ]),
+            ],
             bubble("Sure. Hit me with your best demo.").align(Right),
             bubble("Yes. You are reading a demo that is demoing itself. Very meta. Very on-brand.")
                 .style(Muted)
@@ -270,16 +269,13 @@ fn group_demo() -> View<'static, Message> {
     frame(
         column![
             bubble("Can you tell me what's the issue?").style(Muted),
-            bubble::group([
-                bubble("You tell me!").align(Right).into(),
-                bubble("It worked yesterday. You broke it!")
-                    .align(Right)
-                    .into(),
+            bubble::group![
+                bubble("You tell me!").align(Right),
+                bubble("It worked yesterday. You broke it!").align(Right),
                 bubble("Find the bug and fix it.")
                     .align(Right)
                     .reactions("👀", Left, Bottom)
-                    .into()
-            ]),
+            ],
             bubble("Want me to diff yesterday's you against today's you? It's a bit embarrassing.")
                 .style(Muted)
         ]
@@ -292,7 +288,7 @@ fn link_button() -> View<'static, Message> {
     frame(
         column![
             bubble("How can I help you today?").style(Muted),
-            bubble::group([
+            bubble::group![
                 suggestion("I forgot my password", "You clicked forgot password"),
                 suggestion(
                     "I need help with my subscription",
@@ -302,7 +298,7 @@ fn link_button() -> View<'static, Message> {
                     "Something else. Talk to a human.",
                     "You clicked something else. Talk to a human."
                 ),
-            ])
+            ]
         ]
         .spacing(32)
         .width(Fill),

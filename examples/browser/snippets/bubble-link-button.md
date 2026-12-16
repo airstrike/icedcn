@@ -9,7 +9,7 @@ fn example<'a>() -> View<'a> {
     toaster(frame(
         column![
             bubble("How can I help you today?").style(Muted),
-            bubble::group([
+            bubble::group![
                 suggestion(
                     "I forgot my password",
                     "You clicked forgot password"
@@ -22,7 +22,7 @@ fn example<'a>() -> View<'a> {
                     "Something else. Talk to a human.",
                     "You clicked something else. Talk to a human."
                 ),
-            ])
+            ]
         ]
         .spacing(32)
         .width(Fill),

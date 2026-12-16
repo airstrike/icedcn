@@ -45,13 +45,13 @@ pub fn fade_muted_on_card(theme: &Theme, opacity: f32) -> Theme {
 }
 
 /// Conversational content with optional overlapping reactions and surface actions.
-pub struct Bubble<'a, Message> {
-    content: View<'a, Message>,
+pub struct Bubble<'a, Message, W, R = iced_widget::Space> {
+    content: W,
     variant: Variant,
     align: Option<Horizontal>,
     padding: Option<Padding>,
     radius: Option<Radius>,
-    reactions: Option<(View<'a, Message>, Horizontal, Vertical)>,
+    reactions: Option<(R, Horizontal, Vertical)>,
     reaction_padding: Padding,
     interactive: bool,
     on_press: Option<Message>,
@@ -60,9 +60,9 @@ pub struct Bubble<'a, Message> {
 }
 
 /// Frame content in a primary, start-aligned bubble.
-pub fn bubble<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Bubble<'a, Message> {
+pub fn bubble<'a, Message, W>(content: W) -> Bubble<'a, Message, W> {
     Bubble {
-        content: content.into(),
+        content,
         variant: Variant::Primary,
         align: None,
         padding: None,
@@ -77,13 +77,11 @@ pub fn bubble<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Bubble<
 }
 
 /// Adjacent bubbles in one turn use the tighter Nova group spacing.
-pub fn group<'a, Message: 'a>(
-    items: impl IntoIterator<Item = View<'a, Message>>,
-) -> Column<View<'a, Message>> {
+pub fn group<W>(items: impl IntoIterator<Item = W>) -> Column<W> {
     column(items).spacing(8).width(Fill)
 }
 
-impl<'a, Message: 'a> Bubble<'a, Message> {
+impl<'a, Message, W, R> Bubble<'a, Message, W, R> {
     /// Select a surface variant, retaining its hover and focus treatment.
     pub fn style(mut self, style: Variant) -> Self {
         self.variant = style;
@@ -105,17 +103,26 @@ impl<'a, Message: 'a> Bubble<'a, Message> {
         self
     }
     /// Attach content to a bubble edge, overlapping it by one quarter of its height.
-    pub fn reactions(
-        mut self,
-        content: impl Into<View<'a, Message>>,
+    pub fn reactions<U>(
+        self,
+        content: U,
         align: Horizontal,
         side: Vertical,
-    ) -> Self {
-        self.reactions = Some((content.into(), align, side));
-        self
+    ) -> Bubble<'a, Message, W, U> {
+        Bubble {
+            content: self.content,
+            variant: self.variant,
+            align: self.align,
+            padding: self.padding,
+            radius: self.radius,
+            reactions: Some((content, align, side)),
+            reaction_padding: self.reaction_padding,
+            interactive: self.interactive,
+            on_press: self.on_press,
+            disabled: self.disabled,
+            paint: self.paint,
+        }
     }
-
-    /// Override reaction padding. Use zero when the reaction contains a button.
     pub fn reaction_padding(mut self, padding: impl Into<Padding>) -> Self {
         self.reaction_padding = padding.into();
         self
@@ -227,7 +234,9 @@ fn surface(variant: Variant, radius: Radius, theme: &Theme, status: Status) -> S
     }
 }
 
-impl<'a, Message: Clone + 'a> Compose<Message> for Bubble<'a, Message> {
+impl<'a, Message: Clone + 'a> Compose<Message>
+    for Bubble<'a, Message, View<'a, Message>, View<'a, Message>>
+{
     fn inherit(&mut self, from: &Inherited) {
         self.disabled |= from.is_disabled();
         self.align = self.align.or(from.conversation_alignment());
@@ -391,15 +400,28 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Bubble<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> From<Bubble<'a, Message>> for View<'a, Message> {
-    fn from(bubble: Bubble<'a, Message>) -> Self {
-        View::new(bubble)
-    }
-}
-impl<'a, Message: Clone + 'a> From<Bubble<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(bubble: Bubble<'a, Message>) -> Self {
-        Box::new(bubble).compose()
-    }
-}
-
 type Paint<'a> = Box<dyn Fn(&Theme, Status, Style) -> Style + 'a>;
+
+/// Combine children of different types in one group.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __bubble_group {
+    () => { $crate::bubble::group::<$crate::View<'_, _>>([]) };
+    ($($child:expr),+ $(,)?) => {
+        $crate::bubble::group([$($crate::View::from($child)),+])
+    };
+}
+pub use crate::__bubble_group as group;
+crate::compose::from_slots!([W, R; Clone] Bubble<'a, Message, W, R>, |widget| Bubble {
+    content: widget.content.into(),
+    variant: widget.variant,
+    align: widget.align,
+    padding: widget.padding,
+    radius: widget.radius,
+    reactions: widget.reactions.map(|(value, x, y)| (value.into(), x, y)),
+    reaction_padding: widget.reaction_padding,
+    interactive: widget.interactive,
+    on_press: widget.on_press,
+    disabled: widget.disabled,
+    paint: widget.paint,
+});

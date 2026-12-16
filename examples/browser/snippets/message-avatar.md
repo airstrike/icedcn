@@ -13,17 +13,14 @@ frame(
         message(bubble("Can you share the exact error?"))
             .align(Right)
             .avatar(portrait(2, "R")),
-        message(bubble::group([
-            bubble("Here's the error from the logs")
-                .style(Muted)
-                .into(),
+        message(bubble::group![
+            bubble("Here's the error from the logs").style(Muted),
             bubble(
                 "Something went wrong with the build. The libraries are not \
                  installed correctly. Try running the build again."
             )
             .style(Muted)
-            .into()
-        ]))
+        ])
         .avatar(portrait(1, "R"))
     ]
     .spacing(24),

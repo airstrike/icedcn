@@ -276,10 +276,7 @@ pub fn toggle<'a, Message, W>(content: W) -> Toggle<'a, Message, W> {
 }
 
 /// Create a [`Tooltip`] showing `content` while `trigger` is hovered.
-pub fn tooltip<'a, Message: 'a>(
-    trigger: impl Into<View<'a, Message>>,
-    content: impl Into<View<'a, Message>>,
-) -> Tooltip<'a, Message> {
+pub fn tooltip<'a, Message, T, C>(trigger: T, content: C) -> Tooltip<'a, Message, T, C> {
     tooltip::tooltip(trigger, content)
 }
 
@@ -466,10 +463,7 @@ pub fn reveal<T, C>(trigger: T, content: C) -> Reveal<T, C> {
 }
 
 /// Create a [`HoverCard`] showing `content` while `trigger` is hovered.
-pub fn hover_card<'a, Message>(
-    trigger: impl Into<View<'a, Message>>,
-    content: impl Into<View<'a, Message>>,
-) -> HoverCard<'a, Message> {
+pub fn hover_card<'a, Message, T, C>(trigger: T, content: C) -> HoverCard<'a, Message, T, C> {
     hover_card::hover_card(trigger, content)
 }
 

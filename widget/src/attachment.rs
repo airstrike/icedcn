@@ -26,10 +26,10 @@ pub enum State {
     Done,
 }
 
-pub struct Attachment<'a, Message> {
+pub struct Attachment<'a, Message, W = iced_widget::Space> {
     title: String,
     description: Option<String>,
-    media: Option<View<'a, Message>>,
+    media: Option<W>,
     actions: Vec<View<'a, Message>>,
     trigger: Option<Mount<'a, Message>>,
     state: State,
@@ -55,15 +55,27 @@ pub fn attachment<'a, Message>(title: impl Into<String>) -> Attachment<'a, Messa
     }
 }
 
-impl<'a, Message: 'a> Attachment<'a, Message> {
+impl<'a, Message: 'a, W> Attachment<'a, Message, W> {
     pub fn description(mut self, value: impl Into<String>) -> Self {
         self.description = Some(value.into());
         self
     }
-    pub fn media(mut self, value: impl Into<View<'a, Message>>) -> Self {
-        self.media = Some(value.into());
-        self
+    pub fn media<T>(self, value: T) -> Attachment<'a, Message, T> {
+        Attachment {
+            title: self.title,
+            description: self.description,
+            media: Some(value),
+            actions: self.actions,
+            trigger: self.trigger,
+            state: self.state,
+            size: self.size,
+            vertical: self.vertical,
+            width: self.width,
+            inherited: self.inherited,
+            style: self.style,
+        }
     }
+    /// An attachment can combine distinct actions, such as a tooltip and a menu.
     pub fn action(mut self, value: impl Into<View<'a, Message>>) -> Self {
         self.actions.push(value.into());
         self
@@ -116,7 +128,7 @@ fn truncate<'a, Message: 'a>(label: String, pixels: f32, medium: bool) -> View<'
     }
     label.into()
 }
-impl<'a, Message: 'a> Compose<Message> for Attachment<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Attachment<'a, Message, View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         self.inherited = self.inherited.or(*from);
         if let Some(media) = &mut self.media {
@@ -281,7 +293,7 @@ impl<'a, Message: 'a> Compose<Message> for Attachment<'a, Message> {
             };
         }
         body.inherit(&inherited);
-        let content = container(body)
+        let content: Element<'a, Message, Theme, Renderer> = container(body)
             .padding(pad + 1.)
             .width(width)
             .height(Shrink)
@@ -327,15 +339,18 @@ impl<'a, Message: 'a> Compose<Message> for Attachment<'a, Message> {
         .boxed()
     }
 }
-impl<'a, Message: 'a> From<Attachment<'a, Message>> for View<'a, Message> {
-    fn from(a: Attachment<'a, Message>) -> Self {
-        View::new(a)
-    }
-}
-impl<'a, Message: 'a> From<Attachment<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(a: Attachment<'a, Message>) -> Self {
-        Box::new(a).compose()
-    }
-}
 
 type Mount<'a, Message> = Box<dyn FnOnce(View<'a, Message>) -> View<'a, Message> + 'a>;
+crate::compose::from_slots!([W] Attachment<'a, Message, W>, |widget| Attachment {
+    title: widget.title,
+    description: widget.description,
+    media: widget.media.map(Into::into),
+    actions: widget.actions,
+    trigger: widget.trigger,
+    state: widget.state,
+    size: widget.size,
+    vertical: widget.vertical,
+    width: widget.width,
+    inherited: widget.inherited,
+    style: widget.style,
+});

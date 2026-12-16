@@ -445,11 +445,11 @@ pub(crate) use from_compose;
 // Normalize child slots only when a parent needs a View. Mixed macros
 // already supply Views, so their conversions are the identity.
 macro_rules! from_slots {
-    ([$($slot:ident),+] $ty:ty, |$widget:ident| $body:expr) => {
-        $crate::compose::from_slots!([$($slot: Into<$crate::View<'a, Message>>),+] $ty, |$widget| $body);
+    ([$($slot:ident),+ $(; $extra:ident)?] $ty:ty, |$widget:ident| $body:expr) => {
+        $crate::compose::from_slots!([$($slot: Into<$crate::View<'a, Message>>),+ $(; $extra)?] $ty, |$widget| $body);
     };
-    ([$($slot:ident: $bound:path),+] $ty:ty, |$widget:ident| $body:expr) => {
-        impl<'a, Message: 'a, $($slot: $bound),+> From<$ty>
+    ([$($slot:ident: $bound:path),+ $(; $extra:ident)?] $ty:ty, |$widget:ident| $body:expr) => {
+        impl<'a, Message: 'a $(+ $extra)?, $($slot: $bound),+> From<$ty>
             for $crate::View<'a, Message>
         {
             fn from($widget: $ty) -> Self {
@@ -457,7 +457,7 @@ macro_rules! from_slots {
             }
         }
 
-        impl<'a, Message: 'a, $($slot: $bound),+> From<$ty>
+        impl<'a, Message: 'a $(+ $extra)?, $($slot: $bound),+> From<$ty>
             for iced_core::Element<'a, Message, icedcn_core::Theme, iced_widget::Renderer>
         {
             fn from(widget: $ty) -> Self {

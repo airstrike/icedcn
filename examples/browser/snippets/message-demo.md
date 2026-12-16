@@ -16,15 +16,12 @@ frame(
             .align(Right)
             .avatar(portrait(2, "ME"))
             .footer("Delivered"),
-        message(bubble::group([
-            bubble("It's always a one-line change 😭.")
-                .style(Muted)
-                .into(),
+        message(bubble::group![
+            bubble("It's always a one-line change 😭.").style(Muted),
             bubble("Alright, let me take a look.")
                 .style(Muted)
                 .reactions("👍", Right, Bottom)
-                .into()
-        ]))
+        ])
         .avatar(portrait(0, "R")),
         marker(shimmer("Oliver is typing..."))
     ]

@@ -6,20 +6,20 @@ use iced_widget::{Renderer, Widget};
 use icedcn_core::Theme;
 
 /// A transparent, keyboard-accessible target for an entire attachment.
-pub struct Trigger<'a, Message> {
-    content: View<'a, Message>,
+pub struct Trigger<Message, W> {
+    content: W,
     press: Option<Message>,
     disabled: bool,
 }
 
-pub fn trigger<'a, Message>(content: impl Into<View<'a, Message>>) -> Trigger<'a, Message> {
+pub fn trigger<Message, W>(content: W) -> Trigger<Message, W> {
     Trigger {
-        content: content.into(),
+        content,
         press: None,
         disabled: false,
     }
 }
-impl<Message> Trigger<'_, Message> {
+impl<Message, W> Trigger<Message, W> {
     pub fn on_press(mut self, message: Message) -> Self {
         self.press = Some(message);
         self
@@ -29,7 +29,7 @@ impl<Message> Trigger<'_, Message> {
         self
     }
 }
-impl<'a, Message: Clone + 'a> Compose<Message> for Trigger<'a, Message> {
+impl<'a, Message: Clone + 'a> Compose<Message> for Trigger<Message, View<'a, Message>> {
     fn inherit(&mut self, inherited: &Inherited) {
         self.disabled |= inherited.is_disabled();
         self.content.inherit(&(*inherited).with_selectable(false));
@@ -50,8 +50,8 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Trigger<'a, Message> {
             .boxed()
     }
 }
-impl<'a, Message: Clone + 'a> From<Trigger<'a, Message>> for View<'a, Message> {
-    fn from(trigger: Trigger<'a, Message>) -> Self {
-        View::new(trigger)
-    }
-}
+crate::compose::from_slots!([W; Clone] Trigger<Message, W>, |widget| Trigger {
+    content: widget.content.into(),
+    press: widget.press,
+    disabled: widget.disabled,
+});

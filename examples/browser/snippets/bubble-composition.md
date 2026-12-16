@@ -15,4 +15,4 @@ bubble::group(items)
 └── bubble(content)
 ```
 
-`bubble::group([...])` composes the group. Set `.align(...)` on each bubble. The surrounding Message can also supply the default alignment.
+`bubble::group![...]` composes the group. Set `.align(...)` on each bubble. The surrounding Message can also supply the default alignment.

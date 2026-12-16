@@ -10,16 +10,15 @@ fn example<'a>() -> View<'a> {
     frame(
         column![
             bubble("Hey there! what's up?").align(Right),
-            bubble::group([
-                bubble("Hey! Want to see chat bubbles?").style(Muted).into(),
+            bubble::group![
+                bubble("Hey! Want to see chat bubbles?").style(Muted),
                 bubble(
                     "I can group messages, switch sides, and keep the whole \
                      thread easy to scan."
                 )
                 .style(Muted)
                 .reactions("👍", Right, Bottom)
-                .into()
-            ]),
+            ],
             bubble("Sure. Hit me with your best demo.").align(Right),
             bubble(
                 "Yes. You are reading a demo that is demoing itself. Very \

@@ -16,7 +16,6 @@ use iced_core::{
     Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
     renderer, window,
 };
-use iced_widget::Widget as _;
 use iced_widget::{Anchored, Renderer, anchored};
 use icedcn_core::Theme;
 use std::cell::{Cell, RefCell};
@@ -129,7 +128,7 @@ impl<'a, M: 'a> Widget<Input<M>, Theme, Renderer> for Content<'a, M> {
             .collect()
     }
 }
-type Child<'a, M> = Element<'a, Input<M>, Theme, Renderer>;
+type Child<'a, M> = Content<'a, M>;
 type Anchor<'a, M> = Anchored<'a, Child<'a, M>, Child<'a, M>, Input<M>, Theme>;
 
 pub(crate) struct Interaction<'a, Message> {
@@ -171,7 +170,7 @@ impl<'a, M: 'a> Interaction<'a, M> {
         controlled: Option<bool>,
         on_change: Option<Box<dyn Fn(bool) -> M + 'a>>,
     ) -> Self {
-        let mut inner = anchored(Content(trigger).boxed(), Content(panel).boxed())
+        let mut inner = anchored(Content(trigger), Content(panel))
             .position(position)
             .hover(delays.0, delays.1)
             .on_toggle(Input::Toggle)

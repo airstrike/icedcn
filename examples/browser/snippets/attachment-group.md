@@ -66,7 +66,6 @@ container(
                         .on_press(Message::Remove(name)),
                         format!("Remove {name}"),
                     ))
-                    .into()
             }),
     )
     .fade_to(canvas),

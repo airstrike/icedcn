@@ -33,7 +33,6 @@ let previews = attachment::group(photos.into_iter().map(
             .vertical(true)
             .media(picture.boxed())
             .description(metadata)
-            .into()
     },
 ))
 .fade_to(canvas);

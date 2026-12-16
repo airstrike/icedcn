@@ -21,26 +21,24 @@ use crate::scrollable::Direction;
 use crate::{Compose, Inherited, Row, View, container, scroll_area};
 
 /// A keyboard-accessible, snapping strip of attachment cards.
-pub struct Group<'a, Message> {
-    cards: Vec<View<'a, Message>>,
+pub struct Group<W> {
+    cards: Vec<W>,
     background: fn(&Theme) -> Color,
 }
-pub fn group<'a, Message>(
-    cards: impl IntoIterator<Item = View<'a, Message>>,
-) -> Group<'a, Message> {
+pub fn group<W>(cards: impl IntoIterator<Item = W>) -> Group<W> {
     Group {
         cards: cards.into_iter().collect(),
         background: |theme| theme.neutral.base,
     }
 }
-impl<Message> Group<'_, Message> {
+impl<W> Group<W> {
     /// The uniform canvas behind the strip, used for its scroll-edge mask.
     pub fn fade_to(mut self, background: fn(&Theme) -> Color) -> Self {
         self.background = background;
         self
     }
 }
-impl<'a, Message: 'a> Compose<Message> for Group<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Group<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         for card in &mut self.cards {
             card.inherit(from);
@@ -50,7 +48,7 @@ impl<'a, Message: 'a> Compose<Message> for Group<'a, Message> {
     where
         Self: 'b,
     {
-        let content =
+        let content: Element<'a, Message, Theme, Renderer> =
             scroll_area(container(Row::with_children(self.cards).spacing(12)).padding([4, 0]))
                 .direction(Direction::Horizontal(scroll_area::bar()))
                 .focus_group()
@@ -64,13 +62,8 @@ impl<'a, Message: 'a> Compose<Message> for Group<'a, Message> {
         .boxed()
     }
 }
-impl<'a, Message: 'a> From<Group<'a, Message>> for View<'a, Message> {
-    fn from(group: Group<'a, Message>) -> Self {
-        View::new(group)
-    }
-}
-struct Viewport<'a, Message> {
-    content: Element<'a, Message, Theme, Renderer>,
+struct Viewport<W> {
+    content: W,
     background: fn(&Theme) -> Color,
 }
 #[derive(Default)]
@@ -81,8 +74,10 @@ struct State {
     start: f32,
     direction: i8,
 }
-impl<Message> Meta for Viewport<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for Viewport<'_, Message> {
+impl<W> Meta for Viewport<W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Viewport<W>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }
@@ -346,8 +341,4 @@ impl Operation for Snap {
     }
 }
 
-impl<'a, Message: 'a> From<Group<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(group: Group<'a, Message>) -> Self {
-        Box::new(group).compose()
-    }
-}
+crate::compose::from_list!(Group { cards, background });

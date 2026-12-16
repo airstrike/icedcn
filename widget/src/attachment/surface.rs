@@ -7,8 +7,8 @@ use std::time::Duration;
 
 use iced_core::widget::{Meta, Operation, Tree, operation, tree};
 use iced_core::{
-    Element, Event, Layout, Length, Rectangle, Renderer as _, Shell, Size, Vector, Widget, layout,
-    mouse, overlay, renderer,
+    Event, Layout, Length, Rectangle, Renderer as _, Shell, Size, Vector, Widget, layout, mouse,
+    overlay, renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
@@ -16,9 +16,9 @@ use icedcn_core::theme::container::Style;
 
 /// The root owns paint and dispatch: independent actions receive input before
 /// the full-card target. Its layout remains the content's natural size.
-pub(super) struct Surface<'a, Message> {
-    pub content: Element<'a, Message, Theme, Renderer>,
-    pub trigger: Option<Element<'a, Message, Theme, Renderer>>,
+pub(super) struct Surface<'a, W> {
+    pub content: W,
+    pub trigger: Option<W>,
     pub style: Box<dyn Fn(&Theme) -> Style + 'a>,
     pub idle: bool,
 }
@@ -38,8 +38,10 @@ impl Default for State {
         }
     }
 }
-impl<Message> Meta for Surface<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for Surface<'_, Message> {
+impl<W> Meta for Surface<'_, W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Surface<'_, W>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }
