@@ -17,17 +17,15 @@ use crate::{Weight, container, row};
 /// The lead of a [`Header`]: a [`Title`], a string (which becomes one), or any
 /// other child, such as a link around a title.
 pub enum HeaderItem<'a, Message> {
-    Title(Title<'a, TitleItem<'a, Message>>),
+    Title(View<'a, Message>),
     Other(View<'a, Message>),
 }
 
-impl<'a, Message, L: Into<TitleItem<'a, Message>>> From<Title<'a, L>> for HeaderItem<'a, Message> {
+impl<'a, Message: 'a, L: Into<TitleItem<'a, Message>> + 'a> From<Title<'a, L>>
+    for HeaderItem<'a, Message>
+{
     fn from(title: Title<'a, L>) -> Self {
-        HeaderItem::Title(Title {
-            icon: title.icon,
-            label: title.label.into(),
-            inherited: title.inherited,
-        })
+        Self::Title(title.into())
     }
 }
 impl<'a, Message> From<View<'a, Message>> for HeaderItem<'a, Message> {
@@ -101,7 +99,7 @@ impl<T, A> Header<T, A> {
         let mut header = row![].width(Fill).spacing(8).align_y(Vertical::Center);
         match self.title.into() {
             HeaderItem::Title(mut title) => {
-                title.inherited = text.or(title.inherited).or(*inherited);
+                title.inherit(&text.or(*inherited));
                 header = header.push(
                     container(title)
                         .width(Fill)
