@@ -1,5 +1,6 @@
 ```rust
 use iced::Fill;
+use icedcn::View;
 use icedcn::widget::{button, column, dialog, field, input, text};
 
 dialog(
@@ -27,7 +28,7 @@ dialog(
 )
 .footer(|d| {
     [
-        d.close(button("Cancel").style(button::Outline)),
+        View::from(d.close(button("Cancel").style(button::Outline))),
         button("Save changes").into(),
     ]
 })

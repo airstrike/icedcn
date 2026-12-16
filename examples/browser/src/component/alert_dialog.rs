@@ -88,6 +88,7 @@ impl AlertDialogPage {
 /// "Show Dialog" outline trigger.
 fn show(a: &alert_dialog::Handle) -> View<'static, Message> {
     a.trigger(button("Show Dialog").style(button::Outline))
+        .into()
 }
 
 impl page::Page for AlertDialogPage {

@@ -6,6 +6,7 @@
 //! sections itself, through [`header`] and [`footer`]:
 //!
 //! ```ignore
+//! use icedcn::View;
 //! use icedcn::widget::{button, column, sheet};
 //!
 //! sheet(
@@ -16,7 +17,7 @@
 //!             body(),
 //!             sheet::footer([
 //!                 button("Save changes").into(),
-//!                 s.close(button("Close").style(button::Outline)),
+//!                 View::from(s.close(button("Close").style(button::Outline))),
 //!             ]),
 //!         ]
 //!     },

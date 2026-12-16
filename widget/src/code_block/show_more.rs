@@ -53,7 +53,7 @@ where
         let toggle = button(row![chevron, if open { "Show less" } else { "Show more" }].spacing(4))
             .style(button::Ghost)
             .size(Size::Xs);
-        let toggle = handle.trigger(View::from(toggle).map(never));
+        let toggle = View::from(handle.trigger(View::from(toggle).map(never)));
         let footer = match block.footer.take() {
             Some(footer) => footer.into_slots().push(toggle),
             None => footer(toggle).align_x(Horizontal::Center),

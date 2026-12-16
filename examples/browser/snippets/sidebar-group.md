@@ -7,7 +7,7 @@ pub fn help<'a>() -> View<'a> {
         let links =
             ["Support", "Feedback"].map(|name| sidebar::menu_button(name));
         sidebar::group([
-            c.trigger(sidebar::menu_button("Help")),
+            c.trigger(sidebar::menu_button("Help")).into(),
             c.content(sidebar::menu(links)),
         ])
     })

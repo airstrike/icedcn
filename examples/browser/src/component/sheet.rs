@@ -79,7 +79,7 @@ fn profile(input_size: f32) -> View<'static, Message> {
                 .width(Fill),
                 [
                     button("Save changes").into(),
-                    s.close(button("Close").style(button::Outline)),
+                    View::from(s.close(button("Close").style(button::Outline))),
                 ],
             )
         },
@@ -103,7 +103,7 @@ fn side<'a>(edge: sheet::Side, label: &'a str) -> View<'a, Message> {
                     .class(theme::scrollable::Hidden),
                 [
                     button("Save changes").into(),
-                    s.close(button("Cancel").style(button::Outline)),
+                    View::from(s.close(button("Cancel").style(button::Outline))),
                 ],
             )
         },

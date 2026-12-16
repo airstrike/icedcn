@@ -27,7 +27,7 @@ pub fn view<'a>() -> View<'a> {
                 .width(Fill),
                 [
                     button("Save changes").into(),
-                    s.close(button("Close").style(button::Outline)),
+                    View::from(s.close(button("Close").style(button::Outline))),
                 ],
             )
         },

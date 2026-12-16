@@ -248,36 +248,29 @@ impl Handle {
     }
 
     /// Pressing the child toggles the popover and runs the child’s own handlers.
-    pub fn trigger<'a, Message: 'a>(
-        &self,
-        child: impl Into<View<'a, Message>>,
-    ) -> View<'a, Message> {
+    pub fn trigger<W>(&self, child: W) -> Trigger<W> {
         self.trigger_with_control(child, false)
     }
 
-    pub(crate) fn trigger_with_control<'a, Message: 'a>(
-        &self,
-        child: impl Into<View<'a, Message>>,
-        form_control: bool,
-    ) -> View<'a, Message> {
-        View::new(Marked {
-            child: child.into(),
+    pub(crate) fn trigger_with_control<W>(&self, child: W, form_control: bool) -> Trigger<W> {
+        Trigger {
+            child,
             form_control,
             signal: Signal::Toggle,
             press: Press::Captured,
             open_on_arrow_down: self.open_on_arrow_down && !self.is_open,
-        })
+        }
     }
 
     /// Pressing the child closes the popover and runs the child’s own handlers.
-    pub fn close<'a, Message: 'a>(&self, child: impl Into<View<'a, Message>>) -> View<'a, Message> {
-        View::new(Marked {
-            child: child.into(),
+    pub fn close<W>(&self, child: W) -> Trigger<W> {
+        Trigger {
+            child,
             signal: Signal::Close,
             form_control: false,
             press: Press::Captured,
             open_on_arrow_down: false,
-        })
+        }
     }
 }
 
@@ -294,16 +287,24 @@ pub fn header<'a, Message: 'a>(title: &'a str, description: &'a str) -> View<'a,
     .into()
 }
 
-/// A child that records a [`Signal`] when pressed.
-pub(crate) struct Marked<'a, Message> {
-    pub(crate) child: View<'a, Message>,
-    pub(crate) signal: Signal,
-    pub(crate) press: Press,
+/// A child that controls its enclosing popover when pressed.
+pub struct Trigger<W> {
+    child: W,
+    signal: Signal,
+    press: Press,
     form_control: bool,
     open_on_arrow_down: bool,
 }
 
-impl<'a, Message: 'a> Compose<Message> for Marked<'a, Message> {
+crate::compose::from_slots!([W] Trigger<W>, |widget| Trigger {
+    child: widget.child.into(),
+    signal: widget.signal,
+    press: widget.press,
+    form_control: widget.form_control,
+    open_on_arrow_down: widget.open_on_arrow_down,
+});
+
+impl<'a, Message: 'a> Compose<Message> for Trigger<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         self.child.inherit(from);
     }

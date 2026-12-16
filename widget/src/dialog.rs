@@ -2,6 +2,7 @@
 //! place the trigger and the second to build the panel and its close controls.
 //!
 //! ```ignore
+//! use icedcn::View;
 //! use icedcn::widget::{button, column, dialog, field, input};
 //!
 //! dialog(
@@ -15,7 +16,7 @@
 //!     },
 //! )
 //! .footer(|d| [
-//!     d.close(button("Cancel").style(button::Outline)),
+//!     View::from(d.close(button("Cancel").style(button::Outline))),
 //!     button("Save changes").on_press(Message::Save).into(),
 //! ])
 //! // Controlled: .open(self.editing).on_open_change(Message::Editing)
@@ -311,22 +312,19 @@ impl Handle {
     }
 
     /// Pressing the child opens the dialog and runs the child’s own handlers.
-    pub fn trigger<'a, Message: 'a>(
-        &self,
-        child: impl Into<View<'a, Message>>,
-    ) -> View<'a, Message> {
-        View::new(Marked {
-            child: child.into(),
+    pub fn trigger<W>(&self, child: W) -> Trigger<W> {
+        Trigger {
+            child,
             signal: Signal::Open,
-        })
+        }
     }
 
     /// Pressing the child closes the dialog and runs the child’s own handlers.
-    pub fn close<'a, Message: 'a>(&self, child: impl Into<View<'a, Message>>) -> View<'a, Message> {
-        View::new(Marked {
-            child: child.into(),
+    pub fn close<W>(&self, child: W) -> Trigger<W> {
+        Trigger {
+            child,
             signal: Signal::Close,
-        })
+        }
     }
 }
 
@@ -373,13 +371,18 @@ fn close_icon<'a, Message: 'a>() -> View<'a, Message> {
     text::Text::new("×").size(text::size::BASE).into()
 }
 
-/// A child that records a [`Signal`] when pressed.
-pub(crate) struct Marked<'a, Message> {
-    pub(crate) child: View<'a, Message>,
-    pub(crate) signal: Signal,
+/// A child that controls its enclosing dialog when pressed.
+pub struct Trigger<W> {
+    child: W,
+    signal: Signal,
 }
 
-impl<'a, Message: 'a> Compose<Message> for Marked<'a, Message> {
+crate::compose::from_slots!([W] Trigger<W>, |widget| Trigger {
+    child: widget.child.into(),
+    signal: widget.signal,
+});
+
+impl<'a, Message: 'a> Compose<Message> for Trigger<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         self.child.inherit(from);
     }
@@ -537,7 +540,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer> for D
                 View::from(
                     iced_widget::stack![
                         content.compose(),
-                        iced_widget::container(close.compose())
+                        iced_widget::container(View::from(close).compose())
                             .width(Fill)
                             .align_right(Fill)
                             .padding(inset),

@@ -45,7 +45,9 @@ fn side(edge: sheet::Side, label: &str) -> View<'_> {
                     .class(theme::scrollable::Hidden),
                 [
                     button("Save changes").into(),
-                    s.close(button("Cancel").style(button::Outline)),
+                    View::from(
+                        s.close(button("Cancel").style(button::Outline)),
+                    ),
                 ],
             )
         },

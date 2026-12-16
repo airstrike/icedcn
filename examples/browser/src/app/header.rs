@@ -165,7 +165,7 @@ impl App {
             .into()
         };
         let search = dialog(
-            move |d| {
+            move |d| -> View<'_, Message> {
                 if mobile {
                     return Space::new().into();
                 }
@@ -204,6 +204,7 @@ impl App {
                         })
                         .translate(false),
                 )
+                .into()
             },
             |_| self.palette(),
         )

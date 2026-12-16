@@ -124,28 +124,25 @@ impl Handle {
     }
 
     /// Make `child` open the dialog when pressed (`AlertDialogTrigger`).
-    pub fn trigger<'a, Message: 'a>(
-        &self,
-        child: impl Into<View<'a, Message>>,
-    ) -> View<'a, Message> {
+    pub fn trigger<W>(&self, child: W) -> dialog::Trigger<W> {
         self.dialog.trigger(child)
     }
 
     /// Closes the dialog when the supplied button is pressed. Style the button at the call
     /// site.
-    pub fn cancel<'a, Message: Clone + 'a, W: Into<View<'a, Message>> + 'a>(
+    pub fn cancel<'a, Message, W>(
         &self,
         button: Button<'a, Message, W>,
-    ) -> View<'a, Message> {
+    ) -> dialog::Trigger<Button<'a, Message, W>> {
         self.dialog.close(self.fit(button))
     }
 
     /// An `AlertDialogAction`: `button` closes the dialog and still
     /// publishes its own `on_press`.
-    pub fn action<'a, Message: Clone + 'a, W: Into<View<'a, Message>> + 'a>(
+    pub fn action<'a, Message, W>(
         &self,
         button: Button<'a, Message, W>,
-    ) -> View<'a, Message> {
+    ) -> dialog::Trigger<Button<'a, Message, W>> {
         self.dialog.close(self.fit(button))
     }
 
@@ -208,10 +205,7 @@ impl Handle {
     }
 
     /// Small actions fill their half; narrow default actions fill the column.
-    fn fit<'a, Message: Clone + 'a, W: Into<View<'a, Message>> + 'a>(
-        &self,
-        button: Button<'a, Message, W>,
-    ) -> Button<'a, Message, W> {
+    fn fit<'a, Message, W>(&self, button: Button<'a, Message, W>) -> Button<'a, Message, W> {
         if self.is_small || self.is_mobile {
             button.width(Fill)
         } else {

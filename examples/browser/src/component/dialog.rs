@@ -2,8 +2,8 @@
 use iced::alignment::Horizontal;
 use iced::{Fill, Task};
 
-use icedcn::Theme;
 use icedcn::widget::{button, column, dialog, field, input, text};
+use icedcn::{Theme, View};
 
 use crate::Message;
 use crate::page;
@@ -153,7 +153,7 @@ impl page::Page for DialogPage {
             )
             .footer(|d| {
                 [
-                    d.close(button("Cancel").style(button::Outline)),
+                    View::from(d.close(button("Cancel").style(button::Outline))),
                     button("Save changes").into(),
                 ]
             })

@@ -291,7 +291,7 @@ fn platform(compact: bool, selected: Option<&'static str>) -> View<'static, Choi
             };
             let trigger = c.trigger(sidebar::menu_button(label).collapsed(compact).tooltip(name));
             if compact {
-                return trigger;
+                return View::from(trigger);
             }
             let children = links.iter().map(move |&link| {
                 sidebar::submenu_item([sidebar::menu_button(text(link).size(14))
@@ -438,7 +438,8 @@ fn group_example<'a, M: Clone + 'static>() -> View<'a, M> {
                     ]
                     .width(Fill)
                     .align_y(Alignment::Center),
-                )),
+                ))
+                .into(),
                 c.content(sidebar::menu(links)),
             ])
         })

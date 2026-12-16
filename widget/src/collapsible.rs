@@ -149,13 +149,11 @@ impl Handle {
     }
 
     /// Pressing the child toggles the disclosure. The child keeps its own handlers.
-    pub fn trigger<'a, Message: 'a>(
-        &self,
-        child: impl Into<View<'a, Message>>,
-    ) -> View<'a, Message> {
-        let mut child = child.into();
-        child.inherit(&Inherited::default().with_disabled(self.disabled));
-        View::new(Trigger { child })
+    pub fn trigger<W>(&self, child: W) -> Trigger<W> {
+        Trigger {
+            child,
+            disabled: self.disabled,
+        }
     }
 
     /// Show `child` only while the disclosure is open.
@@ -171,12 +169,19 @@ impl Handle {
     }
 }
 
-/// A child that records [`Toggle`] when pressed.
-struct Trigger<'a, Message> {
-    child: View<'a, Message>,
+/// A child that toggles the disclosure when pressed.
+pub struct Trigger<W> {
+    child: W,
+    disabled: bool,
 }
 
-impl<'a, Message: 'a> Compose<Message> for Trigger<'a, Message> {
+crate::compose::from_slots!([W] Trigger<W>, |widget| {
+    let mut child = widget.child.into();
+    child.inherit(&Inherited::default().with_disabled(widget.disabled));
+    Trigger { child, disabled: widget.disabled }
+});
+
+impl<'a, Message: 'a> Compose<Message> for Trigger<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         self.child.inherit(from);
     }
