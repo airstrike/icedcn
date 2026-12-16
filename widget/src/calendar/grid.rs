@@ -4,14 +4,13 @@ use crate::operation::focus;
 use iced_core::keyboard::{self, Key, key::Named};
 use iced_core::widget::{Meta, Operation, Tree, tree};
 use iced_core::{
-    Element, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
-    renderer, touch,
+    Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay, renderer, touch,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
 
-pub(super) struct Grid<'a> {
-    pub content: Element<'a, Event, Theme, Renderer>,
+pub(super) struct Grid<W> {
+    pub content: W,
     // None is a header control; Some is an enabled day, in tree traversal order.
     pub targets: Vec<Option<Date>>,
     pub preferred: Option<usize>,
@@ -23,8 +22,8 @@ pub(super) struct Grid<'a> {
 struct State {
     applied: Option<(Date, u64)>,
 }
-impl Meta for Grid<'_> {}
-impl Widget<Event, Theme, Renderer> for Grid<'_> {
+impl<W> Meta for Grid<W> {}
+impl<W: Widget<Event, Theme, Renderer>> Widget<Event, Theme, Renderer> for Grid<W> {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }

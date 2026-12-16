@@ -820,7 +820,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Calendar<
             );
         }
         grid::Grid {
-            content: surface.into(),
+            content: View::from(surface).compose(),
             targets,
             preferred,
             in_month,

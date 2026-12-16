@@ -15,7 +15,7 @@ pub enum Style {
     Separator,
     Border,
 }
-pub use crate::status_shimmer::shimmer;
+pub use crate::status_shimmer::{Shimmer, shimmer};
 pub use Style::{Border, Separator};
 
 pub struct Marker<W, I = Space> {

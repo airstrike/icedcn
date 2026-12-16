@@ -7,15 +7,14 @@ use iced_core::widget::{
     tree::{self, Tree},
 };
 use iced_core::{
-    Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
-    renderer,
+    Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay, renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
 
 /// The keyboard focus scope of a horizontal menubar or a vertical menu panel.
-pub(crate) struct List<'a, Message> {
-    pub content: Element<'a, Message, Theme, Renderer>,
+pub(crate) struct List<'a, Message, W> {
+    pub content: W,
     /// None traverses panel controls with Tab and leaves editing keys to them.
     pub horizontal: Option<bool>,
     pub autofocus: Initial,
@@ -56,7 +55,7 @@ impl Initial {
     }
 }
 
-impl<Message> Meta for List<'_, Message> {}
+impl<Message, W> Meta for List<'_, Message, W> {}
 #[derive(Default)]
 struct State {
     initialized: bool,
@@ -69,7 +68,9 @@ pub(crate) struct Search {
     search: String,
     typed: Option<Instant>,
 }
-impl<Message> Widget<Message, Theme, Renderer> for List<'_, Message> {
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for List<'_, Message, W>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }

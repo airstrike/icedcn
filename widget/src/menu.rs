@@ -419,8 +419,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Sub<View<'a, Message>, View<'
             horizontal: Some(false),
             autofocus: false.into(),
             on_move: None,
-        }
-        .boxed();
+        };
         let position = anchored::Position::new(anchored::Side::Right)
             .align(anchored::Align::Start)
             .offset(0);

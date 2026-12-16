@@ -667,7 +667,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                     chip.inherit(&inherited);
                 }
                 Surface::new(
-                    chips::Chips::new(chips).boxed(),
+                    chips::Chips::new(chips.into_iter().map(View::compose).collect()).boxed(),
                     if self.invalid {
                         Invalid.into()
                     } else {

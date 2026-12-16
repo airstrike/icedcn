@@ -293,7 +293,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Provider<
         })
         .side_width(WIDTH_MOBILE);
         super::viewport::Width {
-            content: modal.boxed(),
+            content: modal,
             mobile: state.mobile,
             enabled: self.collapsible != Collapsible::None,
             breakpoint: 768.,

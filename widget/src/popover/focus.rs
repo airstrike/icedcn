@@ -10,28 +10,27 @@ use crate::operation::focus;
 use iced_core::keyboard::{self, Key, key::Named};
 use iced_core::widget::{Meta, Operation, tree::Tree};
 use iced_core::{
-    Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
-    renderer,
+    Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay, renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
 
 /// Publishes `on_escape` for an `Escape` the panel's content left unclaimed.
-pub(super) struct Escape<'a, Message> {
-    pub content: Element<'a, Message, Theme, Renderer>,
+pub(super) struct Escape<Message, W> {
+    pub content: W,
     pub on_escape: fn() -> Message,
 }
 
 /// While `pending`, focuses the first control inside it and publishes
 /// `on_focus`, which clears the request.
-pub(super) struct Refocus<'a, Message> {
-    pub content: Element<'a, Message, Theme, Renderer>,
+pub(super) struct Refocus<Message, W> {
+    pub content: W,
     pub pending: bool,
     pub on_focus: fn() -> Message,
 }
 
-impl<Message> Meta for Escape<'_, Message> {}
-impl<Message> Meta for Refocus<'_, Message> {}
+impl<Message, W> Meta for Escape<Message, W> {}
+impl<Message, W> Meta for Refocus<Message, W> {}
 
 macro_rules! delegate {
     () => {
@@ -130,7 +129,9 @@ macro_rules! delegate {
     };
 }
 
-impl<Message> Widget<Message, Theme, Renderer> for Escape<'_, Message> {
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Escape<Message, W>
+{
     delegate!();
 
     fn update(
@@ -166,7 +167,9 @@ impl<Message> Widget<Message, Theme, Renderer> for Escape<'_, Message> {
     }
 }
 
-impl<Message> Widget<Message, Theme, Renderer> for Refocus<'_, Message> {
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Refocus<Message, W>
+{
     delegate!();
 
     fn update(

@@ -6,15 +6,14 @@ use iced_core::widget::{
     tree::{self, Tree},
 };
 use iced_core::{
-    Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
-    renderer,
+    Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay, renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
 
 /// Opens at a right press or long touch, leaving normal pointer motion to the content.
-pub(super) struct Trigger<'a, Message> {
-    pub content: Element<'a, Message, Theme, Renderer>,
+pub(super) struct Trigger<Message, W> {
+    pub content: W,
     pub open: fn(Point) -> Message,
 }
 #[derive(Default)]
@@ -22,8 +21,10 @@ struct State {
     touch: Option<(touch::Finger, Point, Instant)>,
     fired: Option<touch::Finger>,
 }
-impl<Message> Meta for Trigger<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for Trigger<'_, Message> {
+impl<Message, W> Meta for Trigger<Message, W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Trigger<Message, W>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }

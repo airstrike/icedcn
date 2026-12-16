@@ -3,22 +3,22 @@ use super::Event;
 use iced_core::Renderer as _;
 use iced_core::widget::{Meta, Operation, Tree};
 use iced_core::{
-    Border, Element, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse,
-    overlay, renderer,
+    Border, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
+    renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
 use icedcn_core::theme::calendar::Day;
 
-pub(super) struct Week<'a> {
+pub(super) struct Week<W> {
     /// One entry per child: the day it shows, if any.
     pub days: Vec<Option<Day>>,
-    pub children: Vec<Element<'a, Event, Theme, Renderer>>,
+    pub children: Vec<W>,
     pub size: f32,
 }
 
-impl Meta for Week<'_> {}
-impl Widget<Event, Theme, Renderer> for Week<'_> {
+impl<W> Meta for Week<W> {}
+impl<W: Widget<Event, Theme, Renderer>> Widget<Event, Theme, Renderer> for Week<W> {
     fn diff(&mut self, tree: &mut Tree) {
         tree.diff_children(&mut self.children);
     }

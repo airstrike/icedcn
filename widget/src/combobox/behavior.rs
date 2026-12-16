@@ -8,8 +8,7 @@ use iced_core::touch;
 use iced_core::widget::operation::TextInput;
 use iced_core::widget::{Id, Meta, Operation, Tree, tree};
 use iced_core::{
-    Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
-    renderer,
+    Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay, renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
@@ -17,8 +16,8 @@ use icedcn_core::Theme;
 use crate::operation::focus;
 use crate::operation::scroll::Reveal;
 
-pub(super) struct Behavior<'a, Message> {
-    content: Element<'a, Message, Theme, Renderer>,
+pub(super) struct Behavior<'a, Message, W> {
+    content: W,
     width: Option<Length>,
     intrinsic: Option<(f32, f32)>,
     autofocus: bool,
@@ -32,9 +31,9 @@ pub(super) struct Behavior<'a, Message> {
     open_on_input: Option<Message>,
 }
 
-impl<'a, Message> Behavior<'a, Message> {
+impl<'a, Message, W> Behavior<'a, Message, W> {
     pub fn field(
-        content: Element<'a, Message, Theme, Renderer>,
+        content: W,
         focus_epoch: u64,
         focus_index: usize,
         width: Length,
@@ -57,7 +56,7 @@ impl<'a, Message> Behavior<'a, Message> {
     }
 
     pub fn panel(
-        content: Element<'a, Message, Theme, Renderer>,
+        content: W,
         autofocus: bool,
         reveal: Option<(Id, Id)>,
         dismiss: Message,
@@ -95,8 +94,10 @@ struct State {
     revealed: Option<Id>,
 }
 
-impl<Message> Meta for Behavior<'_, Message> {}
-impl<Message: Clone> Widget<Message, Theme, Renderer> for Behavior<'_, Message> {
+impl<Message, W> Meta for Behavior<'_, Message, W> {}
+impl<Message: Clone, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Behavior<'_, Message, W>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }

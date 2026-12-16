@@ -3,23 +3,24 @@ use iced_core::widget::{
     tree::{self, Tree},
 };
 use iced_core::{
-    Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
-    renderer,
+    Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay, renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
 
 /// A sidebar may mount after a window's initial resize event. Read the actual
 /// window passed to overlay layout, including inside a constrained preview.
-pub(crate) struct Width<'a, M> {
-    pub content: Element<'a, M, Theme, Renderer>,
+pub(crate) struct Width<M, W> {
+    pub content: W,
     pub mobile: bool,
     pub enabled: bool,
     pub breakpoint: f32,
     pub change: fn(bool) -> M,
 }
-impl<M> Meta for Width<'_, M> {}
-impl<Message> Widget<Message, Theme, Renderer> for Width<'_, Message> {
+impl<M, W> Meta for Width<M, W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Width<Message, W>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<Option<bool>>()
     }

@@ -9,14 +9,13 @@ use iced_core::widget::{
 };
 use iced_core::window;
 use iced_core::{
-    Element, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
-    renderer, touch,
+    Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay, renderer, touch,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
 
-pub(super) struct Body<'a> {
-    pub content: Element<'a, Event, Theme, Renderer>,
+pub(super) struct Body<W> {
+    pub content: W,
     pub choices: usize,
     pub shortcuts: Shortcuts,
     pub step: String,
@@ -33,8 +32,8 @@ struct State {
     keyboard: bool,
     invalid: bool,
 }
-impl Meta for Body<'_> {}
-impl Widget<Event, Theme, Renderer> for Body<'_> {
+impl<W> Meta for Body<W> {}
+impl<W: Widget<Event, Theme, Renderer>> Widget<Event, Theme, Renderer> for Body<W> {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }

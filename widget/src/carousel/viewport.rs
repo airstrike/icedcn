@@ -4,8 +4,8 @@ use iced_core::keyboard::{self, Key, key::Named};
 use iced_core::time::Instant;
 use iced_core::widget::{Meta, Operation, Tree, tree};
 use iced_core::{
-    Element, Event, Layout, Length, Point, Rectangle, Renderer as _, Shell, Size, Vector, Widget,
-    layout, mouse, overlay, renderer, touch, window,
+    Event, Layout, Length, Point, Rectangle, Renderer as _, Shell, Size, Vector, Widget, layout,
+    mouse, overlay, renderer, touch, window,
 };
 use iced_widget::Renderer;
 use icedcn_core::{Orientation, Theme};
@@ -16,8 +16,8 @@ const GUTTER: f32 = 48.0;
 const CONTROL: f32 = 28.0;
 const STEP: f32 = 1.0 / 60.0;
 
-pub(super) struct Viewport<'a, Message> {
-    pub children: Vec<Element<'a, super::Event<Message>, Theme, Renderer>>,
+pub(super) struct Viewport<W> {
+    pub children: Vec<W>,
     pub count: usize,
     pub visible: usize,
     pub width: Length,
@@ -94,7 +94,7 @@ impl State {
     }
 }
 
-impl<Message> Viewport<'_, Message> {
+impl<W> Viewport<W> {
     fn vertical(&self) -> bool {
         self.axis == Orientation::Vertical
     }
@@ -132,13 +132,16 @@ impl<Message> Viewport<'_, Message> {
         Layout::new(child.size).move_to(layout.position() + offset)
     }
 
-    fn focused(
+    fn focused<Message>(
         &mut self,
         tree: &mut Tree,
         layout: Layout,
         viewport: &Rectangle,
         renderer: &Renderer,
-    ) -> (bool, Option<usize>) {
+    ) -> (bool, Option<usize>)
+    where
+        W: Widget<super::Event<Message>, Theme, Renderer>,
+    {
         let mut any = false;
         let mut slide = None;
         for index in 0..self.children.len() {
@@ -185,7 +188,7 @@ impl<Message> Viewport<'_, Message> {
         clippy::too_many_arguments,
         reason = "forwards iced's Widget::update context to children"
     )]
-    fn dispatch(
+    fn dispatch<Message>(
         &mut self,
         tree: &mut Tree,
         event: &Event,
@@ -195,7 +198,9 @@ impl<Message> Viewport<'_, Message> {
         shell: &mut Shell<'_, super::Event<Message>>,
         viewport: &Rectangle,
         dragging: bool,
-    ) {
+    ) where
+        W: Widget<super::Event<Message>, Theme, Renderer>,
+    {
         let clip = self
             .track(tree.state.downcast_ref::<State>(), layout)
             .intersection(viewport);
@@ -226,9 +231,11 @@ impl<Message> Viewport<'_, Message> {
     }
 }
 
-impl<Message> Meta for Viewport<'_, Message> {}
+impl<W> Meta for Viewport<W> {}
 
-impl<Message> Widget<super::Event<Message>, Theme, Renderer> for Viewport<'_, Message> {
+impl<Message, W: Widget<super::Event<Message>, Theme, Renderer>>
+    Widget<super::Event<Message>, Theme, Renderer> for Viewport<W>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }
@@ -416,7 +423,7 @@ impl<Message> Widget<super::Event<Message>, Theme, Renderer> for Viewport<'_, Me
             );
             return;
         }
-        let (focused, slide_focus) = self.focused(tree, layout, viewport, renderer);
+        let (focused, slide_focus) = self.focused::<Message>(tree, layout, viewport, renderer);
         let state = tree.state.downcast_mut::<State>();
         let previous_focus = std::mem::replace(&mut state.focused_slide, slide_focus);
         if let Some(index) = slide_focus

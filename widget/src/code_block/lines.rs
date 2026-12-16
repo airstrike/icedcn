@@ -5,8 +5,8 @@ use iced_core::Widget;
 use iced_core::widget::tree::{self, Tree};
 use iced_core::widget::{Meta, Operation};
 use iced_core::{
-    Element, Event, Layout, Length, Point, Rectangle, Renderer as _, Shell, Size, Vector, layout,
-    mouse, overlay, renderer,
+    Event, Layout, Length, Point, Rectangle, Renderer as _, Shell, Size, Vector, layout, mouse,
+    overlay, renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
@@ -55,19 +55,14 @@ impl Gutter {
     }
 }
 
-pub(super) struct Lines<'a, Message> {
+pub(super) struct Lines<W> {
     /// The code column, then one gutter cell per row.
-    children: Vec<Element<'a, Message, Theme, Renderer>>,
+    children: Vec<W>,
     styles: Vec<LineStyle>,
     pin: f32,
 }
-impl<'a, Message> Lines<'a, Message> {
-    pub(super) fn new(
-        content: Element<'a, Message, Theme, Renderer>,
-        styles: Vec<LineStyle>,
-        gutter: Vec<Element<'a, Message, Theme, Renderer>>,
-        pin: f32,
-    ) -> Self {
+impl<W> Lines<W> {
+    pub(super) fn new(content: W, styles: Vec<LineStyle>, gutter: Vec<W>, pin: f32) -> Self {
         let mut children = vec![content];
         children.extend(gutter);
         Self {
@@ -77,8 +72,8 @@ impl<'a, Message> Lines<'a, Message> {
         }
     }
 }
-impl<Message> Meta for Lines<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for Lines<'_, Message> {
+impl<W> Meta for Lines<W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer> for Lines<W> {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<Gutter>()
     }

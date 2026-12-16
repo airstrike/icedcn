@@ -1,27 +1,22 @@
 //! A wrapping row of chips with an editable input that fills its last line.
 use iced_core::widget::{Meta, Operation, Tree};
 use iced_core::{
-    Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, renderer,
+    Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
 
-use crate::View;
-
-pub(super) struct Chips<'a, Message> {
-    children: Vec<Element<'a, Message, Theme, Renderer>>,
+pub(super) struct Chips<W> {
+    children: Vec<W>,
 }
 
-impl<'a, Message: 'a> Chips<'a, Message> {
-    pub fn new(children: Vec<View<'a, Message>>) -> Self {
-        Self {
-            children: children.into_iter().map(View::compose).collect(),
-        }
+impl<W> Chips<W> {
+    pub fn new(children: Vec<W>) -> Self {
+        Self { children }
     }
 }
-
-impl<Message> Meta for Chips<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for Chips<'_, Message> {
+impl<W> Meta for Chips<W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer> for Chips<W> {
     fn diff(&mut self, tree: &mut Tree) {
         tree.diff_children(&mut self.children);
     }

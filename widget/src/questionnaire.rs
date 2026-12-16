@@ -415,7 +415,7 @@ impl<'a, M: 'static> Component<'a, M, Theme, Renderer> for Questionnaire<'a, M> 
             choices.into()
         } else {
             List {
-                content: choices.into(),
+                content: View::from(choices).compose(),
                 orientation: None,
                 single_tab_stop: false,
             }
@@ -449,7 +449,7 @@ impl<'a, M: 'static> Component<'a, M, Theme, Renderer> for Questionnaire<'a, M> 
         }
         let inner = Column::with_children(parts).spacing(16).width(Fill);
         let node = body::Body {
-            content: inner.into(),
+            content: View::from(inner).compose(),
             shortcuts: self.shortcuts,
             choices: item.choices.len(),
             step: item.name.clone(),

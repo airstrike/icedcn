@@ -389,23 +389,20 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Popover<'
 
         let mut trigger = (self.trigger)(&handle);
         trigger.inherit(&self.inherited);
-        let trigger = signal::owner_with_event(
-            trigger.compose().map(Event::App).boxed(),
-            |signal, event| {
+        let trigger =
+            signal::owner_with_event(trigger.compose().map(Event::App), |signal, event| {
                 if signal == Signal::Toggle && matches!(event, iced_core::Event::Keyboard(_)) {
                     Event::KeyboardToggle
                 } else {
                     on_signal(signal)
                 }
-            },
-        );
+            });
         // Always wrapped, so the trigger keeps its state across a refocus.
         let trigger = focus::Refocus {
-            content: Element::from(trigger),
+            content: trigger,
             pending: state.refocus && !handle.is_open,
             on_focus: || Event::Refocused,
-        }
-        .boxed();
+        };
 
         let panel: Element<'a, Event<Message>, Theme, Renderer> = if handle.is_open {
             let mut body = (self.content)(&handle);
@@ -434,11 +431,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Popover<'
                 })
                 .style(content);
 
-            let body = signal::owner(
-                View::from(panel).compose().map(Event::App).boxed(),
-                on_signal,
-            )
-            .boxed();
+            let body = signal::owner(View::from(panel).compose().map(Event::App), on_signal);
             if self.modal {
                 List {
                     content: body,
@@ -462,7 +455,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Popover<'
                 }
                 .boxed()
             } else {
-                body
+                body.boxed()
             }
         } else {
             Space::new().boxed()

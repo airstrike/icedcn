@@ -2,8 +2,7 @@ use crate::operation::focus;
 use iced_core::keyboard::{self, Key};
 use iced_core::widget::{Meta, Operation, tree::Tree};
 use iced_core::{
-    Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
-    renderer,
+    Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay, renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
@@ -11,12 +10,14 @@ use icedcn_core::Theme;
 type Handler<'a, Message> = Box<dyn Fn(Key<&str>) -> Option<Message> + 'a>;
 
 /// Listen to keys only while the wrapped control contains focus.
-pub(crate) struct Keys<'a, Message> {
-    pub content: Element<'a, Message, Theme, Renderer>,
+pub(crate) struct Keys<'a, Message, W> {
+    pub content: W,
     pub on_key: Handler<'a, Message>,
 }
-impl<Message> Meta for Keys<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for Keys<'_, Message> {
+impl<Message, W> Meta for Keys<'_, Message, W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Keys<'_, Message, W>
+{
     fn diff(&mut self, tree: &mut Tree) {
         tree.diff_children(std::slice::from_mut(&mut self.content));
     }

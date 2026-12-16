@@ -11,16 +11,14 @@ use icedcn_core::Theme;
 use crate::View;
 
 /// A status label with a soft highlight that travels across the glyphs.
-pub fn shimmer<'a, Message: 'a>(label: impl Into<String>) -> View<'a, Message> {
-    View::from(
-        Shimmer {
-            text: text(label.into()).size(14).selectable(true),
-            period: 2.2,
-            foreground: false,
-        }
-        .boxed(),
-    )
+pub fn shimmer(label: impl Into<String>) -> Shimmer<'static> {
+    Shimmer {
+        text: text(label.into()).size(14).selectable(true),
+        period: 2.2,
+        foreground: false,
+    }
 }
+
 /// Animate an attachment title with a two-second sweep over its existing text style.
 pub(crate) fn title<'a, Message: 'a>(text: iced_widget::Text<'a, Theme>) -> View<'a, Message> {
     Shimmer {
@@ -31,7 +29,8 @@ pub(crate) fn title<'a, Message: 'a>(text: iced_widget::Text<'a, Theme>) -> View
     .boxed()
     .into()
 }
-struct Shimmer<'a> {
+/// An activity label that highlights a moving band of text.
+pub struct Shimmer<'a> {
     text: iced_widget::Text<'a, Theme>,
     period: f32,
     foreground: bool,
@@ -179,5 +178,11 @@ impl<Message> Widget<Message, Theme, Renderer> for Shimmer<'_> {
                 op,
             );
         }
+    }
+}
+
+impl<'a, 'text: 'a, Message: 'a> From<Shimmer<'text>> for View<'a, Message> {
+    fn from(label: Shimmer<'text>) -> Self {
+        label.boxed().into()
     }
 }

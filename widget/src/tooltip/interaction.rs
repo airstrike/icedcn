@@ -13,7 +13,7 @@ use iced_core::widget::{
     tree::{self, Tree},
 };
 use iced_core::{
-    Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
+    Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
     renderer, window,
 };
 use iced_widget::{Anchored, Renderer, anchored};
@@ -47,23 +47,26 @@ enum Input<Message> {
 
 // iced's Widget::map requires a static output message; tooltips also accept
 // borrowed application messages. Map only the two child elements here.
-struct Content<'a, M>(Element<'a, M, Theme, Renderer>);
-impl<M> Meta for Content<'_, M> {}
-impl<'a, M: 'a> Widget<Input<M>, Theme, Renderer> for Content<'a, M> {
+struct Content<M, W> {
+    child: W,
+    map: fn(M) -> Input<M>,
+}
+impl<M, W> Meta for Content<M, W> {}
+impl<M, W: Widget<M, Theme, Renderer>> Widget<Input<M>, Theme, Renderer> for Content<M, W> {
     fn tag(&self) -> tree::Tag {
-        self.0.tag()
+        self.child.tag()
     }
     fn state(&self) -> tree::State {
-        self.0.state()
+        self.child.state()
     }
     fn diff(&mut self, t: &mut Tree) {
-        self.0.diff(t)
+        self.child.diff(t)
     }
     fn size(&self) -> Size<Length> {
-        self.0.size()
+        self.child.size()
     }
     fn layout(&mut self, t: &mut Tree, r: &Renderer, l: &layout::Limits) {
-        self.0.layout(t, r, l)
+        self.child.layout(t, r, l)
     }
     fn operate(
         &mut self,
@@ -73,7 +76,7 @@ impl<'a, M: 'a> Widget<Input<M>, Theme, Renderer> for Content<'a, M> {
         r: &Renderer,
         o: &mut dyn Operation,
     ) {
-        self.0.operate(t, l, v, r, o)
+        self.child.operate(t, l, v, r, o)
     }
     fn draw(
         &self,
@@ -85,7 +88,7 @@ impl<'a, M: 'a> Widget<Input<M>, Theme, Renderer> for Content<'a, M> {
         c: mouse::Cursor,
         v: &Rectangle,
     ) {
-        self.0.draw(t, r, theme, s, l, c, v)
+        self.child.draw(t, r, theme, s, l, c, v)
     }
     fn update(
         &mut self,
@@ -99,8 +102,8 @@ impl<'a, M: 'a> Widget<Input<M>, Theme, Renderer> for Content<'a, M> {
     ) {
         let mut bus = Bus::new();
         let mut local = s.local(&mut bus);
-        self.0.update(t, e, l, c, r, &mut local, v);
-        s.merge(local, Input::App);
+        self.child.update(t, e, l, c, r, &mut local, v);
+        s.merge(local, self.map);
     }
     fn mouse_interaction(
         &self,
@@ -110,7 +113,7 @@ impl<'a, M: 'a> Widget<Input<M>, Theme, Renderer> for Content<'a, M> {
         v: &Rectangle,
         r: &Renderer,
     ) -> mouse::Interaction {
-        self.0.mouse_interaction(t, l, c, v, r)
+        self.child.mouse_interaction(t, l, c, v, r)
     }
     fn overlay<'b>(
         &'b mut self,
@@ -121,18 +124,17 @@ impl<'a, M: 'a> Widget<Input<M>, Theme, Renderer> for Content<'a, M> {
         d: Vector,
         w: Size,
     ) -> Vec<overlay::Element<'b, Input<M>, Theme, Renderer>> {
-        self.0
+        self.child
             .overlay(t, l, r, v, d, w)
             .into_iter()
-            .map(|layer| layer.map(&Input::App))
+            .map(|layer| layer.map(&self.map))
             .collect()
     }
 }
-type Child<'a, M> = Content<'a, M>;
-type Anchor<'a, M> = Anchored<'a, Child<'a, M>, Child<'a, M>, Input<M>, Theme>;
+type Anchor<'a, M, T, P> = Anchored<'a, Content<M, T>, Content<M, P>, Input<M>, Theme>;
 
-pub(crate) struct Interaction<'a, Message> {
-    inner: Option<Anchor<'a, Message>>,
+pub(crate) struct Interaction<'a, Message, T, P> {
+    inner: Option<Anchor<'a, Message, T, P>>,
     mode: Mode,
     controlled: Option<bool>,
     default_open: bool,
@@ -160,21 +162,32 @@ impl State {
         self.initial || self.hovered || self.keyboard
     }
 }
-impl<'a, M: 'a> Interaction<'a, M> {
+impl<'a, M: 'a, T: Widget<M, Theme, Renderer> + 'a, P: Widget<M, Theme, Renderer> + 'a>
+    Interaction<'a, M, T, P>
+{
     pub(crate) fn new(
-        trigger: Element<'a, M, Theme, Renderer>,
-        panel: Element<'a, M, Theme, Renderer>,
+        trigger: T,
+        panel: P,
         position: anchored::Position,
         delays: (Duration, Duration),
         mode: Mode,
         controlled: Option<bool>,
         on_change: Option<Box<dyn Fn(bool) -> M + 'a>>,
     ) -> Self {
-        let mut inner = anchored(Content(trigger), Content(panel))
-            .position(position)
-            .hover(delays.0, delays.1)
-            .on_toggle(Input::Toggle)
-            .open(false);
+        let mut inner = anchored(
+            Content {
+                child: trigger,
+                map: Input::App,
+            },
+            Content {
+                child: panel,
+                map: Input::App,
+            },
+        )
+        .position(position)
+        .hover(delays.0, delays.1)
+        .on_toggle(Input::Toggle)
+        .open(false);
         inner = match mode {
             Mode::Hint => inner.arrow([10., 5.], |theme: &Theme| theme.neutral.foreground.into()),
             Mode::Submenu => inner.min_width(96),
@@ -199,12 +212,12 @@ impl<'a, M: 'a> Interaction<'a, M> {
         self
     }
 
-    fn inner(&self) -> &Anchor<'a, M> {
+    fn inner(&self) -> &Anchor<'a, M, T, P> {
         self.inner
             .as_ref()
             .expect("anchor is installed between updates")
     }
-    fn inner_mut(&mut self) -> &mut Anchor<'a, M> {
+    fn inner_mut(&mut self) -> &mut Anchor<'a, M, T, P> {
         self.inner
             .as_mut()
             .expect("anchor is installed between updates")
@@ -271,8 +284,10 @@ fn dispatch<M>(
         }
     }
 }
-impl<M> Meta for Interaction<'_, M> {}
-impl<'a, M: 'a> Widget<M, Theme, Renderer> for Interaction<'a, M> {
+impl<M, T, P> Meta for Interaction<'_, M, T, P> {}
+impl<'a, M: 'a, T: Widget<M, Theme, Renderer> + 'a, P: Widget<M, Theme, Renderer> + 'a>
+    Widget<M, Theme, Renderer> for Interaction<'a, M, T, P>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<Memory>()
     }

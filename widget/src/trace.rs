@@ -103,8 +103,8 @@ impl<'a, M: 'a> Compose<M> for Line<'a, View<'a, M>, View<'a, M>> {
         if let Some(icon) = self.icon {
             row = row.push(container(icon).center(16).into());
         }
-        let title = match status {
-            Status::Running => status_shimmer::shimmer(self.title.into_owned()),
+        let title: View<'a, M> = match status {
+            Status::Running => status_shimmer::shimmer(self.title.into_owned()).into(),
             Status::Error => text(self.title).size(14).style(Destructive).into(),
             Status::Complete => text(self.title).size(14).style(Muted).into(),
             Status::Pending => {

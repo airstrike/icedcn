@@ -128,7 +128,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
         let mut area = (self.trigger)(&handle);
         area.inherit(&self.inherited);
         let area = Trigger {
-            content: area.compose().map(Event::App).boxed(),
+            content: area.compose().map(Event::App),
             open: Event::OpenAt,
         };
 
@@ -142,13 +142,13 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                 .width(self.width.map_or(Fill, Length::Fixed))
                 .style(content);
 
-            let body = signal::owner(
-                View::from(panel).compose().map(Event::App).boxed(),
-                |signal| match signal {
-                    Signal::Toggle | Signal::Close => Event::Close,
-                },
-            )
-            .boxed();
+            let body =
+                signal::owner(
+                    View::from(panel).compose().map(Event::App),
+                    |signal| match signal {
+                        Signal::Toggle | Signal::Close => Event::Close,
+                    },
+                );
             List {
                 content: body,
                 horizontal: Some(false),

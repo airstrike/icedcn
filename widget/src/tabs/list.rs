@@ -7,8 +7,7 @@ use crate::operation::{
 use iced_core::keyboard::{self, Key, key::Named};
 use iced_core::widget::{Id, Meta, Operation, tree::Tree};
 use iced_core::{
-    Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
-    renderer,
+    Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay, renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
@@ -16,8 +15,8 @@ use std::any::Any;
 
 // List-level keyboard navigation operates on the actual mounted controls, so
 // it's independent of construction order and naturally skips disabled triggers.
-pub(crate) struct List<'a, Message> {
-    pub content: Element<'a, Message, Theme, Renderer>,
+pub(crate) struct List<W> {
+    pub content: W,
     pub orientation: Option<(Orientation, Option<Id>)>,
     pub single_tab_stop: bool,
 }
@@ -39,8 +38,8 @@ impl Operation for Activate {
         }
     }
 }
-impl<Message> Meta for List<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for List<'_, Message> {
+impl<W> Meta for List<W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer> for List<W> {
     fn diff(&mut self, tree: &mut Tree) {
         tree.diff_children(std::slice::from_mut(&mut self.content));
     }
