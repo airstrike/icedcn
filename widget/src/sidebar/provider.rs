@@ -276,9 +276,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Provider<
         let mut body = (self.body)(&handle);
         body.inherit(&self.inherited);
 
-        let base = signal::owner(body.compose().map(Event::App).boxed(), |Toggle| {
-            Event::Toggle
-        });
+        let base = signal::owner(body.compose().map(Event::App), |Toggle| Event::Toggle);
         let panel = panel.into_inner().map(|mut panel| {
             panel.inherit(&self.inherited);
             iced_widget::container(panel.compose().map(Event::App))

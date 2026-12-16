@@ -334,7 +334,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Group<'a,
             orientation: None,
             single_tab_stop: true,
         };
-        signal::owner(list.boxed(), |Select(value)| Event::Select(value))
+        signal::owner(list, |Select(value)| Event::Select(value))
     }
 }
 

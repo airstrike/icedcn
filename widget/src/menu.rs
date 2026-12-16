@@ -294,7 +294,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Item<'a, Message> {
         }
 
         if closes {
-            signal::marker(button.boxed(), Signal::Close, Press::Captured).into()
+            signal::marker(button, Signal::Close, Press::Captured).into()
         } else {
             button.boxed()
         }
@@ -422,6 +422,6 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Sub<'a, Message> {
             None,
             None,
         );
-        signal::relay::<Signal, _, _, _>(sub.boxed()).into()
+        signal::relay::<Signal, _, _, _>(sub).into()
     }
 }

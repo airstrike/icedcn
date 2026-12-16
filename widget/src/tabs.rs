@@ -442,7 +442,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Tabs<'a, 
 
         let body = iced_widget::container(body.compose().map(Event::App)).width(self.width);
 
-        signal::owner(body.boxed(), |Select(value)| Event::Select(value))
+        signal::owner(body, |Select(value)| Event::Select(value))
     }
 }
 

@@ -46,8 +46,8 @@ pub enum Press {
 }
 
 /// Wraps a child and records `signal` when the child is pressed.
-pub struct Marker<'a, S, Message, Theme, Renderer> {
-    content: Element<'a, Message, Theme, Renderer>,
+pub struct Marker<S, W> {
+    content: W,
     signal: S,
     press: Press,
     key_signal: Option<(key::Named, S)>,
@@ -57,13 +57,9 @@ pub struct Marker<'a, S, Message, Theme, Renderer> {
 }
 
 /// Wrap `content` in a [`Marker`] recording `signal` when pressed.
-pub fn marker<'a, S, Message, Theme, Renderer>(
-    content: impl Into<Element<'a, Message, Theme, Renderer>>,
-    signal: S,
-    press: Press,
-) -> Marker<'a, S, Message, Theme, Renderer> {
+pub fn marker<S, W>(content: W, signal: S, press: Press) -> Marker<S, W> {
     Marker {
-        content: content.into(),
+        content,
         signal,
         press,
         key_signal: None,
@@ -71,7 +67,7 @@ pub fn marker<'a, S, Message, Theme, Renderer>(
     }
 }
 
-impl<S, Message, Theme, Renderer> Marker<'_, S, Message, Theme, Renderer> {
+impl<S, W> Marker<S, W> {
     /// Record an owner-specific signal for an otherwise unhandled named key,
     /// only while an enabled descendant has focus. Child handlers run first.
     pub(crate) fn on_key(mut self, key: key::Named, signal: S) -> Self {
@@ -99,13 +95,13 @@ struct State<S> {
 /// [`Operation::custom`].
 struct Signals<S>(Vec<S>);
 
-impl<S, Message, Theme, Renderer> Meta for Marker<'_, S, Message, Theme, Renderer> {}
+impl<S, W> Meta for Marker<S, W> {}
 
-impl<S, Message, Theme, Renderer> Widget<Message, Theme, Renderer>
-    for Marker<'_, S, Message, Theme, Renderer>
+impl<S, Message, Theme, Renderer, W> Widget<Message, Theme, Renderer> for Marker<S, W>
 where
     S: Clone + Send + 'static,
     Renderer: crate::core::Renderer,
+    W: Widget<Message, Theme, Renderer>,
 {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State<S>>()
@@ -320,15 +316,16 @@ where
     }
 }
 
-impl<'a, S, Message, Theme, Renderer> From<Marker<'a, S, Message, Theme, Renderer>>
+impl<'a, S, Message, Theme, Renderer, W> From<Marker<S, W>>
     for Element<'a, Message, Theme, Renderer>
 where
     S: Clone + Send + 'static,
     Message: 'a,
     Theme: 'a,
     Renderer: crate::core::Renderer + 'a,
+    W: Widget<Message, Theme, Renderer> + 'a,
 {
-    fn from(marker: Marker<'a, S, Message, Theme, Renderer>) -> Self {
+    fn from(marker: Marker<S, W>) -> Self {
         marker._boxed()
     }
 }
@@ -338,38 +335,38 @@ type Handler<'a, S, Message> = Box<dyn Fn(S, &Event) -> Message + 'a>;
 /// Wraps the content of a marker's owner: after every event it drains the
 /// content's signals of type `S` and publishes `on_signal` for each, in the
 /// same event.
-pub struct Owner<'a, S, Message, Theme, Renderer> {
-    content: Element<'a, Message, Theme, Renderer>,
+pub struct Owner<'a, S, Message, W> {
+    content: W,
     on_signal: Handler<'a, S, Message>,
 }
 
 /// Wrap `content` in an [`Owner`] publishing `on_signal` for the signals its
 /// markers record.
-pub fn owner<'a, S, Message, Theme, Renderer>(
-    content: impl Into<Element<'a, Message, Theme, Renderer>>,
+pub fn owner<'a, S, Message, W>(
+    content: W,
     on_signal: impl Fn(S) -> Message + 'a,
-) -> Owner<'a, S, Message, Theme, Renderer> {
+) -> Owner<'a, S, Message, W> {
     owner_with_event(content, move |signal, _| on_signal(signal))
 }
 
 /// Let an owner distinguish pointer and keyboard activation of the same marker.
-pub(crate) fn owner_with_event<'a, S, Message, Theme, Renderer>(
-    content: impl Into<Element<'a, Message, Theme, Renderer>>,
+pub(crate) fn owner_with_event<'a, S, Message, W>(
+    content: W,
     on_signal: impl Fn(S, &Event) -> Message + 'a,
-) -> Owner<'a, S, Message, Theme, Renderer> {
+) -> Owner<'a, S, Message, W> {
     Owner {
-        content: content.into(),
+        content,
         on_signal: Box::new(on_signal),
     }
 }
 
-impl<S, Message, Theme, Renderer> Meta for Owner<'_, S, Message, Theme, Renderer> {}
+impl<S, Message, W> Meta for Owner<'_, S, Message, W> {}
 
-impl<S, Message, Theme, Renderer> Widget<Message, Theme, Renderer>
-    for Owner<'_, S, Message, Theme, Renderer>
+impl<S, Message, Theme, Renderer, W> Widget<Message, Theme, Renderer> for Owner<'_, S, Message, W>
 where
     S: Send + 'static,
     Renderer: crate::core::Renderer,
+    W: Widget<Message, Theme, Renderer>,
 {
     fn diff(&mut self, tree: &mut Tree) {
         tree.diff_children(std::slice::from_mut(&mut self.content));
@@ -503,15 +500,16 @@ where
     }
 }
 
-impl<'a, S, Message, Theme, Renderer> From<Owner<'a, S, Message, Theme, Renderer>>
+impl<'a, S, Message, Theme, Renderer, W> From<Owner<'a, S, Message, W>>
     for Element<'a, Message, Theme, Renderer>
 where
     S: Send + 'static,
     Message: 'a,
     Theme: 'a,
     Renderer: crate::core::Renderer + 'a,
+    W: Widget<Message, Theme, Renderer> + 'a,
 {
-    fn from(owner: Owner<'a, S, Message, Theme, Renderer>) -> Self {
+    fn from(owner: Owner<'a, S, Message, W>) -> Self {
         owner._boxed()
     }
 }
@@ -520,28 +518,29 @@ where
 /// after every overlay event it takes their signals of type `S` and holds
 /// them in its own state, where its nearest owner drains them like a
 /// marker's.
-pub struct Relay<'a, S, Message, Theme, Renderer> {
-    content: Element<'a, Message, Theme, Renderer>,
-    _signal: std::marker::PhantomData<S>,
+pub struct Relay<S, W, Message, Theme> {
+    content: W,
+    // The relayed overlay borrows this widget. Its application message and
+    // theme must outlive that borrow, even when W itself stores neither.
+    _signal: std::marker::PhantomData<(S, Message, Theme)>,
 }
 
 /// Wrap `content` in a [`Relay`] for signals of type `S`.
-pub fn relay<'a, S, Message, Theme, Renderer>(
-    content: impl Into<Element<'a, Message, Theme, Renderer>>,
-) -> Relay<'a, S, Message, Theme, Renderer> {
+pub fn relay<S, W, Message, Theme>(content: W) -> Relay<S, W, Message, Theme> {
     Relay {
-        content: content.into(),
+        content,
         _signal: std::marker::PhantomData,
     }
 }
 
-impl<S, Message, Theme, Renderer> Meta for Relay<'_, S, Message, Theme, Renderer> {}
+impl<S, W, Message, Theme> Meta for Relay<S, W, Message, Theme> {}
 
-impl<S, Message, Theme, Renderer> Widget<Message, Theme, Renderer>
-    for Relay<'_, S, Message, Theme, Renderer>
+impl<S, Message, Theme, Renderer, W> Widget<Message, Theme, Renderer>
+    for Relay<S, W, Message, Theme>
 where
     S: Send + 'static,
     Renderer: crate::core::Renderer,
+    W: Widget<Message, Theme, Renderer>,
 {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<Signals<S>>()
@@ -688,15 +687,16 @@ where
     }
 }
 
-impl<'a, S, Message, Theme, Renderer> From<Relay<'a, S, Message, Theme, Renderer>>
+impl<'a, S, Message, Theme, Renderer, W> From<Relay<S, W, Message, Theme>>
     for Element<'a, Message, Theme, Renderer>
 where
     S: Send + 'static,
     Message: 'a,
     Theme: 'a,
     Renderer: crate::core::Renderer + 'a,
+    W: Widget<Message, Theme, Renderer> + 'a,
 {
-    fn from(relay: Relay<'a, S, Message, Theme, Renderer>) -> Self {
+    fn from(relay: Relay<S, W, Message, Theme>) -> Self {
         relay._boxed()
     }
 }

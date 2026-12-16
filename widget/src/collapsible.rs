@@ -233,7 +233,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Collapsib
 
         let body = iced_widget::container(body.compose().map(Event::App)).width(self.width);
 
-        signal::owner(body.boxed(), |Toggle| Event::Toggle)
+        signal::owner(body, |Toggle| Event::Toggle)
     }
 }
 

@@ -43,25 +43,16 @@ struct Card<'a> {
 /// A laid-out field: label, control, description and error, composed by
 /// the [`Field`](super::Field) builder.
 ///
-/// Generic over `Renderer` so we don't bake in the active iced-renderer
-/// fallback type — `iced_widget::Renderer` is a feature-gated alias whose
-/// concrete type changes with build features (and is `()` with no
-/// renderer feature).
-pub struct Field<'a, Message, Renderer = iced_widget::Renderer>
-where
-    Renderer: crate::core::Renderer,
-{
-    content: Element<'a, Message, Theme, Renderer>,
+/// Its child supplies the renderer and message types when mounted.
+pub struct Field<'a, W> {
+    content: W,
     card: Option<Card<'a>>,
 }
 
-impl<'a, Message: 'a, Renderer> Field<'a, Message, Renderer>
-where
-    Renderer: crate::core::Renderer,
-{
+impl<'a, W> Field<'a, W> {
     /// Wrap the composed field. Its label must sit in a [`signal::marker`] recording
     /// [`Label`].
-    pub fn new(content: Element<'a, Message, Theme, Renderer>) -> Self {
+    pub fn new(content: W) -> Self {
         Self {
             content,
             card: None,
@@ -70,11 +61,11 @@ where
 
     /// Paint card chrome and make its complete padded surface a label.
     pub fn card(
-        mut self,
+        self,
         inactive: StyleFn<'a, Theme>,
         active: StyleFn<'a, Theme>,
         padding: impl Into<icedcn_core::Padding>,
-    ) -> Self {
+    ) -> Field<'a, signal::Marker<Label, iced_widget::Container<'a, W, Theme>>> {
         let padding: icedcn_core::Padding = padding.into();
         let padding: Padding = padding.into();
         let padding = Padding {
@@ -83,17 +74,17 @@ where
             bottom: padding.bottom + 1.0,
             left: padding.left + 1.0,
         };
-        self.content = signal::marker(
-            iced_widget::container(self.content)
+        let content = signal::marker(
+            iced_widget::Container::new(self.content)
                 .padding(padding)
-                .width(Fill)
-                ._boxed(),
+                .width(Fill),
             Label,
             signal::Press::Any,
-        )
-        .into();
-        self.card = Some(Card { inactive, active });
-        self
+        );
+        Field {
+            content,
+            card: Some(Card { inactive, active }),
+        }
     }
 }
 
@@ -136,11 +127,12 @@ impl State {
     }
 }
 
-impl<Message, Renderer> Meta for Field<'_, Message, Renderer> where Renderer: crate::core::Renderer {}
+impl<W> Meta for Field<'_, W> {}
 
-impl<Message, Renderer> Widget<Message, Theme, Renderer> for Field<'_, Message, Renderer>
+impl<Message, Renderer, W> Widget<Message, Theme, Renderer> for Field<'_, W>
 where
     Renderer: crate::core::Renderer,
+    W: Widget<Message, Theme, Renderer>,
 {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
@@ -418,12 +410,12 @@ where
     }
 }
 
-impl<'a, Message: 'a, Renderer> From<Field<'a, Message, Renderer>>
+impl<'a, Message: 'a, Renderer, W: Widget<Message, Theme, Renderer> + 'a> From<Field<'a, W>>
     for Element<'a, Message, Theme, Renderer>
 where
     Renderer: crate::core::Renderer + 'a,
 {
-    fn from(field: Field<'a, Message, Renderer>) -> Self {
+    fn from(field: Field<'a, W>) -> Self {
         field._boxed()
     }
 }
@@ -441,11 +433,11 @@ mod tests {
     use icedcn_core::Theme;
     use icedcn_core::theme::field::{Card, CardActive};
 
-    fn card(checked: bool, disabled: bool) -> (Field<'static, (), ()>, Tree) {
+    fn card(checked: bool, disabled: bool) -> (impl Widget<(), Theme, ()>, Tree) {
         let checkbox: Checkbox<'_, (), Theme, ()> = Checkbox::new(checked)
             .uncontrolled(checked)
             .disabled(disabled);
-        let mut field = Field::new(checkbox.into()).card(Card.into(), CardActive.into(), 10);
+        let mut field = Field::new(checkbox).card(Card.into(), CardActive.into(), 10);
         let mut tree = Tree::new(&field);
         tree.diff(&mut field);
         field.layout(
@@ -456,7 +448,12 @@ mod tests {
         (field, tree)
     }
 
-    fn step(field: &mut Field<'_, (), ()>, tree: &mut Tree, event: Event, position: Point) {
+    fn step(
+        field: &mut impl Widget<(), Theme, ()>,
+        tree: &mut Tree,
+        event: Event,
+        position: Point,
+    ) {
         let mut messages = Bus::new();
         let mut shell = Shell::new(&window::Headless, Waker::noop(), &mut messages);
         let layout = Layout::new(tree.size);
