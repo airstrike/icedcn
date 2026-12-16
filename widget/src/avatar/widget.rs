@@ -4,8 +4,8 @@ use iced_core::Length::Fill;
 use iced_core::image::{Handle, Renderer as _};
 use iced_core::widget::{Meta, Operation, Tree};
 use iced_core::{
-    Background, Border, Color, ContentFit, Element, Event, Layout, Length, Rectangle,
-    Renderer as _, Shell, Size, Vector, Widget, layout, mouse, overlay, renderer,
+    Background, Border, Color, ContentFit, Event, Layout, Length, Rectangle, Renderer as _, Shell,
+    Size, Vector, Widget, layout, mouse, overlay, renderer,
 };
 use iced_widget::{Image, Renderer};
 use icedcn_core::Theme;
@@ -14,16 +14,16 @@ use icedcn_core::theme::container::{Style, StyleFn};
 
 use super::Geometry;
 
-pub(super) struct Avatar<'a, Message> {
+pub(super) struct Avatar<'a, W> {
     pub handle: Option<Handle>,
-    pub children: Vec<Element<'a, Message, Theme, Renderer>>,
+    pub children: Vec<W>,
     pub geometry: Geometry,
     pub ring: bool,
     pub style: Option<StyleFn<'a, Theme>>,
     pub badge_style: StyleFn<'a, Theme>,
 }
 
-impl<Message> Avatar<'_, Message> {
+impl<W> Avatar<'_, W> {
     fn loaded(&self, renderer: &Renderer) -> bool {
         self.handle.as_ref().is_some_and(|handle| {
             renderer.measure_image(handle).is_some_and(|size| {
@@ -35,9 +35,11 @@ impl<Message> Avatar<'_, Message> {
     }
 }
 
-impl<Message> Meta for Avatar<'_, Message> {}
+impl<W> Meta for Avatar<'_, W> {}
 
-impl<Message> Widget<Message, Theme, Renderer> for Avatar<'_, Message> {
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Avatar<'_, W>
+{
     fn size(&self) -> Size<Length> {
         Size::new(self.geometry.diameter.into(), self.geometry.diameter.into())
     }

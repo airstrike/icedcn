@@ -350,9 +350,7 @@ pub fn alert<'a, Message: 'a>() -> Alert<'a, Message> {
 /// Pass `None` to always render the fallback content; pass an image handle
 /// to render the image clipped to a circle. See the `avatar` module for
 /// the runtime image-load deviation note.
-pub fn avatar<'a, Message: 'a>(
-    image: impl Into<Option<iced_widget::image::Handle>>,
-) -> Avatar<'a, Message> {
+pub fn avatar<'a>(image: impl Into<Option<iced_widget::image::Handle>>) -> Avatar<'a> {
     avatar::avatar(image)
 }
 

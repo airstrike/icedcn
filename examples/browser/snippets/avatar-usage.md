@@ -2,9 +2,9 @@
 
 ```rust
 use iced::widget::image;
-use icedcn::widget::avatar;
+use icedcn::widget::{Avatar, avatar};
 
-fn view<'a>(image: image::Handle) -> avatar::Avatar<'a, ()> {
+fn view(image: image::Handle) -> Avatar<'static> {
     avatar(image).fallback("AT")
 }
 ```

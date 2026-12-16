@@ -39,13 +39,13 @@ mod widget;
 use crate::text;
 use iced_core::Length::Fill;
 use iced_core::image::Handle;
-use iced_widget::{Renderer, Widget};
+use iced_widget::{Renderer, Space, Widget};
 use icedcn_core::Theme;
 use icedcn_core::theme::avatar::badge_style;
 use icedcn_core::theme::container::{Style, StyleFn};
 
 use crate::compose::{Compose, Inherited, View};
-use crate::container::Container;
+use crate::container::widget::Container;
 
 pub use crate::__avatar_group as group;
 #[doc(inline)]
@@ -113,16 +113,16 @@ impl std::default::Default for Size {
 /// An image handle renders the image
 /// (clipped to a circle); `None` renders [`fallback`](Self::fallback) text
 /// centered on the muted surface.
-pub struct Avatar<'a, Message> {
+pub struct Avatar<'a, F = &'a str, B = Space> {
     image: Option<Handle>,
-    fallback: Option<View<'a, Message>>,
+    fallback: F,
     size: Size,
     /// 2px outer ring colored to the page background. Set by
     /// [`group`](crate::avatar::group) on every avatar it composes so
     /// overlapping avatars look visually separated. Stand-alone avatars
     /// leave this `false`.
     ring: bool,
-    badge: Option<View<'a, Message>>,
+    badge: Option<B>,
     style: Option<StyleFn<'a, Theme>>,
     badge_style: StyleFn<'a, Theme>,
     inherited: Inherited,
@@ -132,10 +132,10 @@ pub struct Avatar<'a, Message> {
 ///
 /// Pass `None` to always render the fallback content; pass a handle
 /// to render the image (clipped to a circle).
-pub fn avatar<'a, Message: 'a>(image: impl Into<Option<Handle>>) -> Avatar<'a, Message> {
+pub fn avatar<'a>(image: impl Into<Option<Handle>>) -> Avatar<'a> {
     Avatar {
         image: image.into(),
-        fallback: None,
+        fallback: "",
         size: Size::default(),
         ring: false,
         badge: None,
@@ -149,20 +149,36 @@ pub fn avatar<'a, Message: 'a>(image: impl Into<Option<Handle>>) -> Avatar<'a, M
     }
 }
 
-impl<'a, Message: 'a> From<Handle> for Avatar<'a, Message> {
+impl From<Handle> for Avatar<'_> {
     fn from(image: Handle) -> Self {
         avatar(image)
     }
 }
 
-impl<'a, Message: 'a> Avatar<'a, Message> {
+impl<'a, F, B> Avatar<'a, F, B> {
     /// Set the content shown while an image loads, if decoding fails, or without an image.
     ///
     /// Typically the user's initials (`"CN"`, `"ER"`) but accepts any
     /// `View` — an icon, a single character, etc.
-    pub fn fallback(mut self, content: impl Into<View<'a, Message>>) -> Self {
-        self.fallback = Some(content.into());
-        self
+    pub fn fallback<W>(self, content: W) -> Avatar<'a, W, B> {
+        self.map(|_| content, |badge| badge)
+    }
+
+    fn map<T, U>(
+        self,
+        fallback: impl FnOnce(F) -> T,
+        badge: impl FnOnce(Option<B>) -> Option<U>,
+    ) -> Avatar<'a, T, U> {
+        Avatar {
+            image: self.image,
+            fallback: fallback(self.fallback),
+            badge: badge(self.badge),
+            size: self.size,
+            ring: self.ring,
+            style: self.style,
+            badge_style: self.badge_style,
+            inherited: self.inherited,
+        }
     }
 
     /// Set the avatar's size variant. Defaults to [`Default`] (32px).
@@ -197,21 +213,28 @@ impl<'a, Message: 'a> Avatar<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Avatar<'a, Message>>
+impl<'a, Message: 'a, F, B> From<Avatar<'a, F, B>>
     for iced_core::Element<'a, Message, Theme, Renderer>
+where
+    F: Into<View<'a, Message>>,
+    B: Into<View<'a, Message>>,
 {
-    fn from(avatar: Avatar<'a, Message>) -> Self {
-        Box::new(avatar).compose()
+    fn from(avatar: Avatar<'a, F, B>) -> Self {
+        View::from(avatar).compose()
     }
 }
 
-impl<'a, Message: 'a> From<Avatar<'a, Message>> for View<'a, Message> {
-    fn from(widget: Avatar<'a, Message>) -> Self {
-        View::new(widget)
+impl<'a, Message: 'a, F, B> From<Avatar<'a, F, B>> for View<'a, Message>
+where
+    F: Into<View<'a, Message>>,
+    B: Into<View<'a, Message>>,
+{
+    fn from(avatar: Avatar<'a, F, B>) -> Self {
+        View::new(group::member(avatar))
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Avatar<'a, Message> {
+impl<Message, F: Compose<Message>, B: Compose<Message>> Compose<Message> for Avatar<'_, F, B> {
     fn inherit(&mut self, from: &Inherited) {
         self.inherited = self.inherited.or(*from);
     }
@@ -219,10 +242,11 @@ impl<'a, Message: 'a> Compose<Message> for Avatar<'a, Message> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
+        Message: 'b,
     {
         let Avatar {
             image,
-            fallback,
+            mut fallback,
             size,
             ring,
             badge,
@@ -231,7 +255,6 @@ impl<'a, Message: 'a> Compose<Message> for Avatar<'a, Message> {
             inherited,
         } = *self;
         let geometry = size.geometry();
-        let mut fallback = fallback.unwrap_or_else(|| View::from(""));
         fallback.inherit(
             &Inherited::default()
                 // `text-sm`, `text-xs` on the small avatar.
@@ -243,19 +266,22 @@ impl<'a, Message: 'a> Compose<Message> for Avatar<'a, Message> {
                 .with_selectable(false)
                 .or(inherited),
         );
-        let mut children = vec![Container::new(fallback).center(Fill).into()];
+        let mut children = vec![Container::new(Box::new(fallback).compose()).center(Fill)];
         if let Some(mut badge) = badge {
-            if geometry.badge_icon_size == 0.0 {
-                badge = View::from(iced_widget::Space::new());
-            }
-            badge.inherit(
-                &Inherited::default()
-                    .with_size(crate::Size::Custom(geometry.badge_icon_size))
-                    .with_line_height(iced_core::Pixels(geometry.badge_icon_size))
-                    .with_selectable(false)
-                    .or(inherited),
-            );
-            children.push(Container::new(badge).center(Fill).into());
+            let icon = if geometry.badge_icon_size == 0.0 {
+                // Keep the dot, but do not compose an invisible glyph.
+                Space::new().boxed()
+            } else {
+                badge.inherit(
+                    &Inherited::default()
+                        .with_size(crate::Size::Custom(geometry.badge_icon_size))
+                        .with_line_height(iced_core::Pixels(geometry.badge_icon_size))
+                        .with_selectable(false)
+                        .or(inherited),
+                );
+                Box::new(badge).compose()
+            };
+            children.push(Container::new(icon).center(Fill));
         }
         widget::Avatar {
             handle: image,

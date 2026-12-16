@@ -10,9 +10,9 @@ The `Avatar` component is the root component that wraps the avatar image and fal
 
 ```rust
 use iced::widget::image;
-use icedcn::widget::avatar;
+use icedcn::widget::{Avatar, avatar};
 
-fn view<'a>(image: image::Handle) -> avatar::Avatar<'a, ()> {
+fn view(image: image::Handle) -> Avatar<'static> {
     avatar(image).fallback("AT").size(avatar::Default)
 }
 ```

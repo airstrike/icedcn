@@ -1,6 +1,6 @@
 //! Corner badge content retained by its Avatar until composition.
 
-use crate::compose::View;
+use iced_widget::Space;
 use icedcn_core::theme::{avatar::badge_style, container::Style};
 use icedcn_core::{Color, Theme};
 
@@ -12,17 +12,13 @@ use super::Avatar;
 /// Use `.badge_style(..)` to customize the badge surface. Compose-aware
 /// content inherits an 8px size; explicitly size stock iced icons to 8px.
 /// Small avatars hide the content but keep their presence dot.
-pub fn badge<'a, Message: 'a>(
-    mut avatar: Avatar<'a, Message>,
-    content: impl Into<View<'a, Message>>,
-) -> Avatar<'a, Message> {
-    avatar.badge = Some(content.into());
-    avatar
+pub fn badge<'a, F, B, W>(avatar: Avatar<'a, F, B>, content: W) -> Avatar<'a, F, W> {
+    avatar.map(|fallback| fallback, |_| Some(content))
 }
 
 /// Empty badge content for a presence dot.
-pub fn dot<'a, Message: 'a>() -> View<'a, Message> {
-    View::from("")
+pub fn dot() -> Space {
+    Space::new()
 }
 
 /// Green presence indicator, with a darker fill in dark themes.

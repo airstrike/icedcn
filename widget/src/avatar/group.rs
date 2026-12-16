@@ -1,7 +1,7 @@
 //! Overlapping avatars with an optional trailing count.
 
 use iced_core::Element;
-use iced_widget::{Renderer, Widget, row};
+use iced_widget::{Renderer, Space, Widget, row};
 use icedcn_core::Theme;
 use icedcn_core::theme::avatar::group_count_style;
 
@@ -18,26 +18,38 @@ use super::{Avatar, Geometry, Size, avatar};
 #[macro_export]
 macro_rules! __avatar_group {
     () => {
-        $crate::avatar::group(std::iter::empty::<$crate::avatar::Avatar<'_, _>>())
+        $crate::avatar::group(std::iter::empty::<$crate::avatar::Avatar<'_>>())
     };
     ($($avatar:expr),+ $(,)?) => {
         $crate::avatar::group([
-            $(Into::<$crate::avatar::Avatar<'_, _>>::into($avatar)),*
+            $($crate::avatar::group::member($avatar)),*
         ])
     };
 }
 
+// Unlike a bare View, a group member keeps its size and ring controls.
+#[doc(hidden)]
+pub fn member<'a, Message: 'a, F, B>(
+    avatar: impl Into<Avatar<'a, F, B>>,
+) -> Avatar<'a, View<'a, Message>, View<'a, Message>>
+where
+    F: Into<View<'a, Message>>,
+    B: Into<View<'a, Message>>,
+{
+    avatar.into().map(Into::into, |badge| badge.map(Into::into))
+}
+
 /// A group of avatars, including avatars with badges.
-pub struct Group<'a, Message> {
-    avatars: Vec<Avatar<'a, Message>>,
-    count: Option<View<'a, Message>>,
+pub struct Group<A, C = Space> {
+    avatars: Vec<A>,
+    count: Option<C>,
     inherited: Inherited,
 }
 
 /// Arrange avatars with 8px overlap and a 2px outer background ring.
-pub fn group<'a, Message: 'a>(
-    avatars: impl IntoIterator<Item = impl Into<Avatar<'a, Message>>>,
-) -> Group<'a, Message> {
+pub fn group<'a, F, B>(
+    avatars: impl IntoIterator<Item = impl Into<Avatar<'a, F, B>>>,
+) -> Group<Avatar<'a, F, B>> {
     Group {
         avatars: avatars.into_iter().map(Into::into).collect(),
         count: None,
@@ -45,14 +57,17 @@ pub fn group<'a, Message: 'a>(
     }
 }
 
-impl<'a, Message: 'a> Group<'a, Message> {
+impl<'a, F, B, C> Group<Avatar<'a, F, B>, C> {
     /// Append a count such as `"+3"`, or an explicitly sized stock iced icon.
     ///
     /// The chip matches any small/large member; small wins in a mixed group.
     /// Text stays 14px. Source icon sizes are 12/16/20px for small/default/large.
-    pub fn count(mut self, content: impl Into<View<'a, Message>>) -> Self {
-        self.count = Some(content.into());
-        self
+    pub fn count<W>(self, content: W) -> Group<Avatar<'a, F, B>, W> {
+        Group {
+            avatars: self.avatars,
+            count: Some(content),
+            inherited: self.inherited,
+        }
     }
 
     /// Geometry of the count chip, following the source's group selectors.
@@ -74,7 +89,12 @@ impl<'a, Message: 'a> Group<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Group<'a, Message> {
+impl<Message, F, B, C> Compose<Message> for Group<Avatar<'_, F, B>, C>
+where
+    F: Compose<Message>,
+    B: Compose<Message>,
+    C: Compose<Message>,
+{
     fn inherit(&mut self, from: &Inherited) {
         self.inherited = self.inherited.or(*from);
     }
@@ -82,6 +102,7 @@ impl<'a, Message: 'a> Compose<Message> for Group<'a, Message> {
     fn compose<'b>(self: Box<Self>) -> Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
+        Message: 'b,
     {
         let geometry = self.count_geometry();
         let Self {
@@ -93,7 +114,7 @@ impl<'a, Message: 'a> Compose<Message> for Group<'a, Message> {
             .into_iter()
             .map(|mut avatar| {
                 avatar.inherit(&inherited);
-                avatar.ring(true).into()
+                Box::new(avatar.ring(true)).compose()
             })
             .collect();
         if let Some(count) = count {
@@ -107,20 +128,35 @@ impl<'a, Message: 'a> Compose<Message> for Group<'a, Message> {
                     style
                 });
             chip.inherit(&inherited);
-            children.push(chip.into());
+            children.push(Box::new(chip).compose());
         }
         row(children).spacing(-8.0).boxed()
     }
 }
 
-impl<'a, Message: 'a> From<Group<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(group: Group<'a, Message>) -> Self {
-        Box::new(group).compose()
+impl<'a, Message: 'a, F, B, C> From<Group<Avatar<'a, F, B>, C>> for View<'a, Message>
+where
+    F: Into<View<'a, Message>>,
+    B: Into<View<'a, Message>>,
+    C: Into<View<'a, Message>>,
+{
+    fn from(group: Group<Avatar<'a, F, B>, C>) -> Self {
+        View::new(Group {
+            avatars: group.avatars.into_iter().map(member).collect(),
+            count: group.count.map(Into::into),
+            inherited: group.inherited,
+        })
     }
 }
 
-impl<'a, Message: 'a> From<Group<'a, Message>> for View<'a, Message> {
-    fn from(group: Group<'a, Message>) -> Self {
-        View::new(group)
+impl<'a, Message: 'a, F, B, C> From<Group<Avatar<'a, F, B>, C>>
+    for Element<'a, Message, Theme, Renderer>
+where
+    F: Into<View<'a, Message>>,
+    B: Into<View<'a, Message>>,
+    C: Into<View<'a, Message>>,
+{
+    fn from(group: Group<Avatar<'a, F, B>, C>) -> Self {
+        View::from(group).compose()
     }
 }
