@@ -1,6 +1,6 @@
 # Component browser on the web
 
-The web build runs the same Rust entry point and component registry as the native browser. Install the toolchain in the root rust-toolchain.toml, Python 3, a Clang build with the WebAssembly target, Binaryen (wasm-opt), Pillow 12, and librsvg (rsvg-convert). The wasm-bindgen CLI must match the wasm-bindgen version in Cargo.lock.
+The web build runs the same Rust entry point and component registry as the native browser. Install the toolchain in the root rust-toolchain.toml, Python 3, a host C toolchain for the native route exporter, Binaryen (wasm-opt), Pillow 12, and librsvg (rsvg-convert). The wasm-bindgen CLI must match the wasm-bindgen version in Cargo.lock.
 
 From the workspace root, run
 
@@ -15,7 +15,7 @@ The page draws with WebGPU, then WebGL2, then the CPU. Add `?renderer=webgl` or 
 
 No startup step can hang the splash. A WebGPU request gets 5 seconds before the page moves on to WebGL2. If the app has not shown its first view 20 seconds after it starts, or panics before then, the page reloads with `?renderer=cpu`. On the CPU tier it shows an error instead. A download that stalls for 30 seconds, or a start that takes longer than 2 minutes, also shows an error.
 
-Set WASM_BINDGEN to select a specific CLI executable. CC_wasm32_unknown_unknown can select a WebAssembly-capable Clang if the system default lacks that target.
+Set WASM_BINDGEN to select a specific CLI executable.
 
 To deploy the generated assets to icedcn.airstrike.fyi from an authenticated Cloudflare account, run
 

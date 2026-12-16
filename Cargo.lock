@@ -587,7 +587,6 @@ dependencies = [
  "serde_json",
  "sweeten",
  "tokio",
- "tree-sitter",
  "wasmtimer",
  "web-sys",
 ]
@@ -2166,14 +2165,13 @@ dependencies = [
  "jalali-rs",
  "log",
  "lyon_algorithms",
+ "mesquite",
+ "mesquite_rust",
  "num-traits",
  "pulldown-cmark",
  "serde",
  "serde_json",
  "sweeten",
- "tree-sitter",
- "tree-sitter-highlight",
- "tree-sitter-rust",
  "unicode-normalization",
  "unicode-segmentation",
  "web-sys",
@@ -2771,6 +2769,32 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a"
 dependencies = [
  "autocfg",
+]
+
+[[package]]
+name = "mesquite"
+version = "0.26.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d6da86bc7372d865cd2cb2711e490bfa7c4de38e6aefa494adf9b79ee0909f05"
+dependencies = [
+ "mesquite_language",
+ "regex",
+ "streaming-iterator",
+]
+
+[[package]]
+name = "mesquite_language"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "52d5c14fe01febcea1cc80ef4a30aa1545597c87b0258fb871a5a21977df795d"
+
+[[package]]
+name = "mesquite_rust"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4ec95b1ccf1f5df3a03ff8eb212287e8ddcd0afdad6acca9c53b6e10dead5064"
+dependencies = [
+ "mesquite_language",
 ]
 
 [[package]]
@@ -4260,7 +4284,6 @@ version = "1.0.149"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "83fc039473c5595ace860d8c4fafa220ff474b3fc6bfdb4293327f1a37e94d86"
 dependencies = [
- "indexmap",
  "itoa",
  "memchr",
  "serde",
@@ -5058,48 +5081,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "db97caf9d906fbde555dd62fa95ddba9eecfd14cb388e4f491a66d74cd5fb79a"
 dependencies = [
  "once_cell",
-]
-
-[[package]]
-name = "tree-sitter"
-version = "0.26.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "887bd495d0582c5e3e0d8ece2233666169fa56a9644d172fc22ad179ab2d0538"
-dependencies = [
- "cc",
- "regex",
- "regex-syntax",
- "serde_json",
- "streaming-iterator",
- "tree-sitter-language",
-]
-
-[[package]]
-name = "tree-sitter-highlight"
-version = "0.26.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ccde2b54a34b58313e69c02496a2a9ad38d59af79b196b5e1df063431752a7e0"
-dependencies = [
- "regex",
- "streaming-iterator",
- "thiserror 2.0.18",
- "tree-sitter",
-]
-
-[[package]]
-name = "tree-sitter-language"
-version = "0.1.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "009994f150cc0cd50ff54917d5bc8bffe8cad10ca10d81c34da2ec421ae61782"
-
-[[package]]
-name = "tree-sitter-rust"
-version = "0.24.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "439e577dbe07423ec2582ac62c7531120dbfccfa6e5f92406f93dd271a120e45"
-dependencies = [
- "cc",
- "tree-sitter-language",
 ]
 
 [[package]]

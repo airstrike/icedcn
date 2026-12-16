@@ -74,12 +74,6 @@ def main():
     if installed != expected:
         raise SystemExit(f"Install wasm-bindgen-cli {expected} or set WASM_BINDGEN to its executable.")
 
-    # The parser's C grammar needs the same freestanding headers as its Rust runtime.
-    headers = Path(packages["tree-sitter-language"]["manifest_path"]).parent / "wasm/include"
-    env = os.environ.copy()
-    env["CC_SHELL_ESCAPED_FLAGS"] = "1"
-    env["CFLAGS_wasm32_unknown_unknown"] = f'-I"{headers}" -DTREE_SITTER_REUSE_ALLOCATOR ' + env.get("CFLAGS_wasm32_unknown_unknown", "")
-
     # Keep the locked native checkouts intact. The web build needs Sweeten's
     # menu to use iced's portable clock. Winit can also report an initial
     # 0x0 canvas until ResizeObserver runs, which the CPU compositor rejects.
@@ -116,7 +110,7 @@ def main():
         "cargo", "--config", "paths = " + json.dumps(overrides),
         "build", "--locked", "--release", "--target", TARGET, "-p", "browser", "--bin", "browser",
         "--message-format=json-render-diagnostics",
-    ], env=env, stdout=subprocess.PIPE, text=True, check=True)
+    ], stdout=subprocess.PIPE, text=True, check=True)
     # Cargo can ignore an unused paths override. Check the resolved artifact
     # on fresh and incremental builds before creating any deployable files.
     artifacts = [json.loads(line) for line in result.stdout.splitlines()]

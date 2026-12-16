@@ -1,6 +1,6 @@
-//! Tree-sitter syntax highlighter for markdown code blocks.
+//! Mesquite syntax highlighter for markdown code blocks.
 //!
-//! Tokenisation is grammar-driven via tree-sitter; capture names map to a
+//! Capture names from tree-sitter queries map to a
 //! [`Theme`] at draw time. Bundled queries come from the Helix editor
 //! (MIT-licensed, vendored under `queries/<lang>/`) — they're the
 //! highest-quality public tree-sitter queries available and use a
@@ -8,18 +8,17 @@
 //! `@variable.other.member`, …).
 //!
 //! Downstream apps can [`register`] additional languages with their own
-//! `.scm` query files — e.g. `tree-sitter-python` + Helix's python
+//! `.scm` query files — e.g. `mesquite_python` + Helix's python
 //! highlights.
 
 use std::collections::HashMap;
 use std::ops::Range;
-use std::sync::{LazyLock, RwLock};
+use std::sync::{Arc, LazyLock, RwLock};
 
 use iced_core::{Code, Color, Font, font};
 use serde::Deserialize;
 
-use tree_sitter::QueryError;
-use tree_sitter_highlight::{HighlightConfiguration, HighlightEvent};
+use tree_sitter::{Language, Parser, Query, QueryCursor, QueryError, StreamingIterator};
 
 /// Capture names recognised by the highlighter. A query capture takes the
 /// name sharing the most of its dot-separated parts, so `@keyword.function`
@@ -115,57 +114,62 @@ pub trait Theme {
 
 // --- Language registry ----------------------------------------------------------
 
-/// Build a configured `HighlightConfiguration` from raw query strings.
-fn build_config(
-    name: &str,
-    grammar: tree_sitter::Language,
-    highlights: &str,
-    injections: &str,
-    locals: &str,
-) -> Result<HighlightConfiguration, QueryError> {
-    let mut config = HighlightConfiguration::new(grammar, name, highlights, injections, locals)?;
-    config.configure(CAPTURE_NAMES);
-    Ok(config)
+pub(crate) struct Grammar {
+    language: Language,
+    query: Query,
+    indices: Vec<Option<u32>>,
+}
+
+fn build_config(language: Language, highlights: &str) -> Result<Grammar, QueryError> {
+    let query = Query::new(&language, highlights)?;
+    let indices = query
+        .capture_names()
+        .into_iter()
+        .map(capture_index)
+        .collect();
+    Ok(Grammar {
+        language,
+        query,
+        indices,
+    })
+}
+
+// Match the most specific dotted capture, keeping the first entry on ties.
+fn capture_index(name: &str) -> Option<u32> {
+    let parts: Vec<_> = name.split('.').collect();
+    CAPTURE_NAMES
+        .iter()
+        .enumerate()
+        .rev()
+        .filter(|(_, candidate)| candidate.split('.').all(|part| parts.contains(&part)))
+        .max_by_key(|(_, candidate)| candidate.split('.').count())
+        .map(|(id, _)| id as u32)
 }
 
 /// Built-in Rust support using Helix's vendored queries plus a small
 /// `highlights-macro-extra.scm` patch that catches paths/calls inside
 /// `token_tree` macro bodies (Helix doesn't, by design).
-fn rust_config() -> HighlightConfiguration {
+fn rust_config() -> Grammar {
     let highlights = concat!(
         include_str!("queries/rust/highlights.scm"),
         "\n",
         include_str!("queries/rust/highlights-macro-extra.scm"),
     );
-    build_config(
-        "rust",
-        tree_sitter_rust::LANGUAGE.into(),
-        highlights,
-        include_str!("queries/rust/injections.scm"),
-        include_str!("queries/rust/locals.scm"),
-    )
-    .expect("vendored rust queries are valid")
+    build_config(tree_sitter_rust::LANGUAGE.into(), highlights)
+        .expect("vendored rust queries are valid")
 }
 
 /// Global language registry. Initialised lazily with the built-in Rust
 /// config; callers can [`register`] additional languages at app start.
-///
-/// Configurations are stored as `&'static` references via [`Box::leak`]
-/// — registering a language is a one-shot, app-lifetime decision (the
-/// memory cost is on the order of tens of KB per language).
-static REGISTRY: LazyLock<RwLock<HashMap<String, &'static HighlightConfiguration>>> =
-    LazyLock::new(|| {
-        let leaked: &'static HighlightConfiguration = Box::leak(Box::new(rust_config()));
-        let mut map = HashMap::new();
-        map.insert("rust".to_owned(), leaked);
-        map.insert("rs".to_owned(), leaked);
-        RwLock::new(map)
-    });
+static REGISTRY: LazyLock<RwLock<HashMap<String, Arc<Grammar>>>> = LazyLock::new(|| {
+    let rust = Arc::new(rust_config());
+    RwLock::new(HashMap::from([
+        ("rust".to_owned(), Arc::clone(&rust)),
+        ("rs".to_owned(), rust),
+    ]))
+});
 
-/// Register a tree-sitter language for syntax highlighting. The
-/// `highlights`, `injections`, and `locals` arguments are the raw
-/// contents of `.scm` query files (typically loaded with
-/// `include_str!`). Pass `""` for an empty query.
+/// Register a Mesquite grammar and its `.scm` highlight query.
 ///
 /// `tokens` are the language identifiers used in markdown code-block
 /// fences (e.g. `["python", "py"]` so both ` ```python ` and ` ```py `
@@ -175,57 +179,45 @@ static REGISTRY: LazyLock<RwLock<HashMap<String, &'static HighlightConfiguration
 ///
 /// ```ignore
 /// use icedcn::widget::markdown::highlighter;
+/// // The mesquite_python package exports the tree_sitter_python crate.
 ///
 /// highlighter::register(
 ///     ["python", "py"],
 ///     tree_sitter_python::LANGUAGE.into(),
 ///     include_str!("queries/python/highlights.scm"),
-///     include_str!("queries/python/injections.scm"),
-///     "",
 /// ).expect("python highlight config");
 /// ```
 pub fn register<I, S>(
     tokens: I,
     grammar: tree_sitter::Language,
     highlights: &str,
-    injections: &str,
-    locals: &str,
 ) -> Result<(), QueryError>
 where
     I: IntoIterator<Item = S>,
     S: Into<String>,
 {
-    let config = build_config("custom", grammar, highlights, injections, locals)?;
-    let leaked: &'static HighlightConfiguration = Box::leak(Box::new(config));
+    let config = Arc::new(build_config(grammar, highlights)?);
     let mut map = REGISTRY.write().expect("highlighter registry poisoned");
     for token in tokens {
-        map.insert(token.into(), leaked);
+        map.insert(token.into(), Arc::clone(&config));
     }
     Ok(())
 }
 
-pub(crate) fn config_for(language: &str) -> Option<&'static HighlightConfiguration> {
+pub(crate) fn config_for(language: &str) -> Option<Arc<Grammar>> {
     REGISTRY
         .read()
         .expect("highlighter registry poisoned")
         .get(language)
-        .copied()
+        .cloned()
 }
 
 // --- Highlighter wrapper --------------------------------------------------------
 
-/// Streaming-style wrapper around `tree-sitter-highlight`.
-/// Stateless across snippets; cheap to construct.
+/// Reuses a parser across snippets and falls back to iced for other languages.
+#[derive(Default)]
 pub struct Highlighter {
-    inner: tree_sitter_highlight::Highlighter,
-}
-
-impl Default for Highlighter {
-    fn default() -> Self {
-        Self {
-            inner: tree_sitter_highlight::Highlighter::new(),
-        }
-    }
+    inner: Option<Parser>,
 }
 
 impl Highlighter {
@@ -234,37 +226,51 @@ impl Highlighter {
     }
 
     /// Highlight `code` written in `language`, returning one [`Line`] per
-    /// source line. Unrecognised languages yield unstyled spans (one per
-    /// line, capture = `None`).
+    /// source line.
     pub fn highlight(&mut self, code: &str, language: &str) -> Vec<Line> {
         let Some(config) = config_for(language) else {
             return fallback(code, language);
         };
 
-        let events = match self
-            .inner
-            .highlight(config, code.as_bytes(), None, |_| None)
+        let parser = self.inner.get_or_insert_default();
+        if parser.language().as_deref() != Some(&config.language)
+            && parser.set_language(&config.language).is_err()
         {
-            Ok(events) => events,
-            Err(_) => return code.split('\n').map(unstyled_line).collect(),
+            return code.split('\n').map(unstyled_line).collect();
+        }
+        let Some(tree) = parser.parse(code, None) else {
+            return code.split('\n').map(unstyled_line).collect();
         };
+        let mut cursor = QueryCursor::new();
+        let mut captures = cursor.captures(&config.query, tree.root_node(), code.as_bytes());
 
-        let mut stack: Vec<u32> = Vec::new();
-        let mut flat: Vec<(Range<usize>, Option<u32>)> = Vec::new();
-
-        for event in events {
-            match event {
-                Ok(HighlightEvent::HighlightStart(highlight)) => {
-                    stack.push(highlight.0 as u32);
+        // Captures arrive in source order. Later patterns on the same node
+        // take precedence. A nested capture temporarily overrides its parent.
+        let mut stack = Vec::new();
+        let mut flat = Vec::new();
+        let mut offset = 0;
+        loop {
+            let next = captures.next().map(|(matched, i)| matched.captures[*i]);
+            let start = next.map_or(code.len(), |capture| capture.node.start_byte());
+            while let Some(&(end, id)) = stack.last() {
+                if end > start {
+                    break;
                 }
-                Ok(HighlightEvent::HighlightEnd) => {
-                    stack.pop();
+                if end > offset {
+                    flat.push((offset..end, id));
+                    offset = end;
                 }
-                Ok(HighlightEvent::Source { start, end }) => {
-                    flat.push((start..end, stack.last().copied()));
-                }
-                Err(_) => break,
+                stack.pop();
             }
+            if start > offset {
+                flat.push((offset..start, stack.last().and_then(|&(_, id)| id)));
+                offset = start;
+            }
+            let Some(capture) = next else { break };
+            stack.push((
+                capture.node.end_byte(),
+                config.indices[capture.index as usize],
+            ));
         }
 
         let flat = bracket_depths(code, flat);
@@ -1041,6 +1047,17 @@ mod tests {
     }
 
     #[test]
+    fn custom_grammar_uses_its_highlight_query_for_each_alias() {
+        let language = tree_sitter_rust::LANGUAGE.into();
+        register(["example", "ex"], language, "(identifier) @function")
+            .expect("valid highlight query");
+        assert!(register(["example"], language, "(unknown_node) @function").is_err());
+        for alias in ["example", "ex"] {
+            assert_captures("sample", alias, &[("sample", Some("function"))]);
+        }
+    }
+
+    #[test]
     fn brackets_take_their_depth() {
         let code = "fn f(v: Vec<u8>) { g(a[b{c}], x < y) }";
         let lines = Highlighter::new().highlight(code, "rust");
@@ -1098,6 +1115,19 @@ mod tests {
                 ("card", Some("variable")),
                 ("}", Some("punctuation.bracket")),
                 (";", Some("punctuation.delimiter")),
+            ],
+        );
+    }
+
+    #[test]
+    fn rust_alias_restores_the_string_capture_after_an_escape() {
+        assert_captures(
+            r#""hi\n東京""#,
+            "rs",
+            &[
+                ("\"hi", Some("string")),
+                ("\\n", Some("constant")),
+                ("東京\"", Some("string")),
             ],
         );
     }

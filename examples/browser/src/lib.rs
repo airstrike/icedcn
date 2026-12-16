@@ -20,8 +20,6 @@ pub mod fonts;
 pub mod guide;
 pub mod icon;
 pub mod page;
-#[cfg(target_arch = "wasm32")]
-mod parser_heap;
 
 use iced::widget::column;
 use iced::{Element, Subscription, Task};
@@ -204,7 +202,6 @@ pub fn run() -> iced::Result {
             console::error_1(&message.as_str().into());
             shell("icedcnFailed", &message);
         }));
-        parser_heap::install();
     }
     font::use_geist_mono();
     let application = iced::application(Browser::new, Browser::update, Browser::view)

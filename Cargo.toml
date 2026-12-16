@@ -66,7 +66,7 @@ iced_core = "0.15.0-dev"
 iced_graphics = "0.15.0-dev"
 iced_renderer = "0.15.0-dev"
 iced_runtime = "0.15.0-dev"
-iced_highlighter = "0.15.0-dev"
+iced_highlighter = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 iced_test = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 iced_widget = { version = "0.15.0-dev", features = ["qr_code"] }
 # Sweeten ships an enhanced data-grid `Table` (border, sticky header,
@@ -79,9 +79,6 @@ pulldown-cmark = { version = "0.12", default-features = false, features = [
 ] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tree-sitter = "0.26"
-tree-sitter-highlight = "0.26"
-tree-sitter-rust = "0.24"
 
 # Keep debug info in one file per crate instead of an object per codegen unit
 # per rebuild, which macOS's default (unpacked) leaves piling up in target/.
@@ -110,7 +107,6 @@ iced_wgpu = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 iced_vello_cpu = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 iced_futures = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 iced_debug = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
-iced_highlighter = { git = "https://github.com/airstrike/iced.git", branch = "dev" }
 cosmic-text = { git = "https://github.com/airstrike/cosmic-text", branch = "dev" }
 
 # cryoglyph pins hecrj/cosmic-text; route it to the same fork iced uses.

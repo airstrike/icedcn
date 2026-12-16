@@ -1,6 +1,6 @@
 //! Markdown rendering, vendored from `iced_widget::markdown` and extended
-//! with a tree-sitter syntax highlighter (replacing iced_highlighter's
-//! regex-grammar syntect engine) and a parse-once / theme-at-draw
+//! with Mesquite for registered grammars, iced's highlighter for other
+//! languages, and a parse-once / theme-at-draw
 //! pipeline (`Viewer::code_theme`).
 //!
 //! Built-in language: Rust, using Helix's vendored queries. Downstream

@@ -1,1 +1,1 @@
-Rust uses a tree-sitter grammar built into icedcn, and other languages such as `toml`, `json` and `sh` use iced's highlighter. `markdown::highlighter::register` adds a tree-sitter grammar of your own.
+Rust uses icedcn's built-in Mesquite grammar. Other languages such as `toml`, `json` and `sh` use iced's highlighter. Use `markdown::highlighter::register` to add a Mesquite grammar and its highlight query.

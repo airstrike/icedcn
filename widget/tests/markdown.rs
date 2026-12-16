@@ -1,4 +1,4 @@
-//! Markdown tables must share the surrounding page's gesture ownership.
+//! Markdown code highlighting and table scrolling.
 #![cfg(feature = "markdown")]
 
 use iced_core::time::Instant;
@@ -7,7 +7,32 @@ use iced_core::{Element, Event, Point, Rectangle, Size, Vector, mouse, touch, wi
 use iced_test::{Simulator, simulator};
 use iced_widget::{Renderer, Space, Widget};
 use icedcn_core::Theme;
+use icedcn_widget::markdown::highlighter::{Map, fg};
 use icedcn_widget::{column, markdown, scrollable};
+
+#[test]
+fn rust_fences_preserve_macro_and_path_captures() {
+    let source = "```rust\nrow![\n    text::h1(\"Hello\"),\n]\n```";
+    let Some(markdown::Item::CodeBlock { lines, .. }) = markdown::parse(source).next() else {
+        panic!("expected a fenced code block");
+    };
+
+    let colors = Map::from_entries([
+        ("function.macro", fg(0xff0000)),
+        ("namespace", fg(0x00ff00)),
+        ("function", fg(0x0000ff)),
+    ]);
+    let style = markdown::Style::from_palette(Theme::light().seed);
+    for (line, token, capture) in [
+        (0, "row", "function.macro"),
+        (1, "text", "namespace"),
+        (1, "h1", "function"),
+    ] {
+        let spans = lines[line].spans(style.clone(), Some(&colors));
+        let color = spans.iter().find(|s| s.text == token).and_then(|s| s.color);
+        assert_eq!(color, colors.get_capture(capture).color, "{token}");
+    }
+}
 
 struct Cells;
 
