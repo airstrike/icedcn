@@ -501,10 +501,10 @@ pub fn inline_code<'a>(content: impl IntoFragment<'a>) -> crate::rich_text::Rich
 
 /// A ruled article table. Columns share their intrinsic widths, header cells wrap,
 /// and alternate body rows use the muted background.
-pub fn table<'a, M: 'a, const N: usize>(
+pub fn table<'a, const N: usize>(
     headers: [impl IntoFragment<'a>; N],
     rows: impl IntoIterator<Item = [impl IntoFragment<'a>; N]>,
-) -> crate::Container<crate::table::Grid<'a, M>> {
+) -> crate::Container<crate::table::Grid<Text<'a>>> {
     use crate::table::{self, Track};
     use icedcn_core::Border;
     use icedcn_core::theme::container::Style;

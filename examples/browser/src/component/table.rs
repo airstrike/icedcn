@@ -64,33 +64,29 @@ impl TablePage {
 
 /// Render the provided invoice records and the statement total.
 fn invoices<'a, M: 'a>(records: &'a [[&'a str; 4]]) -> View<'a, M> {
-    let header = table::header([table::row([
+    let header = table::header([table::row![
         table::head("Invoice").width(100),
         table::head("Status"),
         table::head("Method"),
         table::head("Amount").align_x(Right),
-    ])]);
+    ]]);
     let body = table::body(records.iter().map(|&[invoice, status, method, amount]| {
-        table::row([
+        table::row![
             table::cell(text(invoice).medium()),
             table::cell(status),
             table::cell(method),
             table::cell(amount).align_x(Right),
-        ])
+        ]
     }));
-    let footer = table::footer([table::row([
+    let footer = table::footer([table::row![
         table::cell("Total").span(3),
         table::cell("$2,500.00").align_x(Right),
-    ])]);
+    ]]);
     let grid = table::grid([Auto; 4])
         .header(header)
         .body(body)
         .footer(footer);
-    table([
-        View::from(grid),
-        table::caption("A list of your recent invoices.").into(),
-    ])
-    .into()
+    table![grid, table::caption("A list of your recent invoices.")].into()
 }
 
 fn actions<'a, M: Clone + 'static>() -> View<'a, M> {
@@ -100,11 +96,11 @@ fn actions<'a, M: Clone + 'static>() -> View<'a, M> {
         ("USB-C Hub", "$49.99"),
     ];
 
-    let header = table::header([table::row([
+    let header = table::header([table::row![
         table::head("Product"),
         table::head("Price"),
         table::head("Actions").align_x(Right),
-    ])]);
+    ]]);
 
     let body = table::body(products.into_iter().map(|(name, price)| {
         let actions = dropdown_menu(
@@ -127,11 +123,11 @@ fn actions<'a, M: Clone + 'static>() -> View<'a, M> {
         )
         .align(dropdown_menu::Align::End);
 
-        table::row([
+        table::row![
             table::cell(text(name).medium()),
             table::cell(price),
             table::cell(actions).align_x(Right),
-        ])
+        ]
     }));
 
     table([table::grid([Auto; 3]).header(header).body(body)]).into()

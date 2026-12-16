@@ -4,7 +4,7 @@ use iced::{Alignment, Element, Fill};
 use icedcn::widget::scrollable::scrollable;
 use icedcn::widget::table::Track::Auto;
 use icedcn::widget::{button, column, container, row, space, table, text, tooltip};
-use icedcn::{Theme, View, card, separator};
+use icedcn::{Theme, card, separator};
 
 use super::super::{Action, Hotkey};
 use super::{Instruction, Sale};
@@ -34,26 +34,24 @@ pub fn view(sale: &Sale) -> Element<'_, Message, Theme> {
     .spacing(10)
     .align_y(Alignment::Center)
     .width(Fill);
-    let headings = table::header([table::row([
+    let headings = table::header([table::row![
         table::head("Item Name"),
         table::head("Qty").align_x(Center).width(96),
         table::head("Price").align_x(Right).width(116),
         table::head("Tax Group").width(156),
         table::head("Total").align_x(Right).width(116),
-    ])]);
+    ]]);
     let body = table::body(sale.items.iter().map(|item| {
-        table::row([
+        table::row![
             table::cell(text::small(&item.name).medium()),
             table::cell(item.quantity().to_string()).align_x(Center),
             table::cell(format!("${:.2}", item.price())).align_x(Right),
             table::cell(text::muted(item.tax_group.to_string())),
             table::cell(text::small(format!("${:.2}", item.price() * item.quantity())).medium())
                 .align_x(Right),
-        ])
+        ]
     }));
-    let items = table([View::from(
-        table::grid([Auto; 5]).header(headings).body(body),
-    )]);
+    let items = table([table::grid([Auto; 5]).header(headings).body(body)]);
     let totals = column![
         row![
             text::muted("Subtotal"),

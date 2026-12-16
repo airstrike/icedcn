@@ -23,9 +23,9 @@ pub enum Track {
     Flex(u16),
 }
 
-pub struct Grid<'a, Message> {
+pub struct Grid<W> {
     tracks: Vec<Track>,
-    groups: Vec<(Kind, Vec<Row<'a, Message>>)>,
+    groups: Vec<(Kind, Vec<Row<W>>)>,
     ruled: bool,
 }
 #[derive(Clone, Copy, PartialEq)]
@@ -34,34 +34,41 @@ enum Kind {
     Body,
     Footer,
 }
-pub fn grid<'a, Message>(tracks: impl IntoIterator<Item = Track>) -> Grid<'a, Message> {
+pub fn grid<W>(tracks: impl IntoIterator<Item = Track>) -> Grid<W> {
     Grid {
         tracks: tracks.into_iter().collect(),
         groups: Vec::new(),
         ruled: false,
     }
 }
-impl<'a, Message> Grid<'a, Message> {
+impl<W> Grid<W> {
     /// Static article tables have column rules and alternating body rows.
     pub(crate) fn ruled(mut self) -> Self {
         self.ruled = true;
         self
     }
 
-    pub fn header(mut self, group: Header<'a, Message>) -> Self {
+    pub fn header(mut self, group: Header<W>) -> Self {
         self.groups.push((Kind::Header, group.rows));
         self
     }
-    pub fn body(mut self, group: Body<'a, Message>) -> Self {
+    pub fn body(mut self, group: Body<W>) -> Self {
         self.groups.push((Kind::Body, group.rows));
         self
     }
-    pub fn footer(mut self, group: Footer<'a, Message>) -> Self {
+    pub fn footer(mut self, group: Footer<W>) -> Self {
         self.groups.push((Kind::Footer, group.rows));
         self
     }
 }
-impl<'a, Message: 'a> Compose<Message> for Grid<'a, Message> {
+
+crate::compose::from_slots!([W] Grid<W>, |grid| Grid {
+    tracks: grid.tracks,
+    groups: grid.groups.into_iter().map(|(kind, rows)| (kind, super::rows(rows, kind == Kind::Footer))).collect(),
+    ruled: grid.ruled,
+});
+
+impl<'a, Message: 'a> Compose<Message> for Grid<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         for (_, rows) in &mut self.groups {
             for row in rows {
@@ -120,17 +127,6 @@ impl<'a, Message: 'a> Compose<Message> for Grid<'a, Message> {
         ._boxed()
     }
 }
-impl<'a, Message: 'a> From<Grid<'a, Message>> for View<'a, Message> {
-    fn from(grid: Grid<'a, Message>) -> Self {
-        View::new(grid)
-    }
-}
-impl<'a, Message: 'a> From<Grid<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(grid: Grid<'a, Message>) -> Self {
-        Box::new(grid).compose()
-    }
-}
-
 struct Line {
     first: usize,
     end: usize,
@@ -139,8 +135,8 @@ struct Line {
     border: bool,
     top: bool,
 }
-struct LayoutGrid<'a, Message> {
-    cells: Vec<Element<'a, Message, Theme, Renderer>>,
+struct LayoutGrid<W> {
+    cells: Vec<W>,
     spans: Vec<(usize, usize)>,
     rows: Vec<Line>,
     preferred: Vec<f32>,
@@ -184,8 +180,10 @@ impl Line {
     }
 }
 
-impl<Message> Meta for LayoutGrid<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for LayoutGrid<'_, Message> {
+impl<W> Meta for LayoutGrid<W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for LayoutGrid<W>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<Vec<Surface>>()
     }

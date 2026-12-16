@@ -97,8 +97,8 @@ fn transactions_table() -> View<'static, Message> {
         .into()
 }
 
-fn transaction_row(transaction: &Transaction) -> table::Row<'static, Message> {
-    table::row([
+fn transaction_row(transaction: &Transaction) -> table::Row<View<'static, Message>> {
+    table::row![
         table::cell(transaction_identity(transaction)).width(Fill),
         table::cell(text::muted(transaction.date))
             .width(128.0)
@@ -114,7 +114,7 @@ fn transaction_row(transaction: &Transaction) -> table::Row<'static, Message> {
                 .on_press(Message::Noop),
         )
         .width(48.0),
-    ])
+    ]
 }
 
 fn transaction_identity(transaction: &Transaction) -> View<'static, Message> {

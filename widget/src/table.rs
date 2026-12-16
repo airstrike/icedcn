@@ -15,36 +15,36 @@ use crate::scrollable::{Direction, Visibility, scrollbar};
 use crate::{Size, Weight, column, container, rule, scrollable};
 
 /// Root table slot.
-pub struct Table<'a, Message> {
-    children: Vec<View<'a, Message>>,
+pub struct Table<W> {
+    children: Vec<W>,
     width: Length,
 }
 
 /// Header row group.
-pub struct Header<'a, Message> {
-    rows: Vec<Row<'a, Message>>,
+pub struct Header<W> {
+    rows: Vec<Row<W>>,
 }
 
 /// Body row group.
-pub struct Body<'a, Message> {
-    rows: Vec<Row<'a, Message>>,
+pub struct Body<W> {
+    rows: Vec<Row<W>>,
 }
 
 /// Footer row group.
-pub struct Footer<'a, Message> {
-    rows: Vec<Row<'a, Message>>,
+pub struct Footer<W> {
+    rows: Vec<Row<W>>,
 }
 
 /// A table row.
-pub struct Row<'a, Message> {
-    cells: Vec<Cell<'a, Message>>,
+pub struct Row<W> {
+    cells: Vec<Cell<W>>,
     border: bool,
     selected: bool,
 }
 
 /// A table cell.
-pub struct Cell<'a, Message> {
-    content: View<'a, Message>,
+pub struct Cell<W> {
+    content: W,
     kind: cell::Kind,
     span: usize,
     width: Length,
@@ -55,8 +55,8 @@ pub struct Cell<'a, Message> {
 }
 
 /// Caption slot.
-pub struct Caption<'a, Message> {
-    content: View<'a, Message>,
+pub struct Caption<W> {
+    content: W,
 }
 
 /// Cell internals.
@@ -72,50 +72,32 @@ pub mod cell {
 }
 
 /// Create a [`Table`] from table child slots.
-pub fn table<'a, Message: 'a, C>(children: impl IntoIterator<Item = C>) -> Table<'a, Message>
-where
-    C: Into<View<'a, Message>>,
-{
+pub fn table<W>(children: impl IntoIterator<Item = W>) -> Table<W> {
     Table::new(children)
 }
 
 /// Create a [`Header`] from rows.
-pub fn header<'a, Message: 'a>(
-    rows: impl IntoIterator<Item = Row<'a, Message>>,
-) -> Header<'a, Message> {
+pub fn header<W>(rows: impl IntoIterator<Item = Row<W>>) -> Header<W> {
     Header {
         rows: rows.into_iter().collect(),
     }
 }
 
 /// Create a [`Body`] from rows.
-pub fn body<'a, Message: 'a>(
-    rows: impl IntoIterator<Item = Row<'a, Message>>,
-) -> Body<'a, Message> {
+pub fn body<W>(rows: impl IntoIterator<Item = Row<W>>) -> Body<W> {
     Body {
         rows: rows.into_iter().collect(),
     }
 }
 
 /// Create a [`Footer`] from rows.
-pub fn footer<'a, Message: 'a>(
-    rows: impl IntoIterator<Item = Row<'a, Message>>,
-) -> Footer<'a, Message> {
-    let style = Inherited::default().with_weight(Weight::Medium);
-    let rows = rows
-        .into_iter()
-        .map(|mut row| {
-            row.inherit(&style);
-            row
-        })
-        .collect();
+pub fn footer<W>(rows: impl IntoIterator<Item = Row<W>>) -> Footer<W> {
+    let rows = rows.into_iter().collect();
     Footer { rows }
 }
 
 /// Create a [`Row`] from cells.
-pub fn row<'a, Message: 'a>(
-    cells: impl IntoIterator<Item = Cell<'a, Message>>,
-) -> Row<'a, Message> {
+pub fn row<W>(cells: impl IntoIterator<Item = Cell<W>>) -> Row<W> {
     Row {
         cells: cells.into_iter().collect(),
         border: true,
@@ -124,9 +106,9 @@ pub fn row<'a, Message: 'a>(
 }
 
 /// Create a body [`Cell`].
-pub fn cell<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Cell<'a, Message> {
+pub fn cell<W>(content: W) -> Cell<W> {
     Cell {
-        content: content.into(),
+        content,
         kind: cell::Kind::Body,
         span: 1,
         width: Shrink,
@@ -138,7 +120,7 @@ pub fn cell<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Cell<'a, 
 }
 
 /// Create a header [`Cell`].
-pub fn head<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Cell<'a, Message> {
+pub fn head<W>(content: W) -> Cell<W> {
     cell(content)
         .kind(cell::Kind::Head)
         .height(40.0)
@@ -146,20 +128,15 @@ pub fn head<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Cell<'a, 
 }
 
 /// Create a [`Caption`].
-pub fn caption<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Caption<'a, Message> {
-    Caption {
-        content: content.into(),
-    }
+pub fn caption<W>(content: W) -> Caption<W> {
+    Caption { content }
 }
 
-impl<'a, Message: 'a> Table<'a, Message> {
+impl<W> Table<W> {
     /// Create a table from table child slots.
-    pub fn new<C>(children: impl IntoIterator<Item = C>) -> Self
-    where
-        C: Into<View<'a, Message>>,
-    {
+    pub fn new(children: impl IntoIterator<Item = W>) -> Self {
         Self {
-            children: children.into_iter().map(Into::into).collect(),
+            children: children.into_iter().collect(),
             width: Fill,
         }
     }
@@ -171,7 +148,7 @@ impl<'a, Message: 'a> Table<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Row<'a, Message> {
+impl<W> Row<W> {
     /// Tint the row with Nova's selected background.
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = selected;
@@ -185,7 +162,7 @@ impl<'a, Message: 'a> Row<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Cell<'a, Message> {
+impl<W> Cell<W> {
     /// Number of adjacent tracks occupied in a shared grid.
     pub fn span(mut self, columns: usize) -> Self {
         self.span = columns.max(1);
@@ -229,21 +206,88 @@ impl<'a, Message: 'a> Cell<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Table<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(table: Table<'a, Message>) -> Self {
-        Box::new(table).compose()
+/// A mixed row retains cell layout and styling while giving the contents one type.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __table_row {
+    () => { $crate::table::row::<$crate::View<'_, _>>([]) };
+    ($($cell:expr),+ $(,)?) => {
+        $crate::table::row([$($crate::table::Cell::into_slot($cell)),+])
+    };
+}
+
+pub use crate::__table_row as row;
+
+/// Stack different table sections, such as a grid and a caption.
+#[macro_export]
+macro_rules! table {
+    () => { $crate::table::<$crate::View<'_, _>>([]) };
+    ($($section:expr),+ $(,)?) => {
+        $crate::table([$($crate::View::from($section)),+])
+    };
+}
+
+impl<W> Cell<W> {
+    #[doc(hidden)]
+    pub fn into_slot<'a, Message>(self) -> Cell<View<'a, Message>>
+    where
+        W: Into<View<'a, Message>>,
+    {
+        let Cell {
+            content,
+            kind,
+            span,
+            width,
+            height,
+            padding,
+            align_x,
+            align_y,
+        } = self;
+        Cell {
+            content: content.into(),
+            kind,
+            span,
+            width,
+            height,
+            padding,
+            align_x,
+            align_y,
+        }
     }
 }
 
-impl<'a, Message: 'a> From<Table<'a, Message>> for View<'a, Message> {
-    fn from(widget: Table<'a, Message>) -> Self {
-        View::new(widget)
+impl<W> Row<W> {
+    fn into_slots<'a, Message>(self) -> Row<View<'a, Message>>
+    where
+        W: Into<View<'a, Message>>,
+    {
+        Row {
+            cells: self.cells.into_iter().map(Cell::into_slot).collect(),
+            border: self.border,
+            selected: self.selected,
+        }
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Table<'a, Message> {
+fn rows<'a, Message: 'a, W: Into<View<'a, Message>>>(
+    rows: Vec<Row<W>>,
+    footer: bool,
+) -> Vec<Row<View<'a, Message>>> {
+    let style = Inherited::default().with_weight(Weight::Medium);
+    rows.into_iter()
+        .map(|row| {
+            let mut row = row.into_slots();
+            if footer {
+                row.inherit(&style);
+            }
+            row
+        })
+        .collect()
+}
+
+crate::compose::from_list!(Table { children, width });
+
+impl<'a, Message: 'a> Compose<Message> for Table<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         for child in &mut self.children {
             child.inherit(from);
@@ -265,21 +309,9 @@ impl<'a, Message: 'a> Compose<Message> for Table<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Header<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(header: Header<'a, Message>) -> Self {
-        Box::new(header).compose()
-    }
-}
+crate::compose::from_slots!([W] Header<W>, |header| Header { rows: rows(header.rows,false) });
 
-impl<'a, Message: 'a> From<Header<'a, Message>> for View<'a, Message> {
-    fn from(widget: Header<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Header<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Header<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         for child in &mut self.rows {
             child.inherit(from);
@@ -297,19 +329,9 @@ impl<'a, Message: 'a> Compose<Message> for Header<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Body<'a, Message>> for iced_core::Element<'a, Message, Theme, Renderer> {
-    fn from(body: Body<'a, Message>) -> Self {
-        Box::new(body).compose()
-    }
-}
+crate::compose::from_slots!([W] Body<W>, |body| Body { rows: rows(body.rows,false) });
 
-impl<'a, Message: 'a> From<Body<'a, Message>> for View<'a, Message> {
-    fn from(widget: Body<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Body<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Body<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         for child in &mut self.rows {
             child.inherit(from);
@@ -332,21 +354,9 @@ impl<'a, Message: 'a> Compose<Message> for Body<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Footer<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(footer: Footer<'a, Message>) -> Self {
-        Box::new(footer).compose()
-    }
-}
+crate::compose::from_slots!([W] Footer<W>, |footer| Footer { rows: rows(footer.rows,true) });
 
-impl<'a, Message: 'a> From<Footer<'a, Message>> for View<'a, Message> {
-    fn from(widget: Footer<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Footer<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Footer<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         for child in &mut self.rows {
             child.inherit(from);
@@ -376,19 +386,9 @@ impl<'a, Message: 'a> Compose<Message> for Footer<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Row<'a, Message>> for iced_core::Element<'a, Message, Theme, Renderer> {
-    fn from(row: Row<'a, Message>) -> Self {
-        Box::new(row).compose()
-    }
-}
+crate::compose::from_slots!([W] Row<W>, |row| row.into_slots());
 
-impl<'a, Message: 'a> From<Row<'a, Message>> for View<'a, Message> {
-    fn from(widget: Row<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Row<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Row<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         for child in &mut self.cells {
             child.inherit(from);
@@ -428,19 +428,9 @@ impl<'a, Message: 'a> Compose<Message> for Row<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Cell<'a, Message>> for iced_core::Element<'a, Message, Theme, Renderer> {
-    fn from(cell: Cell<'a, Message>) -> Self {
-        Box::new(cell).compose()
-    }
-}
+crate::compose::from_slots!([W] Cell<W>, |cell| cell.into_slot());
 
-impl<'a, Message: 'a> From<Cell<'a, Message>> for View<'a, Message> {
-    fn from(widget: Cell<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Cell<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Cell<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         self.content.inherit(from);
     }
@@ -476,21 +466,9 @@ impl<'a, Message: 'a> Compose<Message> for Cell<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Caption<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(caption: Caption<'a, Message>) -> Self {
-        Box::new(caption).compose()
-    }
-}
+crate::compose::from_child!(Caption {});
 
-impl<'a, Message: 'a> From<Caption<'a, Message>> for View<'a, Message> {
-    fn from(widget: Caption<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Caption<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Caption<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         self.content.inherit(from);
     }

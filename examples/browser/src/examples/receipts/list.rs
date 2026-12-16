@@ -6,7 +6,7 @@ use iced::{Center, Element, Fill, Shrink};
 use icedcn::widget::scrollable::scrollable;
 use icedcn::widget::table::Track::Auto;
 use icedcn::widget::{button, column, container, empty, row, space, table, text};
-use icedcn::{Theme, View, card};
+use icedcn::{Theme, card};
 
 use super::sale::Sale;
 use crate::icon;
@@ -27,32 +27,34 @@ pub fn view(sales: &HashMap<usize, Sale>) -> Element<'_, Message, Theme> {
         .center(Fill)
         .into()
     } else {
-        let header = table::header([table::row([
+        let header = table::header([table::row![
             table::head("Sale"),
             table::head("Total").align_x(Right).width(140),
-        ])]);
+        ]]);
         let body = table::body(sales.iter().map(|(id, sale)| {
-            table::row([table::cell(
-                button(
-                    row![
-                        text::small(&sale.name).medium().width(Fill),
-                        text::small(format!("${:.2}", sale.calculate_total())).medium(),
-                    ]
-                    .spacing(16)
-                    .align_y(Center)
-                    .width(Fill),
+            table::row![
+                table::cell(
+                    button(
+                        row![
+                            text::small(&sale.name).medium().width(Fill),
+                            text::small(format!("${:.2}", sale.calculate_total())).medium(),
+                        ]
+                        .spacing(16)
+                        .align_y(Center)
+                        .width(Fill),
+                    )
+                    .style(button::Ghost)
+                    .translate(false)
+                    .height(Shrink)
+                    .padding([12, 8])
+                    .width(Fill)
+                    .on_press(Message::SelectSale(*id)),
                 )
-                .style(button::Ghost)
-                .translate(false)
-                .height(Shrink)
-                .padding([12, 8])
-                .width(Fill)
-                .on_press(Message::SelectSale(*id)),
-            )
-            .span(2)
-            .padding(0)])
+                .span(2)
+                .padding(0)
+            ]
         }));
-        let sales_table = table([View::from(table::grid([Auto; 2]).header(header).body(body))]);
+        let sales_table = table([table::grid([Auto; 2]).header(header).body(body)]);
         column![
             row![
                 space::horizontal(),

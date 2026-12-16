@@ -416,55 +416,47 @@ impl<'a, Message, T, R> Compose<Message, T, R> for Element<'a, Message, T, R> {
     }
 }
 
-// Keep a single child concrete until its parent needs a View. Converting
-// the child here preserves the normal string, mapped view and widget inputs.
-macro_rules! from_child {
-    ($name:ident { $($field:ident),* $(,)? }) => {
-        impl<'a, Message: 'a, W: Into<$crate::View<'a, Message>>> From<$name<W>>
+// Normalize child slots only when a parent needs a View. Mixed macros
+// already supply Views, so their conversions are the identity.
+macro_rules! from_slots {
+    ([$($slot:ident),+] $ty:ty, |$widget:ident| $body:expr) => {
+        impl<'a, Message: 'a, $($slot: Into<$crate::View<'a, Message>>),+> From<$ty>
             for $crate::View<'a, Message>
         {
-            fn from(widget: $name<W>) -> Self {
-                Self::new($name {
-                    content: widget.content.into(),
-                    $($field: widget.$field,)*
-                })
+            fn from($widget: $ty) -> Self {
+                Self::new($body)
             }
         }
 
-        impl<'a, Message: 'a, W: Into<$crate::View<'a, Message>>> From<$name<W>>
+        impl<'a, Message: 'a, $($slot: Into<$crate::View<'a, Message>>),+> From<$ty>
             for iced_core::Element<'a, Message, icedcn_core::Theme, iced_widget::Renderer>
         {
-            fn from(widget: $name<W>) -> Self {
+            fn from(widget: $ty) -> Self {
                 $crate::View::from(widget).compose()
             }
         }
     };
 }
 
+pub(crate) use from_slots;
+
+macro_rules! from_child {
+    ($name:ident { $($field:ident),* $(,)? }) => {
+        $crate::compose::from_slots!([W] $name<W>, |widget| $name {
+            content: widget.content.into(),
+            $($field: widget.$field,)*
+        });
+    };
+}
+
 pub(crate) use from_child;
 
-// Like from_child!, but for a uniform collection of children. The mixed
-// macros already supply Views, so their item conversion is the identity.
 macro_rules! from_list {
     ($name:ident { $items:ident $(, $field:ident)* $(,)? }) => {
-        impl<'a, Message: 'a, W: Into<$crate::View<'a, Message>>> From<$name<W>>
-            for $crate::View<'a, Message>
-        {
-            fn from(widget: $name<W>) -> Self {
-                Self::new($name {
-                    $items: widget.$items.into_iter().map(Into::into).collect(),
-                    $($field: widget.$field,)*
-                })
-            }
-        }
-
-        impl<'a, Message: 'a, W: Into<$crate::View<'a, Message>>> From<$name<W>>
-            for iced_core::Element<'a, Message, icedcn_core::Theme, iced_widget::Renderer>
-        {
-            fn from(widget: $name<W>) -> Self {
-                $crate::View::from(widget).compose()
-            }
-        }
+        $crate::compose::from_slots!([W] $name<W>, |widget| $name {
+            $items: widget.$items.into_iter().map(Into::into).collect(),
+            $($field: widget.$field,)*
+        });
     };
 }
 

@@ -88,29 +88,29 @@ impl<'a, T: 'a, K: Ord + Clone + 'static, M: Clone + 'static> Table<'a, T, K, M>
                 checkbox::State::Indeterminate
             };
             heads.push(
-                table::head(
+                table::head(View::from(
                     checkbox()
                         .checked(selection)
                         .on_checked_change(Event::PageSelection),
-                )
+                ))
                 .padding([0., 0., 0., 8.])
                 .height(39.),
             );
         }
         for col in &cols {
             let head = if col.compare.is_some() {
-                table::head(
+                table::head(View::from(
                     button![col.label, Icon::Sort.boxed()]
                         .style(button::Ghost)
                         .on_press(Event::Sort(col.label)),
-                )
+                ))
             } else {
-                table::head(col.label)
+                table::head(View::from(col.label))
             };
             heads.push(head.align_x(col.align).padding([0., 8.]).height(39.));
         }
         if self.actions.is_some() {
-            heads.push(table::head("").height(39.));
+            heads.push(table::head(View::from("")).height(39.));
         }
         let tracks = heads.len().max(1);
         let mut rows = Vec::new();
@@ -120,11 +120,11 @@ impl<'a, T: 'a, K: Ord + Clone + 'static, M: Clone + 'static> Table<'a, T, K, M>
             if self.selectable {
                 let key = (self.key)(record);
                 cells.push(
-                    table::cell(
+                    table::cell(View::from(
                         checkbox()
                             .checked(checked(i))
                             .on_checked_change(move |s| Event::Select(key.clone(), s)),
-                    )
+                    ))
                     .padding([8., 0., 8., 8.]),
                 );
             }
@@ -147,12 +147,12 @@ impl<'a, T: 'a, K: Ord + Clone + 'static, M: Clone + 'static> Table<'a, T, K, M>
                 )
                 .align(dropdown_menu::Align::End)
                 .width(160);
-                cells.push(table::cell(actions));
+                cells.push(table::cell(View::from(actions)));
             }
             rows.push(table::row(cells).selected(self.selectable && checked(i)));
         }
         if rows.is_empty() {
-            rows.push(table::row([table::cell("No results.")
+            rows.push(table::row([table::cell(View::from("No results."))
                 .span(tracks)
                 .height(96)
                 .align_x(Horizontal::Center)]));

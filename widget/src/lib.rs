@@ -219,10 +219,7 @@ pub fn scrollable<'a, Message, W>(content: W) -> scrollable::Scrollable<'a, Mess
 }
 
 /// Create a [`Table`] with the given table child slots.
-pub fn table<'a, Message: 'a, C>(children: impl IntoIterator<Item = C>) -> Table<'a, Message>
-where
-    C: Into<View<'a, Message>>,
-{
+pub fn table<W>(children: impl IntoIterator<Item = W>) -> Table<W> {
     table::table(children)
 }
 

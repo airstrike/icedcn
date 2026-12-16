@@ -7,7 +7,7 @@ use iced::{Alignment, Element, Fill};
 use icedcn::widget::scrollable::scrollable;
 use icedcn::widget::table::Track::Auto;
 use icedcn::widget::{button, column, container, input, row, select, space, table, text, tooltip};
-use icedcn::{Theme, View, card, separator};
+use icedcn::{Theme, card, separator};
 
 use super::super::Hotkey;
 use super::{Action, Instruction, Sale, TaxGroup};
@@ -56,16 +56,16 @@ pub fn view(sale: &Sale) -> Element<'_, Message, Theme> {
     .align_y(Alignment::Center)
     .width(Fill);
 
-    let headings = table::header([table::row([
+    let headings = table::header([table::row![
         table::head("Item Name"),
         table::head("Qty").align_x(Center).width(96),
         table::head("Price").align_x(Right).width(116),
         table::head("Tax Group").width(156),
         table::head("Total").align_x(Right).width(116),
         table::head("").width(51),
-    ])]);
+    ]]);
     let body = table::body(sale.items.iter().map(|item| {
-        table::row([
+        table::row![
             table::cell(
                 container(
                     input("Item name")
@@ -122,11 +122,9 @@ pub fn view(sale: &Sale) -> Element<'_, Message, Theme> {
                 "Remove item",
             ))
             .align_x(Right),
-        ])
+        ]
     }));
-    let items_list = table([View::from(
-        table::grid([Auto; 6]).header(headings).body(body),
-    )]);
+    let items_list = table([table::grid([Auto; 6]).header(headings).body(body)]);
 
     let totals = column![
         row![
