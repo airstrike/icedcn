@@ -27,9 +27,9 @@ use crate::tooltip::interaction::{Interaction, Mode};
 pub use iced_widget::anchored::{Align, Side};
 
 /// A trigger whose floating surface fades in while it is hovered.
-pub struct Reveal<'a, Message> {
-    trigger: View<'a, Message>,
-    content: View<'a, Message>,
+pub struct Reveal<T, C> {
+    trigger: T,
+    content: C,
     position: anchored::Position,
     padding: Padding,
     style: fn(&Theme) -> Style,
@@ -37,13 +37,10 @@ pub struct Reveal<'a, Message> {
 
 /// Create a [`Reveal`] floating `content` over `trigger`'s top-right
 /// corner while `trigger` is hovered.
-pub fn reveal<'a, Message>(
-    trigger: impl Into<View<'a, Message>>,
-    content: impl Into<View<'a, Message>>,
-) -> Reveal<'a, Message> {
+pub fn reveal<T, C>(trigger: T, content: C) -> Reveal<T, C> {
     Reveal {
-        trigger: trigger.into(),
-        content: content.into(),
+        trigger,
+        content,
         // Straddle the top edge rather than flip below the trigger.
         position: anchored::Position::new(Side::Top)
             .align(Align::End)
@@ -53,7 +50,7 @@ pub fn reveal<'a, Message>(
     }
 }
 
-impl<'a, Message> Reveal<'a, Message> {
+impl<T, C> Reveal<T, C> {
     /// Set the trigger edge the surface sits on (`Top` by default).
     pub fn side(mut self, side: Side) -> Self {
         self.position = self.position.side(side);
@@ -92,7 +89,7 @@ impl<'a, Message> Reveal<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Reveal<'a, Message> {
+impl<Message, T: Compose<Message>, C: Compose<Message>> Compose<Message> for Reveal<T, C> {
     fn inherit(&mut self, from: &Inherited) {
         self.trigger.inherit(from);
         self.content.inherit(from);
@@ -101,6 +98,7 @@ impl<'a, Message: 'a> Compose<Message> for Reveal<'a, Message> {
     fn compose<'b>(self: Box<Self>) -> Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
+        Message: 'b,
     {
         let Reveal {
             trigger,
@@ -111,8 +109,8 @@ impl<'a, Message: 'a> Compose<Message> for Reveal<'a, Message> {
         } = *self;
         let panel = Container::new(content).padding(padding).style(style);
         Interaction::new(
-            trigger.compose(),
-            View::from(panel).compose(),
+            Box::new(trigger).compose(),
+            Box::new(panel).compose(),
             position,
             (Duration::ZERO, Duration::ZERO),
             Mode::Reveal,
@@ -123,14 +121,27 @@ impl<'a, Message: 'a> Compose<Message> for Reveal<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Reveal<'a, Message>> for View<'a, Message> {
-    fn from(reveal: Reveal<'a, Message>) -> Self {
-        View::new(reveal)
+impl<'a, Message: 'a, T, C> From<Reveal<T, C>> for View<'a, Message>
+where
+    T: Into<View<'a, Message>>,
+    C: Into<View<'a, Message>>,
+{
+    fn from(reveal: Reveal<T, C>) -> Self {
+        View::new(Reveal {
+            trigger: reveal.trigger.into(),
+            content: reveal.content.into(),
+            position: reveal.position,
+            padding: reveal.padding,
+            style: reveal.style,
+        })
     }
 }
-
-impl<'a, Message: 'a> From<Reveal<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(reveal: Reveal<'a, Message>) -> Self {
-        Box::new(reveal).compose()
+impl<'a, Message: 'a, T, C> From<Reveal<T, C>> for Element<'a, Message, Theme, Renderer>
+where
+    T: Into<View<'a, Message>>,
+    C: Into<View<'a, Message>>,
+{
+    fn from(reveal: Reveal<T, C>) -> Self {
+        View::from(reveal).compose()
     }
 }

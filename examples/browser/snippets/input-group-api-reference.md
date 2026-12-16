@@ -6,7 +6,7 @@
 
 | Builder | Type | Default | Description |
 | --- | --- | --- | --- |
-| `.addon(addon)` | `input_group::Addon` | - | Add an addon. |
+| `.addon(addon)` | `input_group::Addon<W>` | - | Add an addon. |
 | `.disabled(disabled)` | `bool` | `false` | Disable the control and dim the group. |
 | `.style(style)` | `impl Into<text_input::StyleFn>` | `text_input::Default` | `text_input::Invalid` paints the invalid surface. |
 

@@ -470,10 +470,7 @@ pub fn combobox<'a, Message>(
 
 /// Create a [`Reveal`] floating `content` over `trigger`'s top-right
 /// corner while `trigger` is hovered.
-pub fn reveal<'a, Message: 'a>(
-    trigger: impl Into<View<'a, Message>>,
-    content: impl Into<View<'a, Message>>,
-) -> Reveal<'a, Message> {
+pub fn reveal<T, C>(trigger: T, content: C) -> Reveal<T, C> {
     reveal::reveal(trigger, content)
 }
 

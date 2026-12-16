@@ -1,5 +1,5 @@
 //! A muted text surface that participates in button-group joining.
-use crate::compose::{Compose, Inherited, View};
+use crate::compose::{Compose, Inherited};
 use crate::input_group::widget::Surface;
 use crate::{Size, Weight, container};
 use iced_core::{Element, Padding};
@@ -8,25 +8,28 @@ use icedcn_core::theme::text_input;
 use icedcn_core::{Theme, radius};
 
 /// A bordered, muted label. Content accepts the same slots as a button.
-pub struct Text<'a, Message> {
-    content: View<'a, Message>,
+pub struct Text<W> {
+    content: W,
     inherited: Inherited,
 }
-impl<'a, Message: 'a> Text<'a, Message> {
-    pub(super) fn new(content: impl Into<View<'a, Message>>) -> Self {
+impl<W> Text<W> {
+    pub(super) fn new(content: W) -> Self {
         Self {
-            content: content.into(),
+            content,
             inherited: Inherited::default(),
         }
     }
 }
-impl<'a, Message: 'a> Compose<Message> for Text<'a, Message> {
+crate::compose::from_child!(Text { inherited });
+
+impl<Message, W: Compose<Message>> Compose<Message> for Text<W> {
     fn inherit(&mut self, from: &Inherited) {
         self.inherited = self.inherited.or(*from);
     }
     fn compose<'b>(mut self: Box<Self>) -> Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
+        Message: 'b,
     {
         let inherited = self.inherited.without_join();
         self.content.inherit(
@@ -39,10 +42,12 @@ impl<'a, Message: 'a> Compose<Message> for Text<'a, Message> {
             .inherited
             .join()
             .map_or(padding, |join| join.padding(padding, 1.));
-        let content = container(self.content)
-            .padding(padding)
-            .center_y(inherited.size().unwrap_or_default().height())
-            .into();
+        let content = Box::new(
+            container(self.content)
+                .padding(padding)
+                .center_y(inherited.size().unwrap_or_default().height()),
+        )
+        .compose();
         Surface::new(
             content,
             Box::new(|theme, status| {
@@ -57,15 +62,5 @@ impl<'a, Message: 'a> Compose<Message> for Text<'a, Message> {
         .join(self.inherited.join())
         .disabled(inherited.is_disabled())
         .boxed()
-    }
-}
-impl<'a, Message: 'a> From<Text<'a, Message>> for View<'a, Message> {
-    fn from(value: Text<'a, Message>) -> Self {
-        View::new(value)
-    }
-}
-impl<'a, Message: 'a> From<Text<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(value: Text<'a, Message>) -> Self {
-        Box::new(value).compose()
     }
 }

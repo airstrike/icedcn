@@ -443,6 +443,33 @@ macro_rules! from_child {
 
 pub(crate) use from_child;
 
+// Like from_child!, but for a uniform collection of children. The mixed
+// macros already supply Views, so their item conversion is the identity.
+macro_rules! from_list {
+    ($name:ident { $items:ident $(, $field:ident)* $(,)? }) => {
+        impl<'a, Message: 'a, W: Into<$crate::View<'a, Message>>> From<$name<W>>
+            for $crate::View<'a, Message>
+        {
+            fn from(widget: $name<W>) -> Self {
+                Self::new($name {
+                    $items: widget.$items.into_iter().map(Into::into).collect(),
+                    $($field: widget.$field,)*
+                })
+            }
+        }
+
+        impl<'a, Message: 'a, W: Into<$crate::View<'a, Message>>> From<$name<W>>
+            for iced_core::Element<'a, Message, icedcn_core::Theme, iced_widget::Renderer>
+        {
+            fn from(widget: $name<W>) -> Self {
+                $crate::View::from(widget).compose()
+            }
+        }
+    };
+}
+
+pub(crate) use from_list;
+
 /// Implement [`Compose`] and `From<_> for View` for a stock iced widget: no
 /// props to receive, boxed on compose.
 macro_rules! compose_widget {

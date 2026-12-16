@@ -3,14 +3,14 @@ use crate::operation::focus;
 use iced_core::layout::flex::{self, Axis};
 use iced_core::widget::{Meta, Operation, Tree, tree};
 use iced_core::{
-    Alignment, Element, Event, Layout, Length, Padding, Rectangle, Shell, Size, Vector, Widget,
-    layout, mouse, overlay, renderer,
+    Alignment, Event, Layout, Length, Padding, Rectangle, Shell, Size, Vector, Widget, layout,
+    mouse, overlay, renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::{Orientation, Theme};
 
-pub(super) struct Group<'a, Message> {
-    children: Vec<Element<'a, Message, Theme, Renderer>>,
+pub(super) struct Group<W> {
+    children: Vec<W>,
     orientation: Orientation,
     width: Length,
     spacing: f32,
@@ -20,9 +20,9 @@ struct State {
     flex: flex::Cache,
     focused: Option<usize>,
 }
-impl<'a, Message> Group<'a, Message> {
+impl<W> Group<W> {
     pub(super) fn new(
-        children: Vec<Element<'a, Message, Theme, Renderer>>,
+        children: Vec<W>,
         orientation: Orientation,
         width: Length,
         spacing: f32,
@@ -34,13 +34,15 @@ impl<'a, Message> Group<'a, Message> {
             spacing,
         }
     }
-    fn focus(
+    fn focus<Message>(
         &mut self,
         tree: &mut Tree,
         layout: Layout,
         viewport: &Rectangle,
         renderer: &Renderer,
-    ) {
+    ) where
+        W: Widget<Message, Theme, Renderer>,
+    {
         let focused = self
             .children
             .iter_mut()
@@ -53,8 +55,8 @@ impl<'a, Message> Group<'a, Message> {
         tree.state.downcast_mut::<State>().focused = focused;
     }
 }
-impl<Message> Meta for Group<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for Group<'_, Message> {
+impl<W> Meta for Group<W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer> for Group<W> {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }
@@ -118,7 +120,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Group<'_, Message> {
                 child.operate(tree, layout, viewport, renderer, operation);
             }
         });
-        self.focus(tree, layout, viewport, renderer);
+        self.focus::<Message>(tree, layout, viewport, renderer);
     }
     fn update(
         &mut self,
@@ -137,7 +139,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Group<'_, Message> {
         {
             child.update(tree, event, layout, cursor, renderer, shell, viewport);
         }
-        self.focus(tree, layout, viewport, renderer);
+        self.focus::<Message>(tree, layout, viewport, renderer);
     }
     fn mouse_interaction(
         &self,
@@ -165,7 +167,9 @@ impl<Message> Widget<Message, Theme, Renderer> for Group<'_, Message> {
         layout: Layout,
         cursor: mouse::Cursor,
         viewport: &Rectangle,
-    ) {
+    ) where
+        W: Widget<Message, Theme, Renderer>,
+    {
         let focused = tree.state.downcast_ref::<State>().focused;
         // The focused surface paints last, so its exterior ring stays visible
         // over adjacent controls. Neither the group nor its children are masked.

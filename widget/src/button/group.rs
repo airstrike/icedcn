@@ -1,5 +1,5 @@
 //! Related controls joined through the ordinary Compose/View contract.
-use crate::compose::{Compose, Inherited, View};
+use crate::compose::{Compose, Inherited};
 use iced_core::Length;
 use iced_widget::{Renderer, Widget};
 use icedcn_core::Theme;
@@ -14,17 +14,15 @@ pub use separator::Separator;
 pub use text::Text;
 
 /// A row or column of joined controls, or spaced nested groups.
-pub struct ButtonGroup<'a, Message> {
-    children: Vec<View<'a, Message>>,
+pub struct ButtonGroup<W> {
+    children: Vec<W>,
     orientation: Orientation,
     width: Length,
     inherited: Inherited,
 }
 
 /// Group related controls. Use [`button::group!`](crate::button::group!) for mixed child types.
-pub fn group<'a, Message: 'a>(
-    children: impl IntoIterator<Item = View<'a, Message>>,
-) -> ButtonGroup<'a, Message> {
+pub fn group<W>(children: impl IntoIterator<Item = W>) -> ButtonGroup<W> {
     ButtonGroup {
         children: children.into_iter().collect(),
         orientation: Horizontal,
@@ -37,11 +35,11 @@ pub fn separator() -> Separator {
     Separator::new()
 }
 /// Muted text or a custom label inside a button group.
-pub fn text<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Text<'a, Message> {
+pub fn text<W>(content: W) -> Text<W> {
     Text::new(content)
 }
 
-impl<'a, Message: 'a> ButtonGroup<'a, Message> {
+impl<W> ButtonGroup<W> {
     /// Set the group axis; horizontal by default.
     pub fn orientation(mut self, orientation: impl Into<Orientation>) -> Self {
         self.orientation = orientation.into();
@@ -53,7 +51,7 @@ impl<'a, Message: 'a> ButtonGroup<'a, Message> {
         self
     }
 }
-impl<'a, Message: 'a> Compose<Message> for ButtonGroup<'a, Message> {
+impl<Message, W: Compose<Message>> Compose<Message> for ButtonGroup<W> {
     fn is_button_group(&self) -> bool {
         true
     }
@@ -63,9 +61,10 @@ impl<'a, Message: 'a> Compose<Message> for ButtonGroup<'a, Message> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
+        Message: 'b,
     {
         let total = self.children.len();
-        let spacing = if self.children.iter().any(View::is_button_group) {
+        let spacing = if self.children.iter().any(Compose::is_button_group) {
             8.
         } else {
             0.
@@ -82,30 +81,47 @@ impl<'a, Message: 'a> Compose<Message> for ButtonGroup<'a, Message> {
                     first: index == 0,
                     last: index + 1 == total,
                 }));
-                child.compose()
+                Box::new(child).compose()
             })
             .collect();
         widget::Group::new(children, orientation, self.width, spacing).boxed()
     }
 }
-impl<'a, Message: 'a> From<ButtonGroup<'a, Message>> for View<'a, Message> {
-    fn from(group: ButtonGroup<'a, Message>) -> Self {
-        View::new(group)
-    }
-}
-impl<'a, Message: 'a> From<ButtonGroup<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(group: ButtonGroup<'a, Message>) -> Self {
-        Box::new(group).compose()
-    }
-}
+crate::compose::from_list!(ButtonGroup {
+    children,
+    orientation,
+    width,
+    inherited
+});
+
 /// Compose related controls with the same children accepted by rows and columns.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __button_group {
-    () => { $crate::button::group(::core::iter::empty()) };
+    () => { $crate::button::group(::core::iter::empty::<$crate::View<'_, _>>()) };
     ($($child:expr),+ $(,)?) => { $crate::button::group([
         $(Into::<$crate::compose::View<'_, _>>::into($child)),+
     ]) };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{View, button, input, input_group, reveal};
+
+    #[test]
+    fn labels_can_be_borrowed_by_different_controls() {
+        let label = String::from("User");
+        let prefix = || text(label.as_str());
+        let _: View<'_, u8> = group([prefix()]).into();
+        let _: View<'_, String> = button::group![prefix(), button("Save")].into();
+        let _: View<'_, u8> = button::group![].into();
+        let _: View<'_, u8> = input_group(input("Name"))
+            .addon(input_group::addon(prefix()))
+            .addon(input_group::addon("Required"))
+            .into();
+        let preview = || reveal(prefix(), label.as_str());
+        let _: View<'_, u8> = preview().into();
+        let _: View<'_, String> = preview().into();
+    }
 }

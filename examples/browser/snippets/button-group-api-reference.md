@@ -1,6 +1,6 @@
 ### ButtonGroup
 
-A container that groups related buttons together with consistent styling. Construct it with `button::group![...]`, or `button::group(children)` over an iterator of `View`s.
+A container that groups related buttons together with consistent styling. Construct it with `button::group![...]`, or `button::group(children)` over an iterator of controls of the same type.
 
 | Builder | Type | Default |
 | --- | --- | --- |

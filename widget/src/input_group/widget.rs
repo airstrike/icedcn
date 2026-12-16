@@ -17,7 +17,7 @@ use crate::core::widget::operation::{Focusable, TextInput};
 use crate::core::widget::tree::{self, Tree};
 use crate::core::widget::{Id, Meta, Operation};
 use crate::core::{
-    Background, Border, Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget,
+    Background, Border, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget,
 };
 
 use crate::operation::control;
@@ -26,16 +26,16 @@ use crate::operation::control;
 pub(super) struct Focus;
 
 /// Wraps the group's content in the Input's surface.
-pub struct Surface<'a, Message> {
-    content: Element<'a, Message, Theme, Renderer>,
+pub struct Surface<'a, W> {
+    content: W,
     style: StyleFn<'a, Theme>,
     is_disabled: bool,
     join: Option<Join>,
 }
 
-impl<'a, Message> Surface<'a, Message> {
+impl<'a, W> Surface<'a, W> {
     /// Paint `style` around `content`.
-    pub fn new(content: Element<'a, Message, Theme, Renderer>, style: StyleFn<'a, Theme>) -> Self {
+    pub fn new(content: W, style: StyleFn<'a, Theme>) -> Self {
         Self {
             content,
             style,
@@ -56,9 +56,11 @@ impl<'a, Message> Surface<'a, Message> {
     }
 }
 
-impl<Message> Meta for Surface<'_, Message> {}
+impl<W> Meta for Surface<'_, W> {}
 
-impl<Message> Widget<Message, Theme, Renderer> for Surface<'_, Message> {
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Surface<'_, W>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }

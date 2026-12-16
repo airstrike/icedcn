@@ -75,22 +75,22 @@ pub enum Align {
 
 /// Content beside or around the control (`InputGroupAddon`): muted
 /// `text-sm font-medium`, icons at 16px.
-pub struct Addon<'a, Message> {
-    content: View<'a, Message>,
+pub struct Addon<W> {
+    content: W,
     align: Align,
     divider: bool,
 }
 
 /// Create an [`Addon`] before the control.
-pub fn addon<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Addon<'a, Message> {
+pub fn addon<W>(content: W) -> Addon<W> {
     Addon {
-        content: content.into(),
+        content,
         align: Align::InlineStart,
         divider: false,
     }
 }
 
-impl<'a, Message: 'a> Addon<'a, Message> {
+impl<W> Addon<W> {
     /// Draw a full-width divider between a block addon and the control.
     pub fn divider(mut self) -> Self {
         self.divider = true;
@@ -121,7 +121,7 @@ pub fn button<'a, Message: Clone + 'a>(
 pub struct InputGroup<'a, Message> {
     inherited: Inherited,
     control: Control<'a, Message>,
-    addons: Vec<Addon<'a, Message>>,
+    addons: Vec<Addon<View<'a, Message>>>,
     disabled: bool,
     style: StyleFn<'a, Theme>,
 }
@@ -141,8 +141,12 @@ pub fn input_group<'a, Message>(
 
 impl<'a, Message: 'a> InputGroup<'a, Message> {
     /// Add an addon; addons sharing an alignment keep their order.
-    pub fn addon(mut self, addon: Addon<'a, Message>) -> Self {
-        self.addons.push(addon);
+    pub fn addon<W: Into<View<'a, Message>>>(mut self, addon: Addon<W>) -> Self {
+        self.addons.push(Addon {
+            content: addon.content.into(),
+            align: addon.align,
+            divider: addon.divider,
+        });
         self
     }
 
