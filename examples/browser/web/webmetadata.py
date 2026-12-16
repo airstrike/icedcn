@@ -162,7 +162,8 @@ def build(routes, output, shell=None):
         ET.SubElement(entry, "loc").text = ORIGIN + route["path"]
     ET.ElementTree(sitemap).write(output / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     (output / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {ORIGIN}/sitemap.xml\n")
-    (output / ".assetsignore").write_text(".webmetadata.json\n.assetsignore\n")
+    # The deploy script uploads the oversized Wasm module to R2 separately.
+    (output / ".assetsignore").write_text(".webmetadata.json\n.assetsignore\nbrowser-*.wasm\n")
     print(f"Generated metadata, share cards, and Markdown for {len(routes)} routes.")
 
 
