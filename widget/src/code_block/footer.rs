@@ -10,23 +10,23 @@ use crate::compose::{Compose, Inherited, View};
 use crate::{Row, container};
 
 /// A row below the content, 8px apart and muted.
-pub struct Footer<'a, Message> {
-    children: Vec<View<'a, Message>>,
+pub struct Footer<W> {
+    children: Vec<W>,
     align_x: Horizontal,
 }
 
 /// A footer holding one child.
-pub fn footer<'a, Message>(child: impl Into<View<'a, Message>>) -> Footer<'a, Message> {
+pub fn footer<W>(child: W) -> Footer<W> {
     Footer {
-        children: vec![child.into()],
+        children: vec![child],
         align_x: Horizontal::Left,
     }
 }
 
-impl<'a, Message: 'a> Footer<'a, Message> {
+impl<W> Footer<W> {
     /// Add a child after the others.
-    pub fn push(mut self, child: impl Into<View<'a, Message>>) -> Self {
-        self.children.push(child.into());
+    pub fn push(mut self, child: W) -> Self {
+        self.children.push(child);
         self
     }
 
@@ -35,9 +35,18 @@ impl<'a, Message: 'a> Footer<'a, Message> {
         self.align_x = align.into();
         self
     }
-}
 
-impl<'a, Message: 'a> Compose<Message> for Footer<'a, Message> {
+    pub(super) fn into_slots<'a, Message>(self) -> Footer<View<'a, Message>>
+    where
+        W: Into<View<'a, Message>>,
+    {
+        Footer {
+            children: self.children.into_iter().map(Into::into).collect(),
+            align_x: self.align_x,
+        }
+    }
+}
+impl<'a, Message: 'a> Compose<Message> for Footer<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         for child in &mut self.children {
             child.inherit(from);
@@ -56,14 +65,4 @@ impl<'a, Message: 'a> Compose<Message> for Footer<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Footer<'a, Message>> for View<'a, Message> {
-    fn from(footer: Footer<'a, Message>) -> Self {
-        View::new(footer)
-    }
-}
-
-impl<'a, Message: 'a> From<Footer<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(footer: Footer<'a, Message>) -> Self {
-        Box::new(footer).compose()
-    }
-}
+crate::compose::from_slots!([W] Footer<W>, |widget| widget.into_slots());

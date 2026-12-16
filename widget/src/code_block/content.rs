@@ -5,7 +5,7 @@ use std::ops::{Range, RangeInclusive};
 use iced_core::Length::{Fill, Shrink};
 use iced_core::widget::Id;
 use iced_core::{Font, Length, Pixels};
-use iced_widget::Widget;
+use iced_widget::{Space, Widget};
 
 use super::editor::Editor;
 use super::listing::{self, Options, Render};
@@ -14,33 +14,33 @@ use crate::compose::{Inherited, View};
 use crate::container;
 
 /// A string, or one [`Line`] per row.
-pub enum Body<'a, Message> {
+pub enum Body<'a, W> {
     Text(Cow<'a, str>),
-    Lines(Vec<Line<'a, Message>>),
+    Lines(Vec<Line<W>>),
 }
 
-impl<'a, Message> From<&'a str> for Body<'a, Message> {
+impl<'a> From<&'a str> for Body<'a, Space> {
     fn from(source: &'a str) -> Self {
         Body::Text(source.into())
     }
 }
-impl<'a, Message> From<String> for Body<'a, Message> {
+impl<'a> From<String> for Body<'a, Space> {
     fn from(source: String) -> Self {
         Body::Text(source.into())
     }
 }
-impl<'a, Message> From<&'a String> for Body<'a, Message> {
+impl<'a> From<&'a String> for Body<'a, Space> {
     fn from(source: &'a String) -> Self {
         Body::Text(source.as_str().into())
     }
 }
-impl<'a, Message> From<Cow<'a, str>> for Body<'a, Message> {
+impl<'a> From<Cow<'a, str>> for Body<'a, Space> {
     fn from(source: Cow<'a, str>) -> Self {
         Body::Text(source)
     }
 }
-impl<'a, Message> From<Vec<Line<'a, Message>>> for Body<'a, Message> {
-    fn from(lines: Vec<Line<'a, Message>>) -> Self {
+impl<'a, W> From<Vec<Line<W>>> for Body<'a, W> {
+    fn from(lines: Vec<Line<W>>) -> Self {
         Body::Lines(lines)
     }
 }
@@ -65,27 +65,27 @@ impl<'a, Message> From<Cow<'a, str>> for Content<'a, Message> {
         content(source)
     }
 }
-impl<'a, Message> From<Vec<Line<'a, Message>>> for Content<'a, Message> {
-    fn from(lines: Vec<Line<'a, Message>>) -> Self {
+impl<'a, Message, W> From<Vec<Line<W>>> for Content<'a, Message, W> {
+    fn from(lines: Vec<Line<W>>) -> Self {
         content(lines)
     }
 }
 
 /// One line of code, for a custom row.
-pub struct Line<'a, Message> {
-    content: View<'a, Message>,
+pub struct Line<W> {
+    content: W,
     style: LineStyle,
 }
 
 /// A line of code. Leave diff markers out of the content: the line paints its own.
-pub fn line<'a, Message>(content: impl Into<View<'a, Message>>) -> Line<'a, Message> {
+pub fn line<W>(content: W) -> Line<W> {
     Line {
-        content: content.into(),
+        content,
         style: LineStyle::Default,
     }
 }
 
-impl<Message> Line<'_, Message> {
+impl<W> Line<W> {
     /// The state of the line: [`Added`](super::Added), [`Removed`](super::Removed)
     /// or [`Highlighted`](super::Highlighted).
     pub fn style(mut self, style: LineStyle) -> Self {
@@ -135,8 +135,8 @@ impl From<Range<i32>> for LineRange {
 }
 
 /// The content that scrolls or wraps.
-pub struct Content<'a, Message> {
-    body: Body<'a, Message>,
+pub struct Content<'a, Message, W = Space> {
+    body: Body<'a, W>,
     options: Options<'a>,
     listing: Option<Render<'a, Message>>,
     pub(super) wrap: bool,
@@ -150,11 +150,10 @@ pub struct Content<'a, Message> {
     font: Font,
     on_input: Option<Box<dyn Fn(String) -> Message + 'a>>,
     default_value: Option<String>,
-    disabled: bool,
 }
 
 /// Content from a string, or from a list of [`line`]s.
-pub fn content<'a, Message>(body: impl Into<Body<'a, Message>>) -> Content<'a, Message> {
+pub fn content<'a, Message, W>(body: impl Into<Body<'a, W>>) -> Content<'a, Message, W> {
     Content {
         body: body.into(),
         options: Options::default(),
@@ -170,11 +169,10 @@ pub fn content<'a, Message>(body: impl Into<Body<'a, Message>>) -> Content<'a, M
         font: Font::MONOSPACE,
         on_input: None,
         default_value: None,
-        disabled: false,
     }
 }
 
-impl<'a, Message: 'a> Content<'a, Message> {
+impl<'a, Message: 'a, W> Content<'a, Message, W> {
     /// Highlight the source with a language or alias such as `"rust"`, `"toml"` or
     /// `"sh"`, or render terminal colors with `"ansi"`. Other languages show plain
     /// text. Syntax colors need the `highlighter` or `markdown` feature.
@@ -272,16 +270,10 @@ impl<'a, Message: 'a> Content<'a, Message> {
         self
     }
 
-    pub(super) fn inherit(&mut self, from: &Inherited) {
-        self.disabled |= from.is_disabled();
-        if let Body::Lines(lines) = &mut self.body {
-            for line in lines {
-                line.content.inherit(from);
-            }
-        }
-    }
-
-    pub(super) fn view(self, compact: bool, disabled: bool) -> (View<'a, Message>, Viewport) {
+    pub(super) fn view(self, compact: bool, disabled: bool) -> (View<'a, Message>, Viewport)
+    where
+        W: Into<View<'a, Message>>,
+    {
         let Self {
             body,
             options,
@@ -297,7 +289,6 @@ impl<'a, Message: 'a> Content<'a, Message> {
             font,
             on_input,
             default_value,
-            disabled: _,
         } = self;
         let layout = listing::Layout {
             font,
@@ -358,7 +349,9 @@ impl<'a, Message: 'a> Content<'a, Message> {
                                     .unwrap_or_default(),
                                 style => style,
                             };
-                            (style, line.content)
+                            let mut content = line.content.into();
+                            content.inherit(&Inherited::default().with_disabled(disabled));
+                            (style, content)
                         })
                         .collect(),
                 )

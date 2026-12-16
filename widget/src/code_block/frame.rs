@@ -3,8 +3,8 @@ use crate::container::widget::draw_background;
 use iced_core::Widget;
 use iced_core::widget::{Meta, Operation, Tree};
 use iced_core::{
-    Border, Element, Event, Layout, Length, Rectangle, Renderer as _, Shell, Size, Vector, layout,
-    mouse, overlay, renderer,
+    Border, Event, Layout, Length, Rectangle, Renderer as _, Shell, Size, Vector, layout, mouse,
+    overlay, renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::theme::container::Style;
@@ -12,20 +12,20 @@ use icedcn_core::{Theme, radius};
 
 use super::Spec;
 
-pub(super) struct Frame<'a, Message> {
-    content: Element<'a, Message, Theme, Renderer>,
+pub(super) struct Frame<W> {
+    content: W,
     actions: bool,
     style: Spec,
 }
-impl<'a, Message> Frame<'a, Message> {
-    pub(super) fn new(content: Element<'a, Message, Theme, Renderer>, style: Spec) -> Self {
+impl<W> Frame<W> {
+    pub(super) fn new(content: W, style: Spec) -> Self {
         Self {
             content,
             actions: false,
             style,
         }
     }
-    pub(super) fn actions(content: Element<'a, Message, Theme, Renderer>) -> Self {
+    pub(super) fn actions(content: W) -> Self {
         Self {
             content,
             actions: true,
@@ -43,8 +43,8 @@ impl<'a, Message> Frame<'a, Message> {
         Some(style)
     }
 }
-impl<Message> Meta for Frame<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for Frame<'_, Message> {
+impl<W> Meta for Frame<W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer> for Frame<W> {
     fn diff(&mut self, tree: &mut Tree) {
         tree.diff_children(std::slice::from_mut(&mut self.content));
     }
@@ -195,7 +195,13 @@ mod tests {
     use icedcn_core::theme::code_block::default;
     use icedcn_core::theme::container::Style;
 
-    fn mounted(style: Spec) -> (Frame<'static, ()>, Tree, Renderer) {
+    fn mounted(
+        style: Spec,
+    ) -> (
+        Frame<iced_core::Element<'static, (), Theme, Renderer>>,
+        Tree,
+        Renderer,
+    ) {
         let content = viewport::Viewport::new(
             Space::new().width(100).height(40).boxed(),
             Some(Id::from("code")),

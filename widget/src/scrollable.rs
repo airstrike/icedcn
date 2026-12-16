@@ -222,7 +222,7 @@ impl<'a, Message, W> Scrollable<'a, Message, W> {
 }
 
 impl<'a, Message: 'a, W> Scrollable<'a, Message, W> {
-    fn map_content<T>(self, f: impl FnOnce(W) -> T) -> Scrollable<'a, Message, T> {
+    pub(crate) fn map_content<T>(self, f: impl FnOnce(W) -> T) -> Scrollable<'a, Message, T> {
         Scrollable {
             content: f(self.content),
             id: self.id,

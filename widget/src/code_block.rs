@@ -44,7 +44,7 @@ use iced_core::alignment::Horizontal;
 use iced_core::text::{LineHeight, Wrapping};
 use iced_core::widget::Id;
 use iced_core::{Length, Padding, Pixels};
-use iced_widget::{Renderer, Widget, text};
+use iced_widget::{Renderer, Space, Widget, text};
 use icedcn_core::Theme;
 use icedcn_core::theme::container::Style;
 
@@ -72,9 +72,9 @@ pub(crate) enum Placement {
 }
 
 /// A block showing `content`: a string, a list of [`line`]s, or [`content`] with its props.
-pub fn code_block<'a, Message: 'a>(
-    content: impl Into<Content<'a, Message>>,
-) -> CodeBlock<'a, Message> {
+pub fn code_block<'a, Message, W>(
+    content: impl Into<Content<'a, Message, W>>,
+) -> CodeBlock<'a, Message, W> {
     CodeBlock {
         header: None,
         actions: None,
@@ -87,36 +87,57 @@ pub fn code_block<'a, Message: 'a>(
 }
 
 /// The surface that holds the header, the content and the footer.
-pub struct CodeBlock<'a, Message: 'a> {
-    header: Option<Header<'a, Message>>,
-    actions: Option<Actions<'a, Message>>,
-    content: Content<'a, Message>,
-    footer: Option<Footer<'a, Message>>,
+pub struct CodeBlock<'a, Message, W = Space, H = Header<&'static str>, A = Space, F = Space> {
+    header: Option<H>,
+    actions: Option<Actions<A>>,
+    content: Content<'a, Message, W>,
+    footer: Option<Footer<F>>,
     size: Size,
     style: Spec,
     disabled: bool,
 }
 
-impl<'a, Message: 'a> CodeBlock<'a, Message> {
-    /// The row above the content: a [`header`] with a title and actions.
-    pub fn header(mut self, header: impl Into<Header<'a, Message>>) -> Self {
-        self.header = Some(header.into());
-        self
+impl<'a, Message, W, H, A, F> CodeBlock<'a, Message, W, H, A, F> {
+    /// Set the title row above the content.
+    pub fn header<T, U>(
+        self,
+        header: Header<T, U>,
+    ) -> CodeBlock<'a, Message, W, Header<T, U>, A, F> {
+        CodeBlock {
+            header: Some(header),
+            actions: self.actions,
+            content: self.content,
+            footer: self.footer,
+            size: self.size,
+            style: self.style,
+            disabled: self.disabled,
+        }
+    }
+    /// Float actions above the content.
+    pub fn actions<U>(self, actions: impl Into<Actions<U>>) -> CodeBlock<'a, Message, W, H, U, F> {
+        CodeBlock {
+            header: self.header,
+            actions: Some(actions.into()),
+            content: self.content,
+            footer: self.footer,
+            size: self.size,
+            style: self.style,
+            disabled: self.disabled,
+        }
+    }
+    /// Set the row below the content.
+    pub fn footer<U>(self, footer: Footer<U>) -> CodeBlock<'a, Message, W, H, A, U> {
+        CodeBlock {
+            header: self.header,
+            actions: self.actions,
+            content: self.content,
+            footer: Some(footer),
+            size: self.size,
+            style: self.style,
+            disabled: self.disabled,
+        }
     }
 
-    /// Actions that float over the top end of the content and show on hover or focus.
-    pub fn actions(mut self, actions: impl Into<Actions<'a, Message>>) -> Self {
-        self.actions = Some(actions.into());
-        self
-    }
-
-    /// The row below the content.
-    pub fn footer(mut self, footer: impl Into<Footer<'a, Message>>) -> Self {
-        self.footer = Some(footer.into());
-        self
-    }
-
-    /// The tone of the block: the default panel, [`Destructive`], or either with tweaks.
     pub fn style(mut self, style: impl Into<Spec>) -> Self {
         self.style = style.into();
         self
@@ -145,7 +166,15 @@ fn header_ink(spec: &Spec, theme: &Theme) -> Style {
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for CodeBlock<'a, Message> {
+impl<'a, Message: 'a, W, T, H, A, F> Compose<Message>
+    for CodeBlock<'a, Message, W, Header<T, H>, A, F>
+where
+    W: Into<View<'a, Message>>,
+    T: Into<HeaderItem<'a, Message>>,
+    H: Into<View<'a, Message>>,
+    A: Into<View<'a, Message>>,
+    F: Into<View<'a, Message>>,
+{
     fn inherit(&mut self, from: &Inherited) {
         // The block sets its own type; only the disabled state cascades in.
         self.disabled |= from.is_disabled();
@@ -158,7 +187,7 @@ impl<'a, Message: 'a> Compose<Message> for CodeBlock<'a, Message> {
         let compact = self.is_compact();
         let Self {
             header,
-            mut actions,
+            actions,
             content,
             footer,
             style,
@@ -168,16 +197,14 @@ impl<'a, Message: 'a> Compose<Message> for CodeBlock<'a, Message> {
         let size = if compact { 12. } else { 14. };
         let padding = if compact { 10. } else { 12. };
         let disabled = Inherited::default().with_disabled(disabled);
-        let mut content = content;
-        content.inherit(&disabled);
+        let mut actions = actions.map(Actions::into_slots);
         let wrap = content.wrap;
         let mut panel = column![].width(Fill);
         let has_header = header.is_some();
-        if let Some(mut header) = header {
-            header.inherit(&disabled);
+        if let Some(header) = header {
             let spec = style.clone();
             panel = panel.push(
-                container(header.view(compact, style.clone()))
+                container(header.view(compact, style.clone(), &disabled))
                     .style(move |theme: &Theme| header_ink(&spec, theme))
                     .padding(Padding {
                         top: padding,
@@ -233,7 +260,8 @@ impl<'a, Message: 'a> Compose<Message> for CodeBlock<'a, Message> {
             view = view.height(Shrink.max(max));
         }
         let body: Element<'_, Message, Theme, Renderer> = viewport::Viewport::new(
-            view.into(),
+            view.map_content(|child| View::from(child).compose())
+                .into_widget(),
             viewport.id,
             viewport.focusable && !disabled.is_disabled(),
             viewport.collapsed,
@@ -251,7 +279,8 @@ impl<'a, Message: 'a> Compose<Message> for CodeBlock<'a, Message> {
             body.into()
         };
         panel = panel.push(body);
-        if let Some(mut footer) = footer {
+        if let Some(footer) = footer {
+            let mut footer = footer.into_slots();
             footer.inherit(&disabled.with_size(Size::Custom(size)));
             panel = panel.push(
                 container(footer)
@@ -270,12 +299,14 @@ impl<'a, Message: 'a> Compose<Message> for CodeBlock<'a, Message> {
             );
         }
         frame::Frame::new(
-            container(panel.height(height))
-                .padding(1)
-                .width(Fill)
-                .height(height)
-                .clip(true)
-                .into(),
+            View::from(
+                container(panel.height(height))
+                    .padding(1)
+                    .width(Fill)
+                    .height(height)
+                    .clip(true),
+            )
+            .compose(),
             style,
         )
         .boxed()
@@ -317,13 +348,4 @@ fn line_style(theme: &Theme, style: LineStyle) -> Style {
     }
 }
 
-impl<'a, Message: 'a> From<CodeBlock<'a, Message>> for View<'a, Message> {
-    fn from(block: CodeBlock<'a, Message>) -> Self {
-        View::new(block)
-    }
-}
-impl<'a, Message: 'a> From<CodeBlock<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(block: CodeBlock<'a, Message>) -> Self {
-        Box::new(block).compose()
-    }
-}
+crate::compose::from_compose!([W,H,A,F] CodeBlock<'a,Message,W,H,A,F>);

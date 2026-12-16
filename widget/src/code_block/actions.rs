@@ -22,7 +22,7 @@ use crate::{Button, Row, Size, container};
 #[macro_export]
 macro_rules! __code_block_actions {
     ($first:expr $(, $rest:expr)* $(,)?) => {
-        $crate::code_block::actions($first)$(.push($rest))*
+        $crate::code_block::actions($crate::View::from($first))$(.push($crate::View::from($rest)))*
     };
 }
 
@@ -33,28 +33,37 @@ macro_rules! __code_block_actions {
 ///
 /// Buttons default to `Size::Xs`. A ghost button in the header is muted until
 /// hovered or [`pressed`](crate::Button::pressed).
-pub struct Actions<'a, Message> {
-    children: Vec<View<'a, Message>>,
+pub struct Actions<W> {
+    children: Vec<W>,
     placement: Option<Placement>,
 }
 
 /// Actions holding one button.
-pub fn actions<'a, Message>(child: impl Into<View<'a, Message>>) -> Actions<'a, Message> {
+pub fn actions<W>(child: W) -> Actions<W> {
     Actions {
-        children: vec![child.into()],
+        children: vec![child],
         placement: None,
     }
 }
 
-impl<'a, Message: 'a> Actions<'a, Message> {
+impl<W> Actions<W> {
     /// Add a button after the others.
-    pub fn push(mut self, child: impl Into<View<'a, Message>>) -> Self {
-        self.children.push(child.into());
+    pub fn push(mut self, child: W) -> Self {
+        self.children.push(child);
         self
     }
-}
 
-impl<'a, Message: 'a> Compose<Message> for Actions<'a, Message> {
+    pub(super) fn into_slots<'a, Message>(self) -> Actions<View<'a, Message>>
+    where
+        W: Into<View<'a, Message>>,
+    {
+        Actions {
+            children: self.children.into_iter().map(Into::into).collect(),
+            placement: self.placement,
+        }
+    }
+}
+impl<'a, Message: 'a> Compose<Message> for Actions<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         self.placement = self.placement.or(from.code_actions());
         for child in &mut self.children {
@@ -95,26 +104,16 @@ impl<'a, Message: 'a> Compose<Message> for Actions<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Actions<'a, Message> {
+crate::compose::from_slots!([W] Actions<W>, |widget| widget.into_slots());
+
+impl<'a, Message> From<Button<'a, Message>> for Actions<Button<'a, Message>> {
     fn from(button: Button<'a, Message>) -> Self {
         actions(button)
     }
 }
 
-impl<'a, Message: 'a> From<CopyButton<'a>> for Actions<'a, Message> {
+impl<'a> From<CopyButton<'a>> for Actions<CopyButton<'a>> {
     fn from(button: CopyButton<'a>) -> Self {
         actions(button)
-    }
-}
-
-impl<'a, Message: 'a> From<Actions<'a, Message>> for View<'a, Message> {
-    fn from(actions: Actions<'a, Message>) -> Self {
-        View::new(actions)
-    }
-}
-
-impl<'a, Message: 'a> From<Actions<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(actions: Actions<'a, Message>) -> Self {
-        Box::new(actions).compose()
     }
 }

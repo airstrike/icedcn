@@ -9,8 +9,8 @@ use iced_core::widget::operation::{self, Focusable, Scrollable};
 use iced_core::widget::tree::{self, Tree};
 use iced_core::widget::{Id, Meta, Operation};
 use iced_core::{
-    Color, Element, Event, Layout, Length, Rectangle, Renderer as _, Shell, Size, Vector, layout,
-    mouse, overlay, renderer,
+    Color, Event, Layout, Length, Rectangle, Renderer as _, Shell, Size, Vector, layout, mouse,
+    overlay, renderer,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
@@ -18,16 +18,16 @@ use icedcn_core::Theme;
 use super::editor::Reveal;
 use super::lines::Gutter;
 
-pub(super) struct Viewport<'a, Message> {
-    content: Element<'a, Message, Theme, Renderer>,
+pub(super) struct Viewport<W> {
+    content: W,
     id: Option<Id>,
     focusable: bool,
     collapsed: bool,
     vertical_fade: bool,
 }
-impl<'a, Message> Viewport<'a, Message> {
+impl<W> Viewport<W> {
     pub(super) fn new(
-        content: Element<'a, Message, Theme, Renderer>,
+        content: W,
         id: Option<Id>,
         focusable: bool,
         collapsed: bool,
@@ -225,8 +225,10 @@ impl Operation for Pin {
     }
 }
 
-impl<Message> Meta for Viewport<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for Viewport<'_, Message> {
+impl<W> Meta for Viewport<W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Viewport<W>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }

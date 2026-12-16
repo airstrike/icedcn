@@ -6,7 +6,7 @@ use iced_core::{Element, Event, Point, Rectangle, Size, Vector, mouse};
 use iced_test::{Simulator, simulator};
 use iced_widget::{Renderer, Space};
 use icedcn_core::Theme;
-use icedcn_widget::code_block::{self, CodeBlock, Highlighted, Removed, line};
+use icedcn_widget::code_block::{self, Highlighted, Removed, line};
 use icedcn_widget::{View, button, container};
 
 type Ui = Simulator<'static, (), Theme, Renderer>;
@@ -250,9 +250,10 @@ fn highlighted_patch_rebuilds_with_incoming_source_and_preserves_rows() {
 
 #[test]
 fn header_accepts_borrowed_source_and_messages() {
-    fn view<'a, Message>(source: &'a str) -> CodeBlock<'a, Message> {
+    fn view<'a, Message: 'a>(source: &'a str) -> icedcn_widget::View<'a, Message> {
         icedcn_widget::code_block(source)
             .header(code_block::header("Terminal").actions(code_block::copy_button(source)))
+            .into()
     }
 
     fn mount<'a>(source: &'a mut str) -> Element<'a, &'a mut str, Theme, Renderer> {
@@ -261,4 +262,21 @@ fn header_accepts_borrowed_source_and_messages() {
 
     let mut source = String::from("+fn main() {}");
     drop(mount(&mut source));
+}
+
+#[test]
+fn custom_lines_and_titles_can_be_shared_by_unrelated_apps() {
+    fn line_for(text: &str) -> code_block::Line<&str> {
+        line(text).style(Highlighted)
+    }
+    let name = String::from("src/lib.rs");
+    let block = || {
+        icedcn_widget::code_block(vec![line_for(&name)])
+            .header(code_block::header(code_block::title(name.as_str())))
+            .footer(code_block::footer("one line"))
+    };
+    let _: Element<'_, (), Theme, Renderer> = block().into();
+    let _: Element<'_, usize, Theme, Renderer> = icedcn_widget::code_block(vec![line_for(&name)])
+        .header(code_block::header(code_block::title(name.as_str())))
+        .into();
 }

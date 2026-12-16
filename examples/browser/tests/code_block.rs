@@ -10,7 +10,7 @@ use iced_test::core::widget::operation::{self, Operation, Outcome, Scrollable, T
 use iced_test::runtime::UserInterface;
 use iced_test::{Simulator, simulator};
 use icedcn::Theme;
-use icedcn::widget::code_block::{Added, CodeBlock, Removed, line};
+use icedcn::widget::code_block::{Added, Removed, line};
 use icedcn::widget::{Platform, code_block, column, container, rich_text, span};
 
 #[derive(Default)]
@@ -204,8 +204,7 @@ fn ansi_matches_explicit_terminal_spans_at_both_scales_and_themes() {
         block_on(Renderer::new(Default::default(), Some("wgpu"))).expect("headless renderer");
     for theme in [Theme::light(), Theme::dark()] {
         for scale in [1, 2] {
-            let screenshot = |renderer: &mut Renderer, block: CodeBlock<'_, ()>| {
-                let element: Element<'_, (), Theme> = block.into();
+            let screenshot = |renderer: &mut Renderer, element: Element<'_, (), Theme>| {
                 let mut ui = UserInterface::build(
                     element,
                     Size::new(160., 104.),
@@ -262,8 +261,8 @@ fn ansi_matches_explicit_terminal_spans_at_both_scales_and_themes() {
                     .language("ansi")
                     .wrap(true),
             );
-            let expected = screenshot(&mut renderer, reference);
-            let actual = screenshot(&mut renderer, output);
+            let expected = screenshot(&mut renderer, reference.into());
+            let actual = screenshot(&mut renderer, output.into());
             let different = expected
                 .iter()
                 .zip(actual)

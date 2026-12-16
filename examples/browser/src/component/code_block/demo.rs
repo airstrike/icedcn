@@ -112,7 +112,7 @@ impl State {
         id: &'static str,
         source: &'static str,
         filename: &'static str,
-    ) -> code_block::Actions<'static, Message> {
+    ) -> code_block::Actions<View<'static, Message>> {
         code_block::actions![
             button(icon::wrap_text())
                 .style(button::Ghost)
@@ -286,7 +286,7 @@ impl State {
                 )
             })
             .into(),
-            "size" => column![terminal(SIZE), terminal(SIZE).size(Size::Sm),]
+            "size" => column![terminal(SIZE, Size::Default), terminal(SIZE, Size::Sm),]
                 .width(Fill)
                 .spacing(16)
                 .into(),
@@ -396,11 +396,14 @@ impl State {
     }
 }
 
-fn terminal(output: &'static str) -> code_block::CodeBlock<'static, Message> {
-    code_block(code_block::content(output).wrap(true)).header(
-        code_block::header(code_block::title("Terminal").icon(icon::terminal()))
-            .actions(code_block::copy_button(output)),
-    )
+fn terminal(output: &'static str, size: Size) -> View<'static, Message> {
+    code_block(code_block::content(output).wrap(true))
+        .header(
+            code_block::header(code_block::title("Terminal").icon(icon::terminal()))
+                .actions(code_block::copy_button(output)),
+        )
+        .size(size)
+        .into()
 }
 
 fn diff_style(row: &str) -> LineStyle {

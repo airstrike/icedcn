@@ -5,7 +5,7 @@ use iced_core::Element;
 use iced_core::Length::Fill;
 use iced_core::alignment::Vertical;
 use iced_core::text::Wrapping;
-use iced_widget::{Renderer, Widget};
+use iced_widget::{Renderer, Space, Widget};
 use icedcn_core::Theme;
 use icedcn_core::theme::container::Style;
 
@@ -17,13 +17,17 @@ use crate::{Weight, container, row};
 /// The lead of a [`Header`]: a [`Title`], a string (which becomes one), or any
 /// other child, such as a link around a title.
 pub enum HeaderItem<'a, Message> {
-    Title(Title<'a, Message>),
+    Title(Title<'a, TitleItem<'a, Message>>),
     Other(View<'a, Message>),
 }
 
-impl<'a, Message> From<Title<'a, Message>> for HeaderItem<'a, Message> {
-    fn from(title: Title<'a, Message>) -> Self {
-        HeaderItem::Title(title)
+impl<'a, Message, L: Into<TitleItem<'a, Message>>> From<Title<'a, L>> for HeaderItem<'a, Message> {
+    fn from(title: Title<'a, L>) -> Self {
+        HeaderItem::Title(Title {
+            icon: title.icon,
+            label: title.label.into(),
+            inherited: title.inherited,
+        })
     }
 }
 impl<'a, Message> From<View<'a, Message>> for HeaderItem<'a, Message> {
@@ -38,52 +42,53 @@ impl<'a, Message: Clone + 'a> From<crate::Button<'a, Message>> for HeaderItem<'a
 }
 impl<'a, Message: 'a> From<&'a str> for HeaderItem<'a, Message> {
     fn from(value: &'a str) -> Self {
-        HeaderItem::Title(title(value))
+        title(value).into()
     }
 }
 impl<'a, Message: 'a> From<String> for HeaderItem<'a, Message> {
     fn from(value: String) -> Self {
-        HeaderItem::Title(title(value))
+        title(value).into()
     }
 }
 impl<'a, Message: 'a> From<Cow<'a, str>> for HeaderItem<'a, Message> {
     fn from(value: Cow<'a, str>) -> Self {
-        HeaderItem::Title(title(value))
+        title(value).into()
     }
 }
 
 /// A row above the content for a title and actions.
-pub struct Header<'a, Message> {
-    title: HeaderItem<'a, Message>,
-    actions: Option<Actions<'a, Message>>,
+pub struct Header<T, A = Space> {
+    title: T,
+    actions: Option<Actions<A>>,
 }
 
-/// A header led by `title`. A string is the title.
-pub fn header<'a, Message>(title: impl Into<HeaderItem<'a, Message>>) -> Header<'a, Message> {
+/// A header led by a filename, a styled title or another widget.
+pub fn header<T>(title: T) -> Header<T> {
     Header {
-        title: title.into(),
+        title,
         actions: None,
     }
 }
 
-impl<'a, Message: 'a> Header<'a, Message> {
-    /// Actions at the end of the header: [`actions`](super::actions), or a single button.
-    pub fn actions(mut self, actions: impl Into<Actions<'a, Message>>) -> Self {
-        self.actions = Some(actions.into());
-        self
-    }
-
-    pub(super) fn inherit(&mut self, from: &Inherited) {
-        match &mut self.title {
-            HeaderItem::Title(title) => title.inherit(from),
-            HeaderItem::Other(slot) => slot.inherit(from),
-        }
-        if let Some(actions) = &mut self.actions {
-            actions.inherit(from);
+impl<T, A> Header<T, A> {
+    /// Actions at the end of the header, either a group or one button.
+    pub fn actions<W>(self, actions: impl Into<Actions<W>>) -> Header<T, W> {
+        Header {
+            title: self.title,
+            actions: Some(actions.into()),
         }
     }
 
-    pub(super) fn view(self, compact: bool, spec: Spec) -> Element<'a, Message, Theme, Renderer> {
+    pub(super) fn view<'a, Message: 'a>(
+        self,
+        compact: bool,
+        spec: Spec,
+        inherited: &Inherited,
+    ) -> Element<'a, Message, Theme, Renderer>
+    where
+        T: Into<HeaderItem<'a, Message>>,
+        A: Into<View<'a, Message>>,
+    {
         let text = Inherited::default()
             .with_size(if compact {
                 crate::Size::Xs
@@ -92,9 +97,9 @@ impl<'a, Message: 'a> Header<'a, Message> {
             })
             .with_weight(Weight::Medium);
         let mut header = row![].width(Fill).spacing(8).align_y(Vertical::Center);
-        match self.title {
+        match self.title.into() {
             HeaderItem::Title(mut title) => {
-                title.inherited = text.or(title.inherited);
+                title.inherited = text.or(title.inherited).or(*inherited);
                 header = header.push(
                     container(title)
                         .width(Fill)
@@ -107,11 +112,14 @@ impl<'a, Message: 'a> Header<'a, Message> {
                 );
             }
             HeaderItem::Other(mut slot) => {
+                slot.inherit(inherited);
                 slot.inherit(&text);
                 header = header.push(slot);
             }
         }
-        if let Some(mut actions) = self.actions {
+        if let Some(actions) = self.actions {
+            let mut actions = actions.into_slots();
+            actions.inherit(inherited);
             actions.inherit(&Inherited::default().with_code_actions(Placement::Header));
             header = header.push(
                 frame::Frame::actions(View::from(actions).compose())
@@ -166,30 +174,30 @@ impl<'a, Message: 'a> From<Element<'a, Message, Theme, Renderer>> for TitleItem<
 }
 
 /// A filename or a label, with an optional icon. It truncates.
-pub struct Title<'a, Message> {
-    icon: Option<View<'a, Message>>,
-    label: TitleItem<'a, Message>,
+pub struct Title<'a, L> {
+    icon: Option<iced_widget::Text<'a, Theme>>,
+    label: L,
     inherited: Inherited,
 }
 
 /// A title showing `label`.
-pub fn title<'a, Message>(label: impl Into<TitleItem<'a, Message>>) -> Title<'a, Message> {
+pub fn title<'a, L>(label: L) -> Title<'a, L> {
     Title {
         icon: None,
-        label: label.into(),
+        label,
         inherited: Inherited::default(),
     }
 }
 
-impl<'a, Message: 'a> Title<'a, Message> {
+impl<'a, L> Title<'a, L> {
     /// An icon before the label, sized 14px (`[&_svg]:size-3.5`) and 6px apart.
     pub fn icon(mut self, icon: impl Into<iced_widget::Text<'a, Theme>>) -> Self {
-        self.icon = Some(icon.into().size(14).into());
+        self.icon = Some(icon.into().size(14));
         self
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Title<'a, Message> {
+impl<'a, Message: 'a, L: Into<TitleItem<'a, Message>>> Compose<Message> for Title<'a, L> {
     fn inherit(&mut self, from: &Inherited) {
         self.inherited = self.inherited.or(*from);
     }
@@ -203,7 +211,7 @@ impl<'a, Message: 'a> Compose<Message> for Title<'a, Message> {
             label,
             inherited,
         } = *self;
-        let mut label = match label {
+        let mut label = match label.into() {
             TitleItem::Label(value) => crate::text(value)
                 .width(Fill)
                 .wrapping(Wrapping::None)
@@ -223,13 +231,4 @@ impl<'a, Message: 'a> Compose<Message> for Title<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Title<'a, Message>> for View<'a, Message> {
-    fn from(title: Title<'a, Message>) -> Self {
-        View::new(title)
-    }
-}
-impl<'a, Message: 'a> From<Title<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(title: Title<'a, Message>) -> Self {
-        Box::new(title).compose()
-    }
-}
+crate::compose::from_compose!([L] Title<'a, L>);

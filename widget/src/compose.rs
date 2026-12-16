@@ -416,6 +416,32 @@ impl<'a, Message, T, R> Compose<Message, T, R> for Element<'a, Message, T, R> {
     }
 }
 
+// Builders that already implement Compose for their concrete children
+// can enter either public type without an intermediate conversion.
+macro_rules! from_compose {
+    ([$($param:ident),*] $ty:ty) => {
+        impl<'a, Message: 'a, $($param),*> From<$ty> for $crate::View<'a, Message>
+        where $ty: $crate::compose::Compose<Message> + 'a,
+        {
+            fn from(widget: $ty) -> Self {
+                Self::new(widget)
+            }
+        }
+
+        impl<'a, Message: 'a, $($param),*> From<$ty>
+            for iced_core::Element<'a, Message, icedcn_core::Theme, iced_widget::Renderer>
+        where $ty: $crate::compose::Compose<Message> + 'a,
+        {
+            fn from(widget: $ty) -> Self {
+                use $crate::compose::Compose as _;
+                Box::new(widget).compose()
+            }
+        }
+    };
+}
+
+pub(crate) use from_compose;
+
 // Normalize child slots only when a parent needs a View. Mixed macros
 // already supply Views, so their conversions are the identity.
 macro_rules! from_slots {
