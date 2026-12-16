@@ -12,6 +12,7 @@ use icedcn_core::Theme;
 
 use super::alert_dialog;
 use crate::button;
+use crate::context_menu;
 use crate::operation::focus;
 
 type Simulator = iced_test::Simulator<'static, (), Theme, Renderer>;
@@ -172,4 +173,49 @@ fn a_click_that_closes_a_keyboard_opened_dialog_returns_focus_without_a_ring() {
     ))]);
     ui = rebuild(ui);
     focused(&mut ui, 0, false, 1);
+}
+
+/// The browser's shape: an alert dialog inside a context menu, a component
+/// that does not change when the dialog closes.
+fn nested() -> Element<'static, (), Theme, Renderer> {
+    context_menu(
+        |_| {
+            alert_dialog(
+                |a| a.trigger(button(Space::new().width(80).height(16))),
+                |a| {
+                    a.footer([
+                        a.cancel(button(Space::new().width(80).height(16))),
+                        a.action(button(Space::new().width(80).height(16))),
+                    ])
+                },
+            )
+            .into()
+        },
+        |_| Space::new().width(80).height(16).into(),
+    )
+    .into()
+}
+
+#[test]
+fn cancel_closes_an_alert_dialog_inside_a_context_menu() {
+    let mut ui = Simulator::with_size(Default::default(), Size::new(1440., 900.), nested());
+    ui.draw(&Theme::light());
+    ui.point_at(Point::new(10., 10.));
+    ui.simulate(simulator::click());
+    ui.draw(&Theme::light());
+
+    let mut bounds = Bounds::default();
+    ui.operate(&mut bounds);
+    assert_eq!(bounds.0.len(), 2, "the dialog opened: {:?}", bounds.0);
+
+    ui.point_at(bounds.0[0].center());
+    ui.simulate(simulator::click());
+    ui.simulate([Event::Window(window::Event::RedrawRequested(
+        Instant::now() + Duration::from_millis(180),
+    ))]);
+    ui.draw(&Theme::light());
+
+    let mut bounds = Bounds::default();
+    ui.operate(&mut bounds);
+    assert_eq!(bounds.0.len(), 1, "the dialog closed: {:?}", bounds.0);
 }
