@@ -6,6 +6,6 @@ Group commands under named triggers. Use `menu::item`, `menu::separator`, and `m
 use icedcn::widget::{menu, menubar};
 
 menubar([menubar::menu("File", || {
-    menu::group([menu::item("New File").into()])
+    menu::group![menu::item("New File")]
 })])
 ```

@@ -327,14 +327,12 @@ fn projects(selected: Option<&'static str>, mobile: bool) -> View<'static, Choic
             let more = dropdown_menu(
                 |d| d.trigger(sidebar::menu_action(icon::ellipsis().size(16))),
                 move |_| {
-                    menu::group([
-                        menu::item(line("View Project", icon::folder))
-                            .on_select(Choice::Nav(name))
-                            .into(),
-                        menu::item(line("Share Project", icon::forward)).into(),
+                    menu::group![
+                        menu::item(line("View Project", icon::folder)).on_select(Choice::Nav(name)),
+                        menu::item(line("Share Project", icon::forward)),
                         menu::separator(),
-                        menu::item(line("Delete Project", icon::trash_2)).into(),
-                    ])
+                        menu::item(line("Delete Project", icon::trash_2)),
+                    ]
                 },
             )
             .side(if mobile {
@@ -401,17 +399,17 @@ fn account(compact: bool, mobile: bool) -> View<'static, Choice> {
             )
         },
         |_| {
-            menu::group([
+            menu::group![
                 identity(false),
                 menu::separator(),
-                menu::item(line("Upgrade to Pro", icon::sparkles)).into(),
+                menu::item(line("Upgrade to Pro", icon::sparkles)),
                 menu::separator(),
-                menu::item(line("Account", icon::badge_check)).into(),
-                menu::item(line("Billing", icon::credit_card)).into(),
-                menu::item(line("Notifications", icon::bell)).into(),
+                menu::item(line("Account", icon::badge_check)),
+                menu::item(line("Billing", icon::credit_card)),
+                menu::item(line("Notifications", icon::bell)),
                 menu::separator(),
-                menu::item(line("Log out", icon::log_out)).into(),
-            ])
+                menu::item(line("Log out", icon::log_out)),
+            ]
         },
     )
     .width(menu_width(compact, mobile))
@@ -464,7 +462,7 @@ fn header_example<'a, M: Clone + 'static>() -> View<'a, M> {
                 .align_y(Alignment::Center),
             ))
         },
-        |_| menu::group([menu::item("Acme Inc").into()]),
+        |_| menu::group![menu::item("Acme Inc")],
     )
     .align(dropdown_menu::Align::Start)
     .width(240);

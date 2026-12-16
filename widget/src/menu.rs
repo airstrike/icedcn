@@ -2,17 +2,17 @@
 //! [`DropdownMenu`](crate::DropdownMenu) and [`ContextMenu`](crate::ContextMenu).
 //!
 //! ```ignore
-//! use icedcn::widget::menu;
+//! use icedcn::widget::{column, menu};
 //!
 //! column![
-//!     menu::group([
+//!     menu::group![
 //!         menu::label("My Account"),
-//!         menu::item("Profile").shortcut("⇧⌘P").into(),
-//!         menu::item("Billing").on_select(Message::Billing).into(),
-//!     ]),
+//!         menu::item("Profile").shortcut("⇧⌘P"),
+//!         menu::item("Billing").on_select(Message::Billing),
+//!     ],
 //!     menu::separator(),
-//!     menu::item("Log out").style(menu::Destructive).into(),
-//!     menu::item("API").disabled(true).into(),
+//!     menu::item("Log out").style(menu::Destructive),
+//!     menu::item("API").disabled(true),
 //! ]
 //! ```
 //!
@@ -46,8 +46,8 @@ pub use icedcn_core::theme::menu::item::{Destructive, Variant};
 
 /// A `MenuItem`: a row that publishes its message and closes the menu
 /// when selected.
-pub struct Item<'a, Message> {
-    content: View<'a, Message>,
+pub struct Item<'a, Message, W> {
+    content: W,
     text_size: Option<crate::Size>,
     shortcut: Option<&'a str>,
     on_select: Option<Message>,
@@ -73,9 +73,9 @@ enum Indicator {
 }
 
 /// Create a [`menu::Item`](Item) showing `content`.
-pub fn item<'a, Message>(content: impl Into<View<'a, Message>>) -> Item<'a, Message> {
+pub fn item<'a, Message, W>(content: W) -> Item<'a, Message, W> {
     Item {
-        content: content.into(),
+        content,
         text_size: None,
         shortcut: None,
         on_select: None,
@@ -92,11 +92,11 @@ pub fn item<'a, Message>(content: impl Into<View<'a, Message>>) -> Item<'a, Mess
 
 /// A `MenuCheckboxItem`: shows a check while `checked`; selecting it
 /// publishes `on_checked_change` with the flipped value.
-pub fn checkbox_item<'a, Message>(
-    content: impl Into<View<'a, Message>>,
+pub fn checkbox_item<'a, Message, W>(
+    content: W,
     checked: bool,
     on_checked_change: impl Fn(bool) -> Message,
-) -> Item<'a, Message> {
+) -> Item<'a, Message, W> {
     Item {
         on_select: Some(on_checked_change(!checked)),
         indicator: Indicator::Check(checked),
@@ -106,12 +106,12 @@ pub fn checkbox_item<'a, Message>(
 
 /// A `MenuRadioItem` for `value`: shows a check while `selected` holds it;
 /// selecting it publishes `on_select(value)`.
-pub fn radio_item<'a, Message, V>(
-    content: impl Into<View<'a, Message>>,
+pub fn radio_item<'a, Message, V, W>(
+    content: W,
     value: V,
     selected: Option<V>,
     on_select: impl Fn(V) -> Message,
-) -> Item<'a, Message>
+) -> Item<'a, Message, W>
 where
     V: Eq + Copy,
 {
@@ -122,7 +122,7 @@ where
     }
 }
 
-impl<'a, Message> Item<'a, Message> {
+impl<'a, Message, W> Item<'a, Message, W> {
     /// Set the label typography. Shortcuts and indicators retain their own sizes.
     pub fn text_size(mut self, size: impl Into<crate::Size>) -> Self {
         self.text_size = Some(size.into());
@@ -188,7 +188,21 @@ impl<'a, Message> Item<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> Compose<Message> for Item<'a, Message> {
+crate::compose::from_slots!([W; Clone] Item<'a, Message, W>, |widget| Item {
+    content: widget.content.into(),
+    text_size: widget.text_size,
+    shortcut: widget.shortcut,
+    on_select: widget.on_select,
+    on_focus: widget.on_focus,
+    disabled: widget.disabled,
+    inset: widget.inset,
+    highlighted: widget.highlighted,
+    variant: widget.variant,
+    indicator: widget.indicator,
+    closes: widget.closes,
+    anchor: widget.anchor,
+});
+impl<'a, Message: Clone + 'a> Compose<Message> for Item<'a, Message, View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         self.disabled |= from.is_disabled();
         self.content.inherit(
@@ -301,12 +315,6 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Item<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> From<Item<'a, Message>> for View<'a, Message> {
-    fn from(item: Item<'a, Message>) -> Self {
-        View::new(item)
-    }
-}
-
 /// A `MenuLabel`: a muted `text-xs font-medium` heading.
 pub fn label<'a, Message: 'a>(label: impl IntoFragment<'a>) -> View<'a, Message> {
     Container::new(
@@ -343,7 +351,8 @@ pub fn caption<'a, Message: 'a>(
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __menu_group {
-    ($($item:expr),* $(,)?) => {
+    () => { $crate::menu::group::<$crate::View<'_,_>>([]) };
+    ($($item:expr),+ $(,)?) => {
         $crate::menu::group([$(Into::<$crate::View<'_, _>>::into($item)),*])
     };
 }
@@ -352,41 +361,43 @@ macro_rules! __menu_group {
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __menu_sub {
+    ($trigger:expr $(,)?) => {
+        $crate::menu::sub($trigger, ::std::iter::empty::<$crate::View<'_,_>>())
+    };
     ($trigger:expr, $($item:expr),+ $(,)?) => {
         $crate::menu::sub($trigger, [$(Into::<$crate::View<'_, _>>::into($item)),+])
     };
 }
 
 /// A `MenuGroup`: its children stacked.
-pub fn group<'a, Message: 'a>(
-    children: impl IntoIterator<Item = View<'a, Message>>,
-) -> View<'a, Message> {
-    column::Column::with_children(children).width(Fill).into()
+pub fn group<W>(children: impl IntoIterator<Item = W>) -> column::Column<W> {
+    column::Column::with_children(children).width(Fill)
 }
 
-/// A `MenuSub`: an item labelled `content` that opens `items` beside it
-/// while hovered. Selecting an item inside closes the whole menu.
-pub fn sub<'a, Message: Clone + 'a>(
-    content: impl Into<View<'a, Message>>,
-    items: impl IntoIterator<Item = View<'a, Message>>,
-) -> View<'a, Message> {
-    View::new(Sub {
-        trigger: Item {
-            indicator: Indicator::Chevron,
-            closes: false,
-            ..item(content)
-        },
+/// Open a nested menu beside the trigger. Selecting an item closes the whole menu.
+pub fn sub<T, W>(content: T, items: impl IntoIterator<Item = W>) -> Sub<T, column::Column<W>> {
+    Sub {
+        trigger: content,
         items: group(items),
-    })
+    }
 }
 
-/// A submenu: its trigger item and its panel.
-struct Sub<'a, Message> {
-    trigger: Item<'a, Message>,
-    items: View<'a, Message>,
+/// A submenu with its trigger and panel.
+pub struct Sub<T, I> {
+    trigger: T,
+    items: I,
 }
 
-impl<'a, Message: Clone + 'a> Compose<Message> for Sub<'a, Message> {
+crate::compose::from_slots!([T, I; Clone] Sub<T, I>, |widget| Sub {
+    trigger: View::from(Item {
+        indicator: Indicator::Chevron,
+        closes: false,
+        ..item(widget.trigger)
+    }),
+    items: widget.items.into(),
+});
+
+impl<'a, Message: Clone + 'a> Compose<Message> for Sub<View<'a, Message>, View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         self.trigger.inherit(from);
         self.items.inherit(from);
@@ -414,7 +425,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Sub<'a, Message> {
             .align(anchored::Align::Start)
             .offset(0);
         let sub = Interaction::new(
-            View::from(self.trigger).compose(),
+            self.trigger.compose(),
             body,
             position,
             (Duration::ZERO, Duration::from_millis(150)),

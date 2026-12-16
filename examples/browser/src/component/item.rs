@@ -392,7 +392,6 @@ impl page::Page for ItemPage {
                             ]
                             .size(item::Size::Xs),
                         )
-                        .into()
                     }))
                 },
             )

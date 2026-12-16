@@ -7,9 +7,7 @@ use icedcn::widget::{menu, navigation_menu};
 
 navigation_menu([
     navigation_menu::menu("Products", || {
-        menu::group([menu::item("Browse products")
-            .on_select(Message::Products)
-            .into()])
+        menu::group![menu::item("Browse products").on_select(Message::Products)]
     }),
     navigation_menu::link("Docs", Message::Docs),
 ])

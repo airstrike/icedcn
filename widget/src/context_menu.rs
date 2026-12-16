@@ -11,10 +11,10 @@
 //! context_menu(
 //!     |_| text("Right click here"),
 //!     |_| {
-//!         menu::group([
-//!             menu::item("Back").shortcut("⌘[").into(),
-//!             menu::item("Reload").on_select(Message::Reload).into(),
-//!         ])
+//!         menu::group![
+//!             menu::item("Back").shortcut("⌘["),
+//!             menu::item("Reload").on_select(Message::Reload),
+//!         ]
 //!     },
 //! )
 //! .width(192)

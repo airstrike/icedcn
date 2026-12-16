@@ -46,7 +46,6 @@ pub fn view<'a>(
                             Some(selected),
                             Message::LabelSelected,
                         )
-                        .into()
                     })
                 ),
                 menu::separator(),

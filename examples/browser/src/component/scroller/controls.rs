@@ -310,7 +310,7 @@ fn attachments() -> View<'static, Event> {
 fn action(
     icon: iced_widget::Text<'static, Theme>,
     name: &'static str,
-) -> menu::Item<'static, Event> {
+) -> menu::Item<'static, Event, row::Row<View<'static, Event>>> {
     let label = text::small(name).line_height(LineHeight::Absolute(20.into()));
     menu::item(row![icon.size(16), label].spacing(8).padding(2))
 }

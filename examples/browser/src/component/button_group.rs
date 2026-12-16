@@ -205,7 +205,7 @@ fn mail_actions<'a>(wide: bool, selected: &'static str) -> View<'a, &'static str
             };
             let item = |glyph, label| menu::item(caption(glyph, label));
             let labels = ["Personal", "Work", "Other"]
-                .map(|label| menu::radio_item(label, label, Some(selected), |value| value).into());
+                .map(|label| menu::radio_item(label, label, Some(selected), |value| value));
             menu::group![
                 item(icon::mail_check(), "Mark as Read"),
                 item(icon::archive(), "Archive"),

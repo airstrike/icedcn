@@ -23,7 +23,7 @@ fn dropdowns<'a, M: Clone + 'static>(size: f32) -> View<'a, M> {
                     |_| {
                         menu::group(
                             ["Settings", "Copy path", "Open location"]
-                                .map(|item| menu::item(item).into()),
+                                .map(menu::item),
                         )
                     },
                 )
@@ -50,7 +50,7 @@ fn dropdowns<'a, M: Clone + 'static>(size: f32) -> View<'a, M> {
                         |_| {
                             menu::group(
                                 ["Documentation", "Blog Posts", "Changelog"]
-                                    .map(|item| menu::item(item).into()),
+                                    .map(menu::item),
                             )
                         },
                     )

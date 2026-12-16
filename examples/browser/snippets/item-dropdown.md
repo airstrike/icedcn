@@ -42,7 +42,6 @@ dropdown_menu(
                 ]
                 .size(item::Size::Xs),
             )
-            .into()
         }))
     },
 )

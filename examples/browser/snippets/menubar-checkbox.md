@@ -9,30 +9,24 @@ menubar([
         let always_show_full_urls =
             state.checked.contains(&"Always Show Full URLs");
         move || {
-            menu::group([
+            menu::group![
                 menu::checkbox_item(
                     "Always Show Bookmarks Bar",
                     always_show_bookmarks_bar,
                     |v| Choice::Check("Always Show Bookmarks Bar", v),
-                )
-                .into(),
+                ),
                 menu::checkbox_item(
                     "Always Show Full URLs",
                     always_show_full_urls,
                     |v| Choice::Check("Always Show Full URLs", v),
-                )
-                .into(),
+                ),
                 menu::separator(),
-                menu::item("Reload")
-                    .shortcut("⌘R")
-                    .inset(true)
-                    .into(),
+                menu::item("Reload").shortcut("⌘R").inset(true),
                 menu::item("Force Reload")
                     .disabled(true)
                     .shortcut("⇧⌘R")
-                    .inset(true)
-                    .into(),
-            ])
+                    .inset(true),
+            ]
         }
     })
     .width(256),
@@ -41,18 +35,15 @@ menubar([
         let code = state.checked.contains(&"Code");
         let superscript = state.checked.contains(&"Superscript");
         move || {
-            menu::group([
+            menu::group![
                 menu::checkbox_item("Strikethrough", strikethrough, |v| {
                     Choice::Check("Strikethrough", v)
-                })
-                .into(),
-                menu::checkbox_item("Code", code, |v| Choice::Check("Code", v))
-                    .into(),
+                }),
+                menu::checkbox_item("Code", code, |v| Choice::Check("Code", v)),
                 menu::checkbox_item("Superscript", superscript, |v| {
                     Choice::Check("Superscript", v)
-                })
-                .into(),
-            ])
+                }),
+            ]
         }
     }),
 ])

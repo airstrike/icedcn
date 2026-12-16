@@ -88,11 +88,12 @@ impl BreadcrumbPage {
 }
 
 fn destinations<'a>(_: &dropdown_menu::Handle) -> View<'a, Message> {
-    menu::group([
-        menu::item("Documentation").into(),
-        menu::item("Themes").into(),
-        menu::item("GitHub").into(),
-    ])
+    menu::group![
+        menu::item("Documentation"),
+        menu::item("Themes"),
+        menu::item("GitHub"),
+    ]
+    .into()
 }
 
 fn basic() -> View<'static, Message> {

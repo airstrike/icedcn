@@ -446,13 +446,19 @@ fn tooltip_opens_on_keyboard_focus_and_escape_suppresses_it_until_refocus() {
 }
 
 #[test]
+fn menu_groups_accept_borrowed_items_and_empty_mixed_forms() {
+    use icedcn_widget::menu;
+    let label = String::from("Details");
+    let _: View<'_, Message> = menu::group([label.as_str()].map(menu::item)).into();
+    let _: View<'_, Message> = menu::group![].into();
+    let _: View<'_, Message> = menu::sub![label.as_str()].into();
+}
+
+#[test]
 fn submenu_arrow_keys_enter_the_first_item_and_return_to_the_trigger() {
     use icedcn_widget::menu;
-    let body: Element<'_, Message, Theme, Renderer> = menu::sub(
-        "More",
-        [menu::item("Choose").on_select(Message::Pressed).into()],
-    )
-    .into();
+    let body: Element<'_, Message, Theme, Renderer> =
+        menu::sub!["More", menu::item("Choose").on_select(Message::Pressed)].into();
     let mut ui = simulator(body);
     focus_next(&mut ui);
     ui.tap_key(Named::ArrowRight);
@@ -472,7 +478,7 @@ fn context_menu_stationary_touch_opens_but_vertical_scrolling_does_not() {
     use icedcn_widget::{container, context_menu, menu};
     let body: Element<'_, Message, Theme, Renderer> = context_menu(
         |_| container("Area").width(200).height(100),
-        |_| menu::group([menu::item("Inspect").into()]),
+        |_| menu::group![menu::item("Inspect")],
     )
     .on_open_change(|open| Message::Open(vec![open.to_string()]))
     .into();
@@ -576,14 +582,11 @@ fn dropdown_keyboard_focus_reaches_submenus_and_skips_disabled_items() {
     let body: Element<'_, Message, Theme, Renderer> = dropdown_menu(
         |m| m.trigger(button("Menu")),
         |_| {
-            menu::group([
-                menu::item("First").into(),
-                menu::item("Disabled").disabled(true).into(),
-                menu::sub(
-                    "More",
-                    [menu::item("Choose").on_select(Message::Pressed).into()],
-                ),
-            ])
+            menu::group![
+                menu::item("First"),
+                menu::item("Disabled").disabled(true),
+                menu::sub!["More", menu::item("Choose").on_select(Message::Pressed)],
+            ]
         },
     )
     .into();

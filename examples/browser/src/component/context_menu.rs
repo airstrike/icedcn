@@ -197,38 +197,32 @@ impl<'a> Component<'a, Message, Theme> for Demo {
                 |_| area(),
                 move |_| {
                     column![
-                        menu::group([
-                            menu::item("Back").shortcut("⌘[").into(),
-                            menu::item("Forward").shortcut("⌘]").disabled(true).into(),
-                            menu::item("Reload").shortcut("⌘R").into(),
-                            menu::sub(
+                        menu::group![
+                            menu::item("Back").shortcut("⌘["),
+                            menu::item("Forward").shortcut("⌘]").disabled(true),
+                            menu::item("Reload").shortcut("⌘R"),
+                            menu::sub![
                                 "More Tools",
-                                [
-                                    menu::item("Save Page...").into(),
-                                    menu::item("Create Shortcut...").into(),
-                                    menu::item("Name Window...").into(),
-                                    menu::separator(),
-                                    menu::item("Developer Tools").into(),
-                                    menu::separator(),
-                                    menu::item("Delete").style(menu::Destructive).into(),
-                                ],
-                            ),
-                        ]),
+                                menu::item("Save Page..."),
+                                menu::item("Create Shortcut..."),
+                                menu::item("Name Window..."),
+                                menu::separator(),
+                                menu::item("Developer Tools"),
+                                menu::separator(),
+                                menu::item("Delete").style(menu::Destructive),
+                            ],
+                        ],
                         menu::separator(),
-                        menu::group([
-                            menu::checkbox_item("Show Bookmarks", bookmarks, Choice::Bookmarks)
-                                .into(),
-                            menu::checkbox_item("Show Full URLs", full_urls, Choice::FullUrls)
-                                .into(),
-                        ]),
+                        menu::group![
+                            menu::checkbox_item("Show Bookmarks", bookmarks, Choice::Bookmarks),
+                            menu::checkbox_item("Show Full URLs", full_urls, Choice::FullUrls),
+                        ],
                         menu::separator(),
-                        menu::group([
+                        menu::group![
                             menu::label("People"),
-                            menu::radio_item("Pedro Duarte", "pedro", Some(person), Choice::Person)
-                                .into(),
-                            menu::radio_item("Colm Tuite", "colm", Some(person), Choice::Person)
-                                .into(),
-                        ]),
+                            menu::radio_item("Pedro Duarte", "pedro", Some(person), Choice::Person),
+                            menu::radio_item("Colm Tuite", "colm", Some(person), Choice::Person),
+                        ],
                     ]
                     .width(Fill)
                 },
@@ -242,26 +236,24 @@ fn submenu() -> Element<'static, Message, Theme> {
     context_menu(
         |_| area(),
         |_| {
-            menu::group([
-                menu::group([
-                    menu::item("Copy").shortcut("⌘C").into(),
-                    menu::item("Cut").shortcut("⌘X").into(),
-                ]),
-                menu::sub(
+            menu::group![
+                menu::group![
+                    menu::item("Copy").shortcut("⌘C"),
+                    menu::item("Cut").shortcut("⌘X"),
+                ],
+                menu::sub![
                     "More Tools",
-                    [
-                        menu::group([
-                            menu::item("Save Page...").into(),
-                            menu::item("Create Shortcut...").into(),
-                            menu::item("Name Window...").into(),
-                        ]),
-                        menu::separator(),
-                        menu::group([menu::item("Developer Tools").into()]),
-                        menu::separator(),
-                        menu::group([menu::item("Delete").style(menu::Destructive).into()]),
+                    menu::group![
+                        menu::item("Save Page..."),
+                        menu::item("Create Shortcut..."),
+                        menu::item("Name Window..."),
                     ],
-                ),
-            ])
+                    menu::separator(),
+                    menu::group![menu::item("Developer Tools")],
+                    menu::separator(),
+                    menu::group![menu::item("Delete").style(menu::Destructive)],
+                ],
+            ]
         },
     )
     .into()
@@ -271,18 +263,18 @@ fn shortcuts() -> Element<'static, Message, Theme> {
     context_menu(
         |_| area(),
         |_| {
-            menu::group([
-                menu::group([
-                    menu::item("Back").shortcut("⌘[").into(),
-                    menu::item("Forward").disabled(true).shortcut("⌘]").into(),
-                    menu::item("Reload").shortcut("⌘R").into(),
-                ]),
+            menu::group![
+                menu::group![
+                    menu::item("Back").shortcut("⌘["),
+                    menu::item("Forward").disabled(true).shortcut("⌘]"),
+                    menu::item("Reload").shortcut("⌘R"),
+                ],
                 menu::separator(),
-                menu::group([
-                    menu::item("Save").shortcut("⌘S").into(),
-                    menu::item("Save As...").shortcut("⇧⌘S").into(),
-                ]),
-            ])
+                menu::group![
+                    menu::item("Save").shortcut("⌘S"),
+                    menu::item("Save As...").shortcut("⇧⌘S"),
+                ],
+            ]
         },
     )
     .into()
@@ -292,31 +284,28 @@ fn groups() -> Element<'static, Message, Theme> {
     context_menu(
         |_| area(),
         |_| {
-            menu::group([
-                menu::group([
+            menu::group![
+                menu::group![
                     menu::label("File"),
-                    menu::item("New File").shortcut("⌘N").into(),
-                    menu::item("Open File").shortcut("⌘O").into(),
-                    menu::item("Save").shortcut("⌘S").into(),
-                ]),
+                    menu::item("New File").shortcut("⌘N"),
+                    menu::item("Open File").shortcut("⌘O"),
+                    menu::item("Save").shortcut("⌘S"),
+                ],
                 menu::separator(),
-                menu::group([
+                menu::group![
                     menu::label("Edit"),
-                    menu::item("Undo").shortcut("⌘Z").into(),
-                    menu::item("Redo").shortcut("⇧⌘Z").into(),
-                ]),
+                    menu::item("Undo").shortcut("⌘Z"),
+                    menu::item("Redo").shortcut("⇧⌘Z"),
+                ],
                 menu::separator(),
-                menu::group([
-                    menu::item("Cut").shortcut("⌘X").into(),
-                    menu::item("Copy").shortcut("⌘C").into(),
-                    menu::item("Paste").shortcut("⌘V").into(),
-                ]),
+                menu::group![
+                    menu::item("Cut").shortcut("⌘X"),
+                    menu::item("Copy").shortcut("⌘C"),
+                    menu::item("Paste").shortcut("⌘V"),
+                ],
                 menu::separator(),
-                menu::group([menu::item("Delete")
-                    .style(menu::Destructive)
-                    .shortcut("⌫")
-                    .into()]),
-            ])
+                menu::group![menu::item("Delete").style(menu::Destructive).shortcut("⌫")],
+            ]
         },
     )
     .into()
@@ -326,17 +315,17 @@ fn icons() -> Element<'static, Message, Theme> {
     context_menu(
         |_| area(),
         |_| {
-            menu::group([
-                menu::group([
-                    menu::item(with_icon(icon::copy(), "Copy")).into(),
-                    menu::item(with_icon(icon::scissors(), "Cut")).into(),
-                    menu::item(with_icon(icon::clipboard_paste(), "Paste")).into(),
-                ]),
+            menu::group![
+                menu::group![
+                    menu::item(with_icon(icon::copy(), "Copy")),
+                    menu::item(with_icon(icon::scissors(), "Cut")),
+                    menu::item(with_icon(icon::clipboard_paste(), "Paste")),
+                ],
                 menu::separator(),
-                menu::group([menu::item(with_icon(icon::trash(), "Delete"))
-                    .style(menu::Destructive)
-                    .into()]),
-            ])
+                menu::group![
+                    menu::item(with_icon(icon::trash(), "Delete")).style(menu::Destructive)
+                ],
+            ]
         },
     )
     .into()
@@ -346,20 +335,17 @@ fn checkboxes(state: Preferences) -> Element<'static, Choice, Theme> {
     context_menu(
         |_| area(),
         move |_| {
-            menu::group([menu::group([
+            menu::group![menu::group![
                 menu::checkbox_item("Show Bookmarks Bar", state.checked[0], |v| {
                     Choice::Checked(0, v)
-                })
-                .into(),
+                }),
                 menu::checkbox_item("Show Full URLs", state.checked[1], |v| {
                     Choice::Checked(1, v)
-                })
-                .into(),
+                }),
                 menu::checkbox_item("Show Developer Tools", state.checked[2], |v| {
                     Choice::Checked(2, v)
-                })
-                .into(),
-            ])])
+                }),
+            ]]
         },
     )
     .into()
@@ -369,32 +355,29 @@ fn radio(state: Preferences) -> Element<'static, Choice, Theme> {
     context_menu(
         |_| area(),
         move |_| {
-            menu::group([
-                menu::group([
+            menu::group![
+                menu::group![
                     menu::label("People"),
-                    menu::group([
+                    menu::group![
                         menu::radio_item(
                             "Pedro Duarte",
                             "pedro",
                             Some(state.person),
                             Choice::Person,
-                        )
-                        .into(),
-                        menu::radio_item("Colm Tuite", "colm", Some(state.person), Choice::Person)
-                            .into(),
-                    ]),
-                ]),
+                        ),
+                        menu::radio_item("Colm Tuite", "colm", Some(state.person), Choice::Person),
+                    ],
+                ],
                 menu::separator(),
-                menu::group([
+                menu::group![
                     menu::label("Theme"),
-                    menu::group([
-                        menu::radio_item("Light", "light", Some(state.theme), Choice::Theme).into(),
-                        menu::radio_item("Dark", "dark", Some(state.theme), Choice::Theme).into(),
-                        menu::radio_item("System", "system", Some(state.theme), Choice::Theme)
-                            .into(),
-                    ]),
-                ]),
-            ])
+                    menu::group![
+                        menu::radio_item("Light", "light", Some(state.theme), Choice::Theme),
+                        menu::radio_item("Dark", "dark", Some(state.theme), Choice::Theme),
+                        menu::radio_item("System", "system", Some(state.theme), Choice::Theme),
+                    ],
+                ],
+            ]
         },
     )
     .into()
@@ -404,16 +387,16 @@ fn destructive() -> Element<'static, Message, Theme> {
     context_menu(
         |_| area(),
         |_| {
-            menu::group([
-                menu::group([
-                    menu::item(with_icon(icon::pencil(), "Edit")).into(),
-                    menu::item(with_icon(icon::share(), "Share")).into(),
-                ]),
+            menu::group![
+                menu::group![
+                    menu::item(with_icon(icon::pencil(), "Edit")),
+                    menu::item(with_icon(icon::share(), "Share")),
+                ],
                 menu::separator(),
-                menu::group([menu::item(with_icon(icon::trash(), "Delete"))
-                    .style(menu::Destructive)
-                    .into()]),
-            ])
+                menu::group![
+                    menu::item(with_icon(icon::trash(), "Delete")).style(menu::Destructive)
+                ],
+            ]
         },
     )
     .into()
@@ -455,11 +438,11 @@ impl page::Page for ContextMenuPage {
             "basic" => context_menu(
                 |_| area(),
                 |_| {
-                    menu::group([
-                        menu::item("Back").into(),
-                        menu::item("Forward").disabled(true).into(),
-                        menu::item("Reload").into(),
-                    ])
+                    menu::group![
+                        menu::item("Back"),
+                        menu::item("Forward").disabled(true),
+                        menu::item("Reload"),
+                    ]
                 },
             )
             .into(),

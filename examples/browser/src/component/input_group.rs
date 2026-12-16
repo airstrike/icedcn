@@ -376,10 +376,7 @@ fn dropdowns<'a, M: Clone + 'static>(size: f32) -> View<'a, M> {
                         )
                     },
                     |_| {
-                        menu::group(
-                            ["Settings", "Copy path", "Open location"]
-                                .map(|item| menu::item(item).into()),
-                        )
+                        menu::group(["Settings", "Copy path", "Open location"].map(menu::item))
                     },
                 )
                 .align(dropdown_menu::Align::End),
@@ -402,8 +399,7 @@ fn dropdowns<'a, M: Clone + 'static>(size: f32) -> View<'a, M> {
                         },
                         |_| {
                             menu::group(
-                                ["Documentation", "Blog Posts", "Changelog"]
-                                    .map(|item| menu::item(item).into()),
+                                ["Documentation", "Blog Posts", "Changelog"].map(menu::item),
                             )
                         },
                     )

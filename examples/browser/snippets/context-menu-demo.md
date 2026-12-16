@@ -22,58 +22,50 @@ fn view<'a>(
         |_| area(),
         move |_| {
             column![
-                menu::group([
-                    menu::item("Back").shortcut("⌘[").into(),
-                    menu::item("Forward").shortcut("⌘]").disabled(true).into(),
-                    menu::item("Reload").shortcut("⌘R").into(),
-                    menu::sub(
+                menu::group![
+                    menu::item("Back").shortcut("⌘["),
+                    menu::item("Forward").shortcut("⌘]").disabled(true),
+                    menu::item("Reload").shortcut("⌘R"),
+                    menu::sub![
                         "More Tools",
-                        [
-                            menu::item("Save Page...").into(),
-                            menu::item("Create Shortcut...").into(),
-                            menu::item("Name Window...").into(),
-                            menu::separator(),
-                            menu::item("Developer Tools").into(),
-                            menu::separator(),
-                            menu::item("Delete")
-                                .style(menu::Destructive)
-                                .into(),
-                        ],
-                    ),
-                ]),
+                        menu::item("Save Page..."),
+                        menu::item("Create Shortcut..."),
+                        menu::item("Name Window..."),
+                        menu::separator(),
+                        menu::item("Developer Tools"),
+                        menu::separator(),
+                        menu::item("Delete").style(menu::Destructive),
+                    ],
+                ],
                 menu::separator(),
-                menu::group([
+                menu::group![
                     menu::checkbox_item(
                         "Show Bookmarks",
                         bookmarks,
                         Message::Bookmarks
-                    )
-                    .into(),
+                    ),
                     menu::checkbox_item(
                         "Show Full URLs",
                         full_urls,
                         Message::FullUrls
-                    )
-                    .into(),
-                ]),
+                    ),
+                ],
                 menu::separator(),
-                menu::group([
+                menu::group![
                     menu::label("People"),
                     menu::radio_item(
                         "Pedro Duarte",
                         "pedro",
                         Some(person),
                         Message::Person
-                    )
-                    .into(),
+                    ),
                     menu::radio_item(
                         "Colm Tuite",
                         "colm",
                         Some(person),
                         Message::Person
-                    )
-                    .into(),
-                ]),
+                    ),
+                ],
             ]
             .width(Fill)
         },

@@ -34,7 +34,6 @@ pub fn view(selected: &str) -> View<'_, &'static str> {
                     menu::radio_item(label, label, Some(selected), move |_| {
                         label
                     })
-                    .into()
                 });
                 menu::group![
                     item(icon::mail_check(), "Mark as Read"),

@@ -5,16 +5,17 @@ use icedcn::widget::{context_menu, menu};
 context_menu(
     |_| area(),
     |_| {
-        menu::group([
-            menu::group([
-                menu::item(with_icon(icon::pencil(), "Edit")).into(),
-                menu::item(with_icon(icon::share(), "Share")).into(),
-            ]),
+        menu::group![
+            menu::group![
+                menu::item(with_icon(icon::pencil(), "Edit")),
+                menu::item(with_icon(icon::share(), "Share")),
+            ],
             menu::separator(),
-            menu::group([menu::item(with_icon(icon::trash(), "Delete"))
-                .style(menu::Destructive)
-                .into()]),
-        ])
+            menu::group![
+                menu::item(with_icon(icon::trash(), "Delete"))
+                    .style(menu::Destructive)
+            ],
+        ]
     },
 )
 ```

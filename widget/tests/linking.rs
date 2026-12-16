@@ -793,12 +793,10 @@ fn account_menu<'a>() -> icedcn_widget::DropdownMenu<'a, Message> {
                 menu::item(block(60.0, 20.0))
                     .on_select(Message::Checked(true))
                     .disabled(true),
-                menu::sub(
+                menu::sub![
                     block(60.0, 20.0),
-                    [menu::item(block(60.0, 20.0))
-                        .on_select(Message::Pressed)
-                        .into()],
-                ),
+                    menu::item(block(60.0, 20.0)).on_select(Message::Pressed)
+                ],
             ]
         },
     )
@@ -983,11 +981,7 @@ fn a_hover_card_opens_on_hover_and_welcomes_the_pointer() {
 fn a_context_menu_opens_at_the_pointer_and_closes_on_select() {
     let element: Element<'_, Message, Theme, Renderer> = context_menu(
         |_| block(300.0, 200.0),
-        |_| {
-            menu::group([menu::item(block(60.0, 20.0))
-                .on_select(Message::Inner)
-                .into()])
-        },
+        |_| menu::group![menu::item(block(60.0, 20.0)).on_select(Message::Inner)],
     )
     .on_open_change(Message::Open)
     .into();
@@ -1034,11 +1028,7 @@ fn pointer_motion_does_not_rebuild_a_context_menu_trigger() {
             builds.set(builds.get() + 1);
             block(300.0, 200.0)
         },
-        |_| {
-            menu::group([menu::item(block(60.0, 20.0))
-                .on_select(Message::Inner)
-                .into()])
-        },
+        |_| menu::group![menu::item(block(60.0, 20.0)).on_select(Message::Inner)],
     )
     .into();
     let mut ui = simulator(element);
@@ -1055,11 +1045,7 @@ fn a_stationary_touch_still_opens_a_context_menu() {
 
     let element: Element<'_, Message, Theme, Renderer> = context_menu(
         |_| block(300.0, 200.0),
-        |_| {
-            menu::group([menu::item(block(60.0, 20.0))
-                .on_select(Message::Inner)
-                .into()])
-        },
+        |_| menu::group![menu::item(block(60.0, 20.0)).on_select(Message::Inner)],
     )
     .on_open_change(Message::Open)
     .into();
@@ -1085,11 +1071,11 @@ fn an_inner_context_menu_wins_a_long_press() {
         |_| {
             context_menu(
                 |_| block(300.0, 200.0),
-                |_| menu::group([menu::item(block(60.0, 20.0)).into()]),
+                |_| menu::group![menu::item(block(60.0, 20.0))],
             )
             .on_open_change(|_| Message::Inner)
         },
-        |_| menu::group([menu::item(block(60.0, 20.0)).into()]),
+        |_| menu::group![menu::item(block(60.0, 20.0))],
     )
     .on_open_change(Message::Open)
     .into();

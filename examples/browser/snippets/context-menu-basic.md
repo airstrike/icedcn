@@ -4,11 +4,11 @@ use icedcn::widget::{context_menu, menu};
 context_menu(
     |_| area(),
     |_| {
-        menu::group([
-            menu::item("Back").into(),
-            menu::item("Forward").disabled(true).into(),
-            menu::item("Reload").into(),
-        ])
+        menu::group![
+            menu::item("Back"),
+            menu::item("Forward").disabled(true),
+            menu::item("Reload"),
+        ]
     },
 )
 ```
