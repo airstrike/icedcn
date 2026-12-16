@@ -19,7 +19,6 @@ fn plans<'a, M: Clone + 'static>() -> View<'a, M> {
         }))
         .spacing(8)
         .width(384)
-        .into()
     })
     .default_value("Plus")
     .into()

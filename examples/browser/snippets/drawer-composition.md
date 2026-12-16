@@ -10,7 +10,6 @@ drawer(
             drawer::header("Title", "Description"),
             drawer::footer([d.close(button("Done"))])
         ]
-        .into()
     },
 )
 ```

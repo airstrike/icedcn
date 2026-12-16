@@ -28,11 +28,7 @@ fn inventory(rows: &[Inventory], controlled: Option<Value<u8>>) -> Element<'_, M
     .selectable(true)
     .filter("Find fruit", |r, q| r.1.starts_with(q))
     .page_size(2)
-    .actions(|r| {
-        menu::item("Inspect")
-            .on_select(Message::Inspect(r.0))
-            .into()
-    })
+    .actions(|r| menu::item("Inspect").on_select(Message::Inspect(r.0)))
     .on_value_change(Message::Change);
     if let Some(value) = controlled {
         table = table.value(value);

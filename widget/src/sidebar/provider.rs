@@ -14,7 +14,6 @@
 //!         s.sidebar(sidebar::fixed(app_sidebar())),
 //!         sidebar::main(column![sidebar::trigger(), page()]),
 //!     ]
-//!     .into()
 //! })
 //! // Uncontrolled and open by default; controlled:
 //! // .open(self.sidebar_open).on_open_change(Message::SidebarOpen)
@@ -81,11 +80,11 @@ pub struct State {
 
 /// Create an uncontrolled [`Provider`], open by default, whose layout is
 /// built by `body`.
-pub fn provider<'a, Message>(
-    body: impl Fn(&Handle<'_, 'a, Message>) -> View<'a, Message> + 'a,
+pub fn provider<'a, Message, W: Into<View<'a, Message>>>(
+    body: impl Fn(&Handle<'_, 'a, Message>) -> W + 'a,
 ) -> Provider<'a, Message> {
     Provider {
-        body: Box::new(body),
+        body: Box::new(move |handle| body(handle).into()),
         open: None,
         default_open: true,
         on_open_change: None,
@@ -149,10 +148,9 @@ impl<'view, 'a, Message: 'a> Handle<'view, 'a, Message> {
     /// Size `sidebar` for the current state: its full width while open,
     /// clipped to its icons or hidden while collapsed.
     pub fn sidebar(&self, sidebar: impl Into<View<'a, Message>>) -> View<'a, Message> {
-        let sidebar = sidebar.into();
         if self.mobile {
             if self.is_open {
-                self.panel.replace(Some(sidebar));
+                self.panel.replace(Some(sidebar.into()));
             }
             return iced_widget::Space::new().into();
         }
@@ -162,7 +160,10 @@ impl<'view, 'a, Message: 'a> Handle<'view, 'a, Message> {
             return View::from(iced_widget::Space::new());
         }
 
-        View::new(Sized { sidebar, width })
+        View::new(Sized {
+            sidebar: sidebar.into(),
+            width,
+        })
     }
 }
 

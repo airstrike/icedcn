@@ -33,7 +33,6 @@ dialog(
             ]
         ]
         .spacing(16)
-        .into()
     },
 )
 .into()

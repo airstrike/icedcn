@@ -33,7 +33,6 @@ pub fn workspace<'a, M: Clone + 'static>(
         ]
         .width(Fill)
         .height(Fill)
-        .into()
     })
     .collapsible(sidebar::Collapsible::Icon)
     .into()

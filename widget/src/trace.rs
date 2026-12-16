@@ -152,9 +152,9 @@ pub fn action<'a, M: Clone + 'a>(
         .into()
 }
 /// A disclosure with the same controlled/uncontrolled open API as Collapsible.
-pub fn disclosure<'a, M: Clone + 'static, W: Into<View<'a, M>>>(
+pub fn disclosure<'a, M: Clone + 'static, W: Into<View<'a, M>>, D: Into<View<'a, M>>>(
     summary: impl Fn() -> W + 'a,
-    details: impl Fn() -> View<'a, M> + 'a,
+    details: impl Fn() -> D + 'a,
 ) -> Collapsible<'a, M> {
     collapsible::collapsible(move |c| {
         let arrow = if c.is_open() { "⌄" } else { "›" };
@@ -178,7 +178,7 @@ pub fn disclosure<'a, M: Clone + 'static, W: Into<View<'a, M>>>(
             ])
             .padding([8, 4, 4, 7]),
         );
-        column![summary, content].into()
+        column![summary, content]
     })
 }
 

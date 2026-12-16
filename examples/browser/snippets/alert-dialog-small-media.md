@@ -20,7 +20,6 @@ alert_dialog(
             ]),
         ]
         .width(Fill)
-        .into()
     },
 )
 .size(Size::Sm)

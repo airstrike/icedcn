@@ -285,10 +285,9 @@ pub fn pagination<W>(items: impl IntoIterator<Item = W>) -> Pagination<W> {
     pagination::pagination(items)
 }
 
-/// Create an uncontrolled [`radio::Group`] whose content is built by
-/// `body` from a [`radio::group::Handle`].
-pub fn radio_group<'a, Message>(
-    body: impl Fn(&radio::group::Handle) -> View<'a, Message> + 'a,
+/// Create an uncontrolled radio group using the current selection and disabled state.
+pub fn radio_group<'a, Message, W: Into<View<'a, Message>>>(
+    body: impl Fn(&radio::group::Handle) -> W + 'a,
 ) -> radio::Group<'a, Message> {
     radio::group(body)
 }
@@ -312,14 +311,7 @@ pub fn input_group<'a, Message>(
     input_group::input_group(control)
 }
 
-/// Create a closed, uncontrolled [`AlertDialog`]: `trigger` builds what
-/// sits in place, `content` the panel shown while open.
-pub fn alert_dialog<'a, Message>(
-    trigger: impl Fn(&alert_dialog::Handle) -> View<'a, Message> + 'a,
-    content: impl Fn(&alert_dialog::Handle) -> View<'a, Message> + 'a,
-) -> AlertDialog<'a, Message> {
-    alert_dialog::alert_dialog(trigger, content)
-}
+pub use alert_dialog::alert_dialog;
 
 /// Create a [`toast::Toaster`] showing the toasts raised inside `content`.
 pub fn toaster<'a, Message: 'a>(
@@ -354,38 +346,13 @@ pub fn checkbox<'a, Message: 'a>() -> Checkbox<'a, Message> {
     checkbox::checkbox()
 }
 
-/// Create a closed, uncontrolled [`Collapsible`] whose content is built by
-/// `body` from a [`collapsible::Handle`].
-pub fn collapsible<'a, Message>(
-    body: impl Fn(&collapsible::Handle) -> View<'a, Message> + 'a,
-) -> Collapsible<'a, Message> {
-    collapsible::collapsible(body)
-}
+pub use collapsible::collapsible;
 
-/// Create uncontrolled [`Tabs`] whose content is built by `body` from a
-/// [`tabs::Handle`].
-pub fn tabs<'a, Message>(
-    body: impl Fn(&tabs::Handle) -> View<'a, Message> + 'a,
-) -> Tabs<'a, Message> {
-    tabs::tabs(body)
-}
+pub use tabs::tabs;
 
-/// Create a closed, uncontrolled [`Dialog`]: `trigger` builds what sits in
-/// place, `content` the panel shown while open.
-pub fn dialog<'a, Message>(
-    trigger: impl Fn(&dialog::Handle) -> View<'a, Message> + 'a,
-    content: impl Fn(&dialog::Handle) -> View<'a, Message> + 'a,
-) -> Dialog<'a, Message> {
-    dialog::dialog(trigger, content)
-}
+pub use dialog::dialog;
 
-/// Create a closed, uncontrolled [`sheet::Sheet`] sliding in from the right.
-pub fn sheet<'a, Message>(
-    trigger: impl Fn(&dialog::Handle) -> View<'a, Message> + 'a,
-    content: impl Fn(&dialog::Handle) -> View<'a, Message> + 'a,
-) -> sheet::Sheet<'a, Message> {
-    sheet::sheet(trigger, content)
-}
+pub use sheet::sheet;
 
 /// Create a [`Progress`] bar with the given value (0..=100).
 pub fn progress<'a, Message: 'a>(value: f32) -> Progress<'a, Message> {
@@ -420,23 +387,9 @@ pub fn spinner<'a>() -> spinner::Spinner<'a> {
 
 pub use accordion::accordion;
 
-/// Create a closed, uncontrolled [`Popover`]: `trigger` builds what sits in
-/// place, `content` the panel shown next to it while open.
-pub fn popover<'a, Message>(
-    trigger: impl Fn(&popover::Handle) -> View<'a, Message> + 'a,
-    content: impl Fn(&popover::Handle) -> View<'a, Message> + 'a,
-) -> Popover<'a, Message> {
-    popover::popover(trigger, content)
-}
+pub use popover::popover;
 
-/// Create a closed, uncontrolled [`DropdownMenu`]: `trigger` builds what
-/// sits in place, `content` the menu shown while open.
-pub fn dropdown_menu<'a, Message>(
-    trigger: impl Fn(&popover::Handle) -> View<'a, Message> + 'a,
-    content: impl Fn(&popover::Handle) -> View<'a, Message> + 'a,
-) -> DropdownMenu<'a, Message> {
-    dropdown_menu::dropdown_menu(trigger, content)
-}
+pub use dropdown_menu::dropdown_menu;
 
 /// Create an uncontrolled [`Select`] over `entries`.
 pub fn select<'a, Message>(
@@ -463,11 +416,4 @@ pub fn hover_card<'a, Message, T, C>(trigger: T, content: C) -> HoverCard<'a, Me
     hover_card::hover_card(trigger, content)
 }
 
-/// Create a [`ContextMenu`]: `trigger` builds the area a right press opens
-/// it in, `content` the menu.
-pub fn context_menu<'a, Message>(
-    trigger: impl Fn(&popover::Handle) -> View<'a, Message> + 'a,
-    content: impl Fn(&popover::Handle) -> View<'a, Message> + 'a,
-) -> ContextMenu<'a, Message> {
-    context_menu::context_menu(trigger, content)
-}
+pub use context_menu::context_menu;

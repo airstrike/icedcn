@@ -50,7 +50,6 @@ fn basic<'a, Message: Clone + 'static>() -> View<'a, Message> {
                 )
                 .width(Fill)
                 .style(surface)
-                .into()
             })
             .width(Fill),
         )

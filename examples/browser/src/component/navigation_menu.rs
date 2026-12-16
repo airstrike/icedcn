@@ -98,7 +98,6 @@ fn navigation(wide: bool) -> View<'static, Message> {
                     "icedcn://component/typography"
                 )
             ]
-            .into()
         })
         .width(384),
     ];
@@ -111,7 +110,7 @@ fn navigation(wide: bool) -> View<'static, Message> {
                     }))
                     .spacing(8)
                 });
-                column::Column::with_children(pairs).spacing(8).into()
+                column::Column::with_children(pairs).spacing(8)
             })
             .width(500),
         );

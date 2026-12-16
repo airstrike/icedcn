@@ -9,7 +9,7 @@ trace::disclosure(
             "Thought"
         })
     },
-    || text(reason).into(),
+    || text(reason),
 )
 .default_open(running)
 ```

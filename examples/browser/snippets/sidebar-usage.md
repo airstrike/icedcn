@@ -16,7 +16,6 @@ pub fn view<'a>() -> View<'a, &'static str> {
         ]
         .width(iced::Fill)
         .height(iced::Fill)
-        .into()
     })
     .into()
 }

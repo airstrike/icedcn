@@ -14,7 +14,7 @@ pub fn view<'a>() -> View<'a> {
                         .has_popup(true),
                 )
             },
-            move |_| text(content).into(),
+            move |_| text(content),
         )
         .align(alignment)
         .width(160)

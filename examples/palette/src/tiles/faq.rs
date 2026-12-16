@@ -20,7 +20,7 @@ pub fn view(_: &State) -> iced::Element<'static, Message, Theme> {
                     ("When are invoices available?", "An invoice is available in Billing after each successful payment."),
                     ("Can I change my plan?", "Choose another plan in Billing. Review the effective date and total before confirming."),
                 ].default_value(0)),
-            ].spacing(12).width(Fill).into()
+            ].spacing(12).width(Fill)
         }).default_value("general").width(Fill).list_width(Fill)),
     ].spacing(16)).width(Fill).into()
 }

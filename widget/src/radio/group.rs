@@ -15,7 +15,6 @@
 //!         field(g.item("comfortable")).orientation(Horizontal).label("Comfortable"),
 //!     ]
 //!     .spacing(8)
-//!     .into()
 //! })
 //! .default_value("comfortable")
 //! // Controlled: .value(&self.density).on_value_change(Message::Density)
@@ -79,9 +78,11 @@ pub struct State {
 }
 
 /// Create an uncontrolled [`Group`] whose content is built by `body`.
-pub fn group<'a, Message>(body: impl Fn(&Handle) -> View<'a, Message> + 'a) -> Group<'a, Message> {
+pub fn group<'a, Message, W: Into<View<'a, Message>>>(
+    body: impl Fn(&Handle) -> W + 'a,
+) -> Group<'a, Message> {
     Group {
-        body: Box::new(body),
+        body: Box::new(move |handle| body(handle).into()),
         value: None,
         default_value: String::new(),
         on_value_change: None,

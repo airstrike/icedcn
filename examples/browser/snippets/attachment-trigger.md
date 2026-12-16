@@ -22,7 +22,6 @@ container(
                         .on_press(Message::Remove(name)),
                     format!("Remove {name}"),
                 ))
-                .into()
         },
         move |_| {
             dialog::header(

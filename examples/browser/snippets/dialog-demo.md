@@ -23,7 +23,6 @@ dialog(
         ]
         .spacing(16)
         .width(Fill)
-        .into()
     },
 )
 .footer(|d| {

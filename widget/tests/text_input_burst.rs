@@ -82,8 +82,8 @@ fn view(host: Host, value: &str) -> Element<'_, Message, Theme, Renderer> {
         Host::Plain => field(value).compose(),
         Host::Component => component(Wrapper { value }).boxed(),
         Host::Dialog => dialog(
-            |_| space().width(10).height(10).into(),
-            move |_| input_group(input("").id(INPUT).value(value).on_input(Message::Input)).into(),
+            |_| space().width(10).height(10),
+            move |_| input_group(input("").id(INPUT).value(value).on_input(Message::Input)),
         )
         .open(true)
         .on_open_change(Message::Open)

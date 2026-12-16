@@ -88,7 +88,7 @@ fn aligned<'a>(label: &'a str, align: popover::Align, content: &'a str) -> View<
                     .has_popup(true),
             )
         },
-        move |_| text(content).into(),
+        move |_| text(content),
     )
     .align(align)
     .width(160)
@@ -156,7 +156,6 @@ impl page::Page for PopoverPage {
                     ]
                     .spacing(16)
                     .width(Fill)
-                    .into()
                 },
             )
             .width(320)
@@ -202,7 +201,6 @@ impl page::Page for PopoverPage {
                     ]
                     .width(Fill)
                     .spacing(10)
-                    .into()
                 },
             )
             .align(popover::Align::Start)

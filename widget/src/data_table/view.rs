@@ -49,7 +49,6 @@ impl<'a, T: 'a, K: Ord + Clone + 'static, M: Clone + 'static> Table<'a, T, K, M>
                     menu::checkbox_item(label, shown, move |show| Event::Visible(label, show))
                 }))
                 .width(Fill)
-                .into()
             },
         )
         .align(dropdown_menu::Align::End);

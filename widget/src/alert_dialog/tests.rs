@@ -189,9 +189,8 @@ fn nested() -> Element<'static, (), Theme, Renderer> {
                     ])
                 },
             )
-            .into()
         },
-        |_| Space::new().width(80).height(16).into(),
+        |_| Space::new().width(80).height(16),
     )
     .into()
 }

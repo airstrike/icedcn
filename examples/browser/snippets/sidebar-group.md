@@ -10,7 +10,6 @@ pub fn help<'a>() -> View<'a> {
             c.trigger(sidebar::menu_button("Help")),
             c.content(sidebar::menu(links)),
         ])
-        .into()
     })
     .width(iced::Fill)
     .default_open(true);

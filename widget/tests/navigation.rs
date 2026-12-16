@@ -227,7 +227,7 @@ fn dialog_focus_enters_wraps_and_returns_on_escape() {
     let body = || -> Element<'static, Message, Theme, Renderer> {
         dialog(
             |d| d.trigger(button("Open")),
-            |_| column![button("One").on_press(Message::Pressed), button("Two")].into(),
+            |_| column![button("One").on_press(Message::Pressed), button("Two")],
         )
         .show_close_button(false)
         .into()
@@ -328,13 +328,10 @@ fn a_captured_outside_press_clears_a_later_buttons_focus() {
 fn radio_group_enters_at_selection_skips_disabled_wraps_and_tabs_out() {
     use icedcn_widget::radio_group;
 
-    let group = radio_group(|g| {
-        column![g.item("a"), g.item("b").disabled(true), g.item("c")]
-            .spacing(8)
-            .into()
-    })
-    .default_value("c")
-    .on_value_change(|value| Message::Open(vec![value]));
+    let group =
+        radio_group(|g| column![g.item("a"), g.item("b").disabled(true), g.item("c")].spacing(8))
+            .default_value("c")
+            .on_value_change(|value| Message::Open(vec![value]));
     let mut ui = simulator(Element::from(column![
         group,
         button("After").on_press(Message::Pressed)
@@ -474,7 +471,7 @@ fn context_menu_stationary_touch_opens_but_vertical_scrolling_does_not() {
     use iced_core::{time::Duration, touch};
     use icedcn_widget::{container, context_menu, menu};
     let body: Element<'_, Message, Theme, Renderer> = context_menu(
-        |_| container("Area").width(200).height(100).into(),
+        |_| container("Area").width(200).height(100),
         |_| menu::group([menu::item("Inspect").into()]),
     )
     .on_open_change(|open| Message::Open(vec![open.to_string()]))
@@ -520,7 +517,7 @@ fn drawer_outward_swipe_closes_on_the_selected_edge() {
     use icedcn_widget::{container, drawer};
     let body: Element<'_, Message, Theme, Renderer> = drawer(
         |d| d.trigger(button("Open")),
-        |_| container("Panel").width(200).height(200).into(),
+        |_| container("Panel").width(200).height(200),
     )
     .default_open(true)
     .side(drawer::Side::Left)
@@ -553,7 +550,7 @@ fn mobile_sidebar_opens_in_a_sheet_without_changing_desktop_preference() {
     use iced_core::Size;
     use icedcn_widget::{row, sidebar};
     let body = || -> Element<'static, Message, Theme, Renderer> {
-        sidebar::provider(|s| row![s.sidebar(button("Workspace")), sidebar::trigger()].into())
+        sidebar::provider(|s| row![s.sidebar(button("Workspace")), sidebar::trigger()])
             .on_open_change(|_| Message::Pressed)
             .into()
     };
@@ -629,7 +626,7 @@ fn responsive_drawer_uses_window_width_and_preserves_open_state() {
     let view = || -> Element<'static, Message, Theme, Renderer> {
         drawer(
             |d| d.trigger(button("Open")),
-            |d| {
+            |d| -> View<'_, Message> {
                 if d.is_mobile() {
                     column![
                         button("Save").on_press(Message::Open(vec!["mobile".into()])),

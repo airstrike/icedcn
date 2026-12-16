@@ -24,7 +24,6 @@ pub fn view(selected: &str) -> View<'_, &'static str> {
                     outline("Snooze"),
                     m.trigger(square(icon::ellipsis()).has_popup(true)),
                 ]
-                .into()
             },
             move |_| {
                 let caption = |glyph: Text<'static, Theme>, label| {

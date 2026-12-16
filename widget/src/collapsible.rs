@@ -78,11 +78,11 @@ pub struct State {
 
 /// Create a closed, uncontrolled [`Collapsible`] whose content is built by
 /// `body`.
-pub fn collapsible<'a, Message>(
-    body: impl Fn(&Handle) -> View<'a, Message> + 'a,
+pub fn collapsible<'a, Message, W: Into<View<'a, Message>>>(
+    body: impl Fn(&Handle) -> W + 'a,
 ) -> Collapsible<'a, Message> {
     Collapsible {
-        body: Box::new(body),
+        body: Box::new(move |handle| body(handle).into()),
         open: None,
         default_open: false,
         disabled: false,

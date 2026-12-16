@@ -166,8 +166,8 @@ impl<'a, M> Questionnaire<'a, M> {
         self
     }
     /// Render the current position among enabled items.
-    pub fn progress(mut self, f: impl Fn(Progress) -> View<'a, Event> + 'a) -> Self {
-        self.progress = Some(Box::new(f));
+    pub fn progress<W: Into<View<'a, Event>>>(mut self, f: impl Fn(Progress) -> W + 'a) -> Self {
+        self.progress = Some(Box::new(move |progress| f(progress).into()));
         self
     }
     pub fn hide_progress(mut self) -> Self {

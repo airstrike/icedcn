@@ -22,7 +22,6 @@ fn view<'a>(portrait: image::Handle) -> dropdown_menu::DropdownMenu<'a, ()> {
                 menu::item("Log out").style(menu::Destructive),
             ]
             .width(iced::Fill)
-            .into()
         },
     )
     .width(128)

@@ -28,7 +28,6 @@ trace::disclosure(
                 icon::file_plus,
             ),
         ]
-        .into()
     },
 )
 .default_open(true)

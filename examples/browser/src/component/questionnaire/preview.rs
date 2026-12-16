@@ -111,11 +111,9 @@ impl Example {
                     .on_reset(|| Event::Reset)
             }
             "validation" => {
-                q = q.validate(validate).progress(|p| {
-                    text::muted(format!("{} / {}", p.current, p.total))
-                        .size(12)
-                        .into()
-                })
+                q = q
+                    .validate(validate)
+                    .progress(|p| text::muted(format!("{} / {}", p.current, p.total)).size(12))
             }
             "navigation-state" => q = q.block_unanswered(true),
             _ => {}
@@ -190,9 +188,7 @@ impl<'a> Component<'a, Message, Theme> for Example {
                     |d| d.trigger(button("Open clarification").style(button::Outline)),
                     move |d| {
                         let form = Example { id, page }.form(&State::default());
-                        column![form, d.close(button("Cancel").style(button::Outline))]
-                            .spacing(12)
-                            .into()
+                        column![form, d.close(button("Cancel").style(button::Outline))].spacing(12)
                     },
                 )
                 .open(state.open)

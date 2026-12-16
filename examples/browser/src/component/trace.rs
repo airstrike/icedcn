@@ -180,7 +180,6 @@ fn search_dialog() -> View<'static, Message> {
                 ]
             ]
             .spacing(16)
-            .into()
         },
     )
     .into()
@@ -209,7 +208,6 @@ fn files_sheet() -> View<'static, Message> {
                 .spacing(8)
                 .padding([0, 16])
             ]
-            .into()
         },
     )
     .into()
@@ -240,7 +238,6 @@ fn sources() -> View<'static, Message> {
                     "https://doc.rust-lang.org/cargo/reference/config.html",
                 ),
             ]
-            .into()
         },
     )
     .default_open(true)
@@ -259,7 +256,6 @@ fn steps(index: usize) -> View<'static, Message> {
                             badge("github.com").style(badge::Secondary)
                         ]
                         .spacing(6)
-                        .into()
                     },
                 ),
                 local("Read the last twelve build reports", "steps", index),
@@ -271,7 +267,6 @@ fn steps(index: usize) -> View<'static, Message> {
                     false,
                 ),
             ]
-            .into()
         },
     )
     .default_open(true)
@@ -309,7 +304,7 @@ fn file_diff(
                     })
                     .collect::<Vec<_>>(),
             );
-            column![sheet::header(path, desc), container(diff).padding([0, 24])].into()
+            column![sheet::header(path, desc), container(diff).padding([0, 24])]
         },
     )
     .into()
@@ -341,7 +336,6 @@ fn commit() -> View<'static, Message> {
                     icon::file_plus,
                 ),
             ]
-            .into()
         },
     )
     .default_open(true)
@@ -350,14 +344,14 @@ fn commit() -> View<'static, Message> {
 fn turn(index: usize) -> View<'static, Message> {
     trace::disclosure(||trace::line("Worked for 2m 4s, 1 command failed").status(Status::Error),move||column![
         trace![
-            trace::disclosure(||line("Thought",icon::brain).description("12s"),||text("I should check which Rust tools are available before creating a project.").into()),
+            trace::disclosure(||line("Thought",icon::brain).description("12s"),||text("I should check which Rust tools are available before creating a project.")),
             trace::disclosure(||line("Ran 2 commands, 1 failed",icon::terminal).status(Status::Error),||trace![
                 line("Ran rustc --version",icon::terminal),result("Failed to run cargo --version",icon::terminal,"command not found: cargo",Status::Error,false)
-            ].into()).default_open(true)
+            ]).default_open(true)
         ],
         text("Found rustc. Cargo is missing from PATH. Reading the project documentation."),
         local("Read examples/browser/src/page.rs","turn",index)
-    ].spacing(8).into()).default_open(true).into()
+    ].spacing(8)).default_open(true).into()
 }
 
 const LOGIN_DIFF: &str = r#"@@ -14,2 +14,2 @@ fn finish_login(requested: Option<&str>) -> Route {

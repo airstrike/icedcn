@@ -82,8 +82,11 @@ impl<'a, Message> DatePicker<'a, Message> {
         self.format = Some(format.into());
         self
     }
-    pub fn label(mut self, f: impl Fn(Option<Selection>) -> View<'a, Event> + 'a) -> Self {
-        self.label = Some(Rc::new(f));
+    pub fn label<W: Into<View<'a, Event>>>(
+        mut self,
+        f: impl Fn(Option<Selection>) -> W + 'a,
+    ) -> Self {
+        self.label = Some(Rc::new(move |value| f(value).into()));
         self
     }
     /// Month to display when there is no selection.
@@ -257,7 +260,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for DatePicke
                 if let Some(stacked) = stacked {
                     calendar = calendar.stacked(stacked);
                 }
-                calendar.into()
+                calendar
             },
         )
         .align(popover::Align::Start)

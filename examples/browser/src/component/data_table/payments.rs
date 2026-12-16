@@ -45,7 +45,6 @@ pub fn payments<'a, M: Clone + 'static>(
             menu::item("View payment details"),
         ]
         .width(Fill)
-        .into()
     })
     .into()
 }

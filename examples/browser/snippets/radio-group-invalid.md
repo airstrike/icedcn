@@ -13,7 +13,6 @@ fn notifications<'a, M: Clone + 'static>() -> View<'a, M> {
             },
         ))
         .spacing(8)
-        .into()
     })
     .default_value("Email only");
     field::set(

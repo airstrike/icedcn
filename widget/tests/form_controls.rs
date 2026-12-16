@@ -110,7 +110,6 @@ fn radio_arrows_select_and_wrap_past_disabled_choices() {
             g.item("disabled").disabled(true),
             g.item("third"),
         ]
-        .into()
     })
     .default_value("first")
     .on_value_change(|new| new)

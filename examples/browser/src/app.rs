@@ -776,7 +776,7 @@ impl App {
     }
 
     pub fn view(&self) -> iced::Element<'_, Message, Theme> {
-        context_menu(|_| self.chrome().into(), |_| menu::view(self))
+        context_menu(|_| self.chrome(), |_| menu::view(self))
             .width(248)
             .into()
     }

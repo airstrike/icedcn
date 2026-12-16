@@ -15,7 +15,6 @@ trace::disclosure(
                         badge("github.com").style(badge::Secondary)
                     ]
                     .spacing(6)
-                    .into()
                 },
             ),
             local(
@@ -31,7 +30,6 @@ trace::disclosure(
                 false,
             ),
         ]
-        .into()
     },
 )
 .default_open(true)

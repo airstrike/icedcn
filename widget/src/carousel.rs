@@ -153,10 +153,10 @@ impl<'a, Message: 'a> Carousel<'a, Message> {
     }
 
     /// Override the previous and next buttons' content. Default icons are chevrons.
-    pub fn controls<S: Into<View<'a, Message>> + 'a>(
+    pub fn controls<P: Into<View<'a, Message>>, N: Into<View<'a, Message>>>(
         mut self,
-        prev: impl Fn() -> S + 'a,
-        next: impl Fn() -> S + 'a,
+        prev: impl Fn() -> P + 'a,
+        next: impl Fn() -> N + 'a,
     ) -> Self {
         self.prev = Some(Box::new(move || prev().into()));
         self.next = Some(Box::new(move || next().into()));

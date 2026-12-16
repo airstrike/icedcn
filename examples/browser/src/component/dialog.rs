@@ -78,9 +78,7 @@ fn scrolling(
         move |_| dialog::header(title, description),
     )
     .scrollable_body(|_| {
-        column((0..10).map(|_| text::small(PARAGRAPH).line_height(1.5)))
-            .spacing(16)
-            .into()
+        column((0..10).map(|_| text::small(PARAGRAPH).line_height(1.5))).spacing(16)
     });
     if footer {
         recipe
@@ -151,7 +149,6 @@ impl page::Page for DialogPage {
                     ]
                     .spacing(16)
                     .width(Fill)
-                    .into()
                 },
             )
             .footer(|d| {
@@ -176,7 +173,6 @@ impl page::Page for DialogPage {
                     ]
                     .spacing(16)
                     .width(Fill)
-                    .into()
                 },
             )
             .max_width(448.)

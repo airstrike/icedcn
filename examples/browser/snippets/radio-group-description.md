@@ -18,7 +18,6 @@ fn described<'a, M: Clone + 'static>() -> View<'a, M> {
         }))
         .spacing(8)
         .width(Shrink)
-        .into()
     })
     .default_value("Comfortable")
     .into()

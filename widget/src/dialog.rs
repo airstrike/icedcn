@@ -12,7 +12,6 @@
 //!             field(input("").default_value("Pedro Duarte")).label("Name"),
 //!         ]
 //!         .spacing(16)
-//!         .into()
 //!     },
 //! )
 //! .footer(|d| [
@@ -113,22 +112,22 @@ pub struct State {
 
 /// Create a closed, uncontrolled [`Dialog`]: `trigger` builds what sits in
 /// place, `content` the panel shown while open.
-pub fn dialog<'a, Message>(
-    trigger: impl Fn(&Handle) -> View<'a, Message> + 'a,
-    content: impl Fn(&Handle) -> View<'a, Message> + 'a,
+pub fn dialog<'a, Message, T: Into<View<'a, Message>>, C: Into<View<'a, Message>>>(
+    trigger: impl Fn(&Handle) -> T + 'a,
+    content: impl Fn(&Handle) -> C + 'a,
 ) -> Dialog<'a, Message> {
     Dialog::new(trigger, content, Placement::Center { max_width: 384.0 })
 }
 
 impl<'a, Message> Dialog<'a, Message> {
-    pub(crate) fn new(
-        trigger: impl Fn(&Handle) -> View<'a, Message> + 'a,
-        content: impl Fn(&Handle) -> View<'a, Message> + 'a,
+    pub(crate) fn new<T: Into<View<'a, Message>>, C: Into<View<'a, Message>>>(
+        trigger: impl Fn(&Handle) -> T + 'a,
+        content: impl Fn(&Handle) -> C + 'a,
         placement: Placement,
     ) -> Self {
         Self {
-            trigger: Rc::new(trigger),
-            content: Rc::new(content),
+            trigger: Rc::new(move |handle| trigger(handle).into()),
+            content: Rc::new(move |handle| content(handle).into()),
             scrollable_body: None,
             footer: None,
             footer_alignment: Horizontal::Right,
@@ -188,8 +187,11 @@ impl<'a, Message> Dialog<'a, Message> {
     }
 
     /// Place scrolling content below the header, capped at half the window height.
-    pub fn scrollable_body(mut self, body: impl Fn(&Handle) -> View<'a, Message> + 'a) -> Self {
-        self.scrollable_body = Some(Rc::new(body));
+    pub fn scrollable_body<W: Into<View<'a, Message>>>(
+        mut self,
+        body: impl Fn(&Handle) -> W + 'a,
+    ) -> Self {
+        self.scrollable_body = Some(Rc::new(move |h| body(h).into()));
         self
     }
 
@@ -197,13 +199,15 @@ impl<'a, Message> Dialog<'a, Message> {
     /// Below 640 pixels, actions fill the panel in reverse visual order.
     pub fn footer<I>(mut self, actions: impl Fn(&Handle) -> I + 'a) -> Self
     where
-        I: IntoIterator<Item = View<'a, Message>>,
+        I: IntoIterator,
+        I::Item: Into<View<'a, Message>>,
         Message: 'a,
     {
         self.footer = Some(Rc::new(move |handle, inherited| {
             let actions = actions(handle);
             if handle.mobile {
-                let cells = actions.into_iter().map(|mut action| {
+                let cells = actions.into_iter().map(|action| {
+                    let mut action = action.into();
                     action.inherit(inherited);
                     iced_widget::grid([action.compose()])
                         .columns(1)
@@ -341,13 +345,10 @@ pub fn header<'a, Message: 'a>(title: &'a str, description: &'a str) -> View<'a,
 }
 
 /// A `DialogFooter`: its actions in a row, aligned to the end.
-pub fn footer<'a, Message: 'a>(
-    actions: impl IntoIterator<Item = View<'a, Message>>,
-) -> View<'a, Message> {
+pub fn footer<W>(actions: impl IntoIterator<Item = W>) -> Container<row::Row<W>> {
     Container::new(row::Row::with_children(actions).spacing(8))
         .width(Fill)
         .align_x(Horizontal::Right)
-        .into()
 }
 
 #[cfg(feature = "svg")]

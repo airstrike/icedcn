@@ -113,7 +113,6 @@ pub(super) fn environment<'a, M: Clone + 'static>() -> View<'a, M> {
             }))
             .width(320)
             .spacing(8)
-            .into()
         })
         .default_value("kubernetes"),
     )
@@ -159,7 +158,6 @@ pub(super) fn plans<'a, M: Clone + 'static>() -> View<'a, M> {
                     .label(text::small(name))
             }))
             .spacing(8)
-            .into()
         })
         .default_value("monthly"),
     )

@@ -20,7 +20,6 @@ trace::disclosure(
                 "https://doc.rust-lang.org/cargo/reference/config.html",
             ),
         ]
-        .into()
     },
 )
 .default_open(true)

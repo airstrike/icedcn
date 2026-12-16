@@ -123,8 +123,8 @@ impl<'a, T, K: Ord, M> Table<'a, T, K, M> {
         self
     }
     /// Mount the supplied menu for the clicked record.
-    pub fn actions(mut self, actions: impl Fn(&'a T) -> View<'a, M> + 'a) -> Self {
-        self.actions = Some(Rc::new(actions));
+    pub fn actions<W: Into<View<'a, M>>>(mut self, actions: impl Fn(&'a T) -> W + 'a) -> Self {
+        self.actions = Some(Rc::new(move |row| actions(row).into()));
         self
     }
     /// Show row and page selection controls.

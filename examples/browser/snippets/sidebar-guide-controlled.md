@@ -14,7 +14,6 @@ pub fn view<'a>(open: bool) -> View<'a, bool> {
         ]
         .width(iced::Fill)
         .height(iced::Fill)
-        .into()
     })
     .open(open)
     .on_open_change(|next| next)

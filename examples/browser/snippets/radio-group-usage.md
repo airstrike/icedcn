@@ -15,7 +15,6 @@ fn delivery<'a, M: Clone + 'static>(
             field(g.item(name)).orientation(Horizontal).label(name)
         }))
         .spacing(8)
-        .into()
     })
     .value(value)
     .on_value_change(changed)

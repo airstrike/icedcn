@@ -157,7 +157,7 @@ impl App {
                     let links = NAVIGATION.iter().map(|&(label, url)| {
                         menu::item(label).anchor().on_select(navigation(url)).into()
                     });
-                    column([search, menu::separator()].into_iter().chain(links)).into()
+                    column([search, menu::separator()].into_iter().chain(links))
                 },
             )
             .align(dropdown_menu::Align::Start)
@@ -241,7 +241,7 @@ impl App {
             "Toggle theme",
         );
         let fonts = command::dialog(
-            |_| Space::new().into(),
+            |_| Space::new(),
             || {
                 command(self.font_list.iter().map(|name| {
                     let item =

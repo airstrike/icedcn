@@ -91,7 +91,7 @@ fn thought(kind: Replay, running: bool) -> View<'static, Input> {
                 .into()
             }
         },
-        move || text(reason).size(14).into(),
+        move || text(reason).size(14),
     )
     .default_open(running)
     .into()
@@ -153,7 +153,6 @@ fn references() -> View<'static, Input> {
                     Some(Input::Link(url)),
                 )
             }))
-            .into()
         },
     )
     .into()

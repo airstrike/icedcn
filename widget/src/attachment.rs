@@ -81,11 +81,11 @@ impl<'a, Message: 'a, W> Attachment<'a, Message, W> {
         self
     }
     /// Supply the full-card target; actions receive input independently above it.
-    pub fn trigger(
+    pub fn trigger<T: Into<View<'a, Message>>>(
         mut self,
-        wrap: impl FnOnce(View<'a, Message>) -> View<'a, Message> + 'a,
+        wrap: impl FnOnce(View<'a, Message>) -> T + 'a,
     ) -> Self {
-        self.trigger = Some(Box::new(wrap));
+        self.trigger = Some(Box::new(move |child| wrap(child).into()));
         self
     }
     pub fn state(mut self, state: State) -> Self {

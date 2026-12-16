@@ -14,7 +14,6 @@ tabs(|t| {
         t.content("account", "Make changes to your account here."),
         t.content("password", "Change your password here."),
     ]
-    .into()
 })
 .default_value("account")
 .width(400)

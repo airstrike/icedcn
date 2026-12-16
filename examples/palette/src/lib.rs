@@ -495,7 +495,6 @@ impl State {
                 container(self.designer_body(width))
                     .width(Fill)
                     .height(Fill)
-                    .into()
             },
             |_| {
                 column![
@@ -516,7 +515,6 @@ impl State {
                 ]
                 .spacing(16)
                 .width(Fill)
-                .into()
             },
         )
         .max_width(760.0)

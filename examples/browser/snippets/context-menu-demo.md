@@ -76,7 +76,6 @@ fn view<'a>(
                 ]),
             ]
             .width(Fill)
-            .into()
         },
     )
     .width(192)

@@ -18,7 +18,6 @@ fn subscription_plan<'a, M: Clone + 'static>() -> View<'a, M> {
                     .label(text::small(name))
             }))
             .spacing(8)
-            .into()
         })
         .default_value("monthly"),
     )

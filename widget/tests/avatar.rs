@@ -190,7 +190,7 @@ fn avatar_trigger_opens_selects_and_reopens_its_dropdown() {
                         .rounded(),
                 )
             },
-            |_| column![menu::item(Space::new().width(60).height(20)).on_select(true)].into(),
+            |_| column![menu::item(Space::new().width(60).height(20)).on_select(true)],
         )
         .width(128)
         .align(dropdown_menu::Align::Start)

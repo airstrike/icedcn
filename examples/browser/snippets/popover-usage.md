@@ -9,7 +9,7 @@ use icedcn::widget::{button, popover, text};
 pub fn view<'a>() -> View<'a> {
     popover(
         |p| p.trigger(button("Show details").has_popup(true)),
-        |_| text("Project details").into(),
+        |_| text("Project details"),
     )
     .into()
 }

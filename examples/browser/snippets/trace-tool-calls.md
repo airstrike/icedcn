@@ -6,6 +6,6 @@ trace::disclosure(
         trace::line("Failed to run cargo --version")
             .status(trace::Status::Error)
     },
-    || code_block("command not found: cargo").into(),
+    || code_block("command not found: cargo"),
 )
 ```

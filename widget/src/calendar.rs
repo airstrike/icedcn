@@ -425,7 +425,6 @@ impl<Message> Calendar<'_, Message> {
                         Column::with_children(choices.iter().map(|(label, date)| {
                             menu::item(label.clone()).on_select(Event::Month(*date))
                         }))
-                        .into()
                     },
                 )
                 .initial_choice(selected, 240.)

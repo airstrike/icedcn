@@ -136,7 +136,7 @@ fn controls<'a>() -> View<'a, Message> {
             badge("Badge"),
             badge("Secondary").style(badge::Secondary),
             space::horizontal(),
-            radio_group(|g| row![g.item("apple"), g.item("banana")].spacing(12).into())
+            radio_group(|g| row![g.item("apple"), g.item("banana")].spacing(12))
                 .default_value("apple"),
             checkbox().default_checked(true),
             switch().default_checked(true),
@@ -153,7 +153,7 @@ fn controls<'a>() -> View<'a, Message> {
                         a.cancel(button("Don't allow").style(button::Outline)),
                         a.action(button("Allow")),
                     ]),
-                ].width(Fill).into(),
+                ].width(Fill),
             ).size(Size::Sm),
             space::horizontal(),
             button::group![
@@ -167,7 +167,7 @@ fn controls<'a>() -> View<'a, Message> {
                         menu::item("Block User"),
                         menu::separator(),
                         menu::item("Delete Conversation").style(menu::Destructive),
-                    ].width(Fill).into(),
+                    ].width(Fill),
                 )
                 .side(dropdown_menu::Side::Top)
                 .align(dropdown_menu::Align::End)

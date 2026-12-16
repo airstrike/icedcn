@@ -9,7 +9,7 @@
 //! use icedcn::widget::{column, context_menu, menu, text};
 //!
 //! context_menu(
-//!     |_| text("Right click here").into(),
+//!     |_| text("Right click here"),
 //!     |_| {
 //!         menu::group([
 //!             menu::item("Back").shortcut("⌘[").into(),
@@ -66,13 +66,13 @@ pub struct State {
 
 /// Create a [`ContextMenu`]: `trigger` builds the area that opens it,
 /// `content` the menu.
-pub fn context_menu<'a, Message>(
-    trigger: impl Fn(&Handle) -> View<'a, Message> + 'a,
-    content: impl Fn(&Handle) -> View<'a, Message> + 'a,
+pub fn context_menu<'a, Message, T: Into<View<'a, Message>>, C: Into<View<'a, Message>>>(
+    trigger: impl Fn(&Handle) -> T + 'a,
+    content: impl Fn(&Handle) -> C + 'a,
 ) -> ContextMenu<'a, Message> {
     ContextMenu {
-        trigger: Box::new(trigger),
-        content: Box::new(content),
+        trigger: Box::new(move |handle| trigger(handle).into()),
+        content: Box::new(move |handle| content(handle).into()),
         width: None,
         on_open_change: None,
         inherited: Inherited::default(),

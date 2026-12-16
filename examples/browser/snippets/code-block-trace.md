@@ -13,7 +13,6 @@ trace![
                     .max_height(256),
             )
             .size(Size::Sm)
-            .into()
         },
     )
     .default_open(true),
@@ -31,7 +30,6 @@ trace![
             )
             .size(Size::Sm)
             .style(Destructive)
-            .into()
         },
     )
     .default_open(true),

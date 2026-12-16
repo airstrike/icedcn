@@ -29,7 +29,6 @@ fn disclosure(open: Option<bool>, default_open: bool, disabled: bool) -> View<'s
                     .on_press(Message::Child)
             ),
         ]
-        .into()
     })
     .default_open(default_open)
     .disabled(disabled)

@@ -231,7 +231,6 @@ impl<'a> Component<'a, Message, Theme> for Demo {
                         ]),
                     ]
                     .width(Fill)
-                    .into()
                 },
             )
             .width(192),

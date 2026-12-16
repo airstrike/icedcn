@@ -144,7 +144,6 @@ impl page::Page for AlertDialogPage {
                         ]),
                     ]
                     .width(Fill)
-                    .into()
                 })
                 .into()
             }
@@ -161,7 +160,6 @@ impl page::Page for AlertDialogPage {
                     ]),
                 ]
                 .width(Fill)
-                .into()
             })
             .size(Size::Sm)
             .into(),
@@ -181,7 +179,6 @@ impl page::Page for AlertDialogPage {
                         ]),
                     ]
                     .width(Fill)
-                    .into()
                 },
             )
             .into(),
@@ -199,7 +196,6 @@ impl page::Page for AlertDialogPage {
                     ]),
                 ]
                 .width(Fill)
-                .into()
             })
             .size(Size::Sm)
             .into(),
@@ -234,7 +230,6 @@ impl page::Page for AlertDialogPage {
                         ]),
                     ]
                     .width(Fill)
-                    .into()
                 },
             )
             .size(Size::Sm)

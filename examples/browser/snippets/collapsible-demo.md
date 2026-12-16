@@ -84,7 +84,6 @@ fn demo<'a, Message: Clone + 'static>() -> View<'a, Message> {
             ),
         ]
         .width(Fill)
-        .into()
     })
     .width(Fill.max(350))
     .into()

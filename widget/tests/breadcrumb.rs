@@ -207,7 +207,7 @@ fn arrow_down_is_dropdown_owned_and_respects_focus_and_disabling() {
     let menu = |disabled| {
         let mut content: View<'_, u32> = dropdown_menu(
             |m| m.trigger(button(Space::new().width(40).height(20)).on_press(77)),
-            |_| Space::new().width(40).height(20).into(),
+            |_| Space::new().width(40).height(20),
         )
         .on_open_change(|open| if open { 10 } else { 11 })
         .into();
@@ -234,7 +234,7 @@ fn arrow_down_is_dropdown_owned_and_respects_focus_and_disabling() {
 
     let content: Element<'_, u32, Theme, Renderer> = popover(
         |p| p.trigger(button(Space::new().width(40).height(20)).on_press(77)),
-        |_| Space::new().width(40).height(20).into(),
+        |_| Space::new().width(40).height(20),
     )
     .on_open_change(|_| 10)
     .into();

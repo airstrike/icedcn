@@ -52,9 +52,7 @@ container(
                 .media(picture.boxed())
                 .description(metadata)
                 .trigger(move |target| {
-                    attachment::trigger(target)
-                        .on_press(Message::Open(url))
-                        .into()
+                    attachment::trigger(target).on_press(Message::Open(url))
                 })
                 .action(tooltip(
                     attachment::action(icon::x().size(12).selectable(false))

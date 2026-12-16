@@ -322,7 +322,7 @@ impl State {
                         ),
                     );
                 }
-                body.into()
+                body
             })
             .default_value("view")
             .into(),
@@ -429,9 +429,9 @@ fn tool_output(title: &'static str, output: &'static str, error: bool) -> View<'
             let block =
                 code_block(code_block::content(output).wrap(true).max_height(256)).size(Size::Sm);
             if error {
-                block.style(Destructive).into()
+                block.style(Destructive)
             } else {
-                block.into()
+                block
             }
         },
     )

@@ -127,7 +127,6 @@ impl<'a> Component<'a, Message, Theme> for Activity {
                     .width(Fill.max(384.)),
                 )
                 .center_x(Fill)
-                .into()
             },
         ))
     }
@@ -149,7 +148,6 @@ fn panel(label: &'static str, side: Side, fraction: f32) -> View<'static, Messag
                 ])
             ]
             .width(Fill)
-            .into()
         },
     )
     .side(side)
@@ -174,11 +172,8 @@ fn profile() -> View<'static, Message> {
                 container(form(d)).padding([0, 16]),
                 drawer::footer([d.close(button("Cancel").width(Fill).style(button::Outline))])
             ]
-            .into()
         } else {
-            column![dialog::header("Edit profile", description), form(d)]
-                .spacing(16)
-                .into()
+            column![dialog::header("Edit profile", description), form(d)].spacing(16)
         }
     })
     .desktop_dialog(425.)

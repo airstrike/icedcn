@@ -17,7 +17,6 @@ alert_dialog(
             ]),
         ]
         .width(Fill)
-        .into()
     },
 )
 ```

@@ -64,7 +64,6 @@ drawer(
             .width(Fill.max(384.)),
         )
         .center_x(Fill)
-        .into()
     },
 )
 ```

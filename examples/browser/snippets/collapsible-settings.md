@@ -51,7 +51,6 @@ fn settings<'a, Message: Clone + 'static>() -> View<'a, Message> {
                     .spacing(8)
                     .align_y(Vertical::Top)
                     .width(Fill)
-                    .into()
                 })
                 .width(Fill)
             )

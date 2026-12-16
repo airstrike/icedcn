@@ -13,7 +13,6 @@ fn view<'a>() -> View<'a> {
                  attribution required."
             )),
         ]
-        .into()
     })
     .into()
 }

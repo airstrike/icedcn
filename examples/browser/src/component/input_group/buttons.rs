@@ -44,7 +44,6 @@ fn buttons<'a, M: Clone + 'static>(size: f32, favorite: bool, toggle: M) -> View
                 text::small("You should not enter any sensitive information on this site.")
             ]
             .spacing(4)
-            .into()
         },
     )
     .align(popover::Align::Start)

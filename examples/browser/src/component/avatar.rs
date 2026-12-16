@@ -285,7 +285,6 @@ impl page::Page for AvatarPage {
                         menu::item("Log out").style(menu::Destructive)
                     ]
                     .width(iced::Fill)
-                    .into()
                 },
             )
             .width(128)

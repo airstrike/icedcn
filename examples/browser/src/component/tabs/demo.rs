@@ -41,7 +41,6 @@ pub fn view<'a, M: Clone + 'static>() -> View<'a, M> {
         column![list, column(panels).width(Fill)]
             .spacing(8)
             .width(Fill)
-            .into()
     })
     .default_value("Overview")
     .width(400)

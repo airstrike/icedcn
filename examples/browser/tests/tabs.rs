@@ -24,7 +24,6 @@ fn view(selected: Option<&str>, vertical: bool) -> Element<'_, String, Theme> {
             t.content("three", "Third panel"),
             t.content("four", "Fourth panel"),
         ]
-        .into()
     })
     .default_value("three")
     .on_value_change(|v| v);

@@ -108,13 +108,13 @@ pub struct State {
 
 /// Create a closed, uncontrolled [`Popover`]: `trigger` builds what sits in
 /// place, `content` the panel shown while open.
-pub fn popover<'a, Message>(
-    trigger: impl Fn(&Handle) -> View<'a, Message> + 'a,
-    content: impl Fn(&Handle) -> View<'a, Message> + 'a,
+pub fn popover<'a, Message, T: Into<View<'a, Message>>, C: Into<View<'a, Message>>>(
+    trigger: impl Fn(&Handle) -> T + 'a,
+    content: impl Fn(&Handle) -> C + 'a,
 ) -> Popover<'a, Message> {
     Popover {
-        trigger: Box::new(trigger),
-        content: Box::new(content),
+        trigger: Box::new(move |handle| trigger(handle).into()),
+        content: Box::new(move |handle| content(handle).into()),
         open: None,
         default_open: false,
         on_open_change: None,

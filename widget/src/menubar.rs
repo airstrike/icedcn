@@ -35,13 +35,13 @@ enum Action<'a, Message> {
 }
 
 /// A named menu containing ordinary menu items, groups and submenus.
-pub fn menu<'a, Message>(
+pub fn menu<'a, Message, W: Into<View<'a, Message>>>(
     label: impl Into<Cow<'a, str>>,
-    content: impl Fn() -> View<'a, Message> + 'a,
+    content: impl Fn() -> W + 'a,
 ) -> Entry<'a, Message> {
     Entry {
         label: label.into(),
-        action: Action::Menu(Rc::new(content)),
+        action: Action::Menu(Rc::new(move || content().into())),
         width: 176.,
     }
 }
@@ -233,7 +233,6 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                                 on_move: None,
                             }
                             .boxed()
-                            .into()
                         },
                     )
                     .open(is_open)

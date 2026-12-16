@@ -41,7 +41,6 @@ pub fn view<'a>(window_width: f32) -> View<'a> {
             ]
             .width(Fill)
             .spacing(10)
-            .into()
         },
     )
     .align(popover::Align::Start)

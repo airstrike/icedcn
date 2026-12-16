@@ -223,7 +223,7 @@ fn a_disabled_toggle_ignores_presses() {
 #[test]
 fn a_radio_group_checks_one_item_at_a_time() {
     let element: Element<'_, Message, Theme, Renderer> =
-        radio_group(|g| column![g.item("a"), g.item("b")].spacing(8).into())
+        radio_group(|g| column![g.item("a"), g.item("b")].spacing(8))
             .default_value("a")
             .on_value_change(Message::Tab)
             .into();
@@ -267,11 +267,10 @@ fn passive_input_addon_focuses_the_field_and_an_addon_button_handles_its_own_pre
 
 #[test]
 fn a_field_label_chooses_its_radio_group_item() {
-    let element: Element<'_, Message, Theme, Renderer> =
-        radio_group(|g| labelled(g.item("b")).into())
-            .value("a")
-            .on_value_change(Message::Tab)
-            .into();
+    let element: Element<'_, Message, Theme, Renderer> = radio_group(|g| labelled(g.item("b")))
+        .value("a")
+        .on_value_change(Message::Tab)
+        .into();
     let mut ui = simulator(element);
 
     click(&mut ui, 10.0, 10.0);
@@ -385,7 +384,6 @@ fn disclosure<'a>(
             c.trigger(trigger()),
             c.content(button(block(60.0, 20.0)).on_press(Message::Inner)),
         ]
-        .into()
     })
 }
 
@@ -475,7 +473,6 @@ fn two_tabs<'a>() -> icedcn_widget::Tabs<'a, Message> {
                 button(block(60.0, 20.0)).on_press(Message::Panel("second"))
             ),
         ]
-        .into()
     })
 }
 
@@ -517,11 +514,7 @@ fn controlled_tabs_report_the_new_value() {
 fn a_top_sheet_takes_its_contents_height() {
     let element: Element<'_, Message, Theme, Renderer> = sheet(
         |s| s.trigger(button(block(40.0, 20.0))),
-        |_| {
-            column![block(100.0, 500.0)]
-                .height(iced_core::Length::Fill)
-                .into()
-        },
+        |_| column![block(100.0, 500.0)].height(iced_core::Length::Fill),
     )
     .side(sheet::Side::Top)
     .show_close_button(false)
@@ -616,7 +609,6 @@ fn edit_dialog<'a>() -> icedcn_widget::Dialog<'a, Message> {
                 button(block(60.0, 20.0)).on_press(Message::Inner),
                 d.close(button(block(40.0, 20.0))),
             ]
-            .into()
         },
     )
     .show_close_button(false)
@@ -673,7 +665,6 @@ fn layout<'a>() -> sidebar::Provider<'a, Message> {
             s.sidebar(button(block(100.0, 20.0)).on_press(Message::Inner)),
             column![sidebar::trigger()],
         ]
-        .into()
     })
 }
 
@@ -720,7 +711,6 @@ fn edit_popover<'a>() -> icedcn_widget::Popover<'a, Message> {
                 button(block(60.0, 20.0)).on_press(Message::Inner),
                 p.close(button(block(40.0, 20.0))),
             ]
-            .into()
         },
     )
     .align(popover::Align::Start)
@@ -810,7 +800,6 @@ fn account_menu<'a>() -> icedcn_widget::DropdownMenu<'a, Message> {
                         .into()],
                 ),
             ]
-            .into()
         },
     )
     .align(dropdown_menu::Align::Start)
@@ -1099,7 +1088,6 @@ fn an_inner_context_menu_wins_a_long_press() {
                 |_| menu::group([menu::item(block(60.0, 20.0)).into()]),
             )
             .on_open_change(|_| Message::Inner)
-            .into()
         },
         |_| menu::group([menu::item(block(60.0, 20.0)).into()]),
     )
@@ -1135,7 +1123,6 @@ fn menu_focus_previews_pointer_and_keyboard_navigation_without_selection() {
                     .on_focus(Message::Panel("last"))
                     .on_select(Message::Pressed),
             ]
-            .into()
         },
     )
     .align(dropdown_menu::Align::Start)

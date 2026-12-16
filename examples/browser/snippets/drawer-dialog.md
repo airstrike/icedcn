@@ -12,14 +12,12 @@ drawer(
                     d.close(button("Cancel").style(button::Outline))
                 ]),
             ]
-            .into()
         } else {
             column![
                 dialog::header("Edit profile", description),
                 form(d)
             ]
             .spacing(16)
-            .into()
         }
     },
 )

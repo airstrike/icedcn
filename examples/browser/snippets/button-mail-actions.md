@@ -28,7 +28,6 @@ pub fn view<'a>(
                         .has_popup(true)
                 ),
             ]
-            .into()
         },
         move |_| {
             column![
@@ -55,7 +54,6 @@ pub fn view<'a>(
                     .style(menu::Destructive),
             ]
             .width(Fill)
-            .into()
         },
     )
     .align(dropdown_menu::Align::End)

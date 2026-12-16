@@ -18,7 +18,6 @@
 //!             menu::separator(),
 //!             menu::item("Log out").on_select(Message::LogOut),
 //!         ]
-//!         .into()
 //!     },
 //! )
 //! .align(dropdown_menu::Align::Start)
@@ -44,9 +43,9 @@ pub struct DropdownMenu<'a, Message> {
 
 /// Create a closed, uncontrolled [`DropdownMenu`]: `trigger` builds what
 /// sits in place, `content` the menu shown while open.
-pub fn dropdown_menu<'a, Message>(
-    trigger: impl Fn(&Handle) -> View<'a, Message> + 'a,
-    content: impl Fn(&Handle) -> View<'a, Message> + 'a,
+pub fn dropdown_menu<'a, Message, T: Into<View<'a, Message>>, C: Into<View<'a, Message>>>(
+    trigger: impl Fn(&Handle) -> T + 'a,
+    content: impl Fn(&Handle) -> C + 'a,
 ) -> DropdownMenu<'a, Message> {
     DropdownMenu {
         // Match the trigger width with a 128-pixel minimum and four pixels of padding.

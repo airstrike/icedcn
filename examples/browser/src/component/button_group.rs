@@ -198,7 +198,6 @@ fn mail_actions<'a>(wide: bool, selected: &'static str) -> View<'a, &'static str
                         .has_popup(true)
                 ),
             ]
-            .into()
         },
         move |_| {
             let caption = |glyph: Text<'a, Theme>, label| {
@@ -372,7 +371,6 @@ pub(super) fn view<'a>(id: &str) -> View<'a, Message> {
                             .has_popup(true)
                     )
                 ]
-                .into()
             },
             |_| {
                 let item = |glyph: Text<'a, Theme>, label| {
@@ -434,7 +432,6 @@ pub(super) fn view<'a>(id: &str) -> View<'a, Message> {
                             .has_popup(true)
                     )
                 ]
-                .into()
             },
             |_| {
                 column![
@@ -447,7 +444,6 @@ pub(super) fn view<'a>(id: &str) -> View<'a, Message> {
                 ]
                 .spacing(12)
                 .width(Fill)
-                .into()
             },
         )
         .align(popover::Align::End)

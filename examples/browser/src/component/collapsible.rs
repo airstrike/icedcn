@@ -137,7 +137,6 @@ fn demo<'a, Message: Clone + 'static>() -> View<'a, Message> {
             ),
         ]
         .width(Fill)
-        .into()
     })
     .width(Fill.max(350))
     .into()
@@ -174,7 +173,6 @@ fn basic<'a, Message: Clone + 'static>() -> View<'a, Message> {
                 )
                 .width(Fill)
                 .style(surface)
-                .into()
             })
             .width(Fill),
         )
@@ -227,7 +225,6 @@ fn settings<'a, Message: Clone + 'static>() -> View<'a, Message> {
                     .spacing(8)
                     .align_y(Vertical::Top)
                     .width(Fill)
-                    .into()
                 })
                 .width(Fill)
             )
@@ -342,7 +339,6 @@ fn entry<'a, Message: Clone + 'static>(node: &'a Entry) -> View<'a, Message> {
                 ),
             ]
             .width(Fill)
-            .into()
         })
         .width(Fill)
         .into(),

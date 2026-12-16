@@ -101,14 +101,14 @@ pub fn command<'a, Message>(
 }
 /// Build a modal command palette, with an uncontrolled trigger and search focus.
 /// The returned dialog also supports `open`, `default_open`, and `on_open_change`.
-pub fn dialog<'a, Message: Clone + 'static>(
-    trigger: impl Fn(&Handle) -> View<'a, Message> + 'a,
+pub fn dialog<'a, Message: Clone + 'static, W: Into<View<'a, Message>>>(
+    trigger: impl Fn(&Handle) -> W + 'a,
     content: impl Fn() -> Command<'a, Message> + 'a,
 ) -> Dialog<'a, Message> {
     crate::dialog(trigger, move |_| {
         let mut palette = content();
         palette.modal = true;
-        palette.into()
+        palette
     })
     .padding(0)
     .top(1.0 / 3.0)
@@ -140,8 +140,11 @@ impl<'a, Message> Command<'a, Message> {
 
     /// Embed the results in a surface supplied by the caller. The field
     /// receives the current query and already publishes edits to the list.
-    pub fn embedded(mut self, field: impl Fn(Input<'a, Event>) -> View<'a, Event> + 'a) -> Self {
-        self.field = Some(Box::new(field));
+    pub fn embedded<W: Into<View<'a, Event>>>(
+        mut self,
+        field: impl Fn(Input<'a, Event>) -> W + 'a,
+    ) -> Self {
+        self.field = Some(Box::new(move |input| field(input).into()));
         self
     }
 

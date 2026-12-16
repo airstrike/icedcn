@@ -34,7 +34,6 @@ fn view(open: bool) -> Element<'static, Message, Theme, Renderer> {
                     .width(Fill),
                 menu::item("Coastal renewals").on_select(Message::Pick),
             ]
-            .into()
         },
     )
     .default_open(open)

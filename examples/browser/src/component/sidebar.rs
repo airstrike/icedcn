@@ -175,7 +175,6 @@ impl<'a> Component<'a, crate::Message, Theme> for Projects {
                 ]
                 .width(Fill)
                 .height(Fill)
-                .into()
             })
             .collapsible(sidebar::Collapsible::Icon),
         )
@@ -444,7 +443,6 @@ fn group_example<'a, M: Clone + 'static>() -> View<'a, M> {
                 )),
                 c.content(sidebar::menu(links)),
             ])
-            .into()
         })
         .width(Fill)
         .default_open(true),

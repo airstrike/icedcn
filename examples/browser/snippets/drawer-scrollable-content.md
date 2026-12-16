@@ -25,7 +25,6 @@ drawer(
             ])
         ]
         .width(Fill)
-        .into()
     },
 )
 .side(side)

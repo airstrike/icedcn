@@ -29,7 +29,7 @@ tabs(|t| {
             ),
         );
     }
-    content.into()
+    content
 })
 .default_value("view")
 

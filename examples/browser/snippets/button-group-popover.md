@@ -17,7 +17,6 @@ pub fn view<'a>() -> View<'a> {
                         .has_popup(true)
                 )
             ]
-            .into()
         },
         |_| {
             column![
@@ -31,7 +30,6 @@ pub fn view<'a>() -> View<'a> {
             ]
             .spacing(12)
             .width(Fill)
-            .into()
         },
     )
     .align(popover::Align::End)

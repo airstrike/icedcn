@@ -42,7 +42,6 @@ pub fn view(_: &State) -> iced::Element<'static, Message, Theme> {
                     ]
                     .spacing(12)
                     .width(Fill)
-                    .into()
                 })
                 .default_value("orbit")
                 .width(Fill)

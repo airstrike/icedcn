@@ -1,6 +1,6 @@
 ### AttachmentTrigger
 
-Supply a full-card target with `.trigger(|target| attachment::trigger(target).on_press(Message::Open).into())`. To open a dialog, put `attachment::trigger(target)` inside `d.trigger(...)`. Padding and border are part of the target; action buttons keep independent focus and hit targets.
+Supply a full-card target with `.trigger(|target| attachment::trigger(target).on_press(Message::Open))`. To open a dialog, put `attachment::trigger(target)` inside `d.trigger(...)`. Padding and border are part of the target; action buttons keep independent focus and hit targets.
 
 | Builder | Type | Default |
 | --- | --- | --- |

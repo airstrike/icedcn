@@ -58,7 +58,7 @@ where
             Some(footer) => footer.into_slots().push(toggle),
             None => footer(toggle).align_x(Horizontal::Center),
         };
-        block.footer(footer).into()
+        block.footer(footer)
     })
     .width(Fill)
 }

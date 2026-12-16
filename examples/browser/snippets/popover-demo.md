@@ -44,7 +44,6 @@ pub fn view<'a>(window_width: f32) -> View<'a> {
             ]
             .width(Fill)
             .spacing(16)
-            .into()
         },
     )
     .width(320)

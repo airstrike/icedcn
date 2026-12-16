@@ -116,7 +116,6 @@ fn choice_cards_activate_their_radio_from_the_description() {
                 .description(format!("Choose {name}"))
                 .card()
         }))
-        .into()
     })
     .default_value("a")
     .on_value_change(|chosen| chosen)

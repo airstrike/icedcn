@@ -16,7 +16,6 @@ pub fn view<'a>() -> View<'a> {
                         .has_popup(true)
                 )
             ]
-            .into()
         },
         |_| {
             let item = |glyph: Text<'a, Theme>, label| {

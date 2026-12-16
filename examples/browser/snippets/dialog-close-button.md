@@ -16,7 +16,6 @@ dialog(
         ]
         .spacing(16)
         .width(Fill)
-        .into()
     },
 )
 .max_width(448.)

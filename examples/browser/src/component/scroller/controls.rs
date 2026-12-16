@@ -157,7 +157,7 @@ impl Demo {
                     };
                     items = items.push(item.into());
                 }
-                items.into()
+                items
             },
         )
         .width(256)
@@ -299,7 +299,6 @@ fn attachments() -> View<'static, Event> {
                 action(icon::globe(), "Web Search")
             ]
             .width(Fill)
-            .into()
         },
     )
     .width(176)

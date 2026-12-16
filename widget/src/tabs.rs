@@ -14,7 +14,6 @@
 //!         t.content("analytics", analytics()),
 //!     ]
 //!     .spacing(8)
-//!     .into()
 //! })
 //! .default_value("overview")
 //! // Controlled: .value(&self.tab).on_value_change(Message::TabChanged)
@@ -108,9 +107,11 @@ impl Default for State {
 }
 
 /// Create uncontrolled [`Tabs`] whose content is built by `body`.
-pub fn tabs<'a, Message>(body: impl Fn(&Handle) -> View<'a, Message> + 'a) -> Tabs<'a, Message> {
+pub fn tabs<'a, Message, W: Into<View<'a, Message>>>(
+    body: impl Fn(&Handle) -> W + 'a,
+) -> Tabs<'a, Message> {
     Tabs {
-        body: Box::new(body),
+        body: Box::new(move |handle| body(handle).into()),
         value: None,
         default_value: String::new(),
         on_value_change: None,

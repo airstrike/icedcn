@@ -33,7 +33,6 @@ fn buttons<'a, M: Clone + 'static>(
                 )
             ]
             .spacing(4)
-            .into()
         },
     )
     .align(popover::Align::Start)

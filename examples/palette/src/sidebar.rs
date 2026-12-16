@@ -223,7 +223,6 @@ fn picker(
             }))
             .padding(2)
             .width(Fill)
-            .into()
         },
     )
     .side(dropdown_menu::Side::Right)
@@ -255,7 +254,6 @@ fn color_picker(state: &State, target: Target) -> View<'static, Message> {
             }))
             .padding(2)
             .width(Fill)
-            .into()
         },
     )
     .on_open_change(|open| {
@@ -299,7 +297,6 @@ fn font_picker(font: &str, host: bool) -> View<'static, Message> {
             ]
             .padding(2)
             .width(Fill)
-            .into()
         },
     )
     .side(dropdown_menu::Side::Right)
@@ -358,7 +355,6 @@ fn main_menu(mode: Mode) -> View<'static, Message> {
             ]
             .padding(2)
             .width(Fill)
-            .into()
         },
     )
     .side(dropdown_menu::Side::Right)

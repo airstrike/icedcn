@@ -19,7 +19,6 @@
 //!                 s.close(button("Close").style(button::Outline)),
 //!             ]),
 //!         ]
-//!         .into()
 //!     },
 //! )
 //! .side(sheet::Side::Left)
@@ -46,9 +45,9 @@ pub struct Sheet<'a, Message>(Dialog<'a, Message>);
 
 /// Create a closed, uncontrolled [`Sheet`] on the right: `trigger` builds
 /// what sits in place, `content` the panel shown while open.
-pub fn sheet<'a, Message>(
-    trigger: impl Fn(&Handle) -> View<'a, Message> + 'a,
-    content: impl Fn(&Handle) -> View<'a, Message> + 'a,
+pub fn sheet<'a, Message, T: Into<View<'a, Message>>, C: Into<View<'a, Message>>>(
+    trigger: impl Fn(&Handle) -> T + 'a,
+    content: impl Fn(&Handle) -> C + 'a,
 ) -> Sheet<'a, Message> {
     Sheet(Dialog::new(trigger, content, Placement::Side(Side::Right)))
 }
@@ -136,21 +135,18 @@ pub fn header<'a, Message: 'a>(title: &'a str, description: &'a str) -> View<'a,
 
 /// A `SheetFooter`: its actions stacked, `p-4 gap-2`, at the bottom of the
 /// panel (`mt-auto`).
-pub fn footer<'a, Message: 'a>(
-    actions: impl IntoIterator<Item = View<'a, Message>>,
-) -> View<'a, Message> {
+pub fn footer<W>(actions: impl IntoIterator<Item = W>) -> Container<Column<W>> {
     actions_column(actions)
         .height(Fill)
         .align_y(Vertical::Bottom)
-        .into()
 }
 
 /// Lay out a header, expanding body and fixed footer. A scrollable body scrolls
 /// independently of the heading and actions. The body has 16px side padding.
-pub fn content<'a, Message: 'a>(
+pub fn content<'a, Message: 'a, W: Into<View<'a, Message>>>(
     header: impl Into<View<'a, Message>>,
     body: impl Into<View<'a, Message>>,
-    actions: impl IntoIterator<Item = View<'a, Message>>,
+    actions: impl IntoIterator<Item = W>,
 ) -> View<'a, Message> {
     let header = header.into();
     column![
@@ -167,9 +163,7 @@ pub fn content<'a, Message: 'a>(
     .into()
 }
 
-fn actions_column<'a, Message: 'a>(
-    actions: impl IntoIterator<Item = View<'a, Message>>,
-) -> Container<Column<View<'a, Message>>> {
+fn actions_column<W>(actions: impl IntoIterator<Item = W>) -> Container<Column<W>> {
     Container::new(
         Column::with_children(actions)
             .stretch()

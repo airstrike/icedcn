@@ -105,7 +105,6 @@ fn entry<'a, Message: Clone + 'static>(node: &'a Entry) -> View<'a, Message> {
                 ),
             ]
             .width(Fill)
-            .into()
         })
         .width(Fill)
         .into(),

@@ -14,7 +14,6 @@ trace::disclosure(
                         "I should check which Rust tools are available before \
                          creating a project."
                     )
-                    .into()
                 ),
                 trace::disclosure(
                     || line("Ran 2 commands, 1 failed", icon::terminal)
@@ -29,7 +28,6 @@ trace::disclosure(
                             false
                         )
                     ]
-                    .into()
                 )
                 .default_open(true)
             ],
@@ -44,7 +42,6 @@ trace::disclosure(
             )
         ]
         .spacing(8)
-        .into()
     },
 )
 .default_open(true)

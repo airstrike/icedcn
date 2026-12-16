@@ -201,9 +201,9 @@ fn photos(state: &FilesState, interactive: bool) -> View<'static, Edit> {
                     .description(meta)
                     .vertical(true);
                 if interactive {
-                    card = card.action(action(name, false)).trigger(move |body| {
-                        attachment::trigger(body).on_press(Edit::Open(url)).into()
-                    });
+                    card = card
+                        .action(action(name, false))
+                        .trigger(move |body| attachment::trigger(body).on_press(Edit::Open(url)));
                 }
                 card
             }),
@@ -325,7 +325,6 @@ fn preview_dialog() -> View<'static, Edit> {
                     "Copy link",
                 ))
                 .action(action(name, false))
-                .into()
         },
         move |_| dialog::header(name, "The attachment trigger fills the card and opens the dialog, while the actions stay independently clickable above it."),
     )

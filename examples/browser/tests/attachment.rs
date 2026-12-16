@@ -162,7 +162,7 @@ fn a_disabled_ancestor_disables_the_full_card_target() {
     use icedcn::widget::attachment;
     use icedcn::{Inherited, View};
     let mut card: View<'static, bool> = attachment("Disabled file")
-        .trigger(|target| attachment::trigger(target).on_press(true).into())
+        .trigger(|target| attachment::trigger(target).on_press(true))
         .into();
     card.inherit(&Inherited::default().with_disabled(true));
     let mut ui = Simulator::with_size(settings(), Size::new(200., 80.), card.compose());

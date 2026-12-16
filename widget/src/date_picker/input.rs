@@ -175,7 +175,6 @@ impl<'a, M: 'static> Component<'a, M, Theme, Renderer> for Input<'a, M> {
                     .selected(selected.map(Selection::single))
                     .caption_dropdown(caption)
                     .on_select(Event::Pick)
-                    .into()
             },
         )
         .align(popover::Align::End)

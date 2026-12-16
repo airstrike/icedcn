@@ -183,7 +183,6 @@ fn review<'a>() -> View<'a, Message> {
                 .inset(0)
             )
         ]
-        .into()
     })
     .into()
 }

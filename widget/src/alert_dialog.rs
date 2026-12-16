@@ -19,7 +19,6 @@
 //!             ]),
 //!         ]
 //!         .width(Fill)
-//!         .into()
 //!     },
 //! )
 //! .size(Size::Sm)
@@ -77,13 +76,13 @@ pub struct Handle {
 
 /// Create a closed, uncontrolled [`AlertDialog`]: `trigger` builds what
 /// sits in place, `content` the panel shown while open.
-pub fn alert_dialog<'a, Message>(
-    trigger: impl Fn(&Handle) -> View<'a, Message> + 'a,
-    content: impl Fn(&Handle) -> View<'a, Message> + 'a,
+pub fn alert_dialog<'a, Message, T: Into<View<'a, Message>>, C: Into<View<'a, Message>>>(
+    trigger: impl Fn(&Handle) -> T + 'a,
+    content: impl Fn(&Handle) -> C + 'a,
 ) -> AlertDialog<'a, Message> {
     AlertDialog {
-        trigger: Box::new(trigger),
-        content: Box::new(content),
+        trigger: Box::new(move |handle| trigger(handle).into()),
+        content: Box::new(move |handle| content(handle).into()),
         size: Size::Default,
         open: None,
         default_open: false,
@@ -175,11 +174,10 @@ impl Handle {
     /// An `AlertDialogFooter`: its buttons on a `bg-muted/50` band, at
     /// the end (default) or in equal halves (`Size::Sm`). Narrow default
     /// dialogs stack actions in reverse visual order, preserving focus order.
-    pub fn footer<'a, Message: 'a>(
+    pub fn footer<'a, Message: 'a, W: Into<View<'a, Message>>>(
         &self,
-        buttons: impl IntoIterator<Item = View<'a, Message>>,
+        buttons: impl IntoIterator<Item = W>,
     ) -> View<'a, Message> {
-        let buttons: Vec<_> = buttons.into_iter().collect();
         let actions: View<'a, Message> = if self.is_mobile && !self.is_small {
             Column::with_children(buttons)
                 .reverse()

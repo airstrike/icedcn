@@ -25,7 +25,6 @@ sheet(
             .spacing(8)
             .padding([0, 16])
         ]
-        .into()
     },
 )
 .into()

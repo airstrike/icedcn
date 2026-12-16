@@ -20,7 +20,6 @@ let mut entries = vec![
                 "icedcn://component/typography"
             )
         ]
-        .into()
     })
     .width(384),
 ];
@@ -82,7 +81,6 @@ if wide {
                 .spacing(8)
             ]
             .spacing(8)
-            .into()
         })
         .width(500),
     );
