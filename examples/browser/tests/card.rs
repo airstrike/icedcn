@@ -137,7 +137,7 @@ fn root_and_content_preserve_disabled_state_through_mapped_slots() {
     let mut root: View<'_, u16> = card(column![
         card::header("Title").action(button("Action").on_press(2u16)),
         body.map(u16::from),
-        card::footer_row([button("Save").on_press(3u16).into()]),
+        card::footer_row([button("Save").on_press(3u16)]),
     ])
     .width(300)
     .into();
@@ -377,4 +377,22 @@ fn tab_from_email_reaches_the_recovery_link_and_then_the_password_input() {
     next(&mut ui);
     ui.typewrite("secret");
     ui.find("••••••").unwrap();
+}
+
+#[test]
+fn card_sections_can_share_borrowed_content_across_message_types() {
+    let title = String::from("Details");
+    let content = || {
+        card(card::content(
+            card::header(title.as_str())
+                .description("Loading")
+                .description(text::small(title.as_str()))
+                .action("More"),
+        ))
+    };
+    let _: View<'_, String> = content().into();
+    let _: View<'_, u16> = content().into();
+    let actions = || card::footer_row([title.as_str(), "Back"]);
+    let _: View<'_, String> = actions().into();
+    let _: View<'_, u16> = actions().into();
 }

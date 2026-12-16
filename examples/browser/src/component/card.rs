@@ -10,8 +10,8 @@ use std::sync::LazyLock;
 
 use icedcn::card;
 use icedcn::widget::{
-    aspect_ratio, badge, button, column, container, field, input, row, scroll_area, separator,
-    space, text, toggle_group,
+    Column, aspect_ratio, badge, button, column, container, field, input, row, scroll_area,
+    separator, space, text, toggle_group,
 };
 use icedcn::{Size, Theme, View, radius};
 
@@ -79,7 +79,10 @@ pub static BLOCKS: &[page::Block] = &[
     },
 ];
 
-fn login_card<'a, M: Clone + 'a>(input_size: f32, forgot: M) -> card::Card<'a, M> {
+fn login_card<'a, M: Clone + 'a>(
+    input_size: f32,
+    forgot: M,
+) -> card::Card<'a, Column<View<'a, M>>> {
     let password_label = responsive(move |area| {
         // The 14px password label and recovery link occupy 211px on one line.
         let wraps = area.width < 211.;

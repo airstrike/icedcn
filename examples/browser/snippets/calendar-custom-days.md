@@ -1,15 +1,13 @@
 ```rust
-use icedcn::card;
 use icedcn::widget::calendar;
 use icedcn::widget::calendar::{Date, Datelike, Mode, Selection, today};
+use icedcn::{View, card};
 
 fn date(month: u32, day: u32) -> Date {
     Date::from_ymd_opt(today().year(), month, day).unwrap_or_else(today)
 }
 
-pub fn custom_days<'a, Message: 'static>(
-    window_width: f32,
-) -> card::Card<'a, Message> {
+pub fn custom_days(window_width: f32) -> View<'static> {
     card(
         calendar()
             .mode(Mode::Range)
@@ -27,5 +25,6 @@ pub fn custom_days<'a, Message: 'static>(
             }),
     )
     .padding(0)
+    .into()
 }
 ```

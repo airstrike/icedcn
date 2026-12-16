@@ -5,13 +5,13 @@ use iced::border;
 use iced::widget::image;
 use iced::{ContentFit, Fill};
 use icedcn::widget::{aspect_ratio, badge, button, column};
-use icedcn::{Theme, card, radius};
+use icedcn::{Theme, View, card, radius};
 
-fn event_card<'a, Message: Clone + 'a>(
+fn event_card(
     light: image::Handle,
     dark: image::Handle,
     theme: &Theme,
-) -> card::Card<'a, Message> {
+) -> View<'static> {
     let photo = if theme.neutral.is_dark { dark } else { light };
     let photo = image(photo)
         .width(Fill)
@@ -38,5 +38,6 @@ fn event_card<'a, Message: Clone + 'a>(
     )
     .padding(0)
     .width(Fill.max(384))
+    .into()
 }
 ```

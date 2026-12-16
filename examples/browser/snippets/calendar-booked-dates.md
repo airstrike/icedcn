@@ -1,13 +1,13 @@
 ```rust
-use icedcn::card;
 use icedcn::widget::calendar;
 use icedcn::widget::calendar::{Date, Datelike, Selection, today};
+use icedcn::{View, card};
 
 fn date(month: u32, day: u32) -> Date {
     Date::from_ymd_opt(today().year(), month, day).unwrap_or_else(today)
 }
 
-pub fn booked_dates<'a, Message: 'static>() -> card::Card<'a, Message> {
+pub fn booked_dates() -> View<'static> {
     let booked = date(2, 12)..=date(2, 26);
     card(
         calendar()
@@ -16,5 +16,6 @@ pub fn booked_dates<'a, Message: 'static>() -> card::Card<'a, Message> {
             .strike_unavailable(true),
     )
     .padding(0)
+    .into()
 }
 ```

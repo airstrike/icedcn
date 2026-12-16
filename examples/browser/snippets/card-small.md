@@ -1,9 +1,9 @@
 ```rust
 use iced::Fill;
 use icedcn::widget::{button, column, text};
-use icedcn::{Size, card};
+use icedcn::{Size, View, card};
 
-fn small<'a, Message: Clone + 'a>() -> card::Card<'a, Message> {
+fn small() -> View<'static> {
     card(
         column![
             card::header("Small Card").description(
@@ -28,5 +28,6 @@ fn small<'a, Message: Clone + 'a>() -> card::Card<'a, Message> {
     )
     .size(Size::Sm)
     .width(Fill.max(384))
+    .into()
 }
 ```

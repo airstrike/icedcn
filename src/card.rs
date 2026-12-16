@@ -14,11 +14,11 @@
 //! card(column![
 //!     card::header("Login to your account")
 //!         .description("Enter your email below to login to your account")
-//!         .action(card::action(button("Sign Up").style(button::Link).on_press(Message::SignUp))),
+//!         .action(button("Sign Up").style(button::Link).on_press(Message::SignUp)),
 //!     card::content(my_form),
 //!     card::footer_row([
-//!         button("Login").on_press(Message::Submit).into(),
-//!         button("Login with Google").style(button::Outline).into(),
+//!         button("Login").on_press(Message::Submit),
+//!         button("Login with Google").style(button::Outline),
 //!     ]),
 //! ])
 //! .width(384.0)
@@ -48,8 +48,8 @@ use crate::widget::{self, Compose, Inherited, View};
 type Element<'a, Message> = iced_core::Element<'a, Message, Theme, Renderer>;
 
 /// A Card root that retains its children through the Compose cascade.
-pub struct Card<'a, Message> {
-    content: View<'a, Message>,
+pub struct Card<'a, W> {
+    content: W,
     size: Size,
     spacing: Option<f32>,
     gap: Option<f32>,
@@ -62,9 +62,9 @@ pub struct Card<'a, Message> {
 }
 
 /// Card root with Nova's surface, section spacing and vertical padding.
-pub fn card<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Card<'a, Message> {
+pub fn card<'a, W>(content: W) -> Card<'a, W> {
     Card {
-        content: content.into(),
+        content,
         size: Size::Default,
         spacing: None,
         gap: None,
@@ -77,7 +77,7 @@ pub fn card<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Card<'a, 
     }
 }
 
-impl<'a, Message: 'a> Card<'a, Message> {
+impl<'a, W> Card<'a, W> {
     /// Small cards use 12px spacing and 14px titles; other sizes use 16px.
     pub fn size(mut self, size: impl Into<Size>) -> Self {
         self.size = size.into();
@@ -127,7 +127,7 @@ impl<'a, Message: 'a> Card<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Card<'a, Message> {
+impl<'a, Message, W: Compose<Message>> Compose<Message> for Card<'a, W> {
     fn inherit(&mut self, from: &Inherited) {
         self.inherited = self.inherited.or(*from);
     }
@@ -135,6 +135,7 @@ impl<'a, Message: 'a> Compose<Message> for Card<'a, Message> {
     fn compose<'b>(self: Box<Self>) -> Element<'b, Message>
     where
         Self: 'b,
+        Message: 'b,
     {
         let Card {
             mut content,
@@ -164,7 +165,7 @@ impl<'a, Message: 'a> Compose<Message> for Card<'a, Message> {
             .with_card_gap(gap.unwrap_or(spacing));
         // The Card's text-sm is local; enclosing control sizes do not resize it.
         content.inherit(&inherited.with_size(Size::Default));
-        iced_widget::container(content.compose())
+        iced_widget::container(Box::new(content).compose())
             .width(width)
             .height(height)
             .padding(padding)
@@ -174,15 +175,26 @@ impl<'a, Message: 'a> Compose<Message> for Card<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Card<'a, Message>> for View<'a, Message> {
-    fn from(card: Card<'a, Message>) -> Self {
-        View::new(card)
+impl<'a, Message: 'a, W: Into<View<'a, Message>>> From<Card<'a, W>> for View<'a, Message> {
+    fn from(widget: Card<'a, W>) -> Self {
+        Self::new(Card {
+            content: widget.content.into(),
+            size: widget.size,
+            spacing: widget.spacing,
+            gap: widget.gap,
+            inherited: widget.inherited,
+            width: widget.width,
+            height: widget.height,
+            padding: widget.padding,
+            clip: widget.clip,
+            style: widget.style,
+        })
     }
 }
 
-impl<'a, Message: 'a> From<Card<'a, Message>> for Element<'a, Message> {
-    fn from(card: Card<'a, Message>) -> Self {
-        Box::new(card).compose()
+impl<'a, Message: 'a, W: Into<View<'a, Message>>> From<Card<'a, W>> for Element<'a, Message> {
+    fn from(widget: Card<'a, W>) -> Self {
+        View::from(widget).compose()
     }
 }
 
@@ -200,8 +212,8 @@ pub fn description<'a>(content: impl IntoFragment<'a>) -> text::Text<'a> {
     text::muted(content)
 }
 
-/// Marks content as a card action. Pass it to [`Header::action`] to place it at the top right
-/// of the header.
+/// Convert custom action content to a shared view when different actions
+/// must have the same type. A single action can go straight to [`Header::action`].
 pub fn action<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> View<'a, Message> {
     content.into()
 }
@@ -210,12 +222,12 @@ pub fn action<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> View<'a
 ///
 /// Start with a title and optionally add a description or action. The header stacks title and
 /// description and aligns the action to their right.
-pub struct Header<'a, Message> {
-    title: View<'a, Message>,
+pub struct Header<T, D = &'static str, A = iced_widget::Space> {
+    title: T,
     inset: Option<f32>,
     inherited: Inherited,
-    description: Option<View<'a, Message>>,
-    action: Option<View<'a, Message>>,
+    description: Option<D>,
+    action: Option<A>,
 }
 
 /// Build a header from a title.
@@ -228,11 +240,11 @@ pub struct Header<'a, Message> {
 /// ```ignore
 /// card::header("Login to your account")
 ///     .description("Enter your email below to login to your account")
-///     .action(card::action(button("Sign Up").style(button::Link).on_press(Message::SignUp)));
+///     .action(button("Sign Up").style(button::Link).on_press(Message::SignUp));
 /// ```
-pub fn header<'a, Message: 'a>(title: impl IntoTitle<'a, Message>) -> Header<'a, Message> {
+pub fn header<T>(title: T) -> Header<T> {
     Header {
-        title: title.into_title(),
+        title,
         inset: None,
         inherited: Inherited::default(),
         description: None,
@@ -240,7 +252,7 @@ pub fn header<'a, Message: 'a>(title: impl IntoTitle<'a, Message>) -> Header<'a,
     }
 }
 
-impl<'a, Message: 'a> Header<'a, Message> {
+impl<T, D, A> Header<T, D, A> {
     /// Horizontal section padding, shared with the card content and footer.
     pub fn inset(mut self, pixels: f32) -> Self {
         self.inset = Some(pixels.max(0.0));
@@ -249,19 +261,34 @@ impl<'a, Message: 'a> Header<'a, Message> {
 
     /// Set the description slot. Plain strings auto-style as [`description`]
     /// (`text-sm text-muted-foreground`); pre-styled values pass through.
-    pub fn description(mut self, description: impl IntoDescription<'a, Message>) -> Self {
-        self.description = Some(description.into_description());
-        self
+    pub fn description<C>(self, description: C) -> Header<T, C, A> {
+        Header {
+            title: self.title,
+            description: Some(description),
+            action: self.action,
+            inset: self.inset,
+            inherited: self.inherited,
+        }
     }
 
     /// Places a link, button, badge, or other action at the top right of the header.
-    pub fn action(mut self, action: impl Into<View<'a, Message>>) -> Self {
-        self.action = Some(action.into());
-        self
+    pub fn action<C>(self, action: C) -> Header<T, D, C> {
+        Header {
+            title: self.title,
+            description: self.description,
+            action: Some(action),
+            inset: self.inset,
+            inherited: self.inherited,
+        }
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Header<'a, Message> {
+impl<Message, T, D, A> Compose<Message> for Header<T, D, A>
+where
+    T: Compose<Message>,
+    D: Compose<Message>,
+    A: Compose<Message>,
+{
     fn inherit(&mut self, from: &Inherited) {
         self.inherited = self.inherited.or(*from);
     }
@@ -269,6 +296,7 @@ impl<'a, Message: 'a> Compose<Message> for Header<'a, Message> {
     fn compose<'b>(self: Box<Self>) -> Element<'b, Message>
     where
         Self: 'b,
+        Message: 'b,
     {
         let Header {
             mut title,
@@ -288,17 +316,17 @@ impl<'a, Message: 'a> Compose<Message> for Header<'a, Message> {
         }
 
         // Stack title above (optional) description in a column with gap-1.
-        let mut text_col: Column<Element<'a, Message>> = Column::new().spacing(Gap::G1).width(Fill);
-        text_col = text_col.push(title.compose());
+        let mut text_col: Column<Element<'b, Message>> = Column::new().spacing(Gap::G1).width(Fill);
+        text_col = text_col.push(Box::new(title).compose());
         if let Some(d) = description {
-            text_col = text_col.push(d.compose());
+            text_col = text_col.push(Box::new(d).compose());
         }
 
         // The flexible title column pushes the action to the right edge.
-        let padded_inner: Element<'a, Message> = match action {
+        let padded_inner: Element<'b, Message> = match action {
             Some(a) => Row::new()
                 .push(text_col.boxed())
-                .push(a.compose())
+                .push(Box::new(a).compose())
                 .spacing(Gap::G1)
                 .align_y(iced_core::Alignment::Start)
                 .width(Fill)
@@ -313,15 +341,31 @@ impl<'a, Message: 'a> Compose<Message> for Header<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Header<'a, Message>> for Element<'a, Message> {
-    fn from(header: Header<'a, Message>) -> Self {
-        Box::new(header).compose()
+impl<'a, Message: 'a, T, D, A> From<Header<T, D, A>> for View<'a, Message>
+where
+    T: IntoTitle<'a, Message>,
+    D: IntoDescription<'a, Message>,
+    A: Into<View<'a, Message>>,
+{
+    fn from(header: Header<T, D, A>) -> Self {
+        Self::new(Header {
+            title: header.title.into_title(),
+            description: header.description.map(IntoDescription::into_description),
+            action: header.action.map(Into::into),
+            inset: header.inset,
+            inherited: header.inherited,
+        })
     }
 }
 
-impl<'a, Message: 'a> From<Header<'a, Message>> for View<'a, Message> {
-    fn from(h: Header<'a, Message>) -> Self {
-        View::new(h)
+impl<'a, Message: 'a, T, D, A> From<Header<T, D, A>> for Element<'a, Message>
+where
+    T: IntoTitle<'a, Message>,
+    D: IntoDescription<'a, Message>,
+    A: Into<View<'a, Message>>,
+{
+    fn from(header: Header<T, D, A>) -> Self {
+        View::from(header).compose()
     }
 }
 
@@ -393,13 +437,13 @@ impl<'a, Message: 'a> IntoDescription<'a, Message> for View<'a, Message> {
 /// Equivalent to `card::header(title)` — both flow through the same
 /// rendering path. Kept as a named export so call sites that don't need
 /// the builder shape stay terse.
-pub fn header_simple<'a, Message: 'a>(title: impl IntoTitle<'a, Message>) -> Header<'a, Message> {
+pub fn header_simple<T>(title: T) -> Header<T> {
     header(title)
 }
 
 /// Card body with a lazy child and a horizontal inset from its root.
-pub struct Content<'a, Message> {
-    child: View<'a, Message>,
+pub struct Content<W> {
+    child: W,
     inherited: Inherited,
     padding: Option<Padding>,
     width: Length,
@@ -407,9 +451,9 @@ pub struct Content<'a, Message> {
 }
 
 /// Card content section (`px-(--card-spacing)`).
-pub fn content<'a, Message: 'a>(child: impl Into<View<'a, Message>>) -> Content<'a, Message> {
+pub fn content<W>(child: W) -> Content<W> {
     Content {
-        child: child.into(),
+        child,
         inherited: Inherited::default(),
         padding: None,
         width: Length::Fill,
@@ -417,7 +461,7 @@ pub fn content<'a, Message: 'a>(child: impl Into<View<'a, Message>>) -> Content<
     }
 }
 
-impl<'a, Message: 'a> Content<'a, Message> {
+impl<W> Content<W> {
     /// Override this section's padding without changing other Card parts.
     pub fn padding(mut self, padding: impl Into<crate::Padding>) -> Self {
         self.padding = Some(padding.into().into());
@@ -437,7 +481,7 @@ impl<'a, Message: 'a> Content<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Content<'a, Message> {
+impl<Message, W: Compose<Message>> Compose<Message> for Content<W> {
     fn has_card_footer(&self) -> bool {
         self.child.has_card_footer()
     }
@@ -449,6 +493,7 @@ impl<'a, Message: 'a> Compose<Message> for Content<'a, Message> {
     fn compose<'b>(self: Box<Self>) -> Element<'b, Message>
     where
         Self: 'b,
+        Message: 'b,
     {
         let Content {
             mut child,
@@ -459,7 +504,7 @@ impl<'a, Message: 'a> Compose<Message> for Content<'a, Message> {
         } = *self;
         let spacing = inherited.card_spacing().unwrap_or(16.0);
         child.inherit(&inherited.without_card_gap());
-        iced_widget::container(child.compose())
+        iced_widget::container(Box::new(child).compose())
             .padding(padding.unwrap_or([0.0, spacing].into()))
             .width(width)
             .height(height)
@@ -467,46 +512,49 @@ impl<'a, Message: 'a> Compose<Message> for Content<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Content<'a, Message>> for View<'a, Message> {
-    fn from(content: Content<'a, Message>) -> Self {
-        View::new(content)
+impl<'a, Message: 'a, W: Into<View<'a, Message>>> From<Content<W>> for View<'a, Message> {
+    fn from(widget: Content<W>) -> Self {
+        Self::new(Content {
+            child: widget.child.into(),
+            inherited: widget.inherited,
+            padding: widget.padding,
+            width: widget.width,
+            height: widget.height,
+        })
     }
 }
 
-impl<'a, Message: 'a> From<Content<'a, Message>> for Element<'a, Message> {
-    fn from(content: Content<'a, Message>) -> Self {
-        Box::new(content).compose()
+impl<'a, Message: 'a, W: Into<View<'a, Message>>> From<Content<W>> for Element<'a, Message> {
+    fn from(widget: Content<W>) -> Self {
+        View::from(widget).compose()
     }
 }
 
 /// A Card footer that receives its inset before composing its controls.
-pub struct Footer<'a, Message> {
-    child: View<'a, Message>,
+pub struct Footer<W> {
+    child: W,
     spacing: Option<f32>,
     inherited: Inherited,
 }
 
 /// Card footer section with a top border and Nova's muted surface.
-pub fn footer<'a, Message: 'a>(child: impl Into<View<'a, Message>>) -> Footer<'a, Message> {
+pub fn footer<W>(child: W) -> Footer<W> {
     Footer {
-        child: child.into(),
+        child,
         spacing: None,
         inherited: Inherited::default(),
     }
 }
 
 /// A footer with an explicit inset overriding the root's spacing.
-pub fn footer_with_spacing<'a, Message: 'a>(
-    child: impl Into<View<'a, Message>>,
-    spacing: f32,
-) -> Footer<'a, Message> {
+pub fn footer_with_spacing<W>(child: W, spacing: f32) -> Footer<W> {
     Footer {
         spacing: Some(spacing.max(0.0)),
         ..footer(child)
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Footer<'a, Message> {
+impl<Message, W: Compose<Message>> Compose<Message> for Footer<W> {
     fn has_card_footer(&self) -> bool {
         true
     }
@@ -518,6 +566,7 @@ impl<'a, Message: 'a> Compose<Message> for Footer<'a, Message> {
     fn compose<'b>(self: Box<Self>) -> Element<'b, Message>
     where
         Self: 'b,
+        Message: 'b,
     {
         let Footer {
             mut child,
@@ -526,32 +575,37 @@ impl<'a, Message: 'a> Compose<Message> for Footer<'a, Message> {
         } = *self;
         let spacing = spacing.or(inherited.card_spacing()).unwrap_or(16.0);
         child.inherit(&inherited.without_card_gap());
-        let line: Element<'a, Message> = rule::horizontal(1).style(footer_rule_style()).boxed();
+        let line: Element<'b, Message> = rule::horizontal(1).style(footer_rule_style()).boxed();
         let body = widget::container(child)
             .padding(spacing)
             .width(Fill)
             .style(footer_style);
-        widget::column![line, body].spacing(0).width(Fill).into()
+        widget::column![line, Box::new(body).compose()]
+            .spacing(0)
+            .width(Fill)
+            .into()
     }
 }
 
-impl<'a, Message: 'a> From<Footer<'a, Message>> for View<'a, Message> {
-    fn from(footer: Footer<'a, Message>) -> Self {
-        View::new(footer)
+impl<'a, Message: 'a, W: Into<View<'a, Message>>> From<Footer<W>> for View<'a, Message> {
+    fn from(widget: Footer<W>) -> Self {
+        Self::new(Footer {
+            child: widget.child.into(),
+            spacing: widget.spacing,
+            inherited: widget.inherited,
+        })
     }
 }
 
-impl<'a, Message: 'a> From<Footer<'a, Message>> for Element<'a, Message> {
-    fn from(footer: Footer<'a, Message>) -> Self {
-        Box::new(footer).compose()
+impl<'a, Message: 'a, W: Into<View<'a, Message>>> From<Footer<W>> for Element<'a, Message> {
+    fn from(widget: Footer<W>) -> Self {
+        View::from(widget).compose()
     }
 }
 
-/// Card footer as a row of Slots with 8px (`gap-2`) spacing.
-pub fn footer_row<'a, Message: 'a>(
-    children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Footer<'a, Message> {
-    footer(widget::Row::with_children(children).spacing(Gap::G2))
+/// A footer with an eight-pixel gap between controls.
+pub fn footer_row<W>(children: impl IntoIterator<Item = W>) -> Footer<widget::Row<W>> {
+    footer(widget::row(children).spacing(Gap::G2))
 }
 
 fn footer_style(theme: &Theme) -> Style {
