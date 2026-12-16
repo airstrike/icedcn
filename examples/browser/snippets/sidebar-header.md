@@ -10,7 +10,7 @@ pub fn workspace_header<'a>() -> View<'a> {
     .align(dropdown_menu::Align::Start)
     .width(240);
 
-    sidebar::floating(sidebar::header([switcher.into()]))
+    sidebar::floating(sidebar::header([switcher]))
         .width(sidebar::WIDTH)
         .height(iced::Fill)
         .into()

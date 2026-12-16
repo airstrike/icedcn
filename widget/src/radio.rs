@@ -94,7 +94,7 @@ impl<'a, Message: Clone + 'a> From<Radio<'a, Message>>
             radio.radio
         };
 
-        widget::Radio::new(content.boxed(), radio.message, radio.is_selected)
+        widget::Radio::new(content, radio.message, radio.is_selected)
             .disabled(radio.disabled)
             .boxed()
     }

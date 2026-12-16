@@ -67,7 +67,7 @@ fn group<const N: usize>(
     items: [View<'static, Message>; N],
 ) -> View<'static, Message> {
     sidebar::group([
-        sidebar::group_label(label).into(),
+        View::from(sidebar::group_label(label)),
         sidebar::group_content(items).into(),
     ])
     .into()
@@ -83,5 +83,5 @@ fn nav_item(
         .active(active)
         .on_press(Message::Noop);
 
-    sidebar::menu_item([button.into()]).into()
+    sidebar::menu_item([button]).into()
 }

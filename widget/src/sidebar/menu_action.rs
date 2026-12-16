@@ -23,22 +23,20 @@ use icedcn_core::theme::button;
 /// A ghost-style action button for sidebar menu items.
 ///
 /// Small (20x20), ghost styling, centered content.
-pub struct SidebarMenuAction<'a, Message> {
-    content: View<'a, Message>,
+pub struct SidebarMenuAction<Message, W> {
+    content: W,
     on_press: Option<Message>,
 }
 
 /// Create a sidebar menu action button (ghost-style, 20x20).
-pub fn menu_action<'a, Message: Clone + 'a>(
-    content: impl Into<View<'a, Message>>,
-) -> SidebarMenuAction<'a, Message> {
+pub fn menu_action<Message, W>(content: W) -> SidebarMenuAction<Message, W> {
     SidebarMenuAction {
-        content: content.into(),
+        content,
         on_press: None,
     }
 }
 
-impl<'a, Message: Clone + 'a> SidebarMenuAction<'a, Message> {
+impl<Message, W> SidebarMenuAction<Message, W> {
     /// Set the message to emit on press.
     pub fn on_press(mut self, message: Message) -> Self {
         self.on_press = Some(message);
@@ -46,14 +44,20 @@ impl<'a, Message: Clone + 'a> SidebarMenuAction<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> From<SidebarMenuAction<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(mut action: SidebarMenuAction<'a, Message>) -> Self {
-        action
-            .content
-            .inherit(&Inherited::default().with_size(Size::Xs));
-        let content_iced = action.content.compose();
+crate::compose::from_slots!([W; Clone] SidebarMenuAction<Message, W>, |widget| SidebarMenuAction {
+    content: widget.content.into(),
+    on_press: widget.on_press,
+});
+impl<'a, Message: Clone + 'a> Compose<Message> for SidebarMenuAction<Message, View<'a, Message>> {
+    fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
+    where
+        Self: 'b,
+    {
+        let action = *self;
+
+        let mut child = action.content;
+        child.inherit(&Inherited::default().with_size(Size::Xs));
+        let content_iced = child.compose();
 
         // 20x20, our raw button with translate(false) and ghost style
         let style: widget::StyleFn<'a, Theme> = Box::new(|t, s: widget::Status| {
@@ -73,20 +77,5 @@ impl<'a, Message: Clone + 'a> From<SidebarMenuAction<'a, Message>>
         }
 
         raw_btn.into()
-    }
-}
-
-impl<'a, Message: Clone + 'a> From<SidebarMenuAction<'a, Message>> for crate::View<'a, Message> {
-    fn from(a: SidebarMenuAction<'a, Message>) -> Self {
-        crate::View::new(a)
-    }
-}
-
-impl<'a, Message: Clone + 'a> Compose<Message> for SidebarMenuAction<'a, Message> {
-    fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
-    where
-        Self: 'b,
-    {
-        (*self).into()
     }
 }

@@ -6,14 +6,14 @@
 //! ```ignore
 //! use icedcn::widget::pagination;
 //!
-//! pagination([
-//!     pagination::previous().on_press(Message::Previous).into(),
-//!     pagination::link("1").on_press(Message::Page(1)).into(),
-//!     pagination::link("2").active(true).into(),
-//!     pagination::link("3").on_press(Message::Page(3)).into(),
-//!     pagination::ellipsis().into(),
-//!     pagination::next().on_press(Message::Next).into(),
-//! ])
+//! pagination![
+//!     pagination::previous().on_press(Message::Previous),
+//!     pagination::link("1").on_press(Message::Page(1)),
+//!     pagination::link("2").active(true),
+//!     pagination::link("3").on_press(Message::Page(3)),
+//!     pagination::ellipsis(),
+//!     pagination::next().on_press(Message::Next),
+//! ]
 //! ```
 //!
 //! The previous and next chevrons and the ellipsis default to Unicode
@@ -23,7 +23,7 @@
 use iced_core::Length::Fill;
 use iced_core::alignment::{Horizontal, Vertical};
 use iced_core::{Alignment, Length};
-use iced_widget::Renderer;
+use iced_widget::{Renderer, Space};
 use icedcn_core::Theme;
 
 use crate::button;
@@ -32,22 +32,20 @@ use crate::row::Row;
 use crate::text::{self, Text};
 
 /// A row of page links, centered in the available width.
-pub struct Pagination<'a, Message> {
-    items: Vec<View<'a, Message>>,
+pub struct Pagination<W> {
+    items: Vec<W>,
     width: Length,
 }
 
 /// Create a [`Pagination`] from its items, in order.
-pub fn pagination<'a, Message: 'a>(
-    items: impl IntoIterator<Item = View<'a, Message>>,
-) -> Pagination<'a, Message> {
+pub fn pagination<W>(items: impl IntoIterator<Item = W>) -> Pagination<W> {
     Pagination {
         items: items.into_iter().collect(),
         width: Fill,
     }
 }
 
-impl<Message> Pagination<'_, Message> {
+impl<W> Pagination<W> {
     /// Set the width of the navigation landmark. Defaults to filling its parent.
     pub fn width(mut self, width: impl Into<Length>) -> Self {
         self.width = width.into();
@@ -55,7 +53,7 @@ impl<Message> Pagination<'_, Message> {
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Pagination<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Pagination<View<'a, Message>> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
@@ -72,38 +70,24 @@ impl<'a, Message: 'a> Compose<Message> for Pagination<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Pagination<'a, Message>> for View<'a, Message> {
-    fn from(pagination: Pagination<'a, Message>) -> Self {
-        View::new(pagination)
-    }
-}
-
-impl<'a, Message: 'a> From<Pagination<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(pagination: Pagination<'a, Message>) -> Self {
-        Box::new(pagination).compose()
-    }
-}
-
 /// A page number: a square ghost button, outlined while it is the current
 /// page (`PaginationLink`).
-pub struct Link<'a, Message> {
-    content: View<'a, Message>,
+pub struct Link<Message, W> {
+    content: W,
     is_active: bool,
     on_press: Option<Message>,
 }
 
 /// Create a [`Link`] showing `content`.
-pub fn link<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Link<'a, Message> {
+pub fn link<Message, W>(content: W) -> Link<Message, W> {
     Link {
-        content: content.into(),
+        content,
         is_active: false,
         on_press: None,
     }
 }
 
-impl<'a, Message: 'a> Link<'a, Message> {
+impl<Message, W> Link<Message, W> {
     /// Mark the link as the current page (`isActive`).
     pub fn active(mut self, active: bool) -> Self {
         self.is_active = active;
@@ -117,7 +101,7 @@ impl<'a, Message: 'a> Link<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> Compose<Message> for Link<'a, Message> {
+impl<'a, Message: Clone + 'a> Compose<Message> for Link<Message, View<'a, Message>> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
@@ -133,12 +117,6 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Link<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> From<Link<'a, Message>> for View<'a, Message> {
-    fn from(link: Link<'a, Message>) -> Self {
-        View::new(link)
-    }
-}
-
 /// Which way a [`Step`] goes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Direction {
@@ -148,46 +126,52 @@ enum Direction {
 
 /// A "Previous" or "Next" ghost button with its chevron
 /// (`PaginationPrevious`, `PaginationNext`).
-pub struct Step<'a, Message> {
+pub struct Step<Message, L = &'static str, I = Space> {
     direction: Direction,
-    label: View<'a, Message>,
-    icon: Option<View<'a, Message>>,
+    label: L,
+    icon: Option<I>,
     on_press: Option<Message>,
 }
 
 /// Create the "Previous" [`Step`].
-pub fn previous<'a, Message: 'a>() -> Step<'a, Message> {
+pub fn previous<Message>() -> Step<Message> {
     Step {
         direction: Direction::Previous,
-        label: "Previous".into(),
+        label: "Previous",
         icon: None,
         on_press: None,
     }
 }
 
 /// Create the "Next" [`Step`].
-pub fn next<'a, Message: 'a>() -> Step<'a, Message> {
+pub fn next<Message>() -> Step<Message> {
     Step {
         direction: Direction::Next,
-        label: "Next".into(),
+        label: "Next",
         icon: None,
         on_press: None,
     }
 }
 
-impl<'a, Message: 'a> Step<'a, Message> {
+impl<Message, L, I> Step<Message, L, I> {
     /// Replace the navigation label.
-    pub fn label(mut self, label: impl Into<View<'a, Message>>) -> Self {
-        self.label = label.into();
-        self
+    pub fn label<W>(self, label: W) -> Step<Message, W, I> {
+        Step {
+            direction: self.direction,
+            label,
+            icon: self.icon,
+            on_press: self.on_press,
+        }
     }
-
-    /// Replace the chevron glyph, typically with a lucide chevron icon.
-    pub fn icon(mut self, icon: impl Into<View<'a, Message>>) -> Self {
-        self.icon = Some(icon.into());
-        self
+    /// Replace the chevron glyph.
+    pub fn icon<W>(self, icon: W) -> Step<Message, L, W> {
+        Step {
+            direction: self.direction,
+            label: self.label,
+            icon: Some(icon),
+            on_press: self.on_press,
+        }
     }
-
     /// Publish `message` when the step is pressed.
     pub fn on_press(mut self, message: Message) -> Self {
         self.on_press = Some(message);
@@ -195,7 +179,9 @@ impl<'a, Message: 'a> Step<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> Compose<Message> for Step<'a, Message> {
+impl<'a, Message: Clone + 'a> Compose<Message>
+    for Step<Message, View<'a, Message>, View<'a, Message>>
+{
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
@@ -227,31 +213,24 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Step<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> From<Step<'a, Message>> for View<'a, Message> {
-    fn from(step: Step<'a, Message>) -> Self {
-        View::new(step)
-    }
-}
-
 /// A 32px "more pages" marker (`PaginationEllipsis`).
-pub struct Ellipsis<'a, Message> {
-    icon: Option<View<'a, Message>>,
+pub struct Ellipsis<I = Space> {
+    icon: Option<I>,
 }
 
 /// Create an [`Ellipsis`].
-pub fn ellipsis<'a, Message: 'a>() -> Ellipsis<'a, Message> {
+pub fn ellipsis() -> Ellipsis {
     Ellipsis { icon: None }
 }
 
-impl<'a, Message: 'a> Ellipsis<'a, Message> {
+impl<I> Ellipsis<I> {
     /// Replace the `…` glyph, typically with lucide's `ellipsis` icon.
-    pub fn icon(mut self, icon: impl Into<View<'a, Message>>) -> Self {
-        self.icon = Some(icon.into());
-        self
+    pub fn icon<W>(self, icon: W) -> Ellipsis<W> {
+        Ellipsis { icon: Some(icon) }
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Ellipsis<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Ellipsis<View<'a, Message>> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
@@ -270,8 +249,28 @@ impl<'a, Message: 'a> Compose<Message> for Ellipsis<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Ellipsis<'a, Message>> for View<'a, Message> {
-    fn from(ellipsis: Ellipsis<'a, Message>) -> Self {
-        View::new(ellipsis)
-    }
+/// Combine children of different types in one pagination.
+
+#[macro_export]
+macro_rules! pagination {
+    () => { $crate::pagination::<$crate::View<'_, _>>([]) };
+    ($($child:expr),+ $(,)?) => {
+        $crate::pagination([$($crate::View::from($child)),+])
+    };
 }
+
+crate::compose::from_list!(Pagination { items, width });
+crate::compose::from_slots!([W; Clone] Link<Message, W>, |widget| Link {
+    content: widget.content.into(),
+    is_active: widget.is_active,
+    on_press: widget.on_press,
+});
+crate::compose::from_slots!([L, I; Clone] Step<Message, L, I>, |widget| Step {
+    direction: widget.direction,
+    label: widget.label.into(),
+    icon: widget.icon.map(Into::into),
+    on_press: widget.on_press,
+});
+crate::compose::from_slots!([I] Ellipsis<I>, |widget| Ellipsis {
+    icon: widget.icon.map(Into::into),
+});

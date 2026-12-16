@@ -96,51 +96,50 @@ fn destinations<'a>(_: &dropdown_menu::Handle) -> View<'a, Message> {
 }
 
 fn basic() -> View<'static, Message> {
-    breadcrumb([
+    breadcrumb![
         breadcrumb::link("Home", Message::Noop),
         breadcrumb::link("Components", Message::Noop),
         breadcrumb::page("Breadcrumb"),
-    ])
+    ]
     .into()
 }
 
 fn link() -> View<'static, Message> {
-    breadcrumb([
+    breadcrumb![
         breadcrumb::link("Home", Message::Noop),
         breadcrumb::link("Components", Message::Noop),
         breadcrumb::page("Breadcrumb"),
-    ])
+    ]
     .into()
 }
 
 fn separator() -> View<'static, Message> {
-    breadcrumb([
+    breadcrumb![
         breadcrumb::link("Home", Message::Noop),
         breadcrumb::link("Components", Message::Noop),
         breadcrumb::page("Breadcrumb"),
-    ])
+    ]
     .separator(|| {
         icon::dot()
             .size(14)
             .line_height(1.0)
             .style(|theme| muted(theme).into())
-            .into()
     })
     .into()
 }
 
 fn ellipsis() -> View<'static, Message> {
-    breadcrumb([
+    breadcrumb![
         breadcrumb::link("Home", Message::Noop),
         breadcrumb::ellipsis(None),
         breadcrumb::link("Components", Message::Noop),
         breadcrumb::page("Breadcrumb"),
-    ])
+    ]
     .into()
 }
 
 fn demo() -> View<'static, Message> {
-    breadcrumb([
+    breadcrumb![
         breadcrumb::link("Home", Message::Noop),
         breadcrumb::item(
             dropdown_menu(
@@ -159,12 +158,12 @@ fn demo() -> View<'static, Message> {
         ),
         breadcrumb::link("Components", Message::Noop),
         breadcrumb::page("Breadcrumb"),
-    ])
+    ]
     .into()
 }
 
 fn dropdown() -> View<'static, Message> {
-    breadcrumb([
+    breadcrumb![
         breadcrumb::link("Home", Message::Noop),
         breadcrumb::item(
             dropdown_menu(
@@ -195,13 +194,12 @@ fn dropdown() -> View<'static, Message> {
             .align(dropdown_menu::Align::Start),
         ),
         breadcrumb::page("Breadcrumb"),
-    ])
+    ]
     .separator(|| {
         icon::dot()
             .size(14)
             .line_height(1.0)
             .style(|theme| muted(theme).into())
-            .into()
     })
     .into()
 }

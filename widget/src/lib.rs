@@ -259,9 +259,9 @@ pub fn badge<'a, Message, W>(content: W) -> Badge<'a, Message, W> {
 /// Item constructors stay namespaced under [`breadcrumb`] (`breadcrumb::link`,
 /// `breadcrumb::page`, `breadcrumb::ellipsis`) — the bare crate-root re-export
 /// is the trail builder, not the items.
-pub fn breadcrumb<'a, Message: 'a>(
-    items: impl IntoIterator<Item = breadcrumb::Item<'a, Message>>,
-) -> Breadcrumb<'a, Message> {
+pub fn breadcrumb<'a, Message, W>(
+    items: impl IntoIterator<Item = breadcrumb::Item<Message, W>>,
+) -> Breadcrumb<'a, Message, W> {
     breadcrumb::breadcrumb(items)
 }
 
@@ -281,9 +281,7 @@ pub fn tooltip<'a, Message, T, C>(trigger: T, content: C) -> Tooltip<'a, Message
 }
 
 /// Create a [`Pagination`] from its items, in order.
-pub fn pagination<'a, Message: 'a>(
-    items: impl IntoIterator<Item = View<'a, Message>>,
-) -> Pagination<'a, Message> {
+pub fn pagination<W>(items: impl IntoIterator<Item = W>) -> Pagination<W> {
     pagination::pagination(items)
 }
 

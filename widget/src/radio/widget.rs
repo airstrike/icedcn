@@ -8,25 +8,21 @@ use crate::core::overlay;
 use crate::core::renderer;
 use crate::core::widget::tree::{self, Tree};
 use crate::core::widget::{Meta, Operation};
-use crate::core::{Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget};
+use crate::core::{Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget};
 use crate::operation::control::Control;
 
 /// Wraps a radio button and publishes its message when activated. A
 /// disabled radio keeps its events from the button and ignores activation.
-pub struct Radio<'a, Message, Theme, Renderer> {
-    content: Element<'a, Message, Theme, Renderer>,
+pub struct Radio<Message, W> {
+    content: W,
     message: Message,
     is_selected: bool,
     is_disabled: bool,
 }
 
-impl<'a, Message, Theme, Renderer> Radio<'a, Message, Theme, Renderer> {
+impl<Message, W> Radio<Message, W> {
     /// Wrap `content`, the radio button for the value `message` selects.
-    pub fn new(
-        content: Element<'a, Message, Theme, Renderer>,
-        message: Message,
-        is_selected: bool,
-    ) -> Self {
+    pub fn new(content: W, message: Message, is_selected: bool) -> Self {
         Self {
             content,
             message,
@@ -42,10 +38,10 @@ impl<'a, Message, Theme, Renderer> Radio<'a, Message, Theme, Renderer> {
     }
 }
 
-impl<Message, Theme, Renderer> Meta for Radio<'_, Message, Theme, Renderer> {}
+impl<Message, W> Meta for Radio<Message, W> {}
 
-impl<Message, Theme, Renderer> Widget<Message, Theme, Renderer>
-    for Radio<'_, Message, Theme, Renderer>
+impl<Message, Theme, Renderer, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Radio<Message, W>
 where
     Message: Clone,
     Renderer: crate::core::Renderer,

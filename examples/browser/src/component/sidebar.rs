@@ -298,9 +298,7 @@ fn platform(compact: bool, selected: Option<&'static str>) -> View<'static, Choi
                 sidebar::submenu_item([sidebar::menu_button(text(link).size(14))
                     .size(sidebar::MenuButtonSize::Sm)
                     .active(selected == Some(link))
-                    .on_press(Choice::Nav(link))
-                    .into()])
-                .into()
+                    .on_press(Choice::Nav(link))])
             });
             column![trigger, c.content(sidebar::submenu(children))]
                 .width(Fill)
@@ -308,7 +306,6 @@ fn platform(compact: bool, selected: Option<&'static str>) -> View<'static, Choi
         })
         .width(Fill)
         .default_open(name == "Playground")
-        .into()
     });
     let label = if compact {
         Space::new().into()
@@ -369,7 +366,7 @@ fn projects(selected: Option<&'static str>, mobile: bool) -> View<'static, Choic
             } else {
                 hover(primary, action).boxed()
             };
-            row.into()
+            View::from(row)
         })
         .collect();
     items.push(sidebar::menu_button(line("More", icon::ellipsis)).into());
@@ -431,7 +428,7 @@ fn account(compact: bool, mobile: bool) -> View<'static, Choice> {
 fn group_example<'a, M: Clone + 'static>() -> View<'a, M> {
     sidebar::floating(
         collapsible(|c| {
-            let links = ["Support", "Feedback"].map(|name| sidebar::menu_button(name).into());
+            let links = ["Support", "Feedback"].map(|name| sidebar::menu_button(name));
             sidebar::group([
                 c.trigger(sidebar::menu_button(
                     row![
@@ -473,7 +470,7 @@ fn header_example<'a, M: Clone + 'static>() -> View<'a, M> {
     )
     .align(dropdown_menu::Align::Start)
     .width(240);
-    sidebar::floating(sidebar::header([switcher.into()]))
+    sidebar::floating(sidebar::header([switcher]))
         .width(sidebar::WIDTH)
         .height(Fill)
         .into()

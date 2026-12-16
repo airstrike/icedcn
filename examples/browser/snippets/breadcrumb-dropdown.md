@@ -21,7 +21,7 @@ fn destinations<'a>(_: &dropdown_menu::Handle) -> View<'a, Message> {
 }
 
 fn view<'a>() -> View<'a, Message> {
-    breadcrumb([
+    breadcrumb![
         breadcrumb::link("Home", Message::GoHome),
         breadcrumb::item(
             dropdown_menu(
@@ -54,13 +54,12 @@ fn view<'a>() -> View<'a, Message> {
             .align(dropdown_menu::Align::Start),
         ),
         breadcrumb::page("Breadcrumb"),
-    ])
+    ]
     .separator(|| {
         icon::dot()
             .size(14)
             .line_height(1.0)
             .style(|theme| muted(theme).into())
-            .into()
     })
     .into()
 }

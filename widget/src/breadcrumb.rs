@@ -51,20 +51,20 @@ use icedcn_core::Theme;
 ///
 /// Construct with [`item`], [`link`], [`page`] or [`ellipsis`]. Parts preserve
 /// inherited typography and disabling until their Compose boundary.
-pub struct Item<'a, Message> {
-    kind: Kind<'a, Message>,
+pub struct Item<Message, W> {
+    kind: Kind<Message, W>,
     inherited: Inherited,
 }
 
-enum Kind<'a, Message> {
-    Content(View<'a, Message>),
-    Link(View<'a, Message>, Message),
-    Page(View<'a, Message>),
+enum Kind<Message, W> {
+    Content(W),
+    Link(W, Message),
+    Page(W),
     Ellipsis(Option<Message>),
 }
 
-impl<'a, Message> Item<'a, Message> {
-    fn new(kind: Kind<'a, Message>) -> Self {
+impl<Message, W> Item<Message, W> {
+    fn new(kind: Kind<Message, W>) -> Self {
         Self {
             kind,
             inherited: Inherited::default(),
@@ -72,11 +72,30 @@ impl<'a, Message> Item<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> Compose<Message> for Item<'a, Message> {
+impl<Message, W> Item<Message, W> {
+    #[doc(hidden)]
+    pub fn into_slot<'a>(self) -> Item<Message, View<'a, Message>>
+    where
+        W: Into<View<'a, Message>>,
+    {
+        Item {
+            inherited: self.inherited,
+            kind: match self.kind {
+                Kind::Content(child) => Kind::Content(child.into()),
+                Kind::Link(child, press) => Kind::Link(child.into(), press),
+                Kind::Page(child) => Kind::Page(child.into()),
+                Kind::Ellipsis(press) => Kind::Ellipsis(press),
+            },
+        }
+    }
+}
+
+crate::compose::from_slots!([W; Clone] Item<Message, W>, |item| item.into_slot());
+
+impl<'a, Message: Clone + 'a> Compose<Message> for Item<Message, View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         self.inherited = self.inherited.or(*from);
     }
-
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
@@ -85,49 +104,32 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Item<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> From<Item<'a, Message>> for View<'a, Message> {
-    fn from(item: Item<'a, Message>) -> Self {
-        View::new(item)
-    }
-}
-
-impl<'a, Message: Clone + 'a> From<Item<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(item: Item<'a, Message>) -> Self {
-        Box::new(item).compose()
-    }
-}
-
-/// Place a widget in the trail, preserving its own interactions and styling.
-pub fn item<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Item<'a, Message> {
-    Item::new(Kind::Content(content.into()))
+/// A custom breadcrumb item.
+pub fn item<Message, W>(content: W) -> Item<Message, W> {
+    Item::new(Kind::Content(content))
 }
 
 /// Build a clickable breadcrumb part.
-pub fn link<'a, Message: 'a>(
-    text: impl Into<View<'a, Message>>,
-    on_press: Message,
-) -> Item<'a, Message> {
-    Item::new(Kind::Link(text.into(), on_press))
+pub fn link<Message, W>(text: W, on_press: Message) -> Item<Message, W> {
+    Item::new(Kind::Link(text, on_press))
 }
 
 /// Build a non-clickable current-page part.
-pub fn page<'a, Message: 'a>(text: impl Into<View<'a, Message>>) -> Item<'a, Message> {
-    Item::new(Kind::Page(text.into()))
+pub fn page<Message, W>(text: W) -> Item<Message, W> {
+    Item::new(Kind::Page(text))
 }
 
 /// Build an ellipsis part. Pass `Some(message)` to make it
 /// clickable, `None` for a static visual placeholder. The static part also
 /// composes inside a button: `button(breadcrumb::ellipsis(None))`.
-pub fn ellipsis<'a, Message: 'a>(on_press: Option<Message>) -> Item<'a, Message> {
+pub fn ellipsis<Message>(on_press: Option<Message>) -> Item<Message, &'static str> {
     Item::new(Kind::Ellipsis(on_press))
 }
 
 /// Build a [`Breadcrumb`] with a muted chevron between adjacent items.
-pub fn breadcrumb<'a, Message: 'a>(
-    items: impl IntoIterator<Item = Item<'a, Message>>,
-) -> Breadcrumb<'a, Message> {
+pub fn breadcrumb<'a, Message, W>(
+    items: impl IntoIterator<Item = Item<Message, W>>,
+) -> Breadcrumb<'a, Message, W> {
     Breadcrumb::new(items)
 }
 
@@ -136,19 +138,19 @@ pub fn breadcrumb<'a, Message: 'a>(
 /// `View` is not `Clone`, so the separator must be re-built once per
 /// gap rather than stored once and copied. The factory closure is invoked
 /// `items.len() - 1` times at `compose` time.
-type SeparatorFn<'a, Message> = Box<dyn Fn() -> View<'a, Message> + 'a>;
+type SeparatorFn<'a, S> = Box<dyn Fn() -> S + 'a>;
 
 /// A breadcrumb trail. Build via [`breadcrumb`].
-pub struct Breadcrumb<'a, Message> {
-    items: Vec<Item<'a, Message>>,
-    separator: Option<SeparatorFn<'a, Message>>,
+pub struct Breadcrumb<'a, Message, W, S = iced_widget::Space> {
+    items: Vec<Item<Message, W>>,
+    separator: Option<SeparatorFn<'a, S>>,
     inherited: Inherited,
 }
 
-impl<'a, Message: 'a> Breadcrumb<'a, Message> {
+impl<'a, Message, W> Breadcrumb<'a, Message, W> {
     /// Build a breadcrumb from an iterator of items. Prefer [`breadcrumb`]
     /// at call sites for symmetry with other helpers.
-    pub fn new(items: impl IntoIterator<Item = Item<'a, Message>>) -> Self {
+    pub fn new(items: impl IntoIterator<Item = Item<Message, W>>) -> Self {
         Self {
             items: items.into_iter().collect(),
             separator: None,
@@ -162,32 +164,22 @@ impl<'a, Message: 'a> Breadcrumb<'a, Message> {
     ///
     /// ```ignore
     /// breadcrumb([...])
-    ///     .separator(|| icon::chevron_right().size(14).into())
+    ///     .separator(|| icon::chevron_right().size(14))
     /// ```
-    pub fn separator<F>(mut self, factory: F) -> Self
-    where
-        F: Fn() -> View<'a, Message> + 'a,
-    {
-        self.separator = Some(Box::new(factory));
-        self
+    pub fn separator<S>(self, factory: impl Fn() -> S + 'a) -> Breadcrumb<'a, Message, W, S> {
+        Breadcrumb {
+            items: self.items,
+            separator: Some(Box::new(factory)),
+            inherited: self.inherited,
+        }
     }
 }
 
-impl<'a, Message: Clone + 'a> From<Breadcrumb<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
+crate::compose::from_compose!([W, S] Breadcrumb<'a, Message, W, S>);
+
+impl<'a, Message: Clone + 'a, W: Into<View<'a, Message>>, S: Into<View<'a, Message>>>
+    Compose<Message> for Breadcrumb<'a, Message, W, S>
 {
-    fn from(b: Breadcrumb<'a, Message>) -> Self {
-        Box::new(b).compose()
-    }
-}
-
-impl<'a, Message: Clone + 'a> From<Breadcrumb<'a, Message>> for View<'a, Message> {
-    fn from(widget: Breadcrumb<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: Clone + 'a> Compose<Message> for Breadcrumb<'a, Message> {
     fn inherit(&mut self, from: &Inherited) {
         self.inherited = self.inherited.or(*from);
     }
@@ -205,17 +197,17 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Breadcrumb<'a, Message> {
             .with_size(crate::Size::Default)
             .with_weight(Weight::Normal));
 
-        let make_separator: SeparatorFn<'a, Message> =
-            separator.unwrap_or_else(|| Box::new(default_separator));
-
         let item_count = items.len();
         let mut row = Row::new().spacing(6.0).wrap();
 
-        for (idx, mut item) in items.into_iter().enumerate() {
+        for (idx, item) in items.into_iter().enumerate() {
+            let mut item = item.into_slot();
             item.inherit(&inherited);
             row = row.push(item.into());
             if idx + 1 < item_count {
-                let mut separator = make_separator();
+                let mut separator = separator
+                    .as_ref()
+                    .map_or_else(default_separator, |factory| factory().into());
                 separator.inherit(&inherited);
                 row = row.push(separator);
             }
@@ -231,7 +223,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Breadcrumb<'a, Message> {
 /// Render a single [`Item`] to a [`View`]. Extracted so the dispatch
 /// reads as a flat match in one place.
 fn render_item<'a, Message: Clone + 'a>(
-    item: Kind<'a, Message>,
+    item: Kind<Message, View<'a, Message>>,
     inherited: &Inherited,
 ) -> View<'a, Message> {
     match item {
@@ -332,4 +324,13 @@ fn default_separator<'a, Message: 'a>() -> View<'a, Message> {
             .boxed()
             .into()
     }
+}
+
+/// Compose a trail with unlike item contents.
+#[macro_export]
+macro_rules! breadcrumb {
+    () => { $crate::breadcrumb::<_, $crate::View<'_, _>>([]) };
+    ($($item:expr),+ $(,)?) => {
+        $crate::breadcrumb([$($crate::breadcrumb::Item::into_slot($item)),+])
+    };
 }

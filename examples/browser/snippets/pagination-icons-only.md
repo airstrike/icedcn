@@ -15,14 +15,10 @@ row![
     .label("Rows per page")
     .orientation(Horizontal)
     .width(iced::Shrink),
-    pagination([
-        pagination::link(icon::chevron_left())
-            .on_press(Message::Previous)
-            .into(),
-        pagination::link(icon::chevron_right())
-            .on_press(Message::Next)
-            .into(),
-    ])
+    pagination![
+        pagination::link(icon::chevron_left()).on_press(Message::Previous),
+        pagination::link(icon::chevron_right()).on_press(Message::Next),
+    ]
     .width(iced::Shrink)
 ]
 .align_y(iced::Center)

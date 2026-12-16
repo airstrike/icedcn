@@ -19,7 +19,7 @@ fn destinations<'a>(_: &dropdown_menu::Handle) -> View<'a, Message> {
 }
 
 fn view<'a>() -> View<'a, Message> {
-    breadcrumb([
+    breadcrumb![
         breadcrumb::link("Home", Message::GoHome),
         breadcrumb::item(
             dropdown_menu(
@@ -42,7 +42,7 @@ fn view<'a>() -> View<'a, Message> {
         ),
         breadcrumb::link("Components", Message::GoComponents),
         breadcrumb::page("Breadcrumb"),
-    ])
+    ]
     .into()
 }
 ```

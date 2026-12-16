@@ -83,23 +83,23 @@ impl page::Page for PaginationPage {
 
     fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
         match id {
-            "demo" => pagination([
-                pagination::previous().icon(icon::chevron_left()).into(),
-                pagination::link("1").into(),
-                pagination::link("2").active(true).into(),
-                pagination::link("3").into(),
-                pagination::ellipsis().icon(icon::ellipsis()).into(),
-                pagination::next().icon(icon::chevron_right()).into(),
-            ])
+            "demo" => pagination![
+                pagination::previous().icon(icon::chevron_left()),
+                pagination::link("1"),
+                pagination::link("2").active(true),
+                pagination::link("3"),
+                pagination::ellipsis().icon(icon::ellipsis()),
+                pagination::next().icon(icon::chevron_right()),
+            ]
             .into(),
 
-            "simple" => pagination([
-                pagination::link("1").into(),
-                pagination::link("2").active(true).into(),
-                pagination::link("3").into(),
-                pagination::link("4").into(),
-                pagination::link("5").into(),
-            ])
+            "simple" => pagination![
+                pagination::link("1"),
+                pagination::link("2").active(true),
+                pagination::link("3"),
+                pagination::link("4"),
+                pagination::link("5"),
+            ]
             .into(),
 
             "icons-only" => row![
@@ -112,20 +112,16 @@ impl page::Page for PaginationPage {
                 .label("Rows per page")
                 .orientation(Horizontal)
                 .width(iced::Shrink),
-                pagination([
-                    pagination::link(icon::chevron_left())
-                        .on_press(Message::Page(
-                            self.page_index(),
-                            page::Message::LinkClicked("#".into())
-                        ))
-                        .into(),
-                    pagination::link(icon::chevron_right())
-                        .on_press(Message::Page(
-                            self.page_index(),
-                            page::Message::LinkClicked("#".into())
-                        ))
-                        .into(),
-                ])
+                pagination![
+                    pagination::link(icon::chevron_left()).on_press(Message::Page(
+                        self.page_index(),
+                        page::Message::LinkClicked("#".into())
+                    )),
+                    pagination::link(icon::chevron_right()).on_press(Message::Page(
+                        self.page_index(),
+                        page::Message::LinkClicked("#".into())
+                    )),
+                ]
                 .width(iced::Shrink)
             ]
             .align_y(iced::Center)

@@ -87,8 +87,8 @@ impl MenuButtonSize {
 ///
 /// Uses our raw button widget with `translate(false)` so there is no
 /// 1px press-down effect. Supports active state, collapsed mode, and tooltips.
-pub struct SidebarMenuButton<'a, Message> {
-    content: View<'a, Message>,
+pub struct SidebarMenuButton<Message, W> {
+    content: W,
     size: MenuButtonSize,
     active: bool,
     collapsed: bool,
@@ -98,11 +98,9 @@ pub struct SidebarMenuButton<'a, Message> {
 }
 
 /// Create a sidebar menu button with default size.
-pub fn menu_button<'a, Message: Clone + 'a>(
-    content: impl Into<View<'a, Message>>,
-) -> SidebarMenuButton<'a, Message> {
+pub fn menu_button<Message, W>(content: W) -> SidebarMenuButton<Message, W> {
     SidebarMenuButton {
-        content: content.into(),
+        content,
         size: MenuButtonSize::Default,
         active: false,
         collapsed: false,
@@ -112,7 +110,7 @@ pub fn menu_button<'a, Message: Clone + 'a>(
     }
 }
 
-impl<'a, Message: Clone + 'a> SidebarMenuButton<'a, Message> {
+impl<Message, W> SidebarMenuButton<Message, W> {
     /// Set the button size.
     pub fn size(mut self, size: MenuButtonSize) -> Self {
         self.size = size;
@@ -158,12 +156,25 @@ impl<'a, Message: Clone + 'a> SidebarMenuButton<'a, Message> {
 
 // -- From impls ---------------------------------------------------------------
 
-impl<'a, Message: Clone + 'a> From<SidebarMenuButton<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(mut btn: SidebarMenuButton<'a, Message>) -> Self {
+crate::compose::from_slots!([W; Clone] SidebarMenuButton<Message, W>, |widget| SidebarMenuButton {
+    content: widget.content.into(),
+    size: widget.size,
+    active: widget.active,
+    collapsed: widget.collapsed,
+    inset: widget.inset,
+    tooltip: widget.tooltip,
+    on_press: widget.on_press,
+});
+impl<'a, Message: Clone + 'a> Compose<Message> for SidebarMenuButton<Message, View<'a, Message>> {
+    fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
+    where
+        Self: 'b,
+    {
+        let btn = *self;
+
         let docs = btn.size == MenuButtonSize::Docs;
-        btn.content.inherit(
+        let mut child = btn.content;
+        child.inherit(
             &Inherited::default()
                 .with_size(btn.size.text())
                 .with_weight(if docs || btn.active {
@@ -174,7 +185,7 @@ impl<'a, Message: Clone + 'a> From<SidebarMenuButton<'a, Message>>
                 .with_selectable(false),
         );
 
-        let content_iced = btn.content.compose();
+        let content_iced = child.compose();
         let height = if btn.collapsed {
             32.
         } else {
@@ -249,20 +260,5 @@ impl<'a, Message: Clone + 'a> From<SidebarMenuButton<'a, Message>>
         }
 
         raw_btn.into()
-    }
-}
-
-impl<'a, Message: Clone + 'a> From<SidebarMenuButton<'a, Message>> for crate::View<'a, Message> {
-    fn from(b: SidebarMenuButton<'a, Message>) -> Self {
-        crate::View::new(b)
-    }
-}
-
-impl<'a, Message: Clone + 'a> Compose<Message> for SidebarMenuButton<'a, Message> {
-    fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
-    where
-        Self: 'b,
-    {
-        (*self).into()
     }
 }

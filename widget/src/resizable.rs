@@ -13,8 +13,8 @@ use iced_core::{
 use iced_widget::Renderer;
 use icedcn_core::{Orientation, Theme};
 
-pub struct Resizable<'a, Message> {
-    panels: [View<'a, Message>; 2],
+pub struct Resizable<'a, Message, A, B> {
+    panels: (A, B),
     axis: Orientation,
     initial: f32,
     value: Option<f32>,
@@ -24,12 +24,9 @@ pub struct Resizable<'a, Message> {
     height: Length,
 }
 
-pub fn resizable<'a, Message: 'a>(
-    first: impl Into<View<'a, Message>>,
-    second: impl Into<View<'a, Message>>,
-) -> Resizable<'a, Message> {
+pub fn resizable<'a, Message, A, B>(first: A, second: B) -> Resizable<'a, Message, A, B> {
     Resizable {
-        panels: [first.into(), second.into()],
+        panels: (first, second),
         axis: Orientation::Horizontal,
         initial: 0.5,
         value: None,
@@ -48,7 +45,7 @@ fn fraction(value: f32) -> f32 {
     }
 }
 
-impl<'a, Message> Resizable<'a, Message> {
+impl<'a, Message, A, B> Resizable<'a, Message, A, B> {
     pub fn orientation(mut self, axis: Orientation) -> Self {
         self.axis = axis;
         self
@@ -80,11 +77,12 @@ impl<'a, Message> Resizable<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Resizable<'a, Message> {
+impl<'a, Message: 'a> Compose<Message>
+    for Resizable<'a, Message, View<'a, Message>, View<'a, Message>>
+{
     fn inherit(&mut self, from: &Inherited) {
-        for panel in &mut self.panels {
-            panel.inherit(from);
-        }
+        self.panels.0.inherit(from);
+        self.panels.1.inherit(from);
     }
     fn compose<'b>(self: Box<Self>) -> Element<'b, Message, Theme, Renderer>
     where
@@ -101,7 +99,7 @@ impl<'a, Message: 'a> Compose<Message> for Resizable<'a, Message> {
             height,
         } = *self;
         Panes {
-            children: panels.map(View::compose),
+            children: [panels.0.compose(), panels.1.compose()],
             axis,
             initial,
             value,
@@ -113,19 +111,9 @@ impl<'a, Message: 'a> Compose<Message> for Resizable<'a, Message> {
         ._boxed()
     }
 }
-impl<'a, Message: 'a> From<Resizable<'a, Message>> for View<'a, Message> {
-    fn from(group: Resizable<'a, Message>) -> Self {
-        View::new(group)
-    }
-}
-impl<'a, Message: 'a> From<Resizable<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(group: Resizable<'a, Message>) -> Self {
-        Box::new(group).compose()
-    }
-}
 
-struct Panes<'a, Message> {
-    children: [Element<'a, Message, Theme, Renderer>; 2],
+struct Panes<'a, Message, W> {
+    children: [W; 2],
     axis: Orientation,
     initial: f32,
     value: Option<f32>,
@@ -156,7 +144,7 @@ impl Focusable for State {
         self.focus.unfocus();
     }
 }
-impl<Message> Panes<'_, Message> {
+impl<Message, W> Panes<'_, Message, W> {
     fn current(&self, state: &State) -> f32 {
         self.value.or(state.value).unwrap_or(self.initial)
     }
@@ -185,8 +173,10 @@ impl<Message> Panes<'_, Message> {
         }
     }
 }
-impl<Message> Meta for Panes<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for Panes<'_, Message> {
+impl<Message, W> Meta for Panes<'_, Message, W> {}
+impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Panes<'_, Message, W>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }
@@ -460,3 +450,13 @@ impl<Message> Widget<Message, Theme, Renderer> for Panes<'_, Message> {
         )
     }
 }
+crate::compose::from_slots!([A, B] Resizable<'a, Message, A, B>, |widget| Resizable {
+    panels: (widget.panels.0.into(), widget.panels.1.into()),
+    axis: widget.axis,
+    initial: widget.initial,
+    value: widget.value,
+    change: widget.change,
+    handle: widget.handle,
+    width: widget.width,
+    height: widget.height,
+});

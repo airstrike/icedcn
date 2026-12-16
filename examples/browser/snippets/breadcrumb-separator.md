@@ -21,7 +21,6 @@ fn view<'a>() -> View<'a, Message> {
             .size(14)
             .line_height(1.0)
             .style(|theme| muted(theme).into())
-            .into()
     })
     .into()
 }

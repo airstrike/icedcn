@@ -9,7 +9,7 @@ use icedcn::widget::{row, sidebar};
 pub fn view<'a>() -> View<'a, &'static str> {
     sidebar::provider(|s| {
         let links = ["Dashboard", "Settings"]
-            .map(|name| sidebar::menu_button(name).on_press(name).into());
+            .map(|name| sidebar::menu_button(name).on_press(name));
         row![
             s.sidebar(sidebar::fixed(sidebar::menu(links))),
             sidebar::main(sidebar::trigger()),

@@ -38,7 +38,7 @@ fn next(ui: &mut Preview, backwards: bool) {
 }
 
 fn trail(disabled: bool) -> Element<'static, u32, Theme, Renderer> {
-    let mut content: View<'_, u32> = breadcrumb([
+    let mut content: View<'_, u32> = breadcrumb![
         breadcrumb::link(Space::new().width(40).height(20), 1),
         breadcrumb::item(
             button(Space::new().width(40).height(20))
@@ -49,7 +49,7 @@ fn trail(disabled: bool) -> Element<'static, u32, Theme, Renderer> {
         breadcrumb::ellipsis(Some(3)),
         breadcrumb::page(Space::new().width(40).height(20)),
         breadcrumb::ellipsis(None),
-    ])
+    ]
     .into();
     content.inherit(&Inherited::default().with_disabled(disabled));
     content.compose()
@@ -113,13 +113,13 @@ fn disabled_ancestor_suppresses_links_custom_buttons_and_ellipsis_after_rebuild(
 fn constrained_trail_wraps_whole_items_with_six_pixel_row_gaps() {
     let first = Id::unique();
     let last = Id::unique();
-    let content: Element<'_, u32, Theme, Renderer> = breadcrumb([
+    let content: Element<'_, u32, Theme, Renderer> = breadcrumb![
         breadcrumb::link(
             container(Space::new().width(90).height(20)).id(first.clone()),
             1,
         ),
         breadcrumb::page(container(Space::new().width(90).height(20)).id(last.clone())),
-    ])
+    ]
     .into();
     let mut ui =
         iced_test::Simulator::with_size(Default::default(), Size::new(220., 100.), content);
@@ -160,7 +160,7 @@ fn typography_cascades_without_overwriting_explicit_child_values() {
         observed.clone(),
         Inherited::default().with_size(12.0),
     ));
-    let mut content: View<'_, u32> = breadcrumb([breadcrumb::page(child)]).into();
+    let mut content: View<'_, u32> = breadcrumb![breadcrumb::page(child)].into();
     content.inherit(&inherited);
     let _ = content.compose();
     let actual = *observed.borrow();
