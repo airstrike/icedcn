@@ -2,8 +2,8 @@ use crate::page::theme_blue;
 use crate::{Message, icon, page};
 use iced::widget::Id;
 use iced::{Element, Fill, Task};
-use icedcn::widget::status_marker::{Border, Separator, shimmer};
-use icedcn::widget::{button, column, container, spinner, status_marker, toast};
+use icedcn::widget::marker::{Border, Separator, shimmer};
+use icedcn::widget::{button, column, container, marker, spinner, toast};
 use icedcn::{Theme, View};
 use page::Block;
 
@@ -76,60 +76,60 @@ impl MarkerPage {
 fn view(id: &str, page_index: usize) -> View<'static, Message> {
     let group = match id {
         "demo" => column![
-            status_marker("Switched to a new branch").icon(icon::git_branch()),
-            status_marker(shimmer("Thinking...")).icon(spinner().size(16.)),
-            status_marker("Conversation compacted").style(Separator),
-            status_marker("Explored 4 files").icon(icon::search()),
+            marker("Switched to a new branch").icon(icon::git_branch()),
+            marker(shimmer("Thinking...")).icon(spinner().size(16.)),
+            marker("Conversation compacted").style(Separator),
+            marker("Explored 4 files").icon(icon::search()),
         ]
         .spacing(32),
         "variants" => column![
-            status_marker("A default marker for inline notes."),
-            status_marker("A separator marker").style(Separator),
-            status_marker("A border marker for row boundaries.").style(Border),
+            marker("A default marker for inline notes."),
+            marker("A separator marker").style(Separator),
+            marker("A border marker for row boundaries.").style(Border),
         ]
         .spacing(32),
         "status" => column![
-            status_marker("Compacting conversation").icon(spinner().size(16.)),
-            status_marker("Running tests")
+            marker("Compacting conversation").icon(spinner().size(16.)),
+            marker("Running tests")
                 .icon(spinner().size(16.))
                 .style(Separator),
         ]
         .spacing(32),
         "shimmer" => column![
-            status_marker(shimmer("Thinking...")),
-            status_marker(shimmer("Reading 4 files")).style(Separator),
+            marker(shimmer("Thinking...")),
+            marker(shimmer("Reading 4 files")).style(Separator),
         ]
         .spacing(32),
         "separator" => column![
-            status_marker("Today").style(Separator),
-            status_marker("Worked for 42s").style(Separator),
-            status_marker("Conversation compacted").style(Separator),
+            marker("Today").style(Separator),
+            marker("Worked for 42s").style(Separator),
+            marker("Conversation compacted").style(Separator),
         ]
         .spacing(32),
         "border" => column![
-            status_marker("Switched to release-candidate")
+            marker("Switched to release-candidate")
                 .icon(icon::git_branch())
                 .style(Border),
-            status_marker("Reviewed 8 related files")
+            marker("Reviewed 8 related files")
                 .icon(icon::search())
                 .style(Border),
-            status_marker("Opened implementation notes")
+            marker("Opened implementation notes")
                 .icon(icon::file_text())
                 .style(Border),
         ]
         .spacing(12),
         "icon" => column![
-            status_marker("Switched to a new branch").icon(icon::git_branch()),
-            status_marker("Explored 4 files")
+            marker("Switched to a new branch").icon(icon::git_branch()),
+            marker("Explored 4 files")
                 .icon(icon::search())
                 .style(Separator),
-            status_marker("Syncing completed")
+            marker("Syncing completed")
                 .icon(icon::book_open_check())
                 .stacked(true),
         ]
         .spacing(48),
         "link-button" => column![
-            button(status_marker("View the pull request").icon(icon::git_branch()))
+            button(marker("View the pull request").icon(icon::git_branch()))
                 .style(button::Link)
                 .inset(0)
                 .on_press(Message::Page(
@@ -137,7 +137,7 @@ fn view(id: &str, page_index: usize) -> View<'static, Message> {
                     page::Message::LinkClicked("#links-and-buttons".into())
                 )),
             toast::trigger(
-                button(status_marker("Revert this change").icon(icon::refresh_ccw()))
+                button(marker("Revert this change").icon(icon::refresh_ccw()))
                     .style(button::Ghost)
                     .inset(0),
                 toast::toast("You clicked the revert button")

@@ -32,8 +32,8 @@ use std::time::Duration;
 
 use crate::compose::{Compose, Inherited, View};
 use crate::container::Container;
-use crate::marker::{self, Press};
 use crate::menu::list::{Initial, List};
+use crate::signal::{self, Press};
 use crate::{column, text};
 use iced_core::widget::Id;
 
@@ -312,7 +312,7 @@ impl<'a, Message: 'a> Compose<Message> for Marked<'a, Message> {
     where
         Self: 'b,
     {
-        let mut marker = marker::marker(self.child.compose(), self.signal, self.press);
+        let mut marker = signal::marker(self.child.compose(), self.signal, self.press);
         if self.form_control {
             marker = marker.control(false);
         }
@@ -388,7 +388,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Popover<'
 
         let mut trigger = (self.trigger)(&handle);
         trigger.inherit(&self.inherited);
-        let trigger = marker::owner_with_event(
+        let trigger = signal::owner_with_event(
             trigger.compose().map(Event::App).boxed(),
             |signal, event| {
                 if signal == Signal::Toggle && matches!(event, iced_core::Event::Keyboard(_)) {
@@ -433,7 +433,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Popover<'
                 })
                 .style(content);
 
-            let body = marker::owner(
+            let body = signal::owner(
                 View::from(panel).compose().map(Event::App).boxed(),
                 on_signal,
             )

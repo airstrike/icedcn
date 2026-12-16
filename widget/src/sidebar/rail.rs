@@ -19,7 +19,7 @@ use iced_widget::{container, space};
 use super::trigger::Toggle;
 use crate::button::widget;
 use crate::compose::{Compose, View};
-use crate::marker::{self, Press};
+use crate::signal::{self, Press};
 use icedcn_core::Theme;
 use icedcn_core::theme::button;
 
@@ -47,7 +47,7 @@ pub fn rail_trigger<'a, Message: Clone + 'a>() -> View<'a, Message> {
     let element: iced_core::Element<'a, Message, Theme, Renderer> = rail.into();
     {
         let element: iced_core::Element<'a, Message, Theme, Renderer> =
-            marker::marker(element, Toggle, Press::Captured).into();
+            signal::marker(element, Toggle, Press::Captured).into();
         element.into()
     }
 }

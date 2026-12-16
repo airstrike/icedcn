@@ -31,9 +31,9 @@ use icedcn_core::theme::popover::content;
 
 use crate::compose::{Compose, Inherited, View};
 use crate::container::Container;
-use crate::marker;
 use crate::menu::list::List;
 use crate::popover::{Handle, Signal};
+use crate::signal;
 
 /// A closure that builds part of a [`ContextMenu`].
 type Body<'a, Message> = Box<dyn Fn(&Handle) -> View<'a, Message> + 'a>;
@@ -142,7 +142,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                 .width(self.width.map_or(Fill, Length::Fixed))
                 .style(content);
 
-            let body = marker::owner(
+            let body = signal::owner(
                 View::from(panel).compose().map(Event::App).boxed(),
                 |signal| match signal {
                     Signal::Toggle | Signal::Close => Event::Close,

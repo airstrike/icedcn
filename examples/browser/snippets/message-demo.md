@@ -2,8 +2,8 @@
 use iced::alignment::Horizontal::Right;
 use iced::alignment::Vertical::Bottom;
 use icedcn::widget::bubble::Muted;
-use icedcn::widget::status_marker::shimmer;
-use icedcn::widget::{bubble, column, message, status_marker};
+use icedcn::widget::marker::shimmer;
+use icedcn::widget::{bubble, column, marker, message};
 
 frame(
     column![
@@ -26,7 +26,7 @@ frame(
                 .into()
         ]))
         .avatar(portrait(0, "R")),
-        status_marker(shimmer("Oliver is typing..."))
+        marker(shimmer("Oliver is typing..."))
     ]
     .spacing(24),
 )

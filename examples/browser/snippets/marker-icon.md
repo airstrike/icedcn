@@ -1,14 +1,14 @@
 ```rust
 use crate::icon;
-use icedcn::widget::status_marker::Separator;
-use icedcn::widget::{column, status_marker};
+use icedcn::widget::marker::Separator;
+use icedcn::widget::{column, marker};
 
 column![
-    status_marker("Switched to a new branch").icon(icon::git_branch()),
-    status_marker("Explored 4 files")
+    marker("Switched to a new branch").icon(icon::git_branch()),
+    marker("Explored 4 files")
         .icon(icon::search())
         .style(Separator),
-    status_marker("Syncing completed")
+    marker("Syncing completed")
         .icon(icon::book_open_check())
         .stacked(true),
 ]

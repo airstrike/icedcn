@@ -3,7 +3,7 @@ use super::fixtures::{Role, Turn};
 use iced::alignment::Horizontal::{Left, Right};
 use icedcn::View;
 use icedcn::radius;
-use icedcn::widget::{bubble, column, message, motion, status_marker};
+use icedcn::widget::{bubble, column, marker, message, motion};
 
 impl Turn {
     pub(super) fn motion(
@@ -21,7 +21,7 @@ impl Turn {
 
     pub(super) fn view(self, value: &'static str) -> View<'static, Event> {
         if self.role == Role::Marker {
-            return status_marker(value).style(status_marker::Separator).into();
+            return marker(value).style(marker::Separator).into();
         }
         let user = self.role == Role::User;
         let alignment = if user { Right } else { Left };

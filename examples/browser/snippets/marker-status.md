@@ -1,10 +1,10 @@
 ```rust
-use icedcn::widget::status_marker::Separator;
-use icedcn::widget::{column, spinner, status_marker};
+use icedcn::widget::marker::Separator;
+use icedcn::widget::{column, marker, spinner};
 
 column![
-    status_marker("Compacting conversation").icon(spinner().size(16.)),
-    status_marker("Running tests")
+    marker("Compacting conversation").icon(spinner().size(16.)),
+    marker("Running tests")
         .icon(spinner().size(16.))
         .style(Separator),
 ]

@@ -10,10 +10,10 @@ use iced::{Element, Task};
 use icedcn::theme::Fg;
 use icedcn::theme::text::Foreground;
 use icedcn::widget::bubble::Muted;
-use icedcn::widget::status_marker::shimmer;
+use icedcn::widget::marker::shimmer;
 use icedcn::widget::{
-    attachment, avatar, bubble, button, column, container, message, row, space, status_marker,
-    text, toggle, tooltip,
+    attachment, avatar, bubble, button, column, container, marker, message, row, space, text,
+    toggle, tooltip,
 };
 use icedcn::{Size, Weight};
 use icedcn::{Theme, View};
@@ -117,7 +117,7 @@ fn demo_example() -> View<'static, Message> {
                     .into()
             ]))
             .avatar(portrait(0, "R")),
-            status_marker(shimmer("Oliver is typing..."))
+            marker(shimmer("Oliver is typing..."))
         ]
         .spacing(24)
         .width(Fill),

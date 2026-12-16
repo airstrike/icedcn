@@ -106,7 +106,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Surface<'_, Message> {
         );
 
         if !self.is_disabled {
-            let mut pressed = crate::marker::drain::<Focus>();
+            let mut pressed = crate::signal::drain::<Focus>();
             self.content
                 .operate(child_tree, child_layout, viewport, renderer, &mut pressed);
             if !pressed.into_signals().is_empty() {

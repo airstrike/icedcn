@@ -27,8 +27,8 @@ use crate::core::{
     Alignment, Element, Event, Layout, Length, Point, Rectangle, Shell, Size, Vector, Widget,
 };
 use crate::core::{keyboard, touch, window};
-use crate::marker::{self, Press};
 use crate::row::Row;
+use crate::signal::{self, Press};
 use crate::size;
 use crate::text::Text;
 use iced_widget::text;
@@ -135,7 +135,7 @@ impl<'a, Message: Clone + 'a> Toaster<'a, Message> {
                 .on_press(message.clone());
 
             let action: Element<'a, Message, Theme, Renderer> =
-                marker::marker(View::from(action).compose(), Dismiss(id), Press::Captured).into();
+                signal::marker(View::from(action).compose(), Dismiss(id), Press::Captured).into();
             row.push(View::from(action));
         }
 
@@ -243,7 +243,7 @@ impl<'a, Message: Clone + Send + 'static> Widget<Message, Theme, Renderer>
         // A child overlay may capture the activation, bypassing this base
         // update until the next event. Its trigger signal is still in the tree.
         if std::mem::take(&mut state.child_overlay) || can_activate(event) {
-            let mut raised = marker::drain::<Raise<Message>>();
+            let mut raised = signal::drain::<Raise<Message>>();
             self.content
                 .operate(child_tree, child_layout, viewport, renderer, &mut raised);
             toasts.extend(raised.into_signals().into_iter().map(|Raise(toast)| toast));
@@ -747,7 +747,7 @@ impl<Message: Clone + Send + 'static> overlay::Overlay<Message, Theme, Renderer>
             );
 
             if can_activate(event) {
-                let mut drain = marker::drain::<Dismiss>();
+                let mut drain = signal::drain::<Dismiss>();
                 entry
                     .element
                     .operate(entry.tree, entry.layout, &viewport, renderer, &mut drain);

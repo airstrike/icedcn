@@ -36,8 +36,8 @@ use crate::button::widget::{self, Button};
 use crate::compose::{Compose, Inherited, View};
 use crate::container::Container;
 use crate::icon::Icon;
-use crate::marker::{self, Press};
 use crate::popover::Signal;
+use crate::signal::{self, Press};
 use crate::{column, container, row, text};
 
 pub use crate::__menu_group as group;
@@ -294,7 +294,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Item<'a, Message> {
         }
 
         if closes {
-            marker::marker(button.boxed(), Signal::Close, Press::Captured).into()
+            signal::marker(button.boxed(), Signal::Close, Press::Captured).into()
         } else {
             button.boxed()
         }
@@ -422,6 +422,6 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Sub<'a, Message> {
             None,
             None,
         );
-        marker::relay::<Signal, _, _, _>(sub.boxed()).into()
+        signal::relay::<Signal, _, _, _>(sub.boxed()).into()
     }
 }

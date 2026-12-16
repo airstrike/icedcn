@@ -33,8 +33,8 @@ use crate::column::Column;
 use crate::compose::{Compose, Inherited, View};
 use crate::container::Container;
 use crate::input::Input;
-use crate::marker::{self, Press};
 use crate::row::Row;
+use crate::signal::{self, Press};
 use crate::text::{self, Text};
 use crate::textarea::Textarea;
 use crate::{Size, Weight};
@@ -259,7 +259,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for InputGroup<'a, Message> {
                 }
                 _ => addon.into(),
             };
-            let addon = marker::marker(addon.compose(), widget::Focus, Press::Any)
+            let addon = signal::marker(addon.compose(), widget::Focus, Press::Any)
                 .boxed()
                 .into();
             match align {

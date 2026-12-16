@@ -33,7 +33,7 @@ use iced_widget::{Renderer, Widget};
 use icedcn_core::Theme;
 
 use crate::compose::{Compose, Inherited, View};
-use crate::marker::{self, Press};
+use crate::signal::{self, Press};
 
 /// The closure that builds a [`Collapsible`]'s content.
 type Body<'a, Message> = Box<dyn Fn(&Handle) -> View<'a, Message> + 'a>;
@@ -185,7 +185,7 @@ impl<'a, Message: 'a> Compose<Message> for Trigger<'a, Message> {
     where
         Self: 'b,
     {
-        marker::marker(self.child.compose(), Toggle, Press::Captured).into()
+        signal::marker(self.child.compose(), Toggle, Press::Captured).into()
     }
 }
 
@@ -233,7 +233,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Collapsib
 
         let body = iced_widget::container(body.compose().map(Event::App)).width(self.width);
 
-        marker::owner(body.boxed(), |Toggle| Event::Toggle)
+        signal::owner(body.boxed(), |Toggle| Event::Toggle)
     }
 }
 

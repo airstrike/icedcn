@@ -35,7 +35,7 @@ use std::cell::RefCell;
 use super::state::{Collapsible, WIDTH, WIDTH_ICON};
 use super::trigger::Toggle;
 use crate::compose::{Compose, Inherited, View};
-use crate::marker;
+use crate::signal;
 
 /// Owns the open state of the sidebar inside it.
 pub struct Provider<'a, Message> {
@@ -276,7 +276,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Provider<
         let mut body = (self.body)(&handle);
         body.inherit(&self.inherited);
 
-        let base = marker::owner(body.compose().map(Event::App).boxed(), |Toggle| {
+        let base = signal::owner(body.compose().map(Event::App).boxed(), |Toggle| {
             Event::Toggle
         });
         let panel = panel.into_inner().map(|mut panel| {

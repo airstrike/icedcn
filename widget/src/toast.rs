@@ -40,7 +40,7 @@ use crate::compose::{Compose, Inherited, View};
 use crate::core::Rectangle;
 use crate::core::widget::{Id, Operation};
 use crate::icon::Icon;
-use crate::marker::{self, Press};
+use crate::signal::{self, Press};
 #[cfg(not(feature = "spinner"))]
 use crate::text::Text;
 
@@ -213,7 +213,7 @@ impl<'a, Message: Clone + Send + 'static> Compose<Message> for Trigger<'a, Messa
     where
         Self: 'b,
     {
-        marker::marker(self.child.compose(), Raise(self.toast), Press::Captured).into()
+        signal::marker(self.child.compose(), Raise(self.toast), Press::Captured).into()
     }
 }
 

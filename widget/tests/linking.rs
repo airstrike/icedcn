@@ -407,6 +407,28 @@ fn a_collapsible_trigger_reveals_its_content() {
 }
 
 #[test]
+fn a_nested_trigger_toggles_only_the_inner_collapsible() {
+    let element: Element<'_, Message, Theme, Renderer> = collapsible(|outer| {
+        outer.content(
+            disclosure(|| button(block(40.0, 20.0)))
+                .open(false)
+                .on_open_change(Message::Open),
+        )
+    })
+    .open(true)
+    .on_open_change(Message::Open)
+    .into();
+    let mut ui = simulator(element);
+
+    click(&mut ui, 5.0, 16.0);
+
+    assert_eq!(
+        ui.into_messages().collect::<Vec<_>>(),
+        [Message::Open(true)]
+    );
+}
+
+#[test]
 fn a_controlled_collapsible_reports_instead_of_opening() {
     let element: Element<'_, Message, Theme, Renderer> = disclosure(|| button(block(40.0, 20.0)))
         .open(false)

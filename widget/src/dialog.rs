@@ -44,8 +44,8 @@ use icedcn_core::theme::{alert_dialog, dialog};
 use crate::button::{self, button};
 use crate::compose::{Compose, Inherited, View};
 use crate::container::Container;
-use crate::marker::{self, Press};
 use crate::sidebar::viewport::Width;
+use crate::signal::{self, Press};
 use crate::{Size, column, row, scrollable, separator, text};
 
 pub use modal::{Placement, Side, Signal};
@@ -388,7 +388,7 @@ impl<'a, Message: 'a> Compose<Message> for Marked<'a, Message> {
     where
         Self: 'b,
     {
-        marker::marker(self.child.compose(), self.signal, Press::Captured).into()
+        signal::marker(self.child.compose(), self.signal, Press::Captured).into()
     }
 }
 
@@ -463,7 +463,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer> for D
         };
         let mut base = (self.trigger)(&handle);
         base.inherit(&self.inherited);
-        let base = marker::owner(
+        let base = signal::owner(
             base.compose().map(Event::App).boxed(),
             |signal| match signal {
                 Signal::Open => Event::Open,

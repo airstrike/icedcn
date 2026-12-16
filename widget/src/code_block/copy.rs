@@ -18,7 +18,7 @@ use super::Placement;
 
 use super::glyph::Glyph;
 use crate::compose::{Compose, Inherited, View};
-use crate::marker::{self, Press};
+use crate::signal::{self, Press};
 use crate::{button, tooltip};
 
 /// A ghost icon button that copies its value and shows a check for two
@@ -89,7 +89,7 @@ impl CopyButton<'_> {
             button.inherit(&Inherited::default().with_code_actions(placement));
         }
         let button: Element<'a, Infallible, Theme, Renderer> = button.into();
-        let marker = marker::marker(button, Pressed, Press::Captured);
+        let marker = signal::marker(button, Pressed, Press::Captured);
         tooltip(marker.boxed(), if copied { "Copied" } else { "Copy" }).into()
     }
 }
@@ -153,7 +153,7 @@ impl<'a, M: 'a> Widget<M, Theme, Renderer> for Control<'a> {
         self.child
             .update(child, event, layout, cursor, renderer, &mut local, viewport);
         shell.merge(local, |never| match never {});
-        let mut drain = marker::drain::<Pressed>();
+        let mut drain = signal::drain::<Pressed>();
         self.child
             .operate(child, layout, viewport, renderer, &mut drain);
         let state = tree.state.downcast_mut::<State>();

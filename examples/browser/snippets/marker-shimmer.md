@@ -1,10 +1,10 @@
 ```rust
-use icedcn::widget::status_marker::{Separator, shimmer};
-use icedcn::widget::{column, status_marker};
+use icedcn::widget::marker::{Separator, shimmer};
+use icedcn::widget::{column, marker};
 
 column![
-    status_marker(shimmer("Thinking...")),
-    status_marker(shimmer("Reading 4 files")).style(Separator),
+    marker(shimmer("Thinking...")),
+    marker(shimmer("Reading 4 files")).style(Separator),
 ]
 .spacing(32)
 .max_width(384.0)

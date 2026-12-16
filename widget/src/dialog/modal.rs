@@ -4,7 +4,7 @@
 //!
 //! The overlay is modal: it captures every pointer event, and closes the
 //! dialog on a press outside the panel, on `Escape`, or when a
-//! [`marker`] inside the panel records [`Signal::Close`] (a `DialogClose`).
+//! [`signal::marker`] inside the panel records [`Signal::Close`] (a `DialogClose`).
 
 use crate::core::keyboard;
 use crate::core::keyboard::key;
@@ -20,8 +20,8 @@ use crate::core::{
     Background, Color, Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget,
 };
 use crate::core::{Point, Transformation, window};
-use crate::marker;
 use crate::operation::focus;
+use crate::signal;
 
 /// What a dialog's markers signal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -692,7 +692,7 @@ where
             &viewport,
         );
 
-        let mut drain = marker::drain::<Signal>();
+        let mut drain = signal::drain::<Signal>();
         self.panel
             .operate(self.tree, self.layout, &viewport, renderer, &mut drain);
 

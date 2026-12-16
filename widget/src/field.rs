@@ -68,7 +68,7 @@ use icedcn_core::theme::field::CardActive;
 
 use crate::column::Column;
 use crate::compose::{Compose, Inherited, View};
-use crate::marker::{self, Press};
+use crate::signal::{self, Press};
 
 // Re-export the crate-root [`icedcn::Orientation`] (and its bare variants)
 // at this module path. The underlying type is shared across widgets — a
@@ -383,7 +383,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Field<'a, Message> {
                 if card {
                     label.compose()
                 } else {
-                    marker::marker(label.compose(), widget::Label, Press::Any).into()
+                    signal::marker(label.compose(), widget::Label, Press::Any).into()
                 }
             },
         );

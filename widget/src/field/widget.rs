@@ -1,7 +1,7 @@
 //! The widget behind [`Field`](super::Field): it links the field's label to
 //! its control and paints the optional card chrome.
 //!
-//! - **Label to control.** The label sits in a [`marker`] recording a
+//! - **Label to control.** The label sits in a [`signal::marker`] recording a
 //!   [`Label`] signal. After every event the field drains those signals and,
 //!   when its label was pressed, runs [`control::activate`] over its content:
 //!   a checkbox, switch or radio toggles as if clicked, an input takes focus.
@@ -23,8 +23,8 @@ use crate::core::{
     Background, Border, Color, Element, Event, Layout, Length, Padding, Rectangle, Shell, Size,
     Vector, Widget, overlay,
 };
-use crate::marker;
 use crate::operation::{control, focus};
+use crate::signal;
 use std::any::Any;
 
 use iced_widget::container::StyleFn;
@@ -59,7 +59,7 @@ impl<'a, Message: 'a, Renderer> Field<'a, Message, Renderer>
 where
     Renderer: crate::core::Renderer,
 {
-    /// Wrap the composed field. Its label must sit in a [`marker`] recording
+    /// Wrap the composed field. Its label must sit in a [`signal::marker`] recording
     /// [`Label`].
     pub fn new(content: Element<'a, Message, Theme, Renderer>) -> Self {
         Self {
@@ -83,13 +83,13 @@ where
             bottom: padding.bottom + 1.0,
             left: padding.left + 1.0,
         };
-        self.content = marker::marker(
+        self.content = signal::marker(
             iced_widget::container(self.content)
                 .padding(padding)
                 .width(Fill)
                 ._boxed(),
             Label,
-            marker::Press::Any,
+            signal::Press::Any,
         )
         .into();
         self.card = Some(Card { inactive, active });
@@ -200,7 +200,7 @@ where
             viewport,
         );
 
-        let mut labels = marker::drain::<Label>();
+        let mut labels = signal::drain::<Label>();
         self.content
             .operate(child_tree, child_layout, viewport, renderer, &mut labels);
 

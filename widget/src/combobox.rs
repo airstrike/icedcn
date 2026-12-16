@@ -26,7 +26,7 @@ use crate::Weight;
 use crate::button::widget;
 use crate::icon::Icon;
 use crate::input_group::widget::Surface;
-use crate::marker::{self, Press};
+use crate::signal::{self, Press};
 use crate::{button, row};
 use behavior::Behavior;
 use iced_core::Length::Fill;
@@ -744,8 +744,8 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
             let mut trigger: View<'a, Event<Message>> = if let Some(render) = &self.trigger {
                 let mut child = render(label);
                 child.inherit(&inherited);
-                marker::owner(
-                    marker::marker(
+                signal::owner(
+                    signal::marker(
                         child.compose().map(Event::App).boxed(),
                         Toggle,
                         Press::Captured,

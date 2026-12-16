@@ -16,7 +16,7 @@ use crate::Size;
 use crate::button::{self, button};
 use crate::compose::{Compose, Inherited, View};
 use crate::icon::Icon;
-use crate::marker::{self, Press};
+use crate::signal::{self, Press};
 use iced_core::Element;
 use iced_widget::Renderer;
 use iced_widget::Widget;
@@ -54,6 +54,6 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Trigger<'a, Message> {
     where
         Self: 'b,
     {
-        marker::marker(View::from(self.button).compose(), Toggle, Press::Captured).into()
+        signal::marker(View::from(self.button).compose(), Toggle, Press::Captured).into()
     }
 }

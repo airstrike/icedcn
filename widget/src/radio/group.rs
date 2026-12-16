@@ -35,7 +35,7 @@ use std::rc::Rc;
 use crate::button::widget;
 use crate::compose::{Compose, Inherited, View};
 use crate::container::Container;
-use crate::marker::{self, Press};
+use crate::signal::{self, Press};
 use crate::tabs::list::List;
 
 /// A set of radio items, one checked at a time.
@@ -271,7 +271,7 @@ impl<Message: 'static> Compose<Message> for Item {
         if disabled {
             hit
         } else {
-            marker::marker(hit, Select(value), Press::Captured)
+            signal::marker(hit, Select(value), Press::Captured)
                 .control(is_checked)
                 .into()
         }
@@ -334,7 +334,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Group<'a,
             orientation: None,
             single_tab_stop: true,
         };
-        marker::owner(list.boxed(), |Select(value)| Event::Select(value))
+        signal::owner(list.boxed(), |Select(value)| Event::Select(value))
     }
 }
 

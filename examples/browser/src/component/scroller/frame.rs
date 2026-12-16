@@ -9,8 +9,8 @@ use iced::{Element, Fill};
 use icedcn::theme::container::Style;
 use icedcn::widget::scroller::Target;
 use icedcn::widget::{
-    button, column, container, hover_card, motion, row, scroller, separator, space, status_marker,
-    text, tooltip,
+    button, column, container, hover_card, marker, motion, row, scroller, separator, space, text,
+    tooltip,
 };
 use icedcn::{Theme, View};
 use std::time::Duration;
@@ -148,7 +148,7 @@ impl Demo {
             let history_end = (self == Self::History).then(|| {
                 scroller::item(
                     u64::MAX,
-                    status_marker("End of Conversation").style(status_marker::Separator),
+                    marker("End of Conversation").style(marker::Separator),
                 )
             });
             scroller(items.chain(history_end))

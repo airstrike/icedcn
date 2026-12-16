@@ -39,8 +39,8 @@ use crate::Size;
 use crate::button::button;
 use crate::compose::{Compose, Inherited, View};
 use crate::container::Container;
-use crate::marker::{self, Press};
 use crate::row::Row;
+use crate::signal::{self, Press};
 
 /// A set of panels, one shown at a time, chosen by its triggers.
 pub struct Tabs<'a, Message> {
@@ -382,7 +382,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Trigger<'a, Message> {
         } else {
             button
         };
-        let marker = marker::marker(content.compose(), Select(value), Press::Captured);
+        let marker = signal::marker(content.compose(), Select(value), Press::Captured);
         if disabled {
             marker.into()
         } else {
@@ -440,7 +440,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Tabs<'a, 
 
         let body = iced_widget::container(body.compose().map(Event::App)).width(self.width);
 
-        marker::owner(body.boxed(), |Select(value)| Event::Select(value))
+        signal::owner(body.boxed(), |Select(value)| Event::Select(value))
     }
 }
 
