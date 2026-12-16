@@ -59,9 +59,9 @@ pub enum Side {
 }
 
 /// Base content plus an optional modal panel.
-pub struct Modal<'a, Message, Theme, Renderer> {
-    base: Element<'a, Message, Theme, Renderer>,
-    panel: Option<Element<'a, Message, Theme, Renderer>>,
+pub struct Modal<'a, Message, Theme, B, P> {
+    base: B,
+    panel: Option<P>,
     placement: Placement,
     on_close: Box<dyn Fn() -> Message + 'a>,
     dismiss_outside: bool,
@@ -76,23 +76,18 @@ pub struct Modal<'a, Message, Theme, Renderer> {
     scrim: fn(&Theme) -> Color,
 }
 
-impl<'a, Message, Theme, Renderer> Modal<'a, Message, Theme, Renderer> {
+impl<'a, Message, Theme, B, P> Modal<'a, Message, Theme, B, P> {
     /// Show `base` in place and, when `panel` is `Some`, the panel above
     /// everything; `on_close` is published when the panel is dismissed.
-    pub fn new(
-        base: Element<'a, Message, Theme, Renderer>,
-        panel: Option<Element<'a, Message, Theme, Renderer>>,
-        placement: Placement,
-        on_close: Message,
-    ) -> Self
+    pub fn new(base: B, panel: Option<P>, placement: Placement, on_close: Message) -> Self
     where
         Message: Clone + 'a,
     {
         Self::with_close(base, panel, placement, move || on_close.clone())
     }
     pub(crate) fn with_close(
-        base: Element<'a, Message, Theme, Renderer>,
-        panel: Option<Element<'a, Message, Theme, Renderer>>,
+        base: B,
+        panel: Option<P>,
         placement: Placement,
         on_close: impl Fn() -> Message + 'a,
     ) -> Self {
@@ -166,12 +161,14 @@ struct Focus {
     drag: Option<(touch::Finger, Point)>,
 }
 
-impl<Message, Theme, Renderer> Meta for Modal<'_, Message, Theme, Renderer> {}
+impl<Message, Theme, B, P> Meta for Modal<'_, Message, Theme, B, P> {}
 
-impl<Message, Theme, Renderer> Widget<Message, Theme, Renderer>
-    for Modal<'_, Message, Theme, Renderer>
+impl<Message, Theme, Renderer, B, P> Widget<Message, Theme, Renderer>
+    for Modal<'_, Message, Theme, B, P>
 where
     Renderer: crate::core::Renderer,
+    B: Widget<Message, Theme, Renderer>,
+    P: Widget<Message, Theme, Renderer>,
 {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<Focus>()
@@ -193,9 +190,17 @@ where
         focus.placement = Some(self.placement);
         // Child zero holds the base. Closing drops the panel’s widget tree, so it starts fresh
         // next time.
-        match &mut self.panel {
-            Some(panel) => tree.diff_children(&mut [&mut self.base, panel]),
-            None => tree.diff_children(std::slice::from_mut(&mut self.base)),
+        if tree.children.is_empty() {
+            tree.children.push(Tree::new(&self.base));
+        }
+        tree.children[0].diff(&mut self.base);
+        if let Some(panel) = &mut self.panel {
+            if tree.children.len() == 1 {
+                tree.children.push(Tree::new(panel));
+            }
+            tree.children[1].diff(panel);
+        } else {
+            tree.children.truncate(1);
         }
     }
 
@@ -459,21 +464,23 @@ where
     }
 }
 
-impl<'a, Message, Theme, Renderer> From<Modal<'a, Message, Theme, Renderer>>
+impl<'a, Message, Theme, Renderer, B, P> From<Modal<'a, Message, Theme, B, P>>
     for Element<'a, Message, Theme, Renderer>
 where
     Message: 'a,
     Theme: 'a,
     Renderer: crate::core::Renderer + 'a,
+    B: Widget<Message, Theme, Renderer> + 'a,
+    P: Widget<Message, Theme, Renderer> + 'a,
 {
-    fn from(modal: Modal<'a, Message, Theme, Renderer>) -> Self {
+    fn from(modal: Modal<'a, Message, Theme, B, P>) -> Self {
         modal._boxed()
     }
 }
 
 /// The open panel, drawn above a backdrop covering the window.
-struct Panel<'a, 'b, Message, Theme, Renderer> {
-    panel: &'b mut Element<'a, Message, Theme, Renderer>,
+struct Panel<'b, Message, Theme, P> {
+    panel: &'b mut P,
     tree: &'b mut Tree,
     layout: Layout,
     window: Size,
@@ -489,7 +496,7 @@ struct Panel<'a, 'b, Message, Theme, Renderer> {
     pointer: &'b mut bool,
 }
 
-impl<Message, Theme, Renderer> Panel<'_, '_, Message, Theme, Renderer> {
+impl<Message, Theme, P> Panel<'_, Message, Theme, P> {
     fn duration(&self) -> Duration {
         Duration::from_millis(match self.placement {
             Placement::Center { .. } => 100,
@@ -499,8 +506,8 @@ impl<Message, Theme, Renderer> Panel<'_, '_, Message, Theme, Renderer> {
     }
 }
 
-impl<Message, Theme, Renderer> overlay::Overlay<Message, Theme, Renderer>
-    for Panel<'_, '_, Message, Theme, Renderer>
+impl<Message, Theme, Renderer, P: Widget<Message, Theme, Renderer>>
+    overlay::Overlay<Message, Theme, Renderer> for Panel<'_, Message, Theme, P>
 where
     Renderer: crate::core::Renderer,
 {

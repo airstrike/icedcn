@@ -462,13 +462,10 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer> for D
         };
         let mut base = (self.trigger)(&handle);
         base.inherit(&self.inherited);
-        let base = signal::owner(
-            base.compose().map(Event::App).boxed(),
-            |signal| match signal {
-                Signal::Open => Event::Open,
-                Signal::Close => Event::Close,
-            },
-        );
+        let base = signal::owner(base.compose().map(Event::App), |signal| match signal {
+            Signal::Open => Event::Open,
+            Signal::Close => Event::Close,
+        });
 
         let panel = (handle.is_open || state.closing.is_some()).then(|| {
             let padding = match placement {
@@ -606,14 +603,14 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer> for D
                     .style(style),
             };
 
-            View::from(panel).compose().map(Event::App).boxed()
+            View::from(panel).compose().map(Event::App)
         });
 
-        let modal = modal::Modal::new(base.into(), panel, placement, Event::Close)
+        let modal = modal::Modal::new(base, panel, placement, Event::Close)
             .dismiss_outside(self.dismiss_outside)
             .margin(self.margin)
             .top(self.top)
-            .backdrop(self.backdrop, |theme| {
+            .backdrop(self.backdrop, |theme: &Theme| {
                 theme
                     .controls
                     .map_or_else(|| theme.shadow(0.1).into(), |paints| paints.scrim.into())

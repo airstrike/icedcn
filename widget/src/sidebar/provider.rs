@@ -286,14 +286,10 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Provider<
                     background: Some(t.sidebar.background.into()),
                     ..Default::default()
                 })
-                .boxed()
         });
-        let modal = Modal::with_close(
-            base.boxed(),
-            panel,
-            Placement::Side(dialog::Side::Left),
-            || Event::Dismiss,
-        )
+        let modal = Modal::with_close(base, panel, Placement::Side(dialog::Side::Left), || {
+            Event::Dismiss
+        })
         .side_width(WIDTH_MOBILE);
         super::viewport::Width {
             content: modal.boxed(),
