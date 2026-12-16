@@ -3,7 +3,7 @@
 use iced::widget::responsive;
 use iced::{Center, Fill, Length, Pixels, Shrink, Task, Widget};
 
-use icedcn::widget::{Column, column, container, row, separator, space, text};
+use icedcn::widget::{column, container, row, separator, space, text};
 use icedcn::{Theme, Vertical, View, theme};
 
 use crate::Message;
@@ -55,18 +55,6 @@ impl SeparatorPage {
             wide: true,
         })
     }
-}
-
-/// A menu entry: a medium title over an `text-xs` muted description.
-fn menu_item<'a>(title: &'a str, description: &'a str) -> Column<'a, Message> {
-    column![
-        text::small(title).medium().line_height(Pixels(20.0)),
-        text::xs(description)
-            .line_height(Pixels(16.0))
-            .wrapping(text::Wrapping::Word)
-            .style(theme::text::Muted),
-    ]
-    .spacing(4)
 }
 
 /// A `<dl>` row: the term on the left, its muted value on the right.
@@ -150,17 +138,25 @@ impl page::Page for SeparatorPage {
                 let wide = self.wide;
                 responsive(move |bounds| {
                     let cramped = wide && bounds.width < 355.0;
-                    let width = |portion| {
-                        if cramped {
+                    let menu_item = |title, description, portion| {
+                        column![
+                            text::small(title).medium().line_height(Pixels(20.0)),
+                            text::xs(description)
+                                .line_height(Pixels(16.0))
+                                .wrapping(text::Wrapping::Word)
+                                .style(theme::text::Muted),
+                        ]
+                        .spacing(4)
+                        .width(if cramped {
                             Length::FillPortion(portion)
                         } else {
                             Shrink
-                        }
+                        })
                     };
                     let mut items = row![
-                        menu_item("Settings", "Manage preferences").width(width(6)),
+                        menu_item("Settings", "Manage preferences", 6),
                         separator().orientation(Vertical),
-                        menu_item("Account", "Profile & security").width(width(5)),
+                        menu_item("Account", "Profile & security", 5),
                     ]
                     .spacing(if wide { 16 } else { 8 })
                     .width(if cramped { Fill } else { Shrink })
@@ -168,7 +164,7 @@ impl page::Page for SeparatorPage {
                     if wide {
                         items = items
                             .push(separator().orientation(Vertical).into())
-                            .push(menu_item("Help", "Support & docs").width(width(4)).into());
+                            .push(menu_item("Help", "Support & docs", 4).into());
                     }
                     iced::Element::from(container(items).center_x(Fill))
                 })

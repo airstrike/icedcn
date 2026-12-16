@@ -531,10 +531,7 @@ impl<'a, Message: 'a> Compose<Message> for Footer<'a, Message> {
             .padding(spacing)
             .width(Fill)
             .style(footer_style);
-        widget::column([line.into(), body.into()])
-            .spacing(0)
-            .width(Fill)
-            .into()
+        widget::column![line, body].spacing(0).width(Fill).into()
     }
 }
 

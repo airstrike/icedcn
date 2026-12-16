@@ -4,7 +4,7 @@ use iced::{Element, Fill, Pixels, Widget};
 use icedcn::theme::text::muted;
 use icedcn::widget::calendar::{Date, Datelike, Duration, Mode, Selection, System, today};
 use icedcn::widget::{
-    Column, Row, button, calendar, column, container, field, input, input_group, rule, text,
+    button, calendar, column, container, field, input, input_group, row, rule, text,
 };
 use icedcn::{Size, Theme, card};
 
@@ -144,22 +144,20 @@ impl<'a, Message: 'static> Component<'a, Message, Theme> for Presets {
             ("In 2 weeks", 14),
         ];
         let actions = presets.chunks(3).map(|chunk| {
-            Row::with_children(chunk.iter().map(|&(label, days)| {
+            row(chunk.iter().map(|&(label, days)| {
                 button(label)
                     .style(button::Outline)
                     .size(Size::Sm)
                     .width(Fill)
                     .on_press(Edit::Offset(days))
-                    .into()
             }))
             .spacing(8)
-            .into()
         });
         Element::from(
             card(
                 column![
                     container(picker).padding(12).center_x(Fill),
-                    card::footer_with_spacing(Column::with_children(actions).spacing(8), 12.),
+                    card::footer_with_spacing(column(actions).spacing(8), 12.),
                 ]
                 .spacing(0)
                 .width(300),

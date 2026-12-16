@@ -10,6 +10,6 @@ use iced_core::Length::Fill;
 /// The caller can wrap this in an iced scrollable if needed.
 pub fn content<'a, Message: 'a>(
     children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Column<'a, Message> {
+) -> Column<View<'a, Message>> {
     Column::with_children(children).height(Fill).width(Fill)
 }

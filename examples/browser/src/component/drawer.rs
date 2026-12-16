@@ -74,7 +74,7 @@ impl<'a> Component<'a, Message, Theme> for Activity {
         Element::from(drawer(
             |d| d.trigger(button("Open Drawer").style(button::Outline)),
             move |d| {
-                let bars = row::Row::with_children(chart.into_iter().map(|v| {
+                let bars = row(chart.into_iter().map(|v| {
                     container(Space::new())
                         .width(Fill)
                         .height(v as f32 * 0.3)
@@ -85,7 +85,6 @@ impl<'a> Component<'a, Message, Theme> for Activity {
                             }
                             .into()
                         })
-                        .into()
                 }))
                 .spacing(5)
                 .height(120)
@@ -138,7 +137,7 @@ fn panel(label: &'static str, side: Side, fraction: f32) -> View<'static, Messag
     drawer(
         move |d| d.trigger(button(label).style(button::Outline)),
         |d| {
-            let body = column::Column::with_children((0..10).map(|_| text(LOREM).size(14).into()))
+            let body = column((0..10).map(|_| text(LOREM).size(14)))
                 .spacing(16)
                 .padding([0, 16]);
             column![

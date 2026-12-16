@@ -38,12 +38,10 @@ pub fn view() -> iced::Element<'static, Message, Theme> {
         .width(Fill);
 
     card::card(
-        column([
-            card::header("Environment Variables")
-                .description("Production \u{00b7} 8 variables")
-                .into(),
-            card::content(container(body).padding([0, 16]).width(Fill)).into(),
-        ])
+        column![
+            card::header("Environment Variables").description("Production \u{00b7} 8 variables"),
+            card::content(container(body).padding([0, 16]).width(Fill)),
+        ]
         .spacing(16)
         .padding([16, 0])
         .width(Fill),

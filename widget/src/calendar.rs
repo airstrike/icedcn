@@ -423,9 +423,7 @@ impl<Message> Calendar<'_, Message> {
                     },
                     move |_| {
                         Column::with_children(choices.iter().map(|(label, date)| {
-                            menu::item(label.clone())
-                                .on_select(Event::Month(*date))
-                                .into()
+                            menu::item(label.clone()).on_select(Event::Month(*date))
                         }))
                         .into()
                     },
@@ -512,7 +510,7 @@ impl<Message> Calendar<'_, Message> {
             labels.reverse();
         }
         let header = self.header(month, offset, targets);
-        let mut weekdays = Vec::new();
+        let mut weekdays: Vec<View<'static, Event>> = Vec::new();
         if self.week_numbers {
             weekdays.push(container("").width(self.cell_size).into());
         }
@@ -534,7 +532,7 @@ impl<Message> Calendar<'_, Message> {
                 .align_x(Horizontal::Center)
                 .into()
         }));
-        let mut rows = vec![Row::with_children(weekdays).into()];
+        let mut rows: Vec<View<'static, Event>> = vec![Row::with_children(weekdays).into()];
         let mut weeks = self.system.weeks(month);
         while self.fixed_weeks && weeks.len() < 6 {
             let Some(last) = weeks.last() else { break };

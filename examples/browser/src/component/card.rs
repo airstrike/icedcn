@@ -188,7 +188,7 @@ fn terms<'a>() -> View<'a, Message> {
         "We may update features or limits as the service evolves. When those changes materially affect your workflow, we will notify your workspace administrators.",
         "By continuing, you agree to keep your account credentials secure and to follow your organization's acceptable use policies.",
     ];
-    let body = column(TERMS.map(|p| text::small(p).line_height(1.625).into()))
+    let body = column(TERMS.map(|p| text::small(p).line_height(1.625)))
         .spacing(16)
         .padding(16)
         .width(Fill);

@@ -1,5 +1,5 @@
 use crate::{Message, icon};
-use icedcn::widget::{Row, button, column, row};
+use icedcn::widget::{button, column, row};
 use icedcn::{Size, View};
 
 pub fn view(wide: bool) -> View<'static, Message> {
@@ -18,14 +18,10 @@ pub fn view(wide: bool) -> View<'static, Message> {
                 .style(button::Outline),
         ]
         .spacing(8)
-        .into()
     });
 
     if wide {
-        Row::with_children(pairs)
-            .spacing(32)
-            .align_y(iced::Top)
-            .into()
+        row(pairs).spacing(32).align_y(iced::Top).into()
     } else {
         column(pairs).spacing(32).into()
     }

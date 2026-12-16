@@ -32,6 +32,7 @@ pub mod dropdown_menu;
 mod edit;
 pub mod empty;
 pub mod field;
+mod flex;
 #[cfg(feature = "symbols")]
 pub mod font;
 #[cfg(feature = "highlighter")]
@@ -178,9 +179,7 @@ pub fn text<'a>(content: impl iced_core::text::IntoFragment<'a>) -> Text<'a> {
 }
 
 /// Create a [`Column`] with the given children.
-pub fn column<'a, Message: 'a>(
-    children: impl IntoIterator<Item = compose::View<'a, Message>>,
-) -> Column<'a, Message> {
+pub fn column<W>(children: impl IntoIterator<Item = W>) -> Column<W> {
     Column::with_children(children)
 }
 
@@ -197,9 +196,7 @@ pub fn center<W>(content: W) -> Container<W> {
 }
 
 /// Create a [`Row`] with the given children.
-pub fn row<'a, Message: 'a>(
-    children: impl IntoIterator<Item = compose::View<'a, Message>>,
-) -> Row<'a, Message> {
+pub fn row<W>(children: impl IntoIterator<Item = W>) -> Row<W> {
     Row::with_children(children)
 }
 

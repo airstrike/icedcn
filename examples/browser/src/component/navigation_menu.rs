@@ -107,12 +107,9 @@ fn navigation(wide: bool) -> View<'static, Message> {
             navigation_menu::menu("Components", || {
                 let pairs = COMPONENTS.chunks(2).map(|pair| {
                     row::Row::with_children(pair.iter().map(|&(title, description, url)| {
-                        container(doc_link(title, description, url))
-                            .width(Fill)
-                            .into()
+                        container(doc_link(title, description, url)).width(Fill)
                     }))
                     .spacing(8)
-                    .into()
                 });
                 column::Column::with_children(pairs).spacing(8).into()
             })

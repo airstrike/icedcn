@@ -209,7 +209,6 @@ impl<'a, Message> Dialog<'a, Message> {
                         .columns(1)
                         .height(Shrink)
                         .boxed()
-                        .into()
                 });
                 column(cells).width(Fill).reverse().spacing(8).into()
             } else {

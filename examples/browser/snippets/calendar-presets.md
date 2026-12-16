@@ -1,7 +1,7 @@
 ```rust
 use iced::{Element, Fill};
 use icedcn::widget::calendar::{Date, Datelike, Duration, Selection, today};
-use icedcn::widget::{Column, Row, button, calendar, column, container};
+use icedcn::widget::{button, calendar, column, container, row};
 use icedcn::{Size, Theme, card};
 
 #[derive(Clone, Debug)]
@@ -57,24 +57,19 @@ impl Dates {
             ("In 2 weeks", 14),
         ];
         let rows = presets.chunks(3).map(|chunk| {
-            Row::with_children(chunk.iter().map(|&(label, days)| {
+            row(chunk.iter().map(|&(label, days)| {
                 button(label)
                     .style(button::Outline)
                     .size(Size::Sm)
                     .width(Fill)
                     .on_press(Edit::Offset(days))
-                    .into()
             }))
             .spacing(8)
-            .into()
         });
         card(
             column![
                 container(picker).padding(12).center_x(Fill),
-                card::footer_with_spacing(
-                    Column::with_children(rows).spacing(8),
-                    12.
-                ),
+                card::footer_with_spacing(column(rows).spacing(8), 12.),
             ]
             .spacing(0)
             .width(300),

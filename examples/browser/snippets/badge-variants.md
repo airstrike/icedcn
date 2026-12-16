@@ -1,7 +1,8 @@
 ```rust
+use icedcn::View;
 use icedcn::widget::{badge, row};
 
-fn example<'a>() -> row::Row<'a, ()> {
+fn example() -> View<'static> {
     row![
         badge("Default"),
         badge("Secondary").style(badge::Secondary),
@@ -11,5 +12,6 @@ fn example<'a>() -> row::Row<'a, ()> {
     ]
     .spacing(8)
     .wrap()
+    .into()
 }
 ```

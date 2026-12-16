@@ -140,10 +140,7 @@ impl App {
                 } else {
                     link.style(button::Ghost + hover(Bg::Muted))
                 };
-                link.height(32)
-                    .translate(false)
-                    .on_press(navigation(url))
-                    .into()
+                link.height(32).translate(false).on_press(navigation(url))
             }))
             .into()
         } else {

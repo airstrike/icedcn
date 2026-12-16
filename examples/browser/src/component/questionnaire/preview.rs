@@ -64,7 +64,6 @@ fn segmented<'a>(p: Progress) -> View<'a, questionnaire::Event> {
                 border: Border::default().rounded(3),
                 ..Style::default()
             })
-            .into()
     });
     column![
         Row::with_children(segments).spacing(6).width(Fill),

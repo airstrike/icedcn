@@ -15,7 +15,7 @@ const PARAGRAPH: &str = "Lorem ipsum dolor sit amet, consectetur adipiscing \
                          eu fugiat nulla pariatur. Excepteur sint occaecat \
                          cupidatat non proident, sunt in culpa qui officia \
                          deserunt mollit anim id est laborum.";
-pub fn view<'a>() -> View<'a> {
+pub fn view() -> View<'static> {
     use sheet::Side::{Bottom, Left, Right, Top};
     row![
         side(Top, "Top"),
@@ -27,13 +27,12 @@ pub fn view<'a>() -> View<'a> {
     .spacing(8)
     .into()
 }
-fn side<'a>(edge: sheet::Side, label: &'a str) -> View<'a> {
+fn side(edge: sheet::Side, label: &str) -> View<'_> {
     sheet(
         move |s| s.trigger(button(label).style(button::Outline)),
         |s| {
             let paragraphs = column(
-                (0..10)
-                    .map(|_| text::small(PARAGRAPH).line_height(1.625).into()),
+                (0..10).map(|_| text::small(PARAGRAPH).line_height(1.625)),
             )
             .spacing(8)
             .padding([0, 0, 8, 0])

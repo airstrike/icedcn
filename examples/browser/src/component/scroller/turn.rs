@@ -26,7 +26,7 @@ impl Turn {
         let user = self.role == Role::User;
         let alignment = if user { Right } else { Left };
         let paragraphs = value.split("\n\n").map(str::trim).filter(|s| !s.is_empty());
-        let mut content = bubble(column(paragraphs.map(Into::into)).spacing(8));
+        let mut content = bubble(column(paragraphs).spacing(8));
         content = match self.role {
             Role::User | Role::Guest => content
                 .style(if user { bubble::Muted } else { bubble::Tinted })

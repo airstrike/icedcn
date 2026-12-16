@@ -11,13 +11,11 @@ use crate::{Message, State};
 const EMPTY_HEIGHT: f32 = 240.0;
 
 pub fn view(_state: &State) -> iced::Element<'static, Message, Theme> {
-    let empty = column([
-        text::large("No codespaces yet").into(),
-        text::muted("Spin up a codespace to start coding in the cloud.")
-            .style(theme::text::Muted)
-            .into(),
-        button("Create Codespace").on_press(Message::Noop).into(),
-    ])
+    let empty = column![
+        text::large("No codespaces yet"),
+        text::muted("Spin up a codespace to start coding in the cloud.").style(theme::text::Muted),
+        button("Create Codespace").on_press(Message::Noop),
+    ]
     .spacing(12)
     .align_x(Center)
     .width(Fill);
@@ -28,12 +26,10 @@ pub fn view(_state: &State) -> iced::Element<'static, Message, Theme> {
         .center_y(Fill);
 
     card::card(
-        column([
-            card::header("Codespaces")
-                .description("Cloud dev environments.")
-                .into(),
-            card::content(inner).into(),
-        ])
+        column![
+            card::header("Codespaces").description("Cloud dev environments."),
+            card::content(inner),
+        ]
         .spacing(16)
         .padding([16, 0])
         .width(Fill),

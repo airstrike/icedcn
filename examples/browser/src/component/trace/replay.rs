@@ -203,7 +203,7 @@ impl<'a> Component<'a, Message, Theme> for Replay {
         let done = state.done || (kind == Replay::Demo && state.start.is_none());
         let playing = state.start.is_some();
         let step = if done { self.count() } else { state.step };
-        let mut layout = column::Column::new().spacing(12).width(Fill);
+        let mut layout = column![].spacing(12).width(Fill);
         if playing || done {
             let bubble = container(text(self.question()).size(14))
                 .padding([8, 12])

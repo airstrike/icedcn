@@ -4,7 +4,7 @@ use iced::Fill;
 use icedcn::Size;
 use icedcn::widget::{avatar, button, column, item};
 
-column([
+column![
     item::item([
         item::media(
             avatar(Some(evilrabbit_handle()))
@@ -24,8 +24,7 @@ column([
             .style(button::Outline)
             .into()]),
     ])
-    .style(item::Outline)
-    .into(),
+    .style(item::Outline),
     item::item([
         item::media(avatar::group([
             avatar(Some(alex_handle())).fallback("AC"),
@@ -46,9 +45,8 @@ column([
             .size(Size::Sm)
             .into()]),
     ])
-    .style(item::Outline)
-    .into(),
-])
+    .style(item::Outline),
+]
 .spacing(24)
 .width(Fill)
 .max_width(448.0)

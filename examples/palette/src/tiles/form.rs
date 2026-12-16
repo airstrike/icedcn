@@ -15,27 +15,24 @@ use iced::Fill;
 use iced::Widget;
 use iced::widget::component::{Component, component};
 use icedcn::Theme;
-use icedcn::View;
 use icedcn::card;
 use icedcn::theme;
-use icedcn::widget::{Column, button, checkbox, column, field, input, row, switch, text};
+use icedcn::widget::{button, checkbox, column, field, input, row, switch, text};
 
 use crate::{Message, State};
 
 pub fn view(state: &State) -> iced::Element<'_, Message, Theme> {
     card::card(
-        column([
+        column![
             card::header("Account settings")
-                .description("Demonstrates every form widget in one tile.")
-                .into(),
+                .description("Demonstrates every form widget in one tile."),
             card::content(
                 component(Form {
                     connected: state.connected(),
                 })
                 .boxed(),
-            )
-            .into(),
-        ])
+            ),
+        ]
         .spacing(16)
         .padding([16, 0])
         .width(Fill),
@@ -170,16 +167,9 @@ impl<'a> Component<'a, Message, Theme> for Form {
         )
         .style(theme::text::Muted);
 
-        let body: Column<'a, Event> = column([
-            View::from(email_field),
-            View::from(name_field),
-            View::from(terms),
-            View::from(emails),
-            View::from(footer),
-            footnote.into(),
-        ])
-        .spacing(16)
-        .width(Fill);
+        let body = column![email_field, name_field, terms, emails, footer, footnote]
+            .spacing(16)
+            .width(Fill);
 
         iced::Element::from(body)
     }

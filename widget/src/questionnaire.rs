@@ -407,8 +407,7 @@ impl<'a, M: 'static> Component<'a, M, Theme, Renderer> for Questionnaire<'a, M> 
                     .label(View::from(line))
                     .orientation(field::Orientation::Horizontal)
                     .card()
-                    .width(Fill)
-                    .into(),
+                    .width(Fill),
             );
         }
         let choices = Column::with_children(choices).width(Fill).spacing(8);

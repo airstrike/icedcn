@@ -1,7 +1,7 @@
 ```rust
 use iced::widget::image;
 use iced::{ContentFit, Fill};
-use icedcn::widget::{Row, aspect_ratio, item};
+use icedcn::widget::{aspect_ratio, item, row};
 use std::sync::OnceLock;
 
 fn artwork(
@@ -37,7 +37,7 @@ let models = [
     ),
 ];
 static IMAGES: [OnceLock<image::Handle>; 3] = [const { OnceLock::new() }; 3];
-Row::with_children(models.into_iter().zip(&IMAGES).map(
+row(models.into_iter().zip(&IMAGES).map(
     |((name, description, asset), cache)| {
         item::item([
             item::header([aspect_ratio(artwork(asset, cache), 1.0).into()]),
@@ -49,7 +49,6 @@ Row::with_children(models.into_iter().zip(&IMAGES).map(
         ])
         .orientation(icedcn::Vertical)
         .style(item::Outline)
-        .into()
     },
 ))
 .spacing(16)

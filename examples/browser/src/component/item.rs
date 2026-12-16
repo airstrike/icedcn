@@ -3,9 +3,7 @@ use iced::widget::image;
 use iced::{ContentFit, Fill, Shrink, Task};
 use std::sync::OnceLock;
 
-use icedcn::widget::{
-    Column, Row, aspect_ratio, avatar, button, column, dropdown_menu, item, menu,
-};
+use icedcn::widget::{aspect_ratio, avatar, button, column, dropdown_menu, item, menu, row};
 use icedcn::{Size, Theme, View};
 
 use crate::page;
@@ -115,7 +113,7 @@ fn inbox<'a>(title: &'a str, description: &'a str) -> item::Item<'a, Message> {
 fn stack<'a>(
     items: impl IntoIterator<Item = View<'a, Message>>,
 ) -> iced::Element<'a, Message, Theme> {
-    Column::with_children(items)
+    column(items)
         .spacing(24)
         .width(Fill)
         .max_width(448.0)
@@ -348,7 +346,6 @@ impl page::Page for ItemPage {
                         .into()]),
                 ])
                 .style(item::Outline)
-                .into()
             }))
             .max_width(384.0)
             .width(Fill)
@@ -373,8 +370,10 @@ impl page::Page for ItemPage {
                     ),
                 ];
                 static IMAGES: [OnceLock<image::Handle>; 3] = [const { OnceLock::new() }; 3];
-                Row::with_children(models.into_iter().zip(&IMAGES).map(
-                    |((name, description, asset), cache)| {
+                row(models
+                    .into_iter()
+                    .zip(&IMAGES)
+                    .map(|((name, description, asset), cache)| {
                         item::item([
                             item::header([aspect_ratio(artwork(asset, cache), 1.0).into()]),
                             item::content([
@@ -385,9 +384,7 @@ impl page::Page for ItemPage {
                         ])
                         .orientation(icedcn::Vertical)
                         .style(item::Outline)
-                        .into()
-                    },
-                ))
+                    }))
                 .spacing(16)
                 .width(Fill)
             }

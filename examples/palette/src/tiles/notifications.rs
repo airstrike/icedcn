@@ -40,8 +40,8 @@ const NOTES: &[Note] = &[
 
 pub fn view(state: &State) -> iced::Element<'static, Message, Theme> {
     let items = NOTES.iter().map(|note| {
-        let body_col = column([
-            text::small(note.body).style(theme::text::Muted).into(),
+        let body_col = column![
+            text::small(note.body).style(theme::text::Muted),
             row![space::horizontal(), {
                 let mut b = button("Dismiss").style(outline + destructive);
                 if state.connected {
@@ -50,9 +50,8 @@ pub fn view(state: &State) -> iced::Element<'static, Message, Theme> {
                 b
             },]
             .spacing(8)
-            .width(Fill)
-            .into(),
-        ])
+            .width(Fill),
+        ]
         .spacing(8);
 
         let trigger = row![text::small(note.title).medium()]
@@ -73,10 +72,10 @@ pub fn view(state: &State) -> iced::Element<'static, Message, Theme> {
         .on_value_change(Message::NotificationsOpened);
 
     card::card(
-        column([
-            header.into(),
-            card::content(container(body).padding([0, 16]).width(Fill)).into(),
-        ])
+        column![
+            header,
+            card::content(container(body).padding([0, 16]).width(Fill)),
+        ]
         .spacing(16)
         .padding([16, 0])
         .width(Fill),

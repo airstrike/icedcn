@@ -3,7 +3,7 @@ use crate::icon;
 use icedcn::widget::{button, column};
 use icedcn::{Size, View};
 
-pub fn view<'a>() -> View<'a> {
+pub fn view() -> View<'static> {
     let sizes = [
         (Size::Sm, "Small"),
         (Size::Default, "Default"),
@@ -20,7 +20,6 @@ pub fn view<'a>() -> View<'a> {
                 .square()
                 .style(button::Outline),
         ]
-        .into()
     }))
     .spacing(32)
     .align_x(iced::Left)

@@ -239,7 +239,7 @@ impl<'a, Message: 'a> Compose<Message> for Attachment<'a, Message> {
                 })
         });
         let mut body: View<'a, Message> = if vertical {
-            let mut col = column(Vec::new()).spacing(gap);
+            let mut col = column![].spacing(gap);
             if let Some(media) = media {
                 col = col.push(media.into());
             }

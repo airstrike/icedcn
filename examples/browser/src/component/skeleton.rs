@@ -1,7 +1,7 @@
 use iced::{Fill, FillPortion, Task};
 
 use icedcn::card;
-use icedcn::widget::{Column, aspect_ratio, column, row, skeleton, space};
+use icedcn::widget::{aspect_ratio, column, row, skeleton, space};
 use icedcn::{Gap, Theme, View};
 
 use crate::Message;
@@ -185,7 +185,7 @@ impl page::Page for SkeletonPage {
             .max_width(320.0)
             .into(),
 
-            "table" => Column::with_children((0..5).map(|_| {
+            "table" => column((0..5).map(|_| {
                 row![
                     skeleton().width(Fill).height(16),
                     skeleton().width(96).height(16),
@@ -193,7 +193,6 @@ impl page::Page for SkeletonPage {
                 ]
                 .spacing(16)
                 .width(Fill)
-                .into()
             }))
             .spacing(8)
             .width(Fill)

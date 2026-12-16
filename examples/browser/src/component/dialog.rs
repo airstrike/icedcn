@@ -78,7 +78,7 @@ fn scrolling(
         move |_| dialog::header(title, description),
     )
     .scrollable_body(|_| {
-        column((0..10).map(|_| text::small(PARAGRAPH).line_height(1.5).into()))
+        column((0..10).map(|_| text::small(PARAGRAPH).line_height(1.5)))
             .spacing(16)
             .into()
     });

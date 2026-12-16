@@ -48,7 +48,7 @@ pub(super) fn view<'a>(index: usize) -> Element<'a, Message, Theme> {
         blocks
             .into_iter()
             .map(|(top, body): (u16, Element<'a, Message, Theme>)| {
-                container(body).width(Fill).padding([top, 0, 0, 0]).into()
+                container(body).width(Fill).padding([top, 0, 0, 0])
             }),
     )
     .width(Fill)

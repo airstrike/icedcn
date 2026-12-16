@@ -79,7 +79,7 @@ pub fn bubble<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Bubble<
 /// Adjacent bubbles in one turn use the tighter Nova group spacing.
 pub fn group<'a, Message: 'a>(
     items: impl IntoIterator<Item = View<'a, Message>>,
-) -> Column<'a, Message> {
+) -> Column<View<'a, Message>> {
     column(items).spacing(8).width(Fill)
 }
 

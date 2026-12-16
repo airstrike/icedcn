@@ -7,7 +7,7 @@ use icedcn::widget::{
 };
 use icedcn::{View, card};
 
-fn terms<'a, Message: Clone + 'a>() -> View<'a, Message> {
+fn terms() -> View<'static> {
     const TERMS: [&str; 4] = [
         "These terms govern your use of the workspace, including access to \
          shared documents, project files, and collaboration tools.",
@@ -19,7 +19,7 @@ fn terms<'a, Message: Clone + 'a>() -> View<'a, Message> {
         "By continuing, you agree to keep your account credentials secure and \
          to follow your organization's acceptable use policies.",
     ];
-    let body = column(TERMS.map(|p| text::small(p).line_height(1.625).into()))
+    let body = column(TERMS.map(|p| text::small(p).line_height(1.625)))
         .spacing(16)
         .padding(16)
         .width(Fill);

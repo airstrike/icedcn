@@ -64,22 +64,13 @@ pub fn view(state: &State) -> iced::Element<'static, Message, Theme> {
 
     let quote = text::blockquote("Components you control, with the iced rendering pipeline.");
 
-    let body = column([
-        title_row.into(),
-        View::from(teaser),
-        View::from(banner),
-        quote.into(),
-        deploy.into(),
-    ])
-    .spacing(12);
+    let body = column![title_row, teaser, banner, quote, deploy].spacing(12);
 
     card::card(
-        column([
-            card::header("Welcome to icedcn")
-                .description("Themed widgets for iced applications.")
-                .into(),
-            card::content(body).into(),
-        ])
+        column![
+            card::header("Welcome to icedcn").description("Themed widgets for iced applications."),
+            card::content(body),
+        ]
         .spacing(16)
         .padding([16, 0])
         .width(Fill),

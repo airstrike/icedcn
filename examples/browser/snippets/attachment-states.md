@@ -71,7 +71,6 @@ container(
                         .on_press(Message::Remove(name)),
                     label,
                 ))
-                .into()
             }),
     )
     .spacing(8)

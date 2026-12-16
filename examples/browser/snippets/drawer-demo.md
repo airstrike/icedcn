@@ -13,12 +13,11 @@ let chart = [
 drawer(
     |d| d.trigger(button("Open Drawer").style(button::Outline)),
     move |d| {
-        let bars = row::Row::with_children(chart.into_iter().map(|v| {
+        let bars = row(chart.into_iter().map(|v| {
             container(Space::new())
                 .width(Fill)
                 .height(v as f32 * 0.3)
                 .style(Transparent + Bg::Primary)
-                .into()
         }))
         .spacing(5)
         .height(120)

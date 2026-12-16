@@ -1,7 +1,8 @@
 ```rust
+use icedcn::View;
 use icedcn::widget::{badge, row, spinner};
 
-fn example<'a>() -> row::Row<'a, ()> {
+fn example() -> View<'static> {
     row![
         badge![spinner().circle().size(12.0), "Deleting"]
             .icon_start()
@@ -12,5 +13,6 @@ fn example<'a>() -> row::Row<'a, ()> {
     ]
     .spacing(8)
     .wrap()
+    .into()
 }
 ```

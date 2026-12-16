@@ -162,7 +162,7 @@ impl Mark {
     }
 }
 
-fn field_content(label: &str, value: &str, mark: Mark) -> row::Row<'static, Message> {
+fn field_content(label: &str, value: &str, mark: Mark) -> View<'static, Message> {
     row![
         column![
             text(label.to_owned())
@@ -182,6 +182,7 @@ fn field_content(label: &str, value: &str, mark: Mark) -> row::Row<'static, Mess
     .spacing(8)
     .align_y(Center)
     .width(Fill)
+    .into()
 }
 
 fn trigger(label: &str, selected: &str, mark: Mark) -> button::Button<'static, Message> {
@@ -215,11 +216,10 @@ fn picker(
     dropdown_menu(
         move |menu| menu.trigger(trigger(label, selected, mark)),
         move |_| {
-            column::Column::with_children(choices.iter().map(|value| {
+            column(choices.iter().map(|value| {
                 menu::radio_item(option(*value), *value, Some(selected), |value| {
                     on_change(value.to_owned())
                 })
-                .into()
             }))
             .padding(2)
             .width(Fill)
@@ -247,12 +247,11 @@ fn color_picker(state: &State, target: Target) -> View<'static, Message> {
     dropdown_menu(
         move |menu| menu.trigger(trigger(label, selected, Mark::Swatch(selected))),
         move |_| {
-            column::Column::with_children(choices.iter().map(|value| {
+            column(choices.iter().map(|value| {
                 menu::radio_item(option(*value), *value, Some(selected), |value| {
                     on_change(value.to_owned())
                 })
                 .on_focus(Message::Preview(Some((target, *value))))
-                .into()
             }))
             .padding(2)
             .width(Fill)
@@ -318,14 +317,10 @@ fn field_separator() -> View<'static, Message> {
 }
 
 fn group<const N: usize>(fields: [View<'static, Message>; N]) -> View<'static, Message> {
-    container(
-        column::Column::with_children(fields)
-            .spacing(13)
-            .width(Fill),
-    )
-    .padding([0, 12])
-    .width(Fill)
-    .into()
+    container(column(fields).spacing(13).width(Fill))
+        .padding([0, 12])
+        .width(Fill)
+        .into()
 }
 
 fn main_menu(mode: Mode) -> View<'static, Message> {

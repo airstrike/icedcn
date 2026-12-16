@@ -27,7 +27,9 @@ pub fn message<'a, Event: 'a>(content: impl Into<View<'a, Event>>) -> Message<'a
         metadata_padding: [0, 12].into(),
     }
 }
-pub fn group<'a, Event: 'a>(items: impl IntoIterator<Item = View<'a, Event>>) -> Column<'a, Event> {
+pub fn group<'a, Event: 'a>(
+    items: impl IntoIterator<Item = View<'a, Event>>,
+) -> Column<View<'a, Event>> {
     column(items).spacing(8).width(Fill)
 }
 impl<'a, Event: 'a> Message<'a, Event> {

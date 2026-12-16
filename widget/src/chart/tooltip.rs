@@ -134,12 +134,12 @@ impl<Message> Compose<Message> for Tooltip<Message> {
         let heading = |label: String| text(label).size(12).medium().line_height(Pixels(16.0));
         // The content owns the surface's inner width. Preserve its minimum
         // during intrinsic measurement as well: 128px minus horizontal padding.
-        let mut content = column([]).spacing(6).width(Fill.min(128.0 - 20.0));
+        let mut content = column![].spacing(6).width(Fill.min(128.0 - 20.0));
         if !nested && let Some(label) = &label {
             content = content.push(heading(label.clone()).width(Fill).into());
         }
         for entry in self.entries {
-            let mut names = column([]).spacing(6);
+            let mut names = column![].spacing(6);
             if nested && let Some(label) = &label {
                 names = names.push(heading(label.clone()).into());
             }
@@ -169,7 +169,6 @@ impl<Message> Compose<Message> for Tooltip<Message> {
                             .width(3)
                             .height(3)
                             .style(fill.clone())
-                            .into()
                     }))
                     .spacing(3)
                     .into(),

@@ -12,7 +12,7 @@ use icedcn_core::Theme;
 /// Create a nested sidebar list with indentation and a left border.
 pub fn submenu<'a, Message: 'a>(
     children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Row<'a, Message> {
+) -> Row<View<'a, Message>> {
     // Left border indicator
     let border_line: iced_core::Element<'a, Message, Theme, iced_widget::Renderer> =
         iced_widget::container(iced_widget::space::horizontal())
@@ -45,7 +45,7 @@ pub fn submenu<'a, Message: 'a>(
 /// A simple row wrapper for submenu content.
 pub fn submenu_item<'a, Message: 'a>(
     children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Row<'a, Message> {
+) -> Row<View<'a, Message>> {
     Row::with_children(children).width(Fill)
 }
 

@@ -1,14 +1,15 @@
 ```rust
 use iced::widget::image;
+use icedcn::View;
 use icedcn::widget::avatar::badge;
 use icedcn::widget::{avatar, row};
 
-fn view<'a>(
+fn view(
     portrait: image::Handle,
     hecrj: image::Handle,
     iced_logo: image::Handle,
     window_width: f32,
-) -> row::Row<'a, ()> {
+) -> View<'static> {
     row![
         avatar(portrait.clone()).fallback("AT"),
         avatar::badge(avatar(hecrj.clone()).fallback("HR"), avatar::dot(),)
@@ -23,5 +24,6 @@ fn view<'a>(
     .spacing(if window_width >= 768.0 { 48 } else { 24 })
     .wrap()
     .align_y(iced::Center)
+    .into()
 }
 ```

@@ -11,7 +11,7 @@ use iced_core::Length::Fill;
 /// container for menu items.
 pub fn menu<'a, Message: 'a>(
     children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Column<'a, Message> {
+) -> Column<View<'a, Message>> {
     Column::with_children(children).width(Fill)
 }
 
@@ -20,6 +20,6 @@ pub fn menu<'a, Message: 'a>(
 /// A row wrapper with full width, containing the item's content.
 pub fn menu_item<'a, Message: 'a>(
     children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Row<'a, Message> {
+) -> Row<View<'a, Message>> {
     Row::with_children(children).width(Fill)
 }

@@ -1,8 +1,8 @@
 ```rust
 use iced::Fill;
-use icedcn::widget::{Column, row, skeleton};
+use icedcn::widget::{column, row, skeleton};
 
-Column::with_children((0..5).map(|_| {
+column((0..5).map(|_| {
     row![
         skeleton().width(Fill).height(16),
         skeleton().width(96).height(16),
@@ -10,7 +10,6 @@ Column::with_children((0..5).map(|_| {
     ]
     .spacing(16)
     .width(Fill)
-    .into()
 }))
 .spacing(8)
 .width(Fill)

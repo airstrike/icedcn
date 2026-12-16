@@ -10,7 +10,7 @@ use iced_core::Length::Fill;
 /// of a sidebar for user info, settings, or actions.
 pub fn footer<'a, Message: 'a>(
     children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Column<'a, Message> {
+) -> Column<View<'a, Message>> {
     Column::with_children(children)
         .width(Fill)
         .spacing(8)

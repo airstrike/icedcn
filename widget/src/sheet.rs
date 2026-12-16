@@ -169,7 +169,7 @@ pub fn content<'a, Message: 'a>(
 
 fn actions_column<'a, Message: 'a>(
     actions: impl IntoIterator<Item = View<'a, Message>>,
-) -> Container<Column<'a, Message>> {
+) -> Container<Column<View<'a, Message>>> {
     Container::new(
         Column::with_children(actions)
             .stretch()

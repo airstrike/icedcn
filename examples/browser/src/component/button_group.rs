@@ -5,7 +5,6 @@ use iced::{Fill, Shrink, Task, Widget};
 
 use iced::widget::{Text, responsive};
 use icedcn::theme::{Fg, Token, bg, fg, hover, text_input};
-use icedcn::widget::Row;
 use icedcn::widget::button::group;
 use icedcn::widget::input_group::Align;
 use icedcn::widget::{
@@ -177,7 +176,7 @@ impl<'a> Component<'a, Message, Theme> for MailActions {
 }
 
 fn mail_actions<'a>(wide: bool, selected: &'static str) -> View<'a, &'static str> {
-    let mut actions = Row::new().spacing(8).align_y(iced::Center);
+    let mut actions = row![].spacing(8).align_y(iced::Center);
     if wide {
         actions = actions.push(
             button::group![
@@ -311,7 +310,6 @@ pub(super) fn view<'a>(id: &str) -> View<'a, Message> {
                         .square()
                         .style(button::Outline)
                 ]
-                .into()
             },
         ))
         .spacing(32)

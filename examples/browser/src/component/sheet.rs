@@ -92,11 +92,10 @@ fn side<'a>(edge: sheet::Side, label: &'a str) -> View<'a, Message> {
     sheet(
         move |s| s.trigger(button(label).style(button::Outline)),
         |s| {
-            let paragraphs =
-                column((0..10).map(|_| text::small(PARAGRAPH).line_height(1.625).into()))
-                    .spacing(8)
-                    .padding([0, 0, 8, 0])
-                    .width(Fill);
+            let paragraphs = column((0..10).map(|_| text::small(PARAGRAPH).line_height(1.625)))
+                .spacing(8)
+                .padding([0, 0, 8, 0])
+                .width(Fill);
             sheet::content(
                 sheet::header("Edit profile", DESCRIPTION),
                 scrollable(paragraphs)

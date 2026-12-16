@@ -1,8 +1,9 @@
 ```rust
 use crate::icon;
+use icedcn::View;
 use icedcn::widget::{badge, row};
 
-fn example<'a>() -> row::Row<'a, ()> {
+fn example() -> View<'static> {
     row![
         badge![icon::badge_check().size(12).line_height(1.0), "Verified"]
             .icon_start()
@@ -13,5 +14,6 @@ fn example<'a>() -> row::Row<'a, ()> {
     ]
     .spacing(8)
     .wrap()
+    .into()
 }
 ```

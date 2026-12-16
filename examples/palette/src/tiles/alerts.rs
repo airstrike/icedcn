@@ -11,7 +11,7 @@ use icedcn::View;
 use icedcn::card;
 use icedcn::core::{Border, Color, Palette};
 use icedcn::theme;
-use icedcn::widget::{Column, alert, column, container, text};
+use icedcn::widget::{alert, column, container, text};
 use icedcn::{Theme, theme::container::Style};
 
 use crate::Message;
@@ -40,17 +40,15 @@ pub fn view() -> iced::Element<'static, Message, Theme> {
         )
         .style(alert::Destructive);
 
-    let body: Column<'_, Message> = column([info, success, warning, View::from(destructive)])
+    let body = column![info, success, warning, destructive]
         .spacing(12)
         .width(Fill);
 
     card::card(
-        column([
-            card::header("Alerts")
-                .description("Each row sits inside its own tint surface.")
-                .into(),
-            card::content(body).into(),
-        ])
+        column![
+            card::header("Alerts").description("Each row sits inside its own tint surface."),
+            card::content(body),
+        ]
         .spacing(16)
         .padding([16, 0])
         .width(Fill),
@@ -67,13 +65,10 @@ fn tinted_alert(
     title: &'static str,
     description: &'static str,
 ) -> View<'static, Message> {
-    let body: Column<'static, Message> = column([
-        text::small(title)
-            .medium()
-            .style(theme::text::Foreground)
-            .into(),
-        text::small(description).style(theme::text::Muted).into(),
-    ])
+    let body = column![
+        text::small(title).medium().style(theme::text::Foreground),
+        text::small(description).style(theme::text::Muted),
+    ]
     .spacing(4)
     .width(Fill);
 

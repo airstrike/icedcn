@@ -36,7 +36,6 @@ column(people().map(|(name, email, portrait)| {
             .into()]),
     ])
     .style(item::Outline)
-    .into()
 }))
 .max_width(384.0)
 .width(Fill)

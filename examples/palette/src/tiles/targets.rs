@@ -61,12 +61,10 @@ pub fn view(state: &State) -> iced::Element<'static, Message, Theme> {
     .spacing(16);
 
     card::card(
-        column([
-            card::header("Savings targets")
-                .description("Progress against monthly goals.")
-                .into(),
-            card::content(container(body).padding([0, 16]).width(Fill)).into(),
-        ])
+        column![
+            card::header("Savings targets").description("Progress against monthly goals."),
+            card::content(container(body).padding([0, 16]).width(Fill)),
+        ]
         .spacing(16)
         .padding([16, 0])
         .width(Fill),
@@ -103,8 +101,5 @@ fn target_row(t: &'static Target, connected: bool) -> View<'static, Message> {
     .spacing(8)
     .width(Fill);
 
-    column([head.into(), View::from(bar), footer.into()])
-        .spacing(8)
-        .width(Fill)
-        .into()
+    column![head, bar, footer].spacing(8).width(Fill).into()
 }

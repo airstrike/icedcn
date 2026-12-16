@@ -1,9 +1,9 @@
 ```rust
 use crate::{Message, icon};
-use icedcn::widget::{Row, button, column, row};
+use icedcn::widget::{button, column, row};
 use icedcn::{Size, View};
 
-pub fn view<'a>(window_width: f32) -> View<'a, Message> {
+pub fn view(window_width: f32) -> View<'static, Message> {
     let pairs = [
         ("Extra Small", Size::Xs, 12),
         ("Small", Size::Sm, 16),
@@ -19,14 +19,10 @@ pub fn view<'a>(window_width: f32) -> View<'a, Message> {
                 .style(button::Outline),
         ]
         .spacing(8)
-        .into()
     });
 
     if window_width >= 640.0 {
-        Row::with_children(pairs)
-            .spacing(32)
-            .align_y(iced::Top)
-            .into()
+        row(pairs).spacing(32).align_y(iced::Top).into()
     } else {
         column(pairs).spacing(32).into()
     }

@@ -15,7 +15,7 @@ use icedcn::View;
 use icedcn::card;
 use icedcn::theme;
 use icedcn::widget::{
-    Column, avatar, badge, button, column, container, row, rule, scrollable, separator, text,
+    avatar, badge, button, column, container, row, rule, scrollable, separator, text,
 };
 
 use crate::{Message, State};
@@ -118,13 +118,13 @@ pub fn view(state: &State) -> iced::Element<'static, Message, Theme> {
 
     // Cap the scrollable height so the card stays a fixed visual size
     // regardless of row count — wheel events bubble into the inner list.
-    let inner: Column<'_, Message> = Column::with_children(rows).spacing(0).width(Fill);
+    let inner = column(rows).spacing(0).width(Fill);
     let list = scrollable(container(inner).padding([8, 16]))
         .width(Fill)
         .height(240);
 
     card::card(
-        column([header.into(), card::content(list).into()])
+        column![header, card::content(list)]
             .spacing(16)
             .padding([16, 0])
             .width(Fill),
@@ -145,10 +145,10 @@ fn tx_row(tx: &Tx) -> View<'_, Message> {
         BadgeKind::Outline => badge(tx.category).style(badge::Outline).into(),
     };
 
-    let merchant_col: Column<'_, Message> = column([
-        text::p(tx.merchant).into(),
-        text::xs(tx.when).style(theme::text::Muted).into(),
-    ])
+    let merchant_col = column![
+        text::p(tx.merchant),
+        text::xs(tx.when).style(theme::text::Muted),
+    ]
     .spacing(2);
 
     let amount = format_amount(tx.amount_cents);

@@ -59,17 +59,16 @@ pub fn view<'a>(state: &'a State) -> iced::Element<'a, Message, Theme> {
         .spacing(8)
         .width(Fill);
 
-    let body = column([View::from(armed_check), footnote.into(), actions.into()])
+    let body = column![armed_check, footnote, actions]
         .spacing(12)
         .width(Fill);
 
     card::card(
-        column([
+        column![
             card::header("Danger zone")
-                .description("Armed-delete swaps outline → filled destructive on the same button.")
-                .into(),
-            card::content(container(body).padding([0, 16]).width(Fill)).into(),
-        ])
+                .description("Armed-delete swaps outline → filled destructive on the same button."),
+            card::content(container(body).padding([0, 16]).width(Fill)),
+        ]
         .spacing(16)
         .padding([16, 0])
         .width(Fill),

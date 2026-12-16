@@ -157,7 +157,7 @@ pub fn set<'a, Message: 'a>(
     legend: impl Into<View<'a, Message>>,
     description: Option<&'a str>,
     controls: impl Into<View<'a, Message>>,
-) -> Column<'a, Message> {
+) -> Column<View<'a, Message>> {
     let mut header = Column::with_children([legend.into()]);
     if let Some(description) = description {
         header = header.push(
@@ -174,7 +174,7 @@ pub fn set<'a, Message: 'a>(
 /// Lay out field actions vertically on narrow surfaces and in a row from 28rem.
 pub fn actions<'a, Message: 'a>(
     children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Column<'a, Message> {
+) -> Column<View<'a, Message>> {
     Column::with_children(children)
         .spacing(8)
         .width(Fill)

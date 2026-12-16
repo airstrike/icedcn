@@ -7,7 +7,6 @@ let rows = (1..=50).rev().map(|n| {
         separator()
     ]
     .spacing(8)
-    .into()
 });
 let contents = column![text::label("Tags"), column(rows).spacing(8)]
     .spacing(16)

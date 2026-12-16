@@ -1,9 +1,10 @@
 ```rust
 use iced::widget::image;
+use icedcn::View;
 use icedcn::widget::avatar;
 use icedcn::widget::row;
 
-fn view<'a>(portrait: image::Handle) -> row::Row<'a, ()> {
+fn view(portrait: image::Handle) -> View<'static> {
     row![
         avatar(portrait.clone()).fallback("AT").size(avatar::Sm),
         avatar(portrait.clone()).fallback("AT"),
@@ -12,5 +13,6 @@ fn view<'a>(portrait: image::Handle) -> row::Row<'a, ()> {
     .spacing(8)
     .wrap()
     .align_y(iced::Center)
+    .into()
 }
 ```

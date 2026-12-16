@@ -12,7 +12,7 @@ use icedcn_core::theme;
 /// related sidebar items together.
 pub fn group<'a, Message: 'a>(
     children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Column<'a, Message> {
+) -> Column<View<'a, Message>> {
     Column::with_children(children).padding(8).width(Fill)
 }
 
@@ -29,6 +29,6 @@ pub fn group_label<'a>(label: impl iced_core::text::IntoFragment<'a>) -> Text<'a
 /// A simple column wrapper with full width for the group's children.
 pub fn group_content<'a, Message: 'a>(
     children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Column<'a, Message> {
+) -> Column<View<'a, Message>> {
     Column::with_children(children).width(Fill)
 }

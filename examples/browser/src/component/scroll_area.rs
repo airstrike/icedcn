@@ -1,14 +1,14 @@
 use crate::{Message, page};
+use iced::ContentFit;
 use iced::Task;
 use iced::widget::image;
-use iced::{ContentFit, Widget};
 use icedcn::Theme;
 use icedcn::View;
 use icedcn::core::Border;
 use icedcn::theme;
 use icedcn::theme::container::Style;
 use icedcn::widget::scrollable::Direction;
-use icedcn::widget::{Row, column, container, row, scroll_area, separator, text};
+use icedcn::widget::{column, container, row, scroll_area, separator, text};
 use std::sync::OnceLock;
 
 pub static META: page::Meta = page::Meta {
@@ -94,9 +94,7 @@ impl page::Page for ScrollAreaPage {
         match id {
             "demo" => {
                 let rows = (1..=50).rev().map(|n| {
-                    column![text::small(format!("v1.2.0-beta.{n}")), separator()]
-                        .spacing(8)
-                        .into()
+                    column![text::small(format!("v1.2.0-beta.{n}")), separator()].spacing(8)
                 });
                 let contents = column![text::label("Tags"), column(rows).spacing(8)]
                     .spacing(16)
@@ -120,27 +118,27 @@ impl page::Page for ScrollAreaPage {
                     ),
                 ];
                 static IMAGES: [OnceLock<image::Handle>; 3] = [const { OnceLock::new() }; 3];
-                let figures = Row::with_children(works.into_iter().zip(&IMAGES).map(
-                    |((artist, bytes), cache)| {
-                        let handle = cache.get_or_init(|| image::Handle::from_bytes(bytes));
-                        column![
-                            image(handle.clone())
-                                .width(150)
-                                .height(200)
-                                .content_fit(ContentFit::Cover)
-                                .border_radius(6)
-                                .boxed(),
-                            row![
-                                text::xs("Photo by").style(theme::text::Muted),
-                                text::xs(artist).semibold()
+                let figures =
+                    row(works
+                        .into_iter()
+                        .zip(&IMAGES)
+                        .map(|((artist, bytes), cache)| {
+                            let handle = cache.get_or_init(|| image::Handle::from_bytes(bytes));
+                            column![
+                                image(handle.clone())
+                                    .width(150)
+                                    .height(200)
+                                    .content_fit(ContentFit::Cover)
+                                    .border_radius(6),
+                                row![
+                                    text::xs("Photo by").style(theme::text::Muted),
+                                    text::xs(artist).semibold()
+                                ]
+                                .spacing(3)
                             ]
-                            .spacing(3)
-                        ]
-                        .spacing(8)
-                        .into()
-                    },
-                ))
-                .spacing(16);
+                            .spacing(8)
+                        }))
+                    .spacing(16);
                 frame(
                     scroll_area(container(figures).padding(16))
                         .direction(Direction::Horizontal(scroll_area::bar()))

@@ -2,18 +2,18 @@
 use crate::icon;
 use iced::widget::{Text, responsive};
 use iced::{Fill, Shrink, Widget};
-use icedcn::widget::{Row, button, container, dropdown_menu, menu};
+use icedcn::widget::{button, container, dropdown_menu, menu, row};
 use icedcn::{Theme, View};
 
-pub fn view<'a>(selected: &'static str) -> View<'a, &'static str> {
+pub fn view(selected: &str) -> View<'_, &'static str> {
     responsive(move |area| {
         let outline = |label| button(label).style(button::Outline);
-        let square = |glyph: Text<'a, Theme>| {
+        let square = |glyph: Text<'static, Theme>| {
             button(glyph.size(16).line_height(1.0))
                 .square()
                 .style(button::Outline)
         };
-        let mut groups = Row::new().spacing(8).align_y(iced::Center);
+        let mut groups = row![].spacing(8).align_y(iced::Center);
         if area.width >= 320. {
             groups =
                 groups.push(button::group![square(icon::arrow_left())].into());
@@ -27,13 +27,13 @@ pub fn view<'a>(selected: &'static str) -> View<'a, &'static str> {
                 .into()
             },
             move |_| {
-                let caption = |glyph: Text<'a, Theme>, label| {
+                let caption = |glyph: Text<'static, Theme>, label| {
                     menu::caption(glyph.size(16).line_height(1.0), label)
                 };
                 let item = |glyph, label| menu::item(caption(glyph, label));
                 let labels = ["Personal", "Work", "Other"].map(|label| {
-                    menu::radio_item(label, label, Some(selected), |value| {
-                        value
+                    menu::radio_item(label, label, Some(selected), move |_| {
+                        label
                     })
                     .into()
                 });

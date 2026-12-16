@@ -4,7 +4,7 @@ use iced::{
     Center, Element, Fill, Length, Pixels, Shrink, Subscription, Task, Widget,
     window,
 };
-use icedcn::widget::{Column, column, container, row, separator, text};
+use icedcn::widget::{column, container, row, separator, text};
 use icedcn::{Theme, Vertical, theme};
 
 struct Menu {
@@ -36,49 +36,43 @@ impl Menu {
         window::resize_events().map(|(_, size)| Message::Width(size.width))
     }
 
-    fn view<'a>(&self) -> Element<'a, Message, Theme> {
+    fn view(&self) -> Element<'_, Message, Theme> {
         let wide = self.window_width >= 768.0;
         responsive(move |bounds| {
             let cramped = wide && bounds.width < 355.0;
-            let width = |portion| {
-                if cramped {
+            let menu_item = |title, description, portion| {
+                column![
+                    text::small(title).medium().line_height(Pixels(20.0)),
+                    text::xs(description)
+                        .line_height(Pixels(16.0))
+                        .wrapping(text::Wrapping::Word)
+                        .style(theme::text::Muted),
+                ]
+                .spacing(4)
+                .width(if cramped {
                     Length::FillPortion(portion)
                 } else {
                     Shrink
-                }
+                })
             };
             let mut items = row![
-                menu_item("Settings", "Manage preferences").width(width(6)),
+                menu_item("Settings", "Manage preferences", 6),
                 separator().orientation(Vertical),
-                menu_item("Account", "Profile & security").width(width(5)),
+                menu_item("Account", "Profile & security", 5),
             ]
             .spacing(if wide { 16 } else { 8 })
             .width(if cramped { Fill } else { Shrink })
             .align_y(Center);
             if wide {
-                items =
-                    items.push(separator().orientation(Vertical).into()).push(
-                        menu_item("Help", "Support & docs")
-                            .width(width(4))
-                            .into(),
-                    );
+                items = items
+                    .push(separator().orientation(Vertical).into())
+                    .push(menu_item("Help", "Support & docs", 4).into());
             }
             Element::from(container(items).center_x(Fill))
         })
         .height(Shrink)
         .boxed()
     }
-}
-
-fn menu_item<'a>(title: &'a str, description: &'a str) -> Column<'a, Message> {
-    column![
-        text::small(title).medium().line_height(Pixels(20.0)),
-        text::xs(description)
-            .line_height(Pixels(16.0))
-            .wrapping(text::Wrapping::Word)
-            .style(theme::text::Muted),
-    ]
-    .spacing(4)
 }
 
 fn main() -> iced::Result {

@@ -4,7 +4,6 @@ use iced::Fill;
 use iced::widget::space;
 use icedcn::card;
 use icedcn::theme;
-use icedcn::widget::column::Column;
 use icedcn::widget::{avatar, badge, button, column, container, input, row, text};
 use icedcn::{Theme, View};
 
@@ -47,17 +46,15 @@ pub fn view() -> iced::Element<'static, Message, Theme> {
 
     let members: Vec<View<'_, Message>> = MEMBERS.iter().map(member_row).collect();
 
-    let body: Column<'_, Message> = column(std::iter::once(View::from(invite_row)).chain(members))
+    let body = column(std::iter::once(View::from(invite_row)).chain(members))
         .spacing(12)
         .width(Fill);
 
     card::card(
-        column([
-            card::header("Invite Team")
-                .description("Add members to your workspace")
-                .into(),
-            card::content(container(body).padding([0, 16]).width(Fill)).into(),
-        ])
+        column![
+            card::header("Invite Team").description("Add members to your workspace"),
+            card::content(container(body).padding([0, 16]).width(Fill)),
+        ]
         .spacing(16)
         .padding([16, 0])
         .width(Fill),
@@ -70,10 +67,10 @@ pub fn view() -> iced::Element<'static, Message, Theme> {
 }
 
 fn member_row(m: &Member) -> View<'static, Message> {
-    let identity: Column<'static, Message> = column([
-        text::small(m.name).medium().into(),
-        text::xs(m.email).style(theme::text::Muted).into(),
-    ])
+    let identity = column![
+        text::small(m.name).medium(),
+        text::xs(m.email).style(theme::text::Muted),
+    ]
     .spacing(2);
 
     row![

@@ -24,7 +24,6 @@ let samples = [
 column(samples.map(|(language, title, code)| {
     code_block(code_block::content(code).language(language))
         .header(code_block::header(title))
-        .into()
 }))
 .width(Fill)
 .spacing(16)

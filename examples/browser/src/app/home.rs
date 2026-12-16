@@ -279,7 +279,6 @@ fn contributions<'a>() -> View<'a, Message> {
             .width(Fill)
             .height(200)
             .align_y(Bottom)
-            .into()
         }),
     )
     .spacing(12)

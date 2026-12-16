@@ -9,12 +9,11 @@ use icedcn::widget::{column, row, space, switch, text};
 use crate::{Message, State};
 
 pub fn view(state: &State) -> iced::Element<'static, Message, Theme> {
-    let label = column([
-        text::small("Authenticator app").medium().into(),
+    let label = column![
+        text::small("Authenticator app").medium(),
         text::xs("Use a TOTP app like 1Password or Authy to generate codes.")
-            .style(theme::text::Muted)
-            .into(),
-    ])
+            .style(theme::text::Muted),
+    ]
     .spacing(4)
     .width(Fill);
 
@@ -29,15 +28,13 @@ pub fn view(state: &State) -> iced::Element<'static, Message, Theme> {
     .width(Fill);
 
     card::card(
-        column([
-            card::header("Two-factor authentication")
-                .description(
-                    "Add an extra layer of security to your account by enabling \
+        column![
+            card::header("Two-factor authentication").description(
+                "Add an extra layer of security to your account by enabling \
                      two-factor authentication.",
-                )
-                .into(),
-            card::content(body).into(),
-        ])
+            ),
+            card::content(body),
+        ]
         .spacing(16)
         .padding([16, 0])
         .width(Fill),

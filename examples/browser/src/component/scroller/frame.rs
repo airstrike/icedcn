@@ -225,7 +225,6 @@ impl Demo {
                         .width(Fill)
                         .style(skin::entry())
                         .on_press(Event::Jump(Target::Item(i as u64)))
-                        .into()
                     }),
             )
             .spacing(4)
@@ -237,10 +236,8 @@ impl Demo {
                     .filter(|(_, t)| t.role == Role::User)
                     .map(|(i, _)| {
                         let current = state.reader.current_anchor == Some(i as u64);
-                        container(space::horizontal())
-                            .width(16)
-                            .height(2)
-                            .style(move |theme: &Theme| Style {
+                        container(space::horizontal()).width(16).height(2).style(
+                            move |theme: &Theme| Style {
                                 background: Some(
                                     if current {
                                         theme.neutral.foreground
@@ -250,8 +247,8 @@ impl Demo {
                                     .into(),
                                 ),
                                 ..Style::default()
-                            })
-                            .into()
+                            },
+                        )
                     }),
             )
             .spacing(4);

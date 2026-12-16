@@ -47,7 +47,6 @@ impl<'a, T: 'a, K: Ord + Clone + 'static, M: Clone + 'static> Table<'a, T, K, M>
             move |_| {
                 column(toggles.iter().map(|&(label, shown)| {
                     menu::checkbox_item(label, shown, move |show| Event::Visible(label, show))
-                        .into()
                 }))
                 .width(Fill)
                 .into()

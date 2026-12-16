@@ -15,7 +15,7 @@ use std::borrow::Cow;
 /// Stack trace lines and nested disclosures at Nova's 8px gap.
 pub fn trace<'a, M: 'a>(
     children: impl IntoIterator<Item = View<'a, M>>,
-) -> crate::column::Column<'a, M> {
+) -> crate::column::Column<View<'a, M>> {
     column::Column::with_children(children)
         .width(Fill)
         .spacing(8)

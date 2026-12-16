@@ -9,7 +9,6 @@ use icedcn::card;
 use icedcn::core::{Border, Color};
 use icedcn::theme;
 use icedcn::widget::button::Button;
-use icedcn::widget::row::Row;
 use icedcn::widget::{
     Size, Skeleton, View, badge, button, checkbox, column, container, input, row, skeleton, slider,
     switch, text, textarea,
@@ -238,7 +237,7 @@ pub fn skeleton_card() -> iced::Element<'static, Message, Theme> {
 }
 
 fn swatch_row(items: [(&'static str, Color); 6]) -> View<'static, Message> {
-    Row::with_children(items.into_iter().map(|(label, color)| {
+    row(items.into_iter().map(|(label, color)| {
         column![
             swatch(color),
             text::xs(label)
@@ -248,7 +247,6 @@ fn swatch_row(items: [(&'static str, Color); 6]) -> View<'static, Message> {
         ]
         .spacing(7)
         .width(48.0)
-        .into()
     }))
     .spacing(11)
     .width(Fill)

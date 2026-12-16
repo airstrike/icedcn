@@ -5,9 +5,7 @@ use iced::widget::space;
 use icedcn::card;
 use icedcn::core::Border;
 use icedcn::theme::container::Style;
-use icedcn::widget::column::Column;
-use icedcn::widget::row::Row;
-use icedcn::widget::{button, column, container};
+use icedcn::widget::{button, column, container, row};
 use icedcn::{Theme, View};
 
 use crate::{Message, State};
@@ -18,14 +16,8 @@ const CELL_PX: f32 = 10.0;
 const GAP_PX: f32 = 2.0;
 
 pub fn view(_state: &State) -> iced::Element<'static, Message, Theme> {
-    let grid_rows: Vec<View<'static, Message>> = (0..ROWS)
-        .map(|r| {
-            let cells: Vec<View<'static, Message>> = (0..COLS).map(|c| cell(level(r, c))).collect();
-            Row::with_children(cells).spacing(GAP_PX).into()
-        })
-        .collect();
-
-    let grid: Column<'static, Message> = Column::with_children(grid_rows).spacing(GAP_PX);
+    let grid = column((0..ROWS).map(|r| row((0..COLS).map(|c| cell(level(r, c)))).spacing(GAP_PX)))
+        .spacing(GAP_PX);
 
     let body = container(grid).padding([0, 16]).width(Fill);
 
@@ -38,7 +30,7 @@ pub fn view(_state: &State) -> iced::Element<'static, Message, Theme> {
         );
 
     card::card(
-        column([header.into(), card::content(body).into()])
+        column![header, card::content(body)]
             .spacing(16)
             .padding([16, 0])
             .width(Fill),
