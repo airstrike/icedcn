@@ -82,7 +82,7 @@ impl AccordionPage {
 fn build_accordion<'a>(
     open: Option<usize>,
     items: impl IntoIterator<Item = (&'a str, &'a str, bool)>,
-) -> accordion::Accordion<'a, Message> {
+) -> accordion::Accordion<'a, Message, accordion::Item<&'a str, &'a str>> {
     let view = accordion(
         items
             .into_iter()

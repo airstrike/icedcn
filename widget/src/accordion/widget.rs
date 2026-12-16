@@ -53,12 +53,12 @@ const BODY_PADDING_BOTTOM: f32 = 10.0;
 
 /// One disclosure item — the trigger row, the body, and a per-item id for
 /// open-state matching.
-pub struct Item<'a, Message, Key> {
+pub struct Item<Key, W> {
     pub(crate) id: Key,
-    pub(crate) trigger: Element<'a, Message, Theme, iced_widget::Renderer>,
-    pub(crate) chevron_closed: Element<'a, Message, Theme, iced_widget::Renderer>,
-    pub(crate) chevron_open: Element<'a, Message, Theme, iced_widget::Renderer>,
-    pub(crate) body: Element<'a, Message, Theme, iced_widget::Renderer>,
+    pub(crate) trigger: W,
+    pub(crate) chevron_closed: W,
+    pub(crate) chevron_open: W,
+    pub(crate) body: W,
     pub(crate) disabled: bool,
     pub(crate) inset: f32,
 }
@@ -98,8 +98,8 @@ impl Mode {
 
 /// The disclosure widget proper. Constructed by the public `accordion()`
 /// builder in the parent module; users never name this type directly.
-pub struct Accordion<'a, Message, Key> {
-    pub(crate) items: Vec<Item<'a, Message, Key>>,
+pub struct Accordion<'a, Message, Key, W> {
+    pub(crate) items: Vec<Item<Key, W>>,
     pub(crate) mode: Mode,
     /// The open set: the app's when controlled, otherwise synced from the
     /// tree state in `diff`.
@@ -110,7 +110,7 @@ pub struct Accordion<'a, Message, Key> {
     pub(crate) outer_padding: Padding,
 }
 
-impl<'a, Message, Key: PartialEq> Accordion<'a, Message, Key> {
+impl<'a, Message, Key: PartialEq, W> Accordion<'a, Message, Key, W> {
     /// Whether item `id` is open. Used both at update time (to spot
     /// transitions) and at draw time (to pick which chevron to render).
     fn is_open(&self, id: &Key) -> bool {
@@ -175,10 +175,10 @@ struct State<Key> {
     now: Option<Instant>,
 }
 
-impl<Message, Key> Meta for Accordion<'_, Message, Key> {}
+impl<Message, Key, W> Meta for Accordion<'_, Message, Key, W> {}
 
-impl<Message, Key: Clone + PartialEq + 'static> Widget<Message, Theme, iced_widget::Renderer>
-    for Accordion<'_, Message, Key>
+impl<Message, Key: Clone + PartialEq + 'static, W: Widget<Message, Theme, iced_widget::Renderer>>
+    Widget<Message, Theme, iced_widget::Renderer> for Accordion<'_, Message, Key, W>
 {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State<Key>>()
@@ -959,10 +959,14 @@ impl<Message, Key: Clone + PartialEq + 'static> Widget<Message, Theme, iced_widg
     }
 }
 
-impl<'a, Message: 'a, Key: Clone + PartialEq + 'static> From<Accordion<'a, Message, Key>>
-    for Element<'a, Message, Theme, iced_widget::Renderer>
+impl<
+    'a,
+    Message: 'a,
+    Key: Clone + PartialEq + 'static,
+    W: Widget<Message, Theme, iced_widget::Renderer> + 'a,
+> From<Accordion<'a, Message, Key, W>> for Element<'a, Message, Theme, iced_widget::Renderer>
 {
-    fn from(a: Accordion<'a, Message, Key>) -> Self {
+    fn from(a: Accordion<'a, Message, Key, W>) -> Self {
         a._boxed()
     }
 }

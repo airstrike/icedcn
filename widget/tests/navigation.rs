@@ -6,7 +6,7 @@ use iced_core::{Element, Event, Point, window};
 use iced_test::simulator::{self, simulator};
 use iced_widget::Renderer;
 use icedcn_core::Theme;
-use icedcn_widget::{accordion, button, column, dialog};
+use icedcn_widget::{View, accordion, button, column, dialog};
 
 #[derive(Debug, Clone, PartialEq)]
 enum Message {
@@ -88,9 +88,12 @@ fn accordion_fill_trigger_uses_its_intrinsic_height_below_a_scrollable_viewport(
 #[test]
 fn accordion_arrows_skip_disabled_headers_and_activate_the_selected_item() {
     let content: Element<'_, Message, Theme, Renderer> = accordion::keyed([
-        ("one", accordion::item("One", "")),
-        ("two", accordion::item("Two", "").disabled(true)),
-        ("three", accordion::item("Three", button("Child"))),
+        ("one", accordion::item("One", View::from(""))),
+        ("two", accordion::item("Two", View::from("")).disabled(true)),
+        (
+            "three",
+            accordion::item("Three", View::from(button("Child"))),
+        ),
     ])
     .on_value_change(Message::Selected)
     .into();

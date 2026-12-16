@@ -19,39 +19,57 @@ use std::marker::PhantomData;
 use iced_core::Padding;
 #[cfg(not(feature = "svg"))]
 use iced_core::text::Renderer as _;
-use iced_widget::Renderer;
+use iced_widget::{Renderer, Space};
 use icedcn_core::Theme;
 use icedcn_core::theme;
 
 use crate::{Inherited, View, Weight};
 
 /// Builder for one disclosure item. Constructed via [`item`].
-pub struct Item<'a, Message> {
-    trigger: View<'a, Message>,
-    chevron_closed: Option<View<'a, Message>>,
-    chevron_open: Option<View<'a, Message>>,
-    body: View<'a, Message>,
+pub struct Item<T, B, C = Space, O = Space> {
+    trigger: T,
+    chevron_closed: Option<C>,
+    chevron_open: Option<O>,
+    body: B,
     disabled: bool,
     inset: f32,
 }
 
-impl<'a, Message: 'a> Item<'a, Message> {
+impl<T, B, C, O> Item<T, B, C, O> {
     /// Replace the body content.
-    pub fn content(mut self, content: impl Into<View<'a, Message>>) -> Self {
-        self.body = content.into();
-        self
+    pub fn content<W>(self, content: W) -> Item<T, W, C, O> {
+        Item {
+            trigger: self.trigger,
+            body: content,
+            chevron_closed: self.chevron_closed,
+            chevron_open: self.chevron_open,
+            disabled: self.disabled,
+            inset: self.inset,
+        }
     }
 
     /// Override the default downward chevron.
-    pub fn chevron_closed(mut self, icon: impl Into<View<'a, Message>>) -> Self {
-        self.chevron_closed = Some(icon.into());
-        self
+    pub fn chevron_closed<W>(self, icon: W) -> Item<T, B, W, O> {
+        Item {
+            trigger: self.trigger,
+            body: self.body,
+            chevron_closed: Some(icon),
+            chevron_open: self.chevron_open,
+            disabled: self.disabled,
+            inset: self.inset,
+        }
     }
 
     /// Override the default upward chevron.
-    pub fn chevron_open(mut self, icon: impl Into<View<'a, Message>>) -> Self {
-        self.chevron_open = Some(icon.into());
-        self
+    pub fn chevron_open<W>(self, icon: W) -> Item<T, B, C, W> {
+        Item {
+            trigger: self.trigger,
+            body: self.body,
+            chevron_closed: self.chevron_closed,
+            chevron_open: Some(icon),
+            disabled: self.disabled,
+            inset: self.inset,
+        }
     }
 
     /// Inset the trigger and content horizontally while keeping the divider full width.
@@ -68,27 +86,49 @@ impl<'a, Message: 'a> Item<'a, Message> {
 }
 
 /// Construct an accordion item from its trigger and body.
-pub fn item<'a, Message: 'a>(
-    trigger: impl Into<View<'a, Message>>,
-    body: impl Into<View<'a, Message>>,
-) -> Item<'a, Message> {
+pub fn item<T, B>(trigger: T, body: B) -> Item<T, B> {
     Item {
-        trigger: trigger.into(),
+        trigger,
         chevron_closed: None,
         chevron_open: None,
-        body: body.into(),
+        body,
         disabled: false,
         inset: 0.0,
     }
 }
 
-impl<'a, Message: 'a, Trigger, Body> From<(Trigger, Body)> for Item<'a, Message>
+/// Common representation for mixed items and trigger/body pairs.
+#[doc(hidden)]
+pub struct Slot<'a, Message>(
+    Item<View<'a, Message>, View<'a, Message>, View<'a, Message>, View<'a, Message>>,
+);
+
+impl<'a, Message: 'a, T, B, C, O> From<Item<T, B, C, O>> for Slot<'a, Message>
 where
-    Trigger: Into<View<'a, Message>>,
-    Body: Into<View<'a, Message>>,
+    T: Into<View<'a, Message>>,
+    B: Into<View<'a, Message>>,
+    C: Into<View<'a, Message>>,
+    O: Into<View<'a, Message>>,
 {
-    fn from((trigger, body): (Trigger, Body)) -> Self {
-        item(trigger, body)
+    fn from(item: Item<T, B, C, O>) -> Self {
+        Self(Item {
+            trigger: item.trigger.into(),
+            body: item.body.into(),
+            chevron_closed: item.chevron_closed.map(Into::into),
+            chevron_open: item.chevron_open.map(Into::into),
+            disabled: item.disabled,
+            inset: item.inset,
+        })
+    }
+}
+
+impl<'a, Message: 'a, T, B> From<(T, B)> for Slot<'a, Message>
+where
+    T: Into<View<'a, Message>>,
+    B: Into<View<'a, Message>>,
+{
+    fn from((trigger, body): (T, B)) -> Self {
+        item(trigger, body).into()
     }
 }
 
@@ -107,15 +147,25 @@ pub struct Keyed;
 /// Construct a positional accordion with literal items.
 #[macro_export]
 macro_rules! accordion {
-    () => { $crate::accordion::accordion(::std::iter::empty::<$crate::accordion::Item<'_, _>>()) };
-    ($first:expr $(, $rest:expr)* $(,)?) => {
-        $crate::accordion::accordion([$crate::accordion::Item::from($first)])$(.push($rest))*
+    () => { $crate::accordion::accordion(::std::iter::empty::<$crate::accordion::Slot<'_, _>>()) };
+    ($($item:expr),+ $(,)?) => {
+        $crate::accordion::accordion([$($crate::accordion::Slot::from($item)),+])
     };
 }
 
 /// Top-level builder for the accordion widget.
-pub struct Accordion<'a, Message, Key = usize, Selection = Single, Identity = Positional> {
-    items: Vec<(Key, Item<'a, Message>)>,
+pub struct Accordion<
+    'a,
+    Message,
+    I = Slot<'a, Message>,
+    Key = usize,
+    Selection = Single,
+    Identity = Positional,
+> {
+    items: Vec<(Key, I)>,
+    // Appends can mix types without converting or moving the initial list.
+    appended: Vec<(Key, Slot<'a, Message>)>,
+    inherited: Inherited,
     mode: Mode,
     value: Option<Vec<Key>>,
     default_value: Vec<Key>,
@@ -126,27 +176,24 @@ pub struct Accordion<'a, Message, Key = usize, Selection = Single, Identity = Po
 }
 
 /// Construct a positional accordion. Values are zero-based item positions.
-pub fn accordion<'a, Message: 'a>(
-    items: impl IntoIterator<Item = impl Into<Item<'a, Message>>>,
-) -> Accordion<'a, Message> {
+pub fn accordion<'a, Message, I>(items: impl IntoIterator<Item = I>) -> Accordion<'a, Message, I> {
     Accordion::from_items(items.into_iter().enumerate())
 }
 
 /// Construct an accordion whose selection and entire child trees follow stable keys.
 /// Keys must be unique. Strings, integer IDs and domain enums retain their own types.
-pub fn keyed<'a, Message: 'a, Key: Clone + PartialEq + 'static>(
-    items: impl IntoIterator<Item = (Key, impl Into<Item<'a, Message>>)>,
-) -> Accordion<'a, Message, Key, Single, Keyed> {
+pub fn keyed<'a, Message, Key, I>(
+    items: impl IntoIterator<Item = (Key, I)>,
+) -> Accordion<'a, Message, I, Key, Single, Keyed> {
     Accordion::from_items(items)
 }
 
-impl<'a, Message: 'a, Key, Identity> Accordion<'a, Message, Key, Single, Identity> {
-    fn from_items(items: impl IntoIterator<Item = (Key, impl Into<Item<'a, Message>>)>) -> Self {
+impl<'a, Message, I, Key, Identity> Accordion<'a, Message, I, Key, Single, Identity> {
+    fn from_items(items: impl IntoIterator<Item = (Key, I)>) -> Self {
         Self {
-            items: items
-                .into_iter()
-                .map(|(key, item)| (key, item.into()))
-                .collect(),
+            items: items.into_iter().collect(),
+            appended: Vec::new(),
+            inherited: Inherited::default(),
             mode: Mode::Single { collapsible: true },
             value: None,
             default_value: Vec::new(),
@@ -158,32 +205,33 @@ impl<'a, Message: 'a, Key, Identity> Accordion<'a, Message, Key, Single, Identit
     }
 }
 
-impl<'a, Message: 'a, Selection> Accordion<'a, Message, usize, Selection, Positional> {
+impl<'a, Message: 'a, I, Selection> Accordion<'a, Message, I, usize, Selection, Positional> {
     /// Append an item at the next position.
-    pub fn push(mut self, item: impl Into<Item<'a, Message>>) -> Self {
-        self.items.push((self.items.len(), item.into()));
+    pub fn push(mut self, item: impl Into<Slot<'a, Message>>) -> Self {
+        self.appended
+            .push((self.items.len() + self.appended.len(), item.into()));
         self
     }
 
     /// Append items in iteration order.
-    pub fn extend(self, items: impl IntoIterator<Item = impl Into<Item<'a, Message>>>) -> Self {
+    pub fn extend(self, items: impl IntoIterator<Item = impl Into<Slot<'a, Message>>>) -> Self {
         items
             .into_iter()
             .fold(self, |accordion, item| accordion.push(item))
     }
 }
 
-impl<'a, Message: 'a, Key, Selection> Accordion<'a, Message, Key, Selection, Keyed> {
+impl<'a, Message: 'a, I, Key, Selection> Accordion<'a, Message, I, Key, Selection, Keyed> {
     /// Append a keyed item.
-    pub fn push(mut self, key: Key, item: impl Into<Item<'a, Message>>) -> Self {
-        self.items.push((key, item.into()));
+    pub fn push(mut self, key: Key, item: impl Into<Slot<'a, Message>>) -> Self {
+        self.appended.push((key, item.into()));
         self
     }
 
     /// Append keyed items in iteration order.
     pub fn extend(
         self,
-        items: impl IntoIterator<Item = (Key, impl Into<Item<'a, Message>>)>,
+        items: impl IntoIterator<Item = (Key, impl Into<Slot<'a, Message>>)>,
     ) -> Self {
         items
             .into_iter()
@@ -191,7 +239,7 @@ impl<'a, Message: 'a, Key, Selection> Accordion<'a, Message, Key, Selection, Key
     }
 }
 
-impl<'a, Message: 'a, Key: 'a, Identity> Accordion<'a, Message, Key, Single, Identity> {
+impl<'a, Message: 'a, I, Key: 'a, Identity> Accordion<'a, Message, I, Key, Single, Identity> {
     /// Control the open item. None closes all items.
     pub fn value(mut self, value: Option<Key>) -> Self {
         self.value = Some(value.into_iter().collect());
@@ -218,9 +266,11 @@ impl<'a, Message: 'a, Key: 'a, Identity> Accordion<'a, Message, Key, Single, Ide
 
     /// Allow several items to stay open. Configure change handlers after this call.
     /// An existing single-selection handler is cleared.
-    pub fn multiple(self) -> Accordion<'a, Message, Key, Multiple, Identity> {
+    pub fn multiple(self) -> Accordion<'a, Message, I, Key, Multiple, Identity> {
         Accordion {
             items: self.items,
+            appended: self.appended,
+            inherited: self.inherited,
             mode: Mode::Multiple,
             value: self.value,
             default_value: self.default_value,
@@ -232,7 +282,7 @@ impl<'a, Message: 'a, Key: 'a, Identity> Accordion<'a, Message, Key, Single, Ide
     }
 }
 
-impl<'a, Message: 'a, Key, Identity> Accordion<'a, Message, Key, Multiple, Identity> {
+impl<'a, Message: 'a, I, Key, Identity> Accordion<'a, Message, I, Key, Multiple, Identity> {
     /// Control the complete open set. Repeated keys are ignored.
     pub fn value(mut self, value: impl IntoIterator<Item = Key>) -> Self {
         self.value = Some(value.into_iter().collect());
@@ -252,7 +302,9 @@ impl<'a, Message: 'a, Key, Identity> Accordion<'a, Message, Key, Multiple, Ident
     }
 }
 
-impl<'a, Message: 'a, Key, Selection, Identity> Accordion<'a, Message, Key, Selection, Identity> {
+impl<'a, Message: 'a, I, Key, Selection, Identity>
+    Accordion<'a, Message, I, Key, Selection, Identity>
+{
     /// Override the accordion's style. Accepts our OKLCH-native variants
     /// (`Default`, `Card`) or any `Spec`.
     pub fn style(mut self, style: impl Into<theme::accordion::StyleFn<'a, Theme>>) -> Self {
@@ -293,11 +345,17 @@ fn chevron<'a, Message: 'a>(open: bool) -> View<'a, Message> {
     chevron::Icon::new(open).boxed().into()
 }
 
-impl<'a, Message: 'a, Key: Clone + PartialEq + 'static, Selection: 'a, Identity: 'a>
-    From<Accordion<'a, Message, Key, Selection, Identity>>
+impl<
+    'a,
+    Message: 'a,
+    I: Into<Slot<'a, Message>> + 'a,
+    Key: Clone + PartialEq + 'static,
+    Selection: 'a,
+    Identity: 'a,
+> From<Accordion<'a, Message, I, Key, Selection, Identity>>
     for iced_core::Element<'a, Message, Theme, Renderer>
 {
-    fn from(a: Accordion<'a, Message, Key, Selection, Identity>) -> Self {
+    fn from(a: Accordion<'a, Message, I, Key, Selection, Identity>) -> Self {
         let label = Inherited::default()
             .with_size(crate::Size::Default)
             .with_weight(Weight::Medium)
@@ -306,7 +364,12 @@ impl<'a, Message: 'a, Key: Clone + PartialEq + 'static, Selection: 'a, Identity:
         let items = a
             .items
             .into_iter()
-            .map(|(id, mut it)| {
+            .map(|(id, item)| (id, item.into()))
+            .chain(a.appended)
+            .map(|(id, Slot(mut it))| {
+                it.trigger.inherit(&a.inherited);
+                it.body.inherit(&a.inherited);
+                it.disabled |= a.inherited.is_disabled();
                 it.trigger.inherit(&label.with_disabled(it.disabled));
                 let mut body = it.body;
                 body.inherit(&content);
@@ -347,23 +410,31 @@ impl<'a, Message: 'a, Key: Clone + PartialEq + 'static, Selection: 'a, Identity:
     }
 }
 
-impl<'a, Message: 'a, Key: Clone + PartialEq + 'static, Selection: 'a, Identity: 'a>
-    From<Accordion<'a, Message, Key, Selection, Identity>> for View<'a, Message>
+impl<
+    'a,
+    Message: 'a,
+    I: Into<Slot<'a, Message>> + 'a,
+    Key: Clone + PartialEq + 'static,
+    Selection: 'a,
+    Identity: 'a,
+> From<Accordion<'a, Message, I, Key, Selection, Identity>> for View<'a, Message>
 {
-    fn from(widget: Accordion<'a, Message, Key, Selection, Identity>) -> Self {
+    fn from(widget: Accordion<'a, Message, I, Key, Selection, Identity>) -> Self {
         crate::View::new(widget)
     }
 }
 
-impl<'a, Message: 'a, Key: Clone + PartialEq + 'static, Selection: 'a, Identity: 'a>
-    Compose<Message> for Accordion<'a, Message, Key, Selection, Identity>
+impl<
+    'a,
+    Message: 'a,
+    I: Into<Slot<'a, Message>> + 'a,
+    Key: Clone + PartialEq + 'static,
+    Selection: 'a,
+    Identity: 'a,
+> Compose<Message> for Accordion<'a, Message, I, Key, Selection, Identity>
 {
     fn inherit(&mut self, from: &Inherited) {
-        for (_, item) in &mut self.items {
-            item.trigger.inherit(from);
-            item.disabled |= from.is_disabled();
-            item.body.inherit(from);
-        }
+        self.inherited = self.inherited.or(*from);
     }
 
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>

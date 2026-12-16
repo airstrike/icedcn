@@ -4,7 +4,6 @@ use iced_core::widget::Id;
 use iced_test::simulator::simulator;
 use iced_widget::{Renderer, Space};
 use icedcn_core::Theme;
-use icedcn_widget::accordion::Item;
 use icedcn_widget::{View, accordion, button, container, input};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -20,7 +19,7 @@ enum Record {
     Returns,
 }
 
-fn item(id: &'static str) -> Item<'static, Message> {
+fn item(id: &'static str) -> impl Into<accordion::Slot<'static, Message>> {
     accordion::item(
         container(Space::new().width(100).height(20)).id(Id::new(id)),
         container(input(id)).id(Id::from(format!("body-{id}"))),
@@ -31,6 +30,20 @@ fn mount(
     view: impl Into<Element<'static, Message, Theme, Renderer>>,
 ) -> iced_test::Simulator<'static, Message, Theme, Renderer> {
     simulator(view.into())
+}
+
+#[test]
+fn borrowed_item_works_with_distinct_message_types() {
+    fn details(label: &str) -> accordion::Item<&str, &str, &str, &str> {
+        accordion::item(label, Space::new())
+            .content("More information")
+            .chevron_closed("+")
+            .chevron_open("−")
+    }
+
+    let name = String::from("Shipping");
+    let _: View<'_, Message> = accordion([details(&name)]).into();
+    let _: View<'_, ()> = accordion::keyed([(Record::Shipping, details(&name))]).into();
 }
 
 #[test]
