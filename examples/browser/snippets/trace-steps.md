@@ -6,7 +6,7 @@ use icedcn::widget::{badge, row, trace};
 trace::disclosure(
     || trace::line("Looking into the slow Cargo build").status(Status::Running),
     move || {
-        trace([
+        trace![
             trace::disclosure(
                 || line("Searched for Cargo build timings", icon::search),
                 || {
@@ -17,8 +17,7 @@ trace::disclosure(
                     .spacing(6)
                     .into()
                 },
-            )
-            .into(),
+            ),
             local(
                 "Read the last twelve build reports",
                 "steps",
@@ -31,7 +30,7 @@ trace::disclosure(
                 Status::Running,
                 false,
             ),
-        ])
+        ]
         .into()
     },
 )

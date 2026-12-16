@@ -11,7 +11,7 @@ PAGES = {
 'trace.rs': r'''
 use icedcn::widget::trace::{self, Line, Status};
 pub type Glyph = fn() -> Text<'static, Theme>;
-pub fn line<M: 'static>(title: &'static str, glyph: Glyph) -> Line<'static, M> { todo!() }
+pub fn line(title: &'static str, glyph: Glyph) -> Line<'static, Text<'static, Theme>> { todo!() }
 pub fn result<M: Clone + 'static>(title: &'static str, glyph: Glyph, body: &'static str, status: Status, open: bool) -> View<'static, M> { todo!() }
 pub fn source<M: Clone + 'static>(title: &'static str, href: &'static str) -> View<'static, M> { todo!() }
 pub fn local<M: Clone + 'static>(title: &'static str, slug: &str, index: usize) -> View<'static, M> { todo!() }

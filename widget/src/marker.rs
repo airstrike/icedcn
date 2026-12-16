@@ -2,7 +2,7 @@
 use crate::text;
 use iced_core::Length::Fill;
 use iced_core::{Alignment, Element};
-use iced_widget::Renderer;
+use iced_widget::{Renderer, Space};
 use icedcn_core::Theme;
 use icedcn_core::theme::{Fg, container::Transparent};
 
@@ -18,26 +18,30 @@ pub enum Style {
 pub use crate::status_shimmer::shimmer;
 pub use Style::{Border, Separator};
 
-pub struct Marker<'a, Message> {
-    content: View<'a, Message>,
-    icon: Option<View<'a, Message>>,
+pub struct Marker<W, I = Space> {
+    content: W,
+    icon: Option<I>,
     style: Style,
     stacked: bool,
 }
 
-pub fn marker<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Marker<'a, Message> {
+pub fn marker<W>(content: W) -> Marker<W> {
     Marker {
-        content: content.into(),
+        content,
         icon: None,
         style: Style::Default,
         stacked: false,
     }
 }
 
-impl<'a, Message: 'a> Marker<'a, Message> {
-    pub fn icon(mut self, icon: impl Into<View<'a, Message>>) -> Self {
-        self.icon = Some(icon.into());
-        self
+impl<W, I> Marker<W, I> {
+    pub fn icon<U>(self, icon: U) -> Marker<W, U> {
+        Marker {
+            content: self.content,
+            icon: Some(icon),
+            style: self.style,
+            stacked: self.stacked,
+        }
     }
     pub fn style(mut self, style: Style) -> Self {
         self.style = style;
@@ -49,7 +53,14 @@ impl<'a, Message: 'a> Marker<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Marker<'a, Message> {
+crate::compose::from_slots!([W, I] Marker<W, I>, |widget| Marker {
+        content: widget.content.into(),
+        icon: widget.icon.map(Into::into),
+        style: widget.style,
+        stacked: widget.stacked,
+});
+
+impl<'a, Message: 'a> Compose<Message> for Marker<View<'a, Message>, View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         self.content.inherit(from);
         if let Some(icon) = &mut self.icon {
@@ -86,16 +97,5 @@ impl<'a, Message: 'a> Compose<Message> for Marker<'a, Message> {
             .width(Fill)
             .style(Transparent + Fg::MutedForeground)
             .into()
-    }
-}
-
-impl<'a, Message: 'a> From<Marker<'a, Message>> for View<'a, Message> {
-    fn from(marker: Marker<'a, Message>) -> Self {
-        View::new(marker)
-    }
-}
-impl<'a, Message: 'a> From<Marker<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(marker: Marker<'a, Message>) -> Self {
-        Box::new(marker).compose()
     }
 }

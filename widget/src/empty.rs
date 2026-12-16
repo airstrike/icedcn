@@ -21,8 +21,8 @@ use iced_core::Length::Fill;
 use iced_core::Padding;
 use iced_core::alignment::{Horizontal, Vertical};
 use iced_core::text::LineHeight;
-use iced_widget::Renderer;
 use iced_widget::Widget;
+use iced_widget::{Renderer, Space};
 use icedcn_core::theme::container::Style;
 use icedcn_core::theme::media::Frame;
 use icedcn_core::{Border, Gap, Theme, radius};
@@ -33,16 +33,16 @@ use crate::{Size, text};
 pub use icedcn_core::theme::empty::Icon;
 
 /// Empty-state root.
-pub struct Empty<'a, Message> {
-    media: Option<View<'a, Message>>,
-    title: Option<View<'a, Message>>,
-    description: Option<View<'a, Message>>,
-    content: Option<View<'a, Message>>,
+pub struct Empty<M = Space, T = &'static str, D = &'static str, C = Space> {
+    media: Option<M>,
+    title: Option<T>,
+    description: Option<D>,
+    content: Option<C>,
     padding: Padding,
 }
 
 /// Create an empty-state root.
-pub fn empty<'a, Message: 'a>() -> Empty<'a, Message> {
+pub fn empty() -> Empty {
     Empty {
         media: None,
         title: None,
@@ -52,29 +52,49 @@ pub fn empty<'a, Message: 'a>() -> Empty<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Empty<'a, Message> {
+impl<M, T, D, C> Empty<M, T, D, C> {
     /// Set the media slot.
-    pub fn media(mut self, media: impl Into<View<'a, Message>>) -> Self {
-        self.media = Some(media.into());
-        self
+    pub fn media<U>(self, media: U) -> Empty<U, T, D, C> {
+        Empty {
+            media: Some(media),
+            title: self.title,
+            description: self.description,
+            content: self.content,
+            padding: self.padding,
+        }
     }
 
     /// Set the title slot.
-    pub fn title(mut self, title: impl IntoTitle<'a, Message>) -> Self {
-        self.title = Some(title.into_title());
-        self
+    pub fn title<U>(self, title: U) -> Empty<M, U, D, C> {
+        Empty {
+            media: self.media,
+            title: Some(title),
+            description: self.description,
+            content: self.content,
+            padding: self.padding,
+        }
     }
 
     /// Set the description slot.
-    pub fn description(mut self, description: impl IntoDescription<'a, Message>) -> Self {
-        self.description = Some(description.into_description());
-        self
+    pub fn description<U>(self, description: U) -> Empty<M, T, U, C> {
+        Empty {
+            media: self.media,
+            title: self.title,
+            description: Some(description),
+            content: self.content,
+            padding: self.padding,
+        }
     }
 
     /// Set the content slot.
-    pub fn content(mut self, content: impl Into<View<'a, Message>>) -> Self {
-        self.content = Some(content.into());
-        self
+    pub fn content<U>(self, content: U) -> Empty<M, T, D, U> {
+        Empty {
+            media: self.media,
+            title: self.title,
+            description: self.description,
+            content: Some(content),
+            padding: self.padding,
+        }
     }
 
     /// Change the padding around the empty state.
@@ -85,21 +105,22 @@ impl<'a, Message: 'a> Empty<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Empty<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
+crate::compose::from_slots!([
+    M: Into<View<'a, Message>>,
+    T: IntoTitle<'a, Message>,
+    D: IntoDescription<'a, Message>,
+    C: Into<View<'a, Message>>
+] Empty<M, T, D, C>, |widget| Empty {
+        media: widget.media.map(Into::into),
+        title: widget.title.map(IntoTitle::into_title),
+        description: widget.description.map(IntoDescription::into_description),
+        content: widget.content.map(Into::into),
+        padding: widget.padding,
+});
+
+impl<'a, Message: 'a> Compose<Message>
+    for Empty<View<'a, Message>, View<'a, Message>, View<'a, Message>, View<'a, Message>>
 {
-    fn from(empty: Empty<'a, Message>) -> Self {
-        Box::new(empty).compose()
-    }
-}
-
-impl<'a, Message: 'a> From<Empty<'a, Message>> for View<'a, Message> {
-    fn from(widget: Empty<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Empty<'a, Message> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,

@@ -34,12 +34,13 @@ impl Turn {
                 .padding([10, 12]),
             _ => content.style(bubble::Ghost),
         };
-        let mut turn_view = message(content).align(alignment);
+        let turn_view = message(content).align(alignment);
         if !user && !self.speaker.is_empty() {
-            turn_view = turn_view.header(self.speaker);
+            let mut turn_view = turn_view.header(self.speaker);
             if self.role == Role::Assistant {
                 turn_view = turn_view.metadata_padding(0);
             }
+            return turn_view.into();
         }
         turn_view.into()
     }

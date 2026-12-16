@@ -3,7 +3,7 @@ use crate::icon;
 use icedcn::widget::{code_block, trace};
 use icedcn::{Destructive, Size};
 
-trace([
+trace![
     trace::disclosure(
         || trace::line("Ran cargo --version").icon(icon::terminal().size(14)),
         || {
@@ -16,8 +16,7 @@ trace([
             .into()
         },
     )
-    .default_open(true)
-    .into(),
+    .default_open(true),
     trace::disclosure(
         || {
             trace::line("Failed to run cargo run --bin notes")
@@ -35,9 +34,8 @@ trace([
             .into()
         },
     )
-    .default_open(true)
-    .into(),
-])
+    .default_open(true),
+]
 
 const OUTPUT: &str = r##"$ cargo --version
 cargo 1.85.0 (d73d2caf9 2024-12-31)"##;

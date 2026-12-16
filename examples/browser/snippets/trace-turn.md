@@ -7,7 +7,7 @@ trace::disclosure(
     || trace::line("Worked for 2m 4s, 1 command failed").status(Status::Error),
     move || {
         column![
-            trace([
+            trace![
                 trace::disclosure(
                     || line("Thought", icon::brain).description("12s"),
                     || text(
@@ -15,13 +15,12 @@ trace::disclosure(
                          creating a project."
                     )
                     .into()
-                )
-                .into(),
+                ),
                 trace::disclosure(
                     || line("Ran 2 commands, 1 failed", icon::terminal)
                         .status(Status::Error),
-                    || trace([
-                        line("Ran rustc --version", icon::terminal).into(),
+                    || trace![
+                        line("Ran rustc --version", icon::terminal),
                         result(
                             "Failed to run cargo --version",
                             icon::terminal,
@@ -29,12 +28,11 @@ trace::disclosure(
                             Status::Error,
                             false
                         )
-                    ])
+                    ]
                     .into()
                 )
                 .default_open(true)
-                .into()
-            ]),
+            ],
             text(
                 "Found rustc. Cargo is missing from PATH. Reading the \
                   project documentation."

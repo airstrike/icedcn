@@ -5,7 +5,7 @@ use icedcn::widget::trace;
 trace::disclosure(
     || line("Used 3 sources", icon::globe),
     || {
-        trace([
+        trace![
             source(
                 "Getting Started | rust-lang.org",
                 "https://www.rust-lang.org/learn/get-started",
@@ -19,7 +19,7 @@ trace::disclosure(
                 "Configuration | The Cargo Book",
                 "https://doc.rust-lang.org/cargo/reference/config.html",
             ),
-        ])
+        ]
         .into()
     },
 )

@@ -56,3 +56,13 @@ fn actions_respect_inherited_disabled_state() {
         assert_eq!(ui.drain().count(), 0);
     }
 }
+
+#[test]
+fn passive_alerts_can_be_borrowed_and_reused_in_unrelated_apps() {
+    fn notice(title: &str) -> icedcn_widget::Alert<'_> {
+        alert().title(title)
+    }
+    let title = String::from("Upload complete");
+    let _: View<'_, ()> = notice(&title).icon("✓").into();
+    let _: View<'_, usize> = notice(&title).action(button("Undo").on_press(1)).into();
+}

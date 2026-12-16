@@ -16,7 +16,7 @@ dialog(
                 "Looked up Cargo build caching",
                 "Three results were used in the response."
             ),
-            trace([
+            trace![
                 source(
                     "Caching build outputs",
                     "https://doc.rust-lang.org/cargo/reference/build-cache.html"
@@ -30,7 +30,7 @@ dialog(
                     "https://doc.rust-lang.org/cargo/reference/\
                      build-scripts.html"
                 )
-            ])
+            ]
         ]
         .spacing(16)
         .into()

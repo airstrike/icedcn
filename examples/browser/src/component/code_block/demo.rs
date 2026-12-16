@@ -294,10 +294,10 @@ impl State {
                 .header(code_block::header("Error").actions(code_block::copy_button(DESTRUCTIVE)))
                 .style(Destructive)
                 .into(),
-            "trace" => trace([
+            "trace" => trace![
                 tool_output("Ran cargo --version", TRACE, false),
                 tool_output("Failed to run cargo run --bin notes", TRACE_ERROR, true),
-            ])
+            ]
             .into(),
             "tabs" => tabs(|t| {
                 let mut body = column![t.list([

@@ -446,7 +446,10 @@ pub(crate) use from_compose;
 // already supply Views, so their conversions are the identity.
 macro_rules! from_slots {
     ([$($slot:ident),+] $ty:ty, |$widget:ident| $body:expr) => {
-        impl<'a, Message: 'a, $($slot: Into<$crate::View<'a, Message>>),+> From<$ty>
+        $crate::compose::from_slots!([$($slot: Into<$crate::View<'a, Message>>),+] $ty, |$widget| $body);
+    };
+    ([$($slot:ident: $bound:path),+] $ty:ty, |$widget:ident| $body:expr) => {
+        impl<'a, Message: 'a, $($slot: $bound),+> From<$ty>
             for $crate::View<'a, Message>
         {
             fn from($widget: $ty) -> Self {
@@ -454,7 +457,7 @@ macro_rules! from_slots {
             }
         }
 
-        impl<'a, Message: 'a, $($slot: Into<$crate::View<'a, Message>>),+> From<$ty>
+        impl<'a, Message: 'a, $($slot: $bound),+> From<$ty>
             for iced_core::Element<'a, Message, icedcn_core::Theme, iced_widget::Renderer>
         {
             fn from(widget: $ty) -> Self {

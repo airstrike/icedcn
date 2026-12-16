@@ -13,9 +13,7 @@ use icedcn_core::theme::text::{Destructive, Muted};
 use std::borrow::Cow;
 
 /// Stack trace lines and nested disclosures at Nova's 8px gap.
-pub fn trace<'a, M: 'a>(
-    children: impl IntoIterator<Item = View<'a, M>>,
-) -> crate::column::Column<View<'a, M>> {
+pub fn trace<W>(children: impl IntoIterator<Item = W>) -> crate::column::Column<W> {
     column::Column::with_children(children)
         .width(Fill)
         .spacing(8)
@@ -30,15 +28,15 @@ pub enum Status {
     Pending,
 }
 /// A trace line with optional leading/trailing icons and secondary text.
-pub struct Line<'a, M> {
+pub struct Line<'a, I = Space, T = Space> {
     title: Cow<'a, str>,
-    icon: Option<View<'a, M>>,
-    trailing: Option<View<'a, M>>,
+    icon: Option<I>,
+    trailing: Option<T>,
     description: Option<Cow<'a, str>>,
     status: Status,
 }
 /// Create a plain non-interactive line.
-pub fn line<'a, M>(title: impl Into<Cow<'a, str>>) -> Line<'a, M> {
+pub fn line<'a>(title: impl Into<Cow<'a, str>>) -> Line<'a> {
     Line {
         title: title.into(),
         icon: None,
@@ -47,16 +45,26 @@ pub fn line<'a, M>(title: impl Into<Cow<'a, str>>) -> Line<'a, M> {
         status: Status::Complete,
     }
 }
-impl<'a, M: 'a> Line<'a, M> {
+impl<'a, I, T> Line<'a, I, T> {
     /// Leading indicator.
-    pub fn icon(mut self, icon: impl Into<View<'a, M>>) -> Self {
-        self.icon = Some(icon.into());
-        self
+    pub fn icon<U>(self, icon: U) -> Line<'a, U, T> {
+        Line {
+            title: self.title,
+            icon: Some(icon),
+            trailing: self.trailing,
+            description: self.description,
+            status: self.status,
+        }
     }
     /// Trailing link or navigation glyph.
-    pub fn trailing(mut self, icon: impl Into<View<'a, M>>) -> Self {
-        self.trailing = Some(icon.into());
-        self
+    pub fn trailing<U>(self, icon: U) -> Line<'a, I, U> {
+        Line {
+            title: self.title,
+            icon: self.icon,
+            trailing: Some(icon),
+            description: self.description,
+            status: self.status,
+        }
     }
     /// Secondary text such as duration or change count.
     pub fn description(mut self, detail: impl Into<Cow<'a, str>>) -> Self {
@@ -69,7 +77,15 @@ impl<'a, M: 'a> Line<'a, M> {
         self
     }
 }
-impl<'a, M: 'a> Compose<M> for Line<'a, M> {
+crate::compose::from_slots!([I, T] Line<'a, I, T>, |widget| Line {
+        title: widget.title,
+        icon: widget.icon.map(Into::into),
+        trailing: widget.trailing.map(Into::into),
+        description: widget.description,
+        status: widget.status,
+});
+
+impl<'a, M: 'a> Compose<M> for Line<'a, View<'a, M>, View<'a, M>> {
     fn inherit(&mut self, props: &Inherited) {
         if let Some(icon) = &mut self.icon {
             icon.inherit(props);
@@ -118,11 +134,6 @@ impl<'a, M: 'a> Compose<M> for Line<'a, M> {
         .compose()
     }
 }
-impl<'a, M: 'a> From<Line<'a, M>> for View<'a, M> {
-    fn from(line: Line<'a, M>) -> Self {
-        View::new(line)
-    }
-}
 /// Give a trace line the hit target and keyboard behavior of a button.
 pub fn action<'a, M: Clone + 'a>(
     content: impl Into<View<'a, M>>,
@@ -141,14 +152,15 @@ pub fn action<'a, M: Clone + 'a>(
         .into()
 }
 /// A disclosure with the same controlled/uncontrolled open API as Collapsible.
-pub fn disclosure<'a, M: Clone + 'static>(
-    summary: impl Fn() -> Line<'a, M> + 'a,
+pub fn disclosure<'a, M: Clone + 'static, W: Into<View<'a, M>>>(
+    summary: impl Fn() -> W + 'a,
     details: impl Fn() -> View<'a, M> + 'a,
 ) -> Collapsible<'a, M> {
     collapsible::collapsible(move |c| {
         let arrow = if c.is_open() { "⌄" } else { "›" };
+        let summary: View<'a, M> = summary().into();
         let summary = c.trigger(action(
-            row![summary(), text(arrow).size(14)]
+            row![summary, text(arrow).size(14)]
                 .align_y(Alignment::Center)
                 .spacing(4),
             None,
@@ -168,4 +180,14 @@ pub fn disclosure<'a, M: Clone + 'static>(
         );
         column![summary, content].into()
     })
+}
+
+/// Combine children of different types in one trace.
+
+#[macro_export]
+macro_rules! trace {
+    () => { $crate::trace::<$crate::View<'_, _>>([]) };
+    ($($child:expr),+ $(,)?) => {
+        $crate::trace([$($crate::View::from($child)),+])
+    };
 }

@@ -10,7 +10,7 @@ trace::disclosure(
         )
     },
     || {
-        trace([
+        trace![
             file_diff(
                 "src/login.rs",
                 "Edited src/login.rs",
@@ -27,7 +27,7 @@ trace::disclosure(
                 AUTH_DIFF,
                 icon::file_plus,
             ),
-        ])
+        ]
         .into()
     },
 )

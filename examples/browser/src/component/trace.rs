@@ -14,7 +14,7 @@ use trace::{Line, Status};
 
 type Glyph = fn() -> Text<'static, Theme>;
 
-fn line<M: 'static>(title: &'static str, glyph: Glyph) -> Line<'static, M> {
+fn line(title: &'static str, glyph: Glyph) -> Line<'static, Text<'static, Theme>> {
     trace::line(title).icon(glyph().size(16))
 }
 fn output<M: 'static>(value: &'static str) -> View<'static, M> {
@@ -72,33 +72,22 @@ fn static_line() -> View<'static, Message> {
     line("Created branch fix/cargo-lockfile", icon::git_branch).into()
 }
 fn status() -> View<'static, Message> {
-    trace([
-        line("Ran cargo fetch", icon::circle_check).into(),
-        line("Failed to run cargo clippy", icon::circle_alert)
-            .status(Status::Error)
-            .into(),
+    trace![
+        line("Ran cargo fetch", icon::circle_check),
+        line("Failed to run cargo clippy", icon::circle_alert).status(Status::Error),
         trace::line("Running cargo build")
             .icon(spinner().size(16.))
-            .status(Status::Running)
-            .into(),
-        line("Run cargo test", icon::circle)
-            .status(Status::Pending)
-            .into(),
-    ])
+            .status(Status::Running),
+        line("Run cargo test", icon::circle).status(Status::Pending),
+    ]
     .into()
 }
 fn description() -> View<'static, Message> {
-    trace([
-        line("Edited src/settings/notifications.rs", icon::file_pen)
-            .description("+48 −12")
-            .into(),
-        line("Ran cargo test", icon::terminal)
-            .description("14s")
-            .into(),
-        line("Searched for ChatState", icon::search)
-            .description("8 results")
-            .into(),
-    ])
+    trace![
+        line("Edited src/settings/notifications.rs", icon::file_pen).description("+48 −12"),
+        line("Ran cargo test", icon::terminal).description("14s"),
+        line("Searched for ChatState", icon::search).description("8 results"),
+    ]
     .into()
 }
 fn collapsible() -> View<'static, Message> {
@@ -151,13 +140,13 @@ impl<'a> Component<'a, Message, Theme> for OpenState {
     }
 }
 fn links(index: usize) -> View<'static, Message> {
-    trace([
+    trace![
         local("Read examples/browser/src/page.rs", "link", index),
         source(
             "Getting Started | rust-lang.org",
             "https://www.rust-lang.org/learn/get-started",
         ),
-    ])
+    ]
     .into()
 }
 fn search_dialog() -> View<'static, Message> {
@@ -175,7 +164,7 @@ fn search_dialog() -> View<'static, Message> {
                     "Looked up Cargo build caching",
                     "Three results were used in the response."
                 ),
-                trace([
+                trace![
                     source(
                         "Caching build outputs",
                         "https://doc.rust-lang.org/cargo/reference/build-cache.html"
@@ -188,7 +177,7 @@ fn search_dialog() -> View<'static, Message> {
                         "Build scripts",
                         "https://doc.rust-lang.org/cargo/reference/build-scripts.html"
                     )
-                ])
+                ]
             ]
             .spacing(16)
             .into()
@@ -226,18 +215,18 @@ fn files_sheet() -> View<'static, Message> {
     .into()
 }
 fn group() -> View<'static, Message> {
-    trace([
-        line("Searched for rust-version", icon::search).into(),
-        line("Read Cargo.toml", icon::file_text).into(),
-        line("Ran cargo fetch", icon::terminal).into(),
-    ])
+    trace![
+        line("Searched for rust-version", icon::search),
+        line("Read Cargo.toml", icon::file_text),
+        line("Ran cargo fetch", icon::terminal),
+    ]
     .into()
 }
 fn sources() -> View<'static, Message> {
     trace::disclosure(
         || line("Used 3 sources", icon::globe),
         || {
-            trace([
+            trace![
                 source(
                     "Getting Started | rust-lang.org",
                     "https://www.rust-lang.org/learn/get-started",
@@ -250,7 +239,7 @@ fn sources() -> View<'static, Message> {
                     "Configuration | The Cargo Book",
                     "https://doc.rust-lang.org/cargo/reference/config.html",
                 ),
-            ])
+            ]
             .into()
         },
     )
@@ -261,7 +250,7 @@ fn steps(index: usize) -> View<'static, Message> {
     trace::disclosure(
         || trace::line("Looking into the slow Cargo build").status(Status::Running),
         move || {
-            trace([
+            trace![
                 trace::disclosure(
                     || line("Searched for Cargo build timings", icon::search),
                     || {
@@ -272,8 +261,7 @@ fn steps(index: usize) -> View<'static, Message> {
                         .spacing(6)
                         .into()
                     },
-                )
-                .into(),
+                ),
                 local("Read the last twelve build reports", "steps", index),
                 result(
                     "Checking the release profile",
@@ -282,7 +270,7 @@ fn steps(index: usize) -> View<'static, Message> {
                     Status::Running,
                     false,
                 ),
-            ])
+            ]
             .into()
         },
     )
@@ -335,7 +323,7 @@ fn commit() -> View<'static, Message> {
             )
         },
         || {
-            trace([
+            trace![
                 file_diff(
                     "src/login.rs",
                     "Edited src/login.rs",
@@ -352,7 +340,7 @@ fn commit() -> View<'static, Message> {
                     AUTH_DIFF,
                     icon::file_plus,
                 ),
-            ])
+            ]
             .into()
         },
     )
@@ -361,12 +349,12 @@ fn commit() -> View<'static, Message> {
 }
 fn turn(index: usize) -> View<'static, Message> {
     trace::disclosure(||trace::line("Worked for 2m 4s, 1 command failed").status(Status::Error),move||column![
-        trace([
-            trace::disclosure(||line("Thought",icon::brain).description("12s"),||text("I should check which Rust tools are available before creating a project.").into()).into(),
-            trace::disclosure(||line("Ran 2 commands, 1 failed",icon::terminal).status(Status::Error),||trace([
-                line("Ran rustc --version",icon::terminal).into(),result("Failed to run cargo --version",icon::terminal,"command not found: cargo",Status::Error,false)
-            ]).into()).default_open(true).into()
-        ]),
+        trace![
+            trace::disclosure(||line("Thought",icon::brain).description("12s"),||text("I should check which Rust tools are available before creating a project.").into()),
+            trace::disclosure(||line("Ran 2 commands, 1 failed",icon::terminal).status(Status::Error),||trace![
+                line("Ran rustc --version",icon::terminal),result("Failed to run cargo --version",icon::terminal,"command not found: cargo",Status::Error,false)
+            ].into()).default_open(true)
+        ],
         text("Found rustc. Cargo is missing from PATH. Reading the project documentation."),
         local("Read examples/browser/src/page.rs","turn",index)
     ].spacing(8).into()).default_open(true).into()

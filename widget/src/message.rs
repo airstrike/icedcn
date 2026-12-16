@@ -5,21 +5,21 @@ use iced_core::Element;
 use iced_core::Length::Fill;
 use iced_core::Padding;
 use iced_core::alignment::{Horizontal, Vertical};
-use iced_widget::Renderer;
+use iced_widget::{Renderer, Space};
 use icedcn_core::Theme;
 use icedcn_core::theme::{Fg, container::Transparent};
 
-pub struct Message<'a, Event> {
-    content: View<'a, Event>,
-    avatar: Option<View<'a, Event>>,
-    header: Option<View<'a, Event>>,
-    footer: Option<View<'a, Event>>,
+pub struct Message<W, A = Space, H = Space, F = Space> {
+    content: W,
+    avatar: Option<A>,
+    header: Option<H>,
+    footer: Option<F>,
     align: Horizontal,
     metadata_padding: Padding,
 }
-pub fn message<'a, Event: 'a>(content: impl Into<View<'a, Event>>) -> Message<'a, Event> {
+pub fn message<W>(content: W) -> Message<W> {
     Message {
-        content: content.into(),
+        content,
         avatar: None,
         header: None,
         footer: None,
@@ -27,23 +27,33 @@ pub fn message<'a, Event: 'a>(content: impl Into<View<'a, Event>>) -> Message<'a
         metadata_padding: [0, 12].into(),
     }
 }
-pub fn group<'a, Event: 'a>(
-    items: impl IntoIterator<Item = View<'a, Event>>,
-) -> Column<View<'a, Event>> {
+pub fn group<W>(items: impl IntoIterator<Item = W>) -> Column<W> {
     column(items).spacing(8).width(Fill)
 }
-impl<'a, Event: 'a> Message<'a, Event> {
+impl<W, A, H, F> Message<W, A, H, F> {
     pub fn align(mut self, align: Horizontal) -> Self {
         self.align = align;
         self
     }
-    pub fn avatar(mut self, avatar: impl Into<View<'a, Event>>) -> Self {
-        self.avatar = Some(avatar.into());
-        self
+    pub fn avatar<U>(self, avatar: U) -> Message<W, U, H, F> {
+        Message {
+            content: self.content,
+            avatar: Some(avatar),
+            header: self.header,
+            footer: self.footer,
+            align: self.align,
+            metadata_padding: self.metadata_padding,
+        }
     }
-    pub fn header(mut self, header: impl Into<View<'a, Event>>) -> Self {
-        self.header = Some(header.into());
-        self
+    pub fn header<U>(self, header: U) -> Message<W, A, U, F> {
+        Message {
+            content: self.content,
+            avatar: self.avatar,
+            header: Some(header),
+            footer: self.footer,
+            align: self.align,
+            metadata_padding: self.metadata_padding,
+        }
     }
     /// Align the header and footer to the content's inset. A ghost bubble
     /// has no horizontal padding, so its metadata uses zero as well.
@@ -51,9 +61,15 @@ impl<'a, Event: 'a> Message<'a, Event> {
         self.metadata_padding = padding.into();
         self
     }
-    pub fn footer(mut self, footer: impl Into<View<'a, Event>>) -> Self {
-        self.footer = Some(footer.into());
-        self
+    pub fn footer<U>(self, footer: U) -> Message<W, A, H, U> {
+        Message {
+            content: self.content,
+            avatar: self.avatar,
+            header: self.header,
+            footer: Some(footer),
+            align: self.align,
+            metadata_padding: self.metadata_padding,
+        }
     }
 }
 fn metadata<'a, Event: 'a>(
@@ -73,7 +89,18 @@ fn metadata<'a, Event: 'a>(
         .style(Transparent + Fg::MutedForeground)
         .into()
 }
-impl<'a, Event: 'a> Compose<Event> for Message<'a, Event> {
+crate::compose::from_slots!([W, A, H, F] crate::message::Message<W, A, H, F>, |widget| crate::message::Message {
+        content: widget.content.into(),
+        avatar: widget.avatar.map(Into::into),
+        header: widget.header.map(Into::into),
+        footer: widget.footer.map(Into::into),
+        align: widget.align,
+        metadata_padding: widget.metadata_padding,
+});
+
+impl<'a, Event: 'a> Compose<Event>
+    for Message<View<'a, Event>, View<'a, Event>, View<'a, Event>, View<'a, Event>>
+{
     fn inherit(&mut self, from: &Inherited) {
         self.content.inherit(from);
         for slot in [&mut self.avatar, &mut self.header, &mut self.footer]
@@ -119,13 +146,14 @@ impl<'a, Event: 'a> Compose<Event> for Message<'a, Event> {
         line.width(Fill).align_y(Vertical::Bottom).spacing(8).into()
     }
 }
-impl<'a, Event: 'a> From<Message<'a, Event>> for View<'a, Event> {
-    fn from(message: Message<'a, Event>) -> Self {
-        View::new(message)
-    }
+
+/// Combine children of different types in one group.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __message_group {
+    () => { $crate::message::group::<$crate::View<'_, _>>([]) };
+    ($($child:expr),+ $(,)?) => {
+        $crate::message::group([$($crate::View::from($child)),+])
+    };
 }
-impl<'a, Event: 'a> From<Message<'a, Event>> for Element<'a, Event, Theme, Renderer> {
-    fn from(message: Message<'a, Event>) -> Self {
-        Box::new(message).compose()
-    }
-}
+pub use crate::__message_group as group;

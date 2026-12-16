@@ -31,7 +31,7 @@
 use iced_core::Element;
 use iced_core::Length::Fill;
 use iced_core::alignment::{Horizontal, Vertical};
-use iced_widget::Renderer;
+use iced_widget::{Renderer, Space};
 use icedcn_core::Theme;
 use icedcn_core::theme::alert_dialog;
 use icedcn_core::theme::alert_dialog::Spec;
@@ -152,11 +152,7 @@ impl Handle {
 
     /// An `AlertDialogHeader`: an `AlertDialogTitle` over an
     /// `AlertDialogDescription`, optionally beside an `AlertDialogMedia`.
-    pub fn header<'a, Message: 'a>(
-        &self,
-        title: &'a str,
-        description: &'a str,
-    ) -> Header<'a, Message> {
+    pub fn header<'a>(&self, title: &'a str, description: &'a str) -> Header<'a, crate::Text<'a>> {
         let alignment = if self.is_small || self.is_mobile {
             Horizontal::Center
         } else {
@@ -166,14 +162,10 @@ impl Handle {
     }
 
     /// Build a header with a composed description, such as rich text with a link.
-    pub fn header_content<'a, Message: 'a>(
-        &self,
-        title: &'a str,
-        description: impl Into<View<'a, Message>>,
-    ) -> Header<'a, Message> {
+    pub fn header_content<'a, D>(&self, title: &'a str, description: D) -> Header<'a, D> {
         Header {
             title,
-            description: description.into(),
+            description,
             media: None,
             media_style: Media.into(),
             is_small: self.is_small || self.is_mobile,
@@ -228,20 +220,25 @@ impl Handle {
 }
 
 /// An `AlertDialogHeader`, built by [`Handle::header`].
-pub struct Header<'a, Message> {
+pub struct Header<'a, D, M = Space> {
     title: &'a str,
-    description: View<'a, Message>,
-    media: Option<View<'a, Message>>,
+    description: D,
+    media: Option<M>,
     media_style: Spec,
     is_small: bool,
 }
 
-impl<'a, Message: 'a> Header<'a, Message> {
+impl<'a, D, M> Header<'a, D, M> {
     /// Show `content` (usually an icon, drawn at 24px) on an
     /// `AlertDialogMedia` tile.
-    pub fn media(mut self, content: impl Into<View<'a, Message>>) -> Self {
-        self.media = Some(content.into());
-        self
+    pub fn media<U>(self, content: U) -> Header<'a, D, U> {
+        Header {
+            title: self.title,
+            description: self.description,
+            media: Some(content),
+            media_style: self.media_style,
+            is_small: self.is_small,
+        }
     }
 
     /// Restyle the media tile: `alert_dialog::Media` with tweaks.
@@ -251,7 +248,15 @@ impl<'a, Message: 'a> Header<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Header<'a, Message> {
+crate::compose::from_slots!([D, M] Header<'a, D, M>, |widget| Header {
+        title: widget.title,
+        description: widget.description.into(),
+        media: widget.media.map(Into::into),
+        media_style: widget.media_style,
+        is_small: widget.is_small,
+});
+
+impl<'a, Message: 'a> Compose<Message> for Header<'a, View<'a, Message>, View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         self.description.inherit(from);
         if let Some(media) = &mut self.media {
@@ -318,12 +323,6 @@ impl<'a, Message: 'a> Compose<Message> for Header<'a, Message> {
         };
 
         Container::new(header).width(Fill).padding(16).into()
-    }
-}
-
-impl<'a, Message: 'a> From<Header<'a, Message>> for View<'a, Message> {
-    fn from(header: Header<'a, Message>) -> Self {
-        View::new(header)
     }
 }
 

@@ -73,11 +73,12 @@ fn thought(kind: Replay, running: bool) -> View<'static, Input> {
         REASON
     };
     trace::disclosure(
-        move || {
+        move || -> View<'static, Input> {
             if running {
                 trace::line(title)
                     .icon(spinner().size(16.))
                     .status(Status::Running)
+                    .into()
             } else {
                 line(
                     title,
@@ -87,6 +88,7 @@ fn thought(kind: Replay, running: bool) -> View<'static, Input> {
                         icon::brain
                     },
                 )
+                .into()
             }
         },
         move || text(reason).size(14).into(),

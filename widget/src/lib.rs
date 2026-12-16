@@ -336,7 +336,7 @@ pub fn toaster<'a, Message: 'a>(
 }
 
 /// Create an [`Alert`].
-pub fn alert<'a, Message: 'a>() -> Alert<'a, Message> {
+pub fn alert<'a>() -> Alert<'a> {
     alert::alert()
 }
 
@@ -405,7 +405,7 @@ pub fn field<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Field<'a
 }
 
 /// Create an [`Empty`] state root.
-pub fn empty<'a, Message: 'a>() -> Empty<'a, Message> {
+pub fn empty() -> Empty {
     empty::empty()
 }
 

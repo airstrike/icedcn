@@ -27,9 +27,9 @@
 use iced_core::alignment::{Horizontal, Vertical};
 use iced_core::text::{IntoFragment, Wrapping};
 use iced_core::{Font, Length::*, Padding, Pixels};
-use iced_widget::Renderer;
 use iced_widget::Widget;
 use iced_widget::text::{Style, StyleFn};
+use iced_widget::{Renderer, Space};
 use icedcn_core::Theme;
 
 use crate::Size;
@@ -39,21 +39,21 @@ use crate::text;
 pub use icedcn_core::theme::alert::{Default, Destructive, Spec};
 
 /// A callout box with optional icon, title, description, and action.
-pub struct Alert<'a, Message> {
-    icon: Option<View<'a, Message>>,
+pub struct Alert<'a, I = Space, A = Space> {
+    icon: Option<I>,
     title: Option<text::Text<'a>>,
     description: Option<text::Text<'a>>,
     title_size: Size,
     description_size: Size,
     description_wrapping: Wrapping,
     description_font: Option<Font>,
-    action: Option<View<'a, Message>>,
+    action: Option<A>,
     style: Spec,
     max_width: f32,
 }
 
 /// Create an [`Alert`] with the default style.
-pub fn alert<'a, Message: 'a>() -> Alert<'a, Message> {
+pub fn alert<'a>() -> Alert<'a> {
     Alert {
         icon: None,
         title: None,
@@ -68,11 +68,21 @@ pub fn alert<'a, Message: 'a>() -> Alert<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Alert<'a, Message> {
+impl<'a, I, A> Alert<'a, I, A> {
     /// Set the icon element.
-    pub fn icon(mut self, icon: impl Into<View<'a, Message>>) -> Self {
-        self.icon = Some(icon.into());
-        self
+    pub fn icon<U>(self, icon: U) -> Alert<'a, U, A> {
+        Alert {
+            icon: Some(icon),
+            title: self.title,
+            description: self.description,
+            title_size: self.title_size,
+            description_size: self.description_size,
+            description_wrapping: self.description_wrapping,
+            description_font: self.description_font,
+            action: self.action,
+            style: self.style,
+            max_width: self.max_width,
+        }
     }
 
     /// Set the medium-weight title text.
@@ -117,9 +127,19 @@ impl<'a, Message: 'a> Alert<'a, Message> {
     }
 
     /// Add an action element (typically a button) shown at the top-right.
-    pub fn action(mut self, action: impl Into<View<'a, Message>>) -> Self {
-        self.action = Some(action.into());
-        self
+    pub fn action<U>(self, action: U) -> Alert<'a, I, U> {
+        Alert {
+            icon: self.icon,
+            title: self.title,
+            description: self.description,
+            title_size: self.title_size,
+            description_size: self.description_size,
+            description_wrapping: self.description_wrapping,
+            description_font: self.description_font,
+            action: Some(action),
+            style: self.style,
+            max_width: self.max_width,
+        }
     }
 
     /// Set the style: a variant (`alert::Destructive`) or a tweaked `Spec`
@@ -136,21 +156,20 @@ impl<'a, Message: 'a> Alert<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Alert<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(a: Alert<'a, Message>) -> Self {
-        Box::new(a).compose()
-    }
-}
+crate::compose::from_slots!([I, A] Alert<'a, I, A>, |widget| Alert {
+        icon: widget.icon.map(Into::into),
+        title: widget.title,
+        description: widget.description,
+        title_size: widget.title_size,
+        description_size: widget.description_size,
+        description_wrapping: widget.description_wrapping,
+        description_font: widget.description_font,
+        action: widget.action.map(Into::into),
+        style: widget.style,
+        max_width: widget.max_width,
+});
 
-impl<'a, Message: 'a> From<Alert<'a, Message>> for View<'a, Message> {
-    fn from(widget: Alert<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Alert<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Alert<'a, View<'a, Message>, View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         if let Some(icon) = &mut self.icon {
             icon.inherit(from);
