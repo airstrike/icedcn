@@ -14,7 +14,6 @@
 //! ```
 
 use iced_widget::Widget;
-use std::marker::PhantomData;
 
 use crate::core;
 use crate::core::Length;
@@ -539,14 +538,13 @@ pub fn table<'a, M: 'a, const N: usize>(
 
 /// A bulleted list with a 24-pixel indent and eight pixels between items. Set surrounding
 /// spacing on the enclosing column.
-pub struct List<'a, Message> {
+pub struct List<'a> {
     items: Vec<Text<'a>>,
-    _phantom: PhantomData<Message>,
 }
 
 /// Create a [`List`] from an iterable of fragments. Empty input
 /// produces an empty list (no panic).
-pub fn list<'a, Message, I, F>(items: I) -> List<'a, Message>
+pub fn list<'a, I, F>(items: I) -> List<'a>
 where
     I: IntoIterator<Item = F>,
     F: IntoFragment<'a>,
@@ -562,30 +560,27 @@ where
         })
         .collect();
 
-    List {
-        items,
-        _phantom: PhantomData,
-    }
+    List { items }
 }
 
-impl<'a, Message: 'a> From<List<'a, Message>> for iced_core::Element<'a, Message, Theme, Renderer> {
-    fn from(list: List<'a, Message>) -> Self {
+impl<'a, Message: 'a> From<List<'a>> for iced_core::Element<'a, Message, Theme, Renderer> {
+    fn from(list: List<'a>) -> Self {
         Box::new(list).compose()
     }
 }
 
-impl<'a, Message: 'a> From<List<'a, Message>> for View<'a, Message> {
-    fn from(widget: List<'a, Message>) -> Self {
+impl<'a, Message: 'a> From<List<'a>> for View<'a, Message> {
+    fn from(widget: List<'a>) -> Self {
         View::new(widget)
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for List<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for List<'a> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
     {
-        let List { items, .. } = *self;
+        let List { items } = *self;
 
         let rows = items.into_iter().map(|item| {
             let marker = Text::new("•")

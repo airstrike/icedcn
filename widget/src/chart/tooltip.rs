@@ -1,7 +1,5 @@
 //! Composed chart annotations, shared by native hover and static tooltip anatomy.
 
-use std::marker::PhantomData;
-
 use hyozu::TooltipEntry;
 use iced_core::Length::{Fill, Shrink};
 use iced_core::alignment::Vertical;
@@ -63,8 +61,7 @@ impl<Name: Into<String>, Value: Into<f64>, Fill: Into<Color>> From<(Name, Value,
 }
 
 /// Compact tooltip content. Hyozu owns inspection and annotation positioning.
-pub struct Tooltip<Message> {
-    message: PhantomData<Message>,
+pub struct Tooltip {
     entries: Vec<Entry>,
     label: Option<String>,
     indicator: Indicator,
@@ -75,9 +72,8 @@ pub struct Tooltip<Message> {
 }
 
 /// Compose native resolved entries, or standalone `(name, value, color)` rows.
-pub fn tooltip<Message>(entries: impl IntoIterator<Item = impl Into<Entry>>) -> Tooltip<Message> {
+pub fn tooltip(entries: impl IntoIterator<Item = impl Into<Entry>>) -> Tooltip {
     Tooltip {
-        message: PhantomData,
         entries: entries.into_iter().map(Into::into).collect(),
         label: None,
         indicator: Dot,
@@ -88,7 +84,7 @@ pub fn tooltip<Message>(entries: impl IntoIterator<Item = impl Into<Entry>>) -> 
     }
 }
 
-impl<Message> Tooltip<Message> {
+impl Tooltip {
     pub fn label(mut self, label: impl Into<String>) -> Self {
         self.label = Some(label.into());
         self
@@ -121,10 +117,11 @@ impl<Message> Tooltip<Message> {
     }
 }
 
-impl<Message> Compose<Message> for Tooltip<Message> {
+impl<Message> Compose<Message> for Tooltip {
     fn compose<'a>(self: Box<Self>) -> Element<'a, Message, Theme, Renderer>
     where
         Self: 'a,
+        Message: 'a,
     {
         if self.entries.is_empty() {
             return space::horizontal().boxed();
@@ -214,14 +211,14 @@ impl<Message> Compose<Message> for Tooltip<Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Tooltip<Message>> for View<'a, Message> {
-    fn from(tooltip: Tooltip<Message>) -> Self {
+impl<'a, Message: 'a> From<Tooltip> for View<'a, Message> {
+    fn from(tooltip: Tooltip) -> Self {
         Self::new(tooltip)
     }
 }
 
-impl<'a, Message: 'a> From<Tooltip<Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(tooltip: Tooltip<Message>) -> Self {
+impl<'a, Message: 'a> From<Tooltip> for Element<'a, Message, Theme, Renderer> {
+    fn from(tooltip: Tooltip) -> Self {
         Box::new(tooltip).compose()
     }
 }
@@ -253,6 +250,13 @@ mod tests {
     use iced_core::widget::{Id, Operation};
     use iced_core::{Rectangle, color};
     use iced_test::simulator::simulator;
+
+    #[test]
+    fn annotations_are_independent_of_chart_messages() {
+        let label = || tooltip([("Desktop", 12486, color!(0x155dfb))]);
+        let _: View<'_, u8> = label().into();
+        let _: View<'_, String> = label().into();
+    }
 
     #[test]
     fn values_group_digits_without_counting_the_sign() {

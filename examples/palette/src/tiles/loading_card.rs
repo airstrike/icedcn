@@ -34,6 +34,6 @@ pub fn view(_state: &State) -> iced::Element<'static, Message, Theme> {
         .into()
 }
 
-fn line(width: f32, height: f32) -> Skeleton<'static, Message> {
+fn line(width: f32, height: f32) -> Skeleton {
     skeleton().width(width).height(height)
 }

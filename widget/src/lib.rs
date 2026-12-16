@@ -229,7 +229,7 @@ where
 }
 
 /// Create a [`Skeleton`] loading placeholder.
-pub fn skeleton<'a, Message: 'a>() -> Skeleton<'a, Message> {
+pub fn skeleton() -> Skeleton {
     skeleton::skeleton()
 }
 

@@ -286,7 +286,7 @@ fn panel<'a>(body: impl Into<View<'a, Message>>, height: f32) -> iced::Element<'
         .into()
 }
 
-fn skeleton_line(width: f32, height: f32) -> Skeleton<'static, Message> {
+fn skeleton_line(width: f32, height: f32) -> Skeleton {
     skeleton().width(width).height(height)
 }
 

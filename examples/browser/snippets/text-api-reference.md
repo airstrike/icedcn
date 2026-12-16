@@ -28,7 +28,7 @@ etc. on.
 | `text::table(headers, rows)` | `Container` | A ruled article table with intrinsic column widths, wrapping headers and alternating body stripes. |
 | `text::inline_code(content)` | `RichText<'a>` | 14px, semibold, monospace with a muted highlight and native `[2, 5]` span padding. Wrapped lines retain their own highlight instead of filling a rectangular container. |
 | `text::blockquote(content)` | `Blockquote<'a>` | 2px left rule + 24px gap + italic body. |
-| `text::list(items)` | `List<'a, Message>` | Bulleted list with a 24px marker column, hanging indent and 8px between rows. |
+| `text::list(items)` | `List<'a>` | Bulleted list with a 24px marker column, hanging indent and 8px between rows. |
 | `text(content)` | `Text<'a>` | Crate-root shorthand for `text::small`. |
 
 `content` is `impl IntoFragment<'a>` (`&str`, `String`, `Cow<'a, str>`),
@@ -63,7 +63,7 @@ horizontal row. Set the space above and below it with the enclosing column’s `
 | `.size(size)` | `impl Into<Size>` | Override the body text size. Defaults to 16px (`size::BASE`). |
 | `.style(style)` | `impl Into<text::StyleFn>` | Override the body text style. Defaults to `theme::text::Foreground`. |
 
-### `List<'a, Message>`
+### `List<'a>`
 
 Each item has a separate bullet and a 24px marker column, so wrapped lines align with the item text. Rows are spaced 8px apart. Set vertical spacing around the list on its parent.
 

@@ -2,7 +2,6 @@
 //! pulses on a two-second cycle while visible.
 
 use std::f32::consts::PI;
-use std::marker::PhantomData;
 
 use iced_core::Element;
 use iced_core::Length::{self, Shrink};
@@ -17,25 +16,23 @@ use icedcn_core::{Radius, Theme, radius};
 use crate::compose::{Compose, View};
 
 /// A muted placeholder block.
-pub struct Skeleton<'a, Message> {
+pub struct Skeleton {
     width: Length,
     height: Length,
     radius: Radius,
-    _marker: PhantomData<&'a Message>,
 }
 
 /// Create a [`Skeleton`] with `rounded-md` corners and no size; set one
 /// with [`width`](Skeleton::width) and [`height`](Skeleton::height).
-pub fn skeleton<'a, Message: 'a>() -> Skeleton<'a, Message> {
+pub fn skeleton() -> Skeleton {
     Skeleton {
         width: Shrink,
         height: Shrink,
         radius: radius::MD.into(),
-        _marker: PhantomData,
     }
 }
 
-impl<'a, Message: 'a> Skeleton<'a, Message> {
+impl Skeleton {
     /// Set the width.
     pub fn width(mut self, width: impl Into<Length>) -> Self {
         self.width = width.into();
@@ -55,19 +52,19 @@ impl<'a, Message: 'a> Skeleton<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Skeleton<'a, Message>> for Element<'a, Message, Theme, Renderer> {
-    fn from(skeleton: Skeleton<'a, Message>) -> Self {
+impl<'a, Message: 'a> From<Skeleton> for Element<'a, Message, Theme, Renderer> {
+    fn from(skeleton: Skeleton) -> Self {
         Box::new(skeleton).compose()
     }
 }
 
-impl<'a, Message: 'a> From<Skeleton<'a, Message>> for View<'a, Message> {
-    fn from(widget: Skeleton<'a, Message>) -> Self {
+impl<'a, Message: 'a> From<Skeleton> for View<'a, Message> {
+    fn from(widget: Skeleton) -> Self {
         View::new(widget)
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Skeleton<'a, Message> {
+impl<Message> Compose<Message> for Skeleton {
     fn compose<'b>(self: Box<Self>) -> Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
@@ -80,8 +77,8 @@ struct Pulse {
     start: Instant,
     alpha: f32,
 }
-impl<Message> Meta for Skeleton<'_, Message> {}
-impl<Message> Widget<Message, Theme, Renderer> for Skeleton<'_, Message> {
+impl Meta for Skeleton {}
+impl<Message> Widget<Message, Theme, Renderer> for Skeleton {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<Pulse>()
     }
@@ -141,5 +138,21 @@ impl<Message> Widget<Message, Theme, Renderer> for Skeleton<'_, Message> {
             },
             theme.muted.base.scale_alpha(alpha),
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{View, skeleton, text};
+
+    #[test]
+    fn passive_content_can_join_different_applications() {
+        let name = String::from("Inbox");
+        let items = || text::list([name.as_str()]);
+        let loading = || skeleton().width(32).height(12);
+        let _: View<'_, u8> = items().into();
+        let _: View<'_, String> = items().into();
+        let _: View<'_, u8> = loading().into();
+        let _: View<'_, String> = loading().into();
     }
 }
