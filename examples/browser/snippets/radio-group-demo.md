@@ -9,7 +9,6 @@ fn density<'a, M: Clone + 'static>() -> View<'a, M> {
             field(g.item(name))
                 .orientation(Horizontal)
                 .label(text::label(name))
-                .into()
         }))
         .spacing(8)
         .width(Shrink)

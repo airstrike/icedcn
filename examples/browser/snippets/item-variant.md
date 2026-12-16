@@ -1,19 +1,17 @@
 ```rust
 use crate::icon;
 use iced::Fill;
+use icedcn::View;
 use icedcn::widget::{column, item};
 
-fn inbox<'a>(title: &'a str, description: &'a str) -> item::Item<'a, Message> {
-    item::item([
-        item::media(icon::inbox())
-            .style(item::Icon)
-            .into(),
-        item::content([
-            item::title(title).into(),
-            item::description(description).into(),
-        ])
-        .into(),
-    ])
+fn inbox<'a>(title: &'a str, description: &'a str) -> item::Item<View<'a>> {
+    item![
+        item::media(icon::inbox()).style(item::Icon),
+        item::content![
+            item::title(title),
+            item::description(description),
+        ],
+    ]
 }
 
 column![

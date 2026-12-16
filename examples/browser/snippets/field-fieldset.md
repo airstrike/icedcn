@@ -12,13 +12,12 @@ fn address<'a, M: Clone + 'a>(text_size: f32) -> View<'a, M> {
     field::set(
         field::legend("Address Information"),
         Some("We need your address to deliver your order."),
-        field::group([
-            address("Street Address", "123 Main St").into(),
+        field::group![
+            address("Street Address", "123 Main St"),
             row![address("City", "New York"), address("Postal Code", "90502")]
                 .width(Fill)
-                .spacing(16)
-                .into(),
-        ]),
+                .spacing(16),
+        ],
     )
     .max_width(384.)
     .into()

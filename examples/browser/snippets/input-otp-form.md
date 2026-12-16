@@ -73,10 +73,10 @@ impl<'a> Component<'a, Message, Theme> for Verification {
                         .style(button::Outline)
                         .on_press(Edit::Resend)
                 ]))
-                .description("I no longer have access to this email address.");
-        if invalid {
-            code = code.error("Enter the six-character code.");
-        }
+                .description("I no longer have access to this email address.")
+                .error_maybe(
+                    invalid.then_some("Enter the six-character code."),
+                );
         let action = if state.attempted && !invalid {
             "Verified"
         } else {

@@ -28,15 +28,14 @@ impl Contact {
     }
 
     fn view<'a>(&self) -> View<'a, Edit> {
-        field::group([
+        field::group![
             field(
                 input("Jordan Lee")
                     .width(Fill)
                     .value(self.name.clone())
                     .on_input(Edit::Name),
             )
-            .label("Name")
-            .into(),
+            .label("Name"),
             field(
                 input("name@example.com")
                     .width(Fill)
@@ -44,15 +43,13 @@ impl Contact {
                     .on_input(Edit::Email),
             )
             .label("Email")
-            .description("We'll send updates to this address.")
-            .into(),
+            .description("We'll send updates to this address."),
             row![
                 button("Reset").style(button::Outline).on_press(Edit::Reset),
                 button("Submit").on_press(Edit::Submit)
             ]
-            .spacing(8)
-            .into(),
-        ])
+            .spacing(8),
+        ]
         .width(320)
         .into()
     }

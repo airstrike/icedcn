@@ -16,7 +16,6 @@ fn plans<'a, M: Clone + 'static>() -> View<'a, M> {
                 .label(name)
                 .description(detail)
                 .card()
-                .into()
         }))
         .spacing(8)
         .width(384)

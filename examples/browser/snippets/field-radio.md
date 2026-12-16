@@ -17,7 +17,6 @@ fn plans<'a, M: Clone + 'static>() -> View<'a, M> {
                 field(g.item(id))
                     .orientation(Horizontal)
                     .label(text::small(name))
-                    .into()
             }))
             .spacing(8)
             .into()

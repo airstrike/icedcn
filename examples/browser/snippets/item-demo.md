@@ -10,25 +10,21 @@ enum Message {
 }
 
 column![
-    item::item([
-        item::content([
-            item::title("Basic Item").into(),
-            item::description("A simple item with title and description.")
-                .into(),
-        ])
-        .into(),
+    item![
+        item::content![
+            item::title("Basic Item"),
+            item::description("A simple item with title and description."),
+        ],
         item::actions([button("Action")
             .style(button::Outline)
-            .size(Size::Sm)
-            .into()]),
-    ])
+            .size(Size::Sm)]),
+    ]
     .style(item::Outline),
-    item::item([
-        item::media(icon::badge_check().size(20)).into(),
-        item::content([item::title("Your profile has been verified.").into()])
-            .into(),
-        item::actions([icon::chevron_right().size(16).into()]),
-    ])
+    item![
+        item::media(icon::badge_check().size(20)),
+        item::content![item::title("Your profile has been verified.")],
+        item::actions([icon::chevron_right().size(16)]),
+    ]
     .style(item::Outline)
     .size(item::Size::Sm)
     .on_press(Message::Open),

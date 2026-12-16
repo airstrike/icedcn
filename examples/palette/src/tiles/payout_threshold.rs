@@ -45,10 +45,9 @@ pub fn view(state: &State) -> iced::Element<'static, Message, Theme> {
     ]
     .width(Fill);
 
-    let body = field::group([
+    let body = field::group![
         field::field(select::trigger("USD — United States Dollar", CURRENCIES))
-            .label("Preferred Currency")
-            .into(),
+            .label("Preferred Currency"),
         field::field(
             column![
                 amount,
@@ -60,12 +59,10 @@ pub fn view(state: &State) -> iced::Element<'static, Message, Theme> {
             ]
             .spacing(Space::U2)
             .width(Fill),
-        )
-        .into(),
+        ),
         field::field(textarea("Add a note about your payout preferences.").min_height(90.0))
-            .label("Notes")
-            .into(),
-    ]);
+            .label("Notes"),
+    ];
 
     card::card(
         column![

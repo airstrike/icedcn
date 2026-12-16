@@ -22,11 +22,10 @@ fn notifications<'a, M: Clone + 'a>(manage: M) -> View<'a, M> {
             field(checkbox())
                 .orientation(Horizontal)
                 .label(text::small(name))
-                .into()
         }),
     )
     .spacing(12);
-    field::group([
+    field::group![
         column![
             field::label("Responses"),
             text::muted(
@@ -36,19 +35,16 @@ fn notifications<'a, M: Clone + 'a>(manage: M) -> View<'a, M> {
             .line_height(1.5),
         ]
         .width(Fill)
-        .spacing(8)
-        .into(),
+        .spacing(8),
         field(checkbox().default_checked(true).disabled(true))
             .orientation(Horizontal)
-            .label(text::muted("Push notifications"))
-            .into(),
-        separator().into(),
+            .label(text::muted("Push notifications")),
+        separator(),
         column![field::label("Tasks"), description]
             .width(Fill)
-            .spacing(8)
-            .into(),
-        notifications.into(),
-    ])
+            .spacing(8),
+        notifications,
+    ]
     .width(320)
     .into()
 }

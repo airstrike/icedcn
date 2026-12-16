@@ -203,7 +203,7 @@ impl<'a> Component<'a, Message, Theme> for Verification {
             );
         }
         let invalid = state.attempted && state.code.len() != 6;
-        let mut code = field(entry.group_size(3).cell_size(44., 48.).invalid(invalid))
+        let code = field(entry.group_size(3).cell_size(44., 48.).invalid(invalid))
             .label(View::from(row![
                 text::label("Verification code"),
                 space::horizontal(),
@@ -212,10 +212,8 @@ impl<'a> Component<'a, Message, Theme> for Verification {
                     .style(button::Outline)
                     .on_press(Edit::Resend)
             ]))
-            .description("I no longer have access to this email address.");
-        if invalid {
-            code = code.error("Enter the six-character code.");
-        }
+            .description("I no longer have access to this email address.")
+            .error_maybe(invalid.then_some("Enter the six-character code."));
         let action = if state.attempted && !invalid {
             "Verified"
         } else {

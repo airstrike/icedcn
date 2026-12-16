@@ -245,7 +245,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme> for Times {
                     )
                     .padding(12),
                     rule::horizontal(1).boxed(),
-                    container(field::group([start.into(), end.into()]))
+                    container(field::group([start, end]))
                         .width(Fill)
                         .padding(12),
                 ]

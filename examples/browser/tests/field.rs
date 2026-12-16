@@ -7,18 +7,15 @@ use icedcn::widget::{field, input, textarea};
 
 #[test]
 fn text_labels_focus_their_controls_and_only_the_active_control_receives_typing() {
-    let contents: Element<'_, String, Theme> = field::group([
+    let contents: Element<'_, String, Theme> = field::group![
         field(
             input("First")
                 .width(Fill)
                 .on_input(|s| format!("input:{s}")),
         )
-        .label("Name")
-        .into(),
-        field(textarea("Details").on_input(|s| format!("notes:{s}")))
-            .label("Notes")
-            .into(),
-    ])
+        .label("Name"),
+        field(textarea("Details").on_input(|s| format!("notes:{s}"))).label("Notes"),
+    ]
     .into();
     let mut ui = Simulator::new(contents);
     ui.click("Name").unwrap();
@@ -90,12 +87,10 @@ fn profile_validates_a_blank_submission_at_phone_width() {
 fn switch_enters_the_tab_order_once_and_disabled_switches_stay_out() {
     use iced_test::core::widget::operation::{Operation, Outcome, focusable};
     use icedcn::widget::switch;
-    let controls: Element<'_, bool, Theme> = field::group([
-        field(switch().disabled(true)).label("Disabled").into(),
-        field(switch().on_checked_change(|checked| checked))
-            .label("Available")
-            .into(),
-    ])
+    let controls: Element<'_, bool, Theme> = field::group![
+        field(switch().disabled(true)).label("Disabled"),
+        field(switch().on_checked_change(|checked| checked)).label("Available"),
+    ]
     .into();
     let mut ui = Simulator::new(controls);
     let mut next = focusable::focus_next::<()>();
@@ -120,7 +115,6 @@ fn choice_cards_activate_their_radio_from_the_description() {
                 .label(name)
                 .description(format!("Choose {name}"))
                 .card()
-                .into()
         }))
         .into()
     })

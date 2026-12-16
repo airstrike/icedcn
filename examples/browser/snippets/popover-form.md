@@ -33,10 +33,10 @@ pub fn view<'a>(window_width: f32) -> View<'a> {
                     "Dimensions",
                     "Set the dimensions for the layer."
                 ),
-                field::group([
+                field::group![
                     dimension("Width", "100%"),
                     dimension("Height", "25px"),
-                ])
+                ]
                 .spacing(16),
             ]
             .width(Fill)

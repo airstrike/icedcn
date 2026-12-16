@@ -87,11 +87,11 @@ pub use icedcn_core::Vertical;
 /// Shape: `transformation-method` (per the OPAQUE guide) — the constructor
 /// is born from the inner content widget; builder methods carry forward state;
 /// `compose` consumes `self` into the final layout.
-pub struct Field<'a, Message> {
-    label: Option<View<'a, Message>>,
-    content: View<'a, Message>,
-    description: Option<View<'a, Message>>,
-    error: Option<View<'a, Message>>,
+pub struct Field<W, L = &'static str, D = &'static str, E = String> {
+    label: Option<L>,
+    content: W,
+    description: Option<D>,
+    error: Option<E>,
     orientation: Orientation,
     responsive: bool,
     control_last: bool,
@@ -103,8 +103,8 @@ pub struct Field<'a, Message> {
 }
 
 /// A full-width vertical group of fields.
-pub struct Group<'a, Message> {
-    children: Vec<View<'a, Message>>,
+pub struct Group<W> {
+    children: Vec<W>,
     spacing: f32,
     width: Length,
 }
@@ -113,10 +113,10 @@ pub struct Group<'a, Message> {
 ///
 /// The input widget is the only required argument. Add a label,
 /// description, or error message via the builder methods.
-pub fn field<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Field<'a, Message> {
+pub fn field<W>(content: W) -> Field<W> {
     Field {
         label: None,
-        content: content.into(),
+        content,
         description: None,
         error: None,
         orientation: Orientation::Vertical,
@@ -131,15 +131,35 @@ pub fn field<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Field<'a
 }
 
 /// Create a [`Group`] wrapping related fields.
-pub fn group<'a, Message: 'a>(
-    children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Group<'a, Message> {
+pub fn group<W>(children: impl IntoIterator<Item = W>) -> Group<W> {
     Group {
         children: children.into_iter().collect(),
         spacing: 20.0,
         width: Length::Fill,
     }
 }
+
+/// Combine children of different types in one group.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __field_group {
+    () => { $crate::field::group::<$crate::View<'_, _>>([]) };
+    ($($child:expr),+ $(,)?) => {
+        $crate::field::group([$($crate::View::from($child)),+])
+    };
+}
+pub use crate::__field_group as group;
+
+/// Combine children of different types in one actions.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __field_actions {
+    () => { $crate::field::actions::<$crate::View<'_, _>>([]) };
+    ($($child:expr),+ $(,)?) => {
+        $crate::field::actions([$($crate::View::from($child)),+])
+    };
+}
+pub use crate::__field_actions as actions;
 
 /// A medium-weight field label with the same line height as a plain string passed to `.label()`.
 pub fn label<'a>(content: impl iced_core::text::IntoFragment<'a>) -> crate::text::Text<'a> {
@@ -172,9 +192,7 @@ pub fn set<'a, Message: 'a>(
 }
 
 /// Lay out field actions vertically on narrow surfaces and in a row from 28rem.
-pub fn actions<'a, Message: 'a>(
-    children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Column<View<'a, Message>> {
+pub fn actions<W>(children: impl IntoIterator<Item = W>) -> Column<W> {
     Column::with_children(children)
         .spacing(8)
         .width(Fill)
@@ -182,20 +200,44 @@ pub fn actions<'a, Message: 'a>(
         .stretch()
 }
 
-impl<'a, Message: 'a> Field<'a, Message> {
+impl<W, L, D, E> Field<W, L, D, E> {
     /// Set the field label. Plain strings auto-style as `text::label`
     /// (`text-sm font-medium`); pre-styled `Text` or `View` values
     /// pass through unchanged.
-    pub fn label(mut self, label: impl IntoLabel<'a, Message>) -> Self {
-        self.label = Some(label.into_label());
-        self
+    pub fn label<U>(self, label: U) -> Field<W, U, D, E> {
+        Field {
+            label: Some(label),
+            content: self.content,
+            description: self.description,
+            error: self.error,
+            orientation: self.orientation,
+            responsive: self.responsive,
+            control_last: self.control_last,
+            description_above: self.description_above,
+            spacing: self.spacing,
+            disabled: self.disabled,
+            card: self.card,
+            width: self.width,
+        }
     }
 
     /// Set the field description. Plain strings auto-style as `text::muted`
     /// (`text-sm text-muted-foreground`); pre-styled values pass through.
-    pub fn description(mut self, description: impl IntoDescription<'a, Message>) -> Self {
-        self.description = Some(description.into_description());
-        self
+    pub fn description<U>(self, description: U) -> Field<W, L, U, E> {
+        Field {
+            label: self.label,
+            content: self.content,
+            description: Some(description),
+            error: self.error,
+            orientation: self.orientation,
+            responsive: self.responsive,
+            control_last: self.control_last,
+            description_above: self.description_above,
+            spacing: self.spacing,
+            disabled: self.disabled,
+            card: self.card,
+            width: self.width,
+        }
     }
 
     /// Set the field error message. Plain strings auto-style as
@@ -206,9 +248,26 @@ impl<'a, Message: 'a> Field<'a, Message> {
     /// content widget as invalid — iced has no context system for that
     /// propagation. Callers wire invalid styling on the input separately
     /// (e.g. `input(...).style(theme::text_input::Invalid)`).
-    pub fn error(mut self, error: impl IntoError<'a, Message>) -> Self {
-        self.error = Some(error.into_error());
-        self
+    pub fn error<U>(self, error: U) -> Field<W, L, D, U> {
+        self.error_maybe(Some(error))
+    }
+
+    /// Show a validation error only when one is present.
+    pub fn error_maybe<U>(self, error: Option<U>) -> Field<W, L, D, U> {
+        Field {
+            label: self.label,
+            content: self.content,
+            description: self.description,
+            error,
+            orientation: self.orientation,
+            responsive: self.responsive,
+            control_last: self.control_last,
+            description_above: self.description_above,
+            spacing: self.spacing,
+            disabled: self.disabled,
+            card: self.card,
+            width: self.width,
+        }
     }
 
     /// Set the layout orientation.
@@ -273,7 +332,7 @@ impl<'a, Message: 'a> Field<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Group<'a, Message> {
+impl<W> Group<W> {
     /// Set the group gap in logical pixels.
     pub fn spacing(mut self, spacing: impl Into<iced_core::Pixels>) -> Self {
         self.spacing = spacing.into().0;
@@ -287,21 +346,13 @@ impl<'a, Message: 'a> Group<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Group<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(g: Group<'a, Message>) -> Self {
-        Box::new(g).compose()
-    }
-}
+crate::compose::from_list!(Group {
+    children,
+    spacing,
+    width
+});
 
-impl<'a, Message: 'a> From<Group<'a, Message>> for View<'a, Message> {
-    fn from(widget: Group<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Group<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Group<View<'a, Message>> {
     fn inherit(&mut self, from: &Inherited) {
         for child in &mut self.children {
             child.inherit(from);
@@ -328,21 +379,29 @@ impl<'a, Message: 'a> Compose<Message> for Group<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> From<Field<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
+crate::compose::from_slots!([
+    W: Into<View<'a, Message>>,
+    L: IntoLabel<'a, Message>,
+    D: IntoDescription<'a, Message>,
+    E: IntoError<'a, Message>; Clone
+] Field<W, L, D, E>, |widget| Field {
+        label: widget.label.map(IntoLabel::into_label),
+        content: widget.content.into(),
+        description: widget.description.map(IntoDescription::into_description),
+        error: widget.error.map(IntoError::into_error),
+        orientation: widget.orientation,
+        responsive: widget.responsive,
+        control_last: widget.control_last,
+        description_above: widget.description_above,
+        spacing: widget.spacing,
+        disabled: widget.disabled,
+        card: widget.card,
+        width: widget.width,
+});
+
+impl<'a, Message: Clone + 'a> Compose<Message>
+    for Field<View<'a, Message>, View<'a, Message>, View<'a, Message>, View<'a, Message>>
 {
-    fn from(f: Field<'a, Message>) -> Self {
-        Box::new(f).compose()
-    }
-}
-
-impl<'a, Message: Clone + 'a> From<Field<'a, Message>> for View<'a, Message> {
-    fn from(widget: Field<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: Clone + 'a> Compose<Message> for Field<'a, Message> {
     fn inherit(&mut self, from: &Inherited) {
         self.content.inherit(from);
         for slot in [&mut self.label, &mut self.description, &mut self.error]
@@ -531,7 +590,7 @@ pub trait IntoLabel<'a, Message> {
     fn into_label(self) -> View<'a, Message>;
 }
 
-impl<'a, Message: 'a> IntoLabel<'a, Message> for &'a str {
+impl<'a, 's: 'a, Message: 'a> IntoLabel<'a, Message> for &'s str {
     fn into_label(self) -> View<'a, Message> {
         label(self).into()
     }
@@ -561,7 +620,7 @@ pub trait IntoDescription<'a, Message> {
     fn into_description(self) -> View<'a, Message>;
 }
 
-impl<'a, Message: 'a> IntoDescription<'a, Message> for &'a str {
+impl<'a, 's: 'a, Message: 'a> IntoDescription<'a, Message> for &'s str {
     fn into_description(self) -> View<'a, Message> {
         crate::text::muted(self)
             .line_height(text::leading::NORMAL)
@@ -595,7 +654,7 @@ pub trait IntoError<'a, Message> {
     fn into_error(self) -> View<'a, Message>;
 }
 
-impl<'a, Message: 'a> IntoError<'a, Message> for &'a str {
+impl<'a, 's: 'a, Message: 'a> IntoError<'a, Message> for &'s str {
     fn into_error(self) -> View<'a, Message> {
         crate::text::error(self).into()
     }
@@ -630,12 +689,9 @@ mod tests {
 
     use crate::field;
 
-    #[derive(Clone, Debug)]
-    enum Msg {}
-
     #[test]
     fn empty_field_has_no_slots() {
-        let f: field::Field<'_, Msg> = field::field("content");
+        let f = field::field("content");
         assert!(f.label.is_none(), "empty field must have no label");
         assert!(
             f.description.is_none(),
@@ -646,7 +702,7 @@ mod tests {
 
     #[test]
     fn label_only_populates_label_slot() {
-        let f: field::Field<'_, Msg> = field::field("content").label("My Label");
+        let f = field::field("content").label("My Label");
         assert!(f.label.is_some(), "label() must populate the label slot");
         assert!(f.description.is_none());
         assert!(f.error.is_none());
@@ -654,7 +710,7 @@ mod tests {
 
     #[test]
     fn description_only_populates_description_slot() {
-        let f: field::Field<'_, Msg> = field::field("content").description("Helper text");
+        let f = field::field("content").description("Helper text");
         assert!(f.label.is_none());
         assert!(
             f.description.is_some(),
@@ -665,7 +721,7 @@ mod tests {
 
     #[test]
     fn error_only_populates_error_slot() {
-        let f: field::Field<'_, Msg> = field::field("content").error("Bad input");
+        let f = field::field("content").error("Bad input");
         assert!(f.label.is_none());
         assert!(f.description.is_none());
         assert!(f.error.is_some(), "error() must populate the error slot");
@@ -673,7 +729,7 @@ mod tests {
 
     #[test]
     fn full_field_populates_all_slots() {
-        let f: field::Field<'_, Msg> = field::field("content")
+        let f = field::field("content")
             .label("Email")
             .description("We'll never share your email.")
             .error("Invalid email");
@@ -688,7 +744,7 @@ mod tests {
     /// matters is that both compile and produce `Some(_)`.
     #[test]
     fn pre_styled_text_passes_through() {
-        let f: field::Field<'_, Msg> = field::field("content")
+        let f = field::field("content")
             .label(crate::text::label("Pre-styled label"))
             .description(crate::text::muted("Pre-styled description"))
             .error(crate::text::error("Pre-styled error"));
@@ -704,7 +760,7 @@ mod tests {
         let label = String::from("Owned label");
         let description = String::from("Owned description");
         let error = String::from("Owned error");
-        let f: field::Field<'_, Msg> = field::field("content")
+        let f = field::field("content")
             .label(label)
             .description(description)
             .error(error);
@@ -715,8 +771,7 @@ mod tests {
 
     #[test]
     fn group_defaults_to_field_group_spacing() {
-        let g: field::Group<'_, Msg> =
-            field::group([field::field("First").into(), field::field("Second").into()]);
+        let g = field::group([field::field("First"), field::field("Second")]);
 
         assert_eq!(g.spacing, 20.0);
         assert_eq!(g.width, iced_core::Length::Fill);
@@ -726,7 +781,7 @@ mod tests {
     /// tracks what was set.
     #[test]
     fn horizontal_orientation_is_set() {
-        let f: field::Field<'_, Msg> = field::field("content")
+        let f = field::field("content")
             .orientation(field::Orientation::Horizontal)
             .label("Label")
             .description("Desc");
@@ -738,7 +793,7 @@ mod tests {
 
     #[test]
     fn card_is_set() {
-        let f: field::Field<'_, Msg> = field::field("content").card();
+        let f = field::field("content").card();
         assert!(f.card);
     }
 }

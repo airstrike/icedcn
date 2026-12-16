@@ -7,7 +7,7 @@ The payment example accepts a function that builds each required field and a sub
 ```rust
 use iced::Fill;
 use icedcn::theme::text_input::Invalid;
-use icedcn::widget::{field, input};
+use icedcn::widget::{Input, field, input};
 
 #[derive(Clone)]
 enum Event {
@@ -20,7 +20,7 @@ fn required<'a>(
     hint: &'a str,
     value: &str,
     attempted: bool,
-) -> field::Field<'a, Event> {
+) -> field::Field<Input<'a, Event>> {
     let control = input(hint)
         .width(Fill)
         .value(value.to_owned())

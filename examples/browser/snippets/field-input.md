@@ -4,11 +4,10 @@ use icedcn::View;
 use icedcn::widget::{field, input};
 
 fn credentials<'a, M: Clone + 'a>(text_size: f32) -> View<'a, M> {
-    field::group([
+    field::group![
         field(input("Max Leiter").width(Fill).text_size(text_size))
             .label("Username")
-            .description("Choose a unique username for your account.")
-            .into(),
+            .description("Choose a unique username for your account."),
         field(
             input("••••••••")
                 .width(Fill)
@@ -17,9 +16,8 @@ fn credentials<'a, M: Clone + 'a>(text_size: f32) -> View<'a, M> {
         )
         .label("Password")
         .description("Must be at least 8 characters long.")
-        .description_above()
-        .into(),
-    ])
+        .description_above(),
+    ]
     .width(320)
     .into()
 }

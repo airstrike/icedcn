@@ -19,7 +19,7 @@ use iced_widget::Renderer;
 use icedcn_core::Theme;
 use icedcn_core::theme::container::Spec;
 
-use crate::compose::{Compose, Inherited, View};
+use crate::compose::{Compose, Inherited};
 use crate::row::Row;
 use crate::{Size, Weight};
 
@@ -34,6 +34,7 @@ pub use icedcn_core::theme::kbd::{Default, Tooltip};
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __kbd_group {
+    () => { $crate::kbd::group::<$crate::View<'_, _>>([]) };
     ($($child:expr),+ $(,)?) => {
         $crate::kbd::group([
             $(Into::<$crate::compose::View<'_, _>>::into($child)),+
@@ -105,11 +106,8 @@ impl<Message, W: Compose<Message>> Compose<Message> for Kbd<W> {
 }
 
 /// Lay `keys` out in a row with a 4px gap (`KbdGroup`).
-pub fn group<'a, Message: 'a>(
-    keys: impl IntoIterator<Item = View<'a, Message>>,
-) -> View<'a, Message> {
+pub fn group<W>(keys: impl IntoIterator<Item = W>) -> Row<W> {
     Row::with_children(keys)
         .spacing(4)
         .align_y(Alignment::Center)
-        .into()
 }

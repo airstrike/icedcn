@@ -2,12 +2,13 @@
 use iced::Fill;
 use icedcn::Horizontal;
 use icedcn::View;
+use icedcn::widget::Input;
 use icedcn::widget::{
     button, checkbox, column, field, row, select, separator, text, textarea,
 };
 
 fn payment<'a, M: Clone + 'static>(
-    required: impl Fn(&'a str, &'a str) -> field::Field<'a, M>,
+    required: impl Fn(&'static str, &'static str) -> field::Field<Input<'a, M>>,
     submit: M,
 ) -> View<'a, M> {
     let date = |range: std::ops::RangeInclusive<u16>, hint| {
@@ -22,20 +23,18 @@ fn payment<'a, M: Clone + 'static>(
         field::set(
             field::legend("Payment Method"),
             Some("All transactions are secure and encrypted"),
-            field::group([
-                required("Name on Card", "Evil Rabbit").into(),
+            field::group![
+                required("Name on Card", "Evil Rabbit"),
                 required("Card Number", "1234 5678 9012 3456")
-                    .description("Enter your 16-digit card number")
-                    .into(),
+                    .description("Enter your 16-digit card number"),
                 row![
                     field(date(1..=12, "MM")).label("Month").width(Fill),
                     field(date(2024..=2029, "YYYY")).label("Year").width(Fill),
                     required("CVV", "123").width(Fill)
                 ]
                 .width(Fill)
-                .spacing(16)
-                .into(),
-            ])
+                .spacing(16),
+            ]
         ),
         separator(),
         field::set(

@@ -10,7 +10,6 @@ fn notifications<'a, M: Clone + 'static>() -> View<'a, M> {
                 field(g.item(name).invalid(true))
                     .orientation(Horizontal)
                     .label(text::small(name).style(theme::text::Destructive))
-                    .into()
             },
         ))
         .spacing(8)

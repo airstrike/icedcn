@@ -39,14 +39,13 @@ let models = [
 static IMAGES: [OnceLock<image::Handle>; 3] = [const { OnceLock::new() }; 3];
 row(models.into_iter().zip(&IMAGES).map(
     |((name, description, asset), cache)| {
-        item::item([
-            item::header([aspect_ratio(artwork(asset, cache), 1.0).into()]),
-            item::content([
-                item::title(name).into(),
-                item::description(description).into(),
-            ])
-            .into(),
-        ])
+        item![
+            item::header([aspect_ratio(artwork(asset, cache), 1.0)]),
+            item::content![
+                item::title(name),
+                item::description(description),
+            ],
+        ]
         .orientation(icedcn::Vertical)
         .style(item::Outline)
     },

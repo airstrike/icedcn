@@ -28,20 +28,18 @@ dropdown_menu(
     |_| {
         menu::group(people().map(|(name, email, portrait)| {
             menu::item(
-                item::item([
+                item![
                     item::media(
                         avatar(Some(portrait))
                             .fallback(&name[..1])
                             .size(26.0),
-                    )
-                    .into(),
-                    item::content([
-                        item::title(name).into(),
-                        item::description(email).into(),
-                    ])
-                    .spacing(0)
-                    .into(),
-                ])
+                    ),
+                    item::content![
+                        item::title(name),
+                        item::description(email),
+                    ]
+                    .spacing(0),
+                ]
                 .size(item::Size::Xs),
             )
             .into()

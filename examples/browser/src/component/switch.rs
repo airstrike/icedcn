@@ -136,7 +136,7 @@ impl page::Page for SwitchPage {
                 .width(384)
                 .into(),
 
-            "choice-card" => field::group([
+            "choice-card" => field::group![
                 field(switch())
                     .orientation(Horizontal)
                     .control_last()
@@ -144,29 +144,23 @@ impl page::Page for SwitchPage {
                     .description(
                         "Focus is shared across devices, and turns off when you leave the app.",
                     )
-                    .card()
-                    .into(),
+                    .card(),
                 field(switch().default_checked(true))
                     .orientation(Horizontal)
                     .control_last()
                     .label(field::label("Enable notifications").line_height(20. / 14.))
                     .description("Receive notifications when focus mode is enabled or disabled.")
-                    .card()
-                    .into(),
-            ])
+                    .card(),
+            ]
             .width(384)
             .into(),
 
-            "sizes" => field::group([
+            "sizes" => field::group![
                 field(switch().size(switch::Size::Sm))
                     .orientation(Horizontal)
-                    .label("Small")
-                    .into(),
-                field(switch())
-                    .orientation(Horizontal)
-                    .label("Default")
-                    .into(),
-            ])
+                    .label("Small"),
+                field(switch()).orientation(Horizontal).label("Default"),
+            ]
             .width(160)
             .into(),
 

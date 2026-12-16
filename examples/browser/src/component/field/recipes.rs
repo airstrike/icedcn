@@ -1,6 +1,7 @@
 use iced::widget::{rich_text, span};
 use iced::{Fill, Widget};
 use icedcn::theme::text::muted;
+use icedcn::widget::Input;
 use icedcn::widget::{
     button, checkbox, column, field, input, radio_group, row, select, separator, switch, text,
     textarea,
@@ -8,11 +9,10 @@ use icedcn::widget::{
 use icedcn::{Horizontal, View};
 
 pub(super) fn credentials<'a, M: Clone + 'a>(text_size: f32) -> View<'a, M> {
-    field::group([
+    field::group![
         field(input("Max Leiter").width(Fill).text_size(text_size))
             .label("Username")
-            .description("Choose a unique username for your account.")
-            .into(),
+            .description("Choose a unique username for your account."),
         field(
             input("••••••••")
                 .width(Fill)
@@ -21,9 +21,8 @@ pub(super) fn credentials<'a, M: Clone + 'a>(text_size: f32) -> View<'a, M> {
         )
         .label("Password")
         .description("Must be at least 8 characters long.")
-        .description_above()
-        .into(),
-    ])
+        .description_above(),
+    ]
     .width(320)
     .into()
 }
@@ -67,13 +66,12 @@ pub(super) fn address<'a, M: Clone + 'a>(text_size: f32) -> View<'a, M> {
     field::set(
         field::legend("Address Information"),
         Some("We need your address to deliver your order."),
-        field::group([
-            address("Street Address", "123 Main St").into(),
+        field::group![
+            address("Street Address", "123 Main St"),
             row![address("City", "New York"), address("Postal Code", "90502")]
                 .width(Fill)
-                .spacing(16)
-                .into(),
-        ]),
+                .spacing(16),
+        ],
     )
     .max_width(384.)
     .into()
@@ -112,7 +110,6 @@ pub(super) fn environment<'a, M: Clone + 'static>() -> View<'a, M> {
                     .label(name)
                     .description(detail)
                     .card()
-                    .into()
             }))
             .width(320)
             .spacing(8)
@@ -135,16 +132,15 @@ pub(super) fn devices<'a, M: Clone + 'a>() -> View<'a, M> {
         field(checkbox())
             .orientation(Horizontal)
             .label(text::small(name))
-            .into()
     }))
     .spacing(12);
-    field::group([
+    field::group![
     field::set(field::label("Show these items on the desktop"),
-        Some("Select the items you want to show on the desktop."), items).into(),
-    separator().into(),
+        Some("Select the items you want to show on the desktop."), items),
+    separator(),
     field(checkbox().default_checked(true)).orientation(Horizontal).label("Sync Desktop & Documents folders")
-        .description("Your Desktop & Documents folders are being synced with iCloud Drive. You can access them from other devices.").into(),
-]).width(320).into()
+        .description("Your Desktop & Documents folders are being synced with iCloud Drive. You can access them from other devices."),
+].width(320).into()
 }
 
 pub(super) fn plans<'a, M: Clone + 'static>() -> View<'a, M> {
@@ -161,7 +157,6 @@ pub(super) fn plans<'a, M: Clone + 'static>() -> View<'a, M> {
                 field(g.item(id))
                     .orientation(Horizontal)
                     .label(text::small(name))
-                    .into()
             }))
             .spacing(8)
             .into()
@@ -187,22 +182,21 @@ pub(super) fn notifications<'a, M: Clone + 'a>(manage: M) -> View<'a, M> {
         field(checkbox())
             .orientation(Horizontal)
             .label(text::small(name))
-            .into()
     }))
     .spacing(12);
-    field::group([
+    field::group![
     column![field::label("Responses"),
         text::muted("Get notified when ChatGPT responds to requests that take time, like research or image generation.").line_height(1.5),
-    ].width(Fill).spacing(8).into(),
-    field(checkbox().default_checked(true).disabled(true)).orientation(Horizontal).label(text::muted("Push notifications")).into(),
-    separator().into(),
-    column![field::label("Tasks"), description].width(Fill).spacing(8).into(),
-    notifications.into(),
-]).width(320).into()
+    ].width(Fill).spacing(8),
+    field(checkbox().default_checked(true).disabled(true)).orientation(Horizontal).label(text::muted("Push notifications")),
+    separator(),
+    column![field::label("Tasks"), description].width(Fill).spacing(8),
+    notifications,
+].width(320).into()
 }
 
 pub(super) fn payment<'a, M: Clone + 'static>(
-    required: impl Fn(&'a str, &'a str) -> field::Field<'a, M>,
+    required: impl Fn(&'static str, &'static str) -> field::Field<Input<'a, M>>,
     submit: M,
 ) -> View<'a, M> {
     let date = |range: std::ops::RangeInclusive<u16>, hint| {
@@ -217,20 +211,18 @@ pub(super) fn payment<'a, M: Clone + 'static>(
         field::set(
             field::legend("Payment Method"),
             Some("All transactions are secure and encrypted"),
-            field::group([
-                required("Name on Card", "Evil Rabbit").into(),
+            field::group![
+                required("Name on Card", "Evil Rabbit"),
                 required("Card Number", "1234 5678 9012 3456")
-                    .description("Enter your 16-digit card number")
-                    .into(),
+                    .description("Enter your 16-digit card number"),
                 row![
                     field(date(1..=12, "MM")).label("Month").width(Fill),
                     field(date(2024..=2029, "YYYY")).label("Year").width(Fill),
                     required("CVV", "123").width(Fill)
                 ]
                 .width(Fill)
-                .spacing(16)
-                .into(),
-            ])
+                .spacing(16),
+            ]
         ),
         separator(),
         field::set(
@@ -253,20 +245,21 @@ pub(super) fn payment<'a, M: Clone + 'static>(
     .into()
 }
 
-pub(super) fn profile<'a, M: Clone + 'a>(name: field::Field<'a, M>, submit: M) -> View<'a, M> {
+pub(super) fn profile<'a, M: Clone + 'a>(
+    name: field::Field<Input<'a, M>>,
+    submit: M,
+) -> View<'a, M> {
     field::set(
         field::legend("Profile"),
         Some("Fill in your profile information."),
-        field::group([
+        field::group![
             name.responsive()
-                .description("Provide your full name for identification")
-                .into(),
-            field::actions([
-                button("Submit").on_press(submit).into(),
-                button("Cancel").style(button::Outline).into(),
-            ])
-            .into(),
-        ]),
+                .description("Provide your full name for identification"),
+            field::actions![
+                button("Submit").on_press(submit),
+                button("Cancel").style(button::Outline),
+            ],
+        ],
     )
     .max_width(512.)
     .into()

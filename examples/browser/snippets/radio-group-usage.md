@@ -12,10 +12,7 @@ fn delivery<'a, M: Clone + 'static>(
 ) -> View<'a, M> {
     radio_group(|g| {
         field::group(["Email", "SMS"].map(|name| {
-            field(g.item(name))
-                .orientation(Horizontal)
-                .label(name)
-                .into()
+            field(g.item(name)).orientation(Horizontal).label(name)
         }))
         .spacing(8)
         .into()

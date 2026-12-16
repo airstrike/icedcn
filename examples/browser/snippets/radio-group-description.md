@@ -15,7 +15,6 @@ fn described<'a, M: Clone + 'static>() -> View<'a, M> {
                 .orientation(Horizontal)
                 .label(name)
                 .description(detail)
-                .into()
         }))
         .spacing(8)
         .width(Shrink)

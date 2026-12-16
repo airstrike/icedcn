@@ -1,24 +1,23 @@
 ```rust
 use icedcn::View;
+use icedcn::widget::Input;
 use icedcn::widget::{button, field};
 
 fn profile<'a, M: Clone + 'a>(
-    name: field::Field<'a, M>,
+    name: field::Field<Input<'a, M>>,
     submit: M,
 ) -> View<'a, M> {
     field::set(
         field::legend("Profile"),
         Some("Fill in your profile information."),
-        field::group([
+        field::group![
             name.responsive()
-                .description("Provide your full name for identification")
-                .into(),
-            field::actions([
-                button("Submit").on_press(submit).into(),
-                button("Cancel").style(button::Outline).into(),
-            ])
-            .into(),
-        ]),
+                .description("Provide your full name for identification"),
+            field::actions![
+                button("Submit").on_press(submit),
+                button("Cancel").style(button::Outline),
+            ],
+        ],
     )
     .max_width(512.)
     .into()

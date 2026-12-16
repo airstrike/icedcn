@@ -3,7 +3,7 @@ use icedcn::widget::{field, switch};
 use icedcn::{Horizontal, View};
 
 fn preferences<'a, M: Clone + 'a>() -> View<'a, M> {
-    field::group([
+    field::group![
         field(switch())
             .orientation(Horizontal)
             .control_last()
@@ -12,8 +12,7 @@ fn preferences<'a, M: Clone + 'a>() -> View<'a, M> {
                 "Focus is shared across devices, and turns off when \
                           you leave the app.",
             )
-            .card()
-            .into(),
+            .card(),
         field(switch().default_checked(true))
             .orientation(Horizontal)
             .control_last()
@@ -22,9 +21,8 @@ fn preferences<'a, M: Clone + 'a>() -> View<'a, M> {
                 "Receive notifications when focus mode is enabled or \
                           disabled.",
             )
-            .card()
-            .into(),
-    ])
+            .card(),
+    ]
     .width(384)
     .into()
 }

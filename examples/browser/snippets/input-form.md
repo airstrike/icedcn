@@ -51,18 +51,19 @@ impl Contact {
             )
             .label(label)
         };
-        let mut name = entry("Name", "Evil Rabbit", &self.name, Edit::Name);
-        let mut email =
-            entry("Email", "john@example.com", &self.email, Edit::Email)
-                .description("We'll never share your email with anyone.");
-        if self.submitted && self.name.is_empty() {
-            name = name.error("Please fill out this field.");
-        } else if self.submitted
+        let missing_name = self.submitted && self.name.is_empty();
+        let invalid_email = self.submitted
+            && !missing_name
             && !self.email.is_empty()
-            && !valid_email(&self.email)
-        {
-            email = email.error("Enter an email address.");
-        }
+            && !valid_email(&self.email);
+        let name = entry("Name", "Evil Rabbit", &self.name, Edit::Name)
+            .error_maybe(missing_name.then_some("Please fill out this field."));
+        let email =
+            entry("Email", "john@example.com", &self.email, Edit::Email)
+                .description("We'll never share your email with anyone.")
+                .error_maybe(
+                    invalid_email.then_some("Enter an email address."),
+                );
         let country = select(
             [
                 ("us", "United States"),
@@ -74,28 +75,25 @@ impl Contact {
         .value(self.country.as_deref().unwrap_or("us").to_owned())
         .on_value_change(Edit::Country)
         .width(Fill);
-        field::group([
-            name.into(),
-            email.into(),
+        field::group![
+            name,
+            email,
             row![
                 entry("Phone", "+1 (555) 123-4567", &self.phone, Edit::Phone)
                     .width(Fill),
                 field(country).label("Country").width(Fill)
             ]
             .spacing(16)
-            .width(Fill)
-            .into(),
-            entry("Address", "123 Main St", &self.address, Edit::Address)
-                .into(),
+            .width(Fill),
+            entry("Address", "123 Main St", &self.address, Edit::Address),
             row![
                 button("Cancel")
                     .style(button::Outline)
                     .on_press(Edit::Reset),
                 button("Submit").on_press(Edit::Submit)
             ]
-            .spacing(8)
-            .into(),
-        ])
+            .spacing(8),
+        ]
         .width(384)
         .into()
     }

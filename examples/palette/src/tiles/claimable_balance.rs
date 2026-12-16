@@ -28,14 +28,15 @@ pub fn view(_state: &State) -> iced::Element<'static, Message, Theme> {
     .into();
     let header: View<'static, Message> = card::header(header_body).into();
 
-    let totals = item::item([item::content([
-        money_row("Net Royalties", "$0.00", false),
-        money_row("Processing Fee", "-$0.00", false),
-        divider(),
-        money_row("Total Ready to Claim", "$0.00 USD", true),
-    ])
-    .spacing(12.0)
-    .into()])
+    let totals = item![
+        item::content![
+            money_row("Net Royalties", "$0.00", false),
+            money_row("Processing Fee", "-$0.00", false),
+            divider(),
+            money_row("Total Ready to Claim", "$0.00 USD", true),
+        ]
+        .spacing(12.0)
+    ]
     .style(item::Muted)
     .orientation(Vertical);
 

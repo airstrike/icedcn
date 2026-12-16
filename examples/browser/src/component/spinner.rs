@@ -110,13 +110,11 @@ impl page::Page for SpinnerPage {
     fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
         match id {
             "demo" => column![
-                item::item([
-                    item::media(spinner()).into(),
-                    item::content([item::title("Processing payment...").into()]).into(),
-                    item::content([text::small("$100.00").into()])
-                        .width(Shrink)
-                        .into(),
-                ])
+                item![
+                    item::media(spinner()),
+                    item::content![item::title("Processing payment...")],
+                    item::content![text::small("$100.00")].width(Shrink),
+                ]
                 .style(item::Muted)
             ]
             .width(iced::Fill)

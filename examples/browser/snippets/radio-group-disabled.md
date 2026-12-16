@@ -17,7 +17,6 @@ fn availability<'a, M: Clone + 'static>() -> View<'a, M> {
                 .orientation(Horizontal)
                 .label(label)
                 .disabled(disabled)
-                .into()
         }))
         .spacing(8)
         .width(Shrink)

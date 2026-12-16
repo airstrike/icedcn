@@ -34,12 +34,12 @@ pub fn view<'a>(window_width: f32) -> View<'a> {
                     text::muted("Set the dimensions for the layer."),
                 ]
                 .spacing(8),
-                field::group([
+                field::group![
                     dimension("Width", "100%"),
                     dimension("Max. width", "300px"),
                     dimension("Height", "25px"),
                     dimension("Max. height", "none"),
-                ])
+                ]
                 .spacing(8),
             ]
             .width(Fill)

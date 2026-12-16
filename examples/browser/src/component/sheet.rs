@@ -68,7 +68,6 @@ fn profile(input_size: f32) -> View<'static, Message> {
                     .spacing(12)
                     .label(text::label(label).height(14))
                     .width(Fill)
-                    .into()
             };
             sheet::content(
                 sheet::header("Edit profile", DESCRIPTION),

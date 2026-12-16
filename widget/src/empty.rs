@@ -231,7 +231,7 @@ pub trait IntoTitle<'a, Message> {
     fn into_title(self) -> View<'a, Message>;
 }
 
-impl<'a, Message: 'a> IntoTitle<'a, Message> for &'a str {
+impl<'a, 's: 'a, Message: 'a> IntoTitle<'a, Message> for &'s str {
     fn into_title(self) -> View<'a, Message> {
         title(self).into()
     }
@@ -260,7 +260,7 @@ pub trait IntoDescription<'a, Message> {
     fn into_description(self) -> View<'a, Message>;
 }
 
-impl<'a, Message: 'a> IntoDescription<'a, Message> for &'a str {
+impl<'a, 's: 'a, Message: 'a> IntoDescription<'a, Message> for &'s str {
     fn into_description(self) -> View<'a, Message> {
         description(self).into()
     }

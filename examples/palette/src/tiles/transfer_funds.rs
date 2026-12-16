@@ -41,15 +41,16 @@ pub fn view(state: &State) -> iced::Element<'_, Message, Theme> {
     .label("To Account")
     .width(Fill);
 
-    let summary = item::item([item::content([
-        money_row("Estimated arrival", "Today, Apr 14", false),
-        divider(),
-        money_row("Transaction fee", "$0.00", false),
-        divider(),
-        money_row("Total amount", &state.transfer_amount, true),
-    ])
-    .spacing(12.0)
-    .into()])
+    let summary = item![
+        item::content![
+            money_row("Estimated arrival", "Today, Apr 14", false),
+            divider(),
+            money_row("Transaction fee", "$0.00", false),
+            divider(),
+            money_row("Total amount", &state.transfer_amount, true),
+        ]
+        .spacing(12.0)
+    ]
     .style(item::Muted)
     .orientation(Vertical);
 

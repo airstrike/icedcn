@@ -27,16 +27,13 @@ pub fn view(state: &State) -> iced::Element<'static, Message, Theme> {
         .size(Size::Sm)
         .style(toggle_group::Outline);
 
-    let preview = item::item([
-        item::media(color_tile(oklch(0.72, 0.12, 65.0)))
-            .style(item::Image)
-            .into(),
-        item::content([
-            item::title("Warm Island").into(),
-            item::description("Dining scene - 2700K").into(),
-        ])
-        .into(),
-    ])
+    let preview = item![
+        item::media(color_tile(oklch(0.72, 0.12, 65.0))).style(item::Image),
+        item::content![
+            item::title("Warm Island"),
+            item::description("Dining scene - 2700K"),
+        ],
+    ]
     .style(item::Muted);
 
     card::card(

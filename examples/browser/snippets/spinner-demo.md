@@ -2,12 +2,10 @@
 use iced::Shrink;
 use icedcn::widget::{item, spinner, text};
 
-item::item([
-    item::media(spinner()).into(),
-    item::content([item::title("Processing payment...").into()]).into(),
-    item::content([text::small("$100.00").into()])
-        .width(Shrink)
-        .into(),
-])
+item![
+    item::media(spinner()),
+    item::content![item::title("Processing payment...")],
+    item::content![text::small("$100.00")].width(Shrink),
+]
 .style(item::Muted)
 ```

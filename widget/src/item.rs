@@ -7,10 +7,10 @@
 //! ```ignore
 //! use icedcn::widget::item;
 //!
-//! item::item([
-//!     item::media(icon::badge_check()).style(item::Icon).into(),
-//!     item::content([item::title("Your profile has been verified.").into()]).into(),
-//! ])
+//! item![
+//!     item::media(icon::badge_check()).style(item::Icon),
+//!     item::content([item::title("Your profile has been verified.")]),
+//! ]
 //! .style(item::Outline)
 //! ```
 //!
@@ -19,6 +19,7 @@
 //! Apply `.style(item::Outline)` or `.style(item::Muted)` to an item. Its media can use
 //! `item::Icon` or `item::Image`.
 
+use crate::Row;
 use crate::button::widget::{self, Button, Status};
 use iced_core::Length::{self, Fill};
 use iced_core::alignment::{Horizontal, Vertical};
@@ -46,15 +47,18 @@ pub enum Size {
 }
 
 /// Item root.
-pub struct Item<'a, Message> {
-    children: Vec<View<'a, Message>>,
+pub struct Item<W> {
+    children: Vec<W>,
     style: Spec,
     size: Size,
     orientation: Orientation,
 }
 
-impl<'a, Message: 'a> Item<'a, Message> {
-    fn layout(self) -> (iced_core::Element<'a, Message, Theme, Renderer>, Padding) {
+impl<W> Item<W> {
+    fn layout<'a, Message: 'a>(self) -> (iced_core::Element<'a, Message, Theme, Renderer>, Padding)
+    where
+        W: Into<View<'a, Message>>,
+    {
         let Item {
             children,
             style: _,
@@ -82,8 +86,10 @@ impl<'a, Message: 'a> Item<'a, Message> {
             },
         };
 
-        let elements: Vec<iced_core::Element<'a, Message, Theme, Renderer>> =
-            children.into_iter().map(View::compose).collect();
+        let elements: Vec<iced_core::Element<'a, Message, Theme, Renderer>> = children
+            .into_iter()
+            .map(|child| child.into().compose())
+            .collect();
 
         let content: iced_core::Element<'a, Message, Theme, Renderer> = match orientation {
             Orientation::Horizontal => iced_widget::Row::with_children(elements)
@@ -102,9 +108,7 @@ impl<'a, Message: 'a> Item<'a, Message> {
 }
 
 /// Create an item from children.
-pub fn item<'a, Message: 'a>(
-    children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Item<'a, Message> {
+pub fn item<W>(children: impl IntoIterator<Item = W>) -> Item<W> {
     Item {
         children: children.into_iter().collect(),
         style: Default.into(),
@@ -113,7 +117,7 @@ pub fn item<'a, Message: 'a>(
     }
 }
 
-impl<'a, Message: 'a> Item<'a, Message> {
+impl<W> Item<W> {
     /// Set the style: a variant (`item::Outline`, `item::Muted`) or a
     /// tweaked `Spec`.
     pub fn style(mut self, style: impl Into<Spec>) -> Self {
@@ -134,9 +138,12 @@ impl<'a, Message: 'a> Item<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> Item<'a, Message> {
+impl<W> Item<W> {
     /// Make the entire row an activatable link with a hover and keyboard focus surface.
-    pub fn on_press(self, message: Message) -> View<'a, Message> {
+    pub fn on_press<'a, Message: Clone + 'a>(self, message: Message) -> View<'a, Message>
+    where
+        W: Into<View<'a, Message>>,
+    {
         let spec = self.style.clone();
         let (content, padding) = self.layout();
         let paint: widget::StyleFn<'a, Theme> = Box::new(move |theme, status| {
@@ -173,19 +180,14 @@ impl<'a, Message: Clone + 'a> Item<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Item<'a, Message>> for iced_core::Element<'a, Message, Theme, Renderer> {
-    fn from(item: Item<'a, Message>) -> Self {
-        Box::new(item).compose()
-    }
-}
+crate::compose::from_list!(Item {
+    children,
+    style,
+    size,
+    orientation
+});
 
-impl<'a, Message: 'a> From<Item<'a, Message>> for View<'a, Message> {
-    fn from(widget: Item<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Item<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Item<View<'a, Message>> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
@@ -201,16 +203,14 @@ impl<'a, Message: 'a> Compose<Message> for Item<'a, Message> {
 }
 
 /// Item content slot.
-pub struct Content<'a, Message> {
-    children: Vec<View<'a, Message>>,
+pub struct Content<W> {
+    children: Vec<W>,
     spacing: f32,
     width: Length,
 }
 
 /// Create an item content slot.
-pub fn content<'a, Message: 'a>(
-    children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Content<'a, Message> {
+pub fn content<W>(children: impl IntoIterator<Item = W>) -> Content<W> {
     Content {
         children: children.into_iter().collect(),
         spacing: 4.0,
@@ -218,7 +218,7 @@ pub fn content<'a, Message: 'a>(
     }
 }
 
-impl<'a, Message: 'a> Content<'a, Message> {
+impl<W> Content<W> {
     /// Set slot spacing.
     pub fn spacing(mut self, spacing: impl Into<iced_core::Pixels>) -> Self {
         self.spacing = spacing.into().0;
@@ -232,21 +232,13 @@ impl<'a, Message: 'a> Content<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Content<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(content: Content<'a, Message>) -> Self {
-        Box::new(content).compose()
-    }
-}
+crate::compose::from_list!(Content {
+    children,
+    spacing,
+    width
+});
 
-impl<'a, Message: 'a> From<Content<'a, Message>> for View<'a, Message> {
-    fn from(widget: Content<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: 'a> Compose<Message> for Content<'a, Message> {
+impl<'a, Message: 'a> Compose<Message> for Content<View<'a, Message>> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
@@ -330,47 +322,39 @@ impl<Message, W: Compose<Message>> Compose<Message> for Media<W> {
 }
 
 /// Item actions row.
-pub fn actions<'a, Message: 'a>(
-    children: impl IntoIterator<Item = View<'a, Message>>,
-) -> View<'a, Message> {
-    let elements: Vec<iced_core::Element<'a, Message, Theme, Renderer>> =
-        children.into_iter().map(View::compose).collect();
-
-    let element: iced_core::Element<'a, Message, Theme, Renderer> =
-        iced_widget::Row::with_children(elements)
-            .spacing(Gap::G2)
-            .align_y(Alignment::Center)
-            .boxed();
-
-    View::from(element)
+pub fn actions<W>(children: impl IntoIterator<Item = W>) -> Row<W> {
+    Row::with_children(children)
+        .spacing(Gap::G2)
+        .align_y(Alignment::Center)
 }
 
 /// Item header row.
-pub fn header<'a, Message: 'a>(
-    children: impl IntoIterator<Item = View<'a, Message>>,
-) -> View<'a, Message> {
-    slot_row(children)
+pub fn header<W>(children: impl IntoIterator<Item = W>) -> Row<W> {
+    actions(children).width(Fill)
 }
 
 /// Item footer row.
-pub fn footer<'a, Message: 'a>(
-    children: impl IntoIterator<Item = View<'a, Message>>,
-) -> View<'a, Message> {
-    slot_row(children)
+pub fn footer<W>(children: impl IntoIterator<Item = W>) -> Row<W> {
+    actions(children).width(Fill)
 }
 
-fn slot_row<'a, Message: 'a>(
-    children: impl IntoIterator<Item = View<'a, Message>>,
-) -> View<'a, Message> {
-    let elements: Vec<iced_core::Element<'a, Message, Theme, Renderer>> =
-        children.into_iter().map(View::compose).collect();
+/// Combine children of different types in one item.
 
-    let element: iced_core::Element<'a, Message, Theme, Renderer> =
-        iced_widget::Row::with_children(elements)
-            .spacing(Gap::G2)
-            .align_y(Alignment::Center)
-            .width(Fill)
-            .boxed();
-
-    View::from(element)
+#[macro_export]
+macro_rules! item {
+    () => { $crate::item::item::<$crate::View<'_, _>>([]) };
+    ($($child:expr),+ $(,)?) => {
+        $crate::item::item([$($crate::View::from($child)),+])
+    };
 }
+
+/// Combine children of different types in one content.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __item_content {
+    () => { $crate::item::content::<$crate::View<'_, _>>([]) };
+    ($($child:expr),+ $(,)?) => {
+        $crate::item::content([$($crate::View::from($child)),+])
+    };
+}
+pub use crate::__item_content as content;

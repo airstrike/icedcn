@@ -241,7 +241,6 @@ impl page::Page for CheckboxPage {
                         field(checkbox().default_checked(index < 2))
                             .orientation(field::Horizontal)
                             .label(text::small(label).line_height(Pixels(19.25)))
-                            .into()
                     }))
                     .spacing(12),
                 )

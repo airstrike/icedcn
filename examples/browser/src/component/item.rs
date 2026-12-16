@@ -98,15 +98,11 @@ impl ItemPage {
 }
 
 /// An item with an inbox icon, a title and a description.
-fn inbox<'a>(title: &'a str, description: &'a str) -> item::Item<'a, Message> {
-    item::item([
-        item::media(icon::inbox()).style(item::Icon).into(),
-        item::content([
-            item::title(title).into(),
-            item::description(description).into(),
-        ])
-        .into(),
-    ])
+fn inbox<'a>(title: &'a str, description: &'a str) -> item::Item<View<'a, Message>> {
+    item![
+        item::media(icon::inbox()).style(item::Icon),
+        item::content![item::title(title), item::description(description),],
+    ]
 }
 
 /// The `max-w-md` column the examples stack their items in.
@@ -173,24 +169,20 @@ impl page::Page for ItemPage {
         let top = Message::Page(self.page_index(), page::Message::LinkClicked("#".into()));
         match id {
             "demo" => stack([
-                item::item([
-                    item::content([
-                        item::title("Basic Item").into(),
-                        item::description("A simple item with title and description.").into(),
-                    ])
-                    .into(),
-                    item::actions([button("Action")
-                        .style(button::Outline)
-                        .size(Size::Sm)
-                        .into()]),
-                ])
+                item![
+                    item::content![
+                        item::title("Basic Item"),
+                        item::description("A simple item with title and description."),
+                    ],
+                    item::actions([button("Action").style(button::Outline).size(Size::Sm)]),
+                ]
                 .style(item::Outline)
                 .into(),
-                item::item([
-                    item::media(icon::badge_check().size(20)).into(),
-                    item::content([item::title("Your profile has been verified.").into()]).into(),
-                    item::actions([icon::chevron_right().size(16).into()]),
-                ])
+                item![
+                    item::media(icon::badge_check().size(20)),
+                    item::content![item::title("Your profile has been verified.")],
+                    item::actions([icon::chevron_right().size(16)]),
+                ]
                 .style(item::Outline)
                 .size(item::Size::Sm)
                 .on_press(top.clone()),
@@ -221,18 +213,14 @@ impl page::Page for ItemPage {
             ]),
 
             "icon" => column![
-                item::item([
-                    item::media(icon::shield_alert()).style(item::Icon).into(),
-                    item::content([
-                        item::title("Security Alert").into(),
-                        item::description("New login detected from unknown device.").into(),
-                    ])
-                    .into(),
-                    item::actions([button("Review")
-                        .size(Size::Sm)
-                        .style(button::Outline)
-                        .into()]),
-                ])
+                item![
+                    item::media(icon::shield_alert()).style(item::Icon),
+                    item::content![
+                        item::title("Security Alert"),
+                        item::description("New login detected from unknown device."),
+                    ],
+                    item::actions([button("Review").size(Size::Sm).style(button::Outline)]),
+                ]
                 .style(item::Outline)
             ]
             .width(Fill)
@@ -240,45 +228,36 @@ impl page::Page for ItemPage {
             .into(),
 
             "avatar" => stack([
-                item::item([
+                item![
                     item::media(
                         avatar(Some(evilrabbit_handle()))
                             .fallback("ER")
                             .size(avatar::Lg),
-                    )
-                    .into(),
-                    item::content([
-                        item::title("Evil Rabbit").into(),
-                        item::description("Last seen 5 months ago").into(),
-                    ])
-                    .into(),
+                    ),
+                    item::content![
+                        item::title("Evil Rabbit"),
+                        item::description("Last seen 5 months ago"),
+                    ],
                     item::actions([button(icon::plus())
                         .rounded()
                         .square()
                         .size(Size::Sm)
-                        .style(button::Outline)
-                        .into()]),
-                ])
+                        .style(button::Outline)]),
+                ]
                 .style(item::Outline)
                 .into(),
-                item::item([
+                item![
                     item::media(avatar::group([
                         avatar(Some(alex_handle())).fallback("AC"),
                         avatar(Some(maxleiter_handle())).fallback("LR"),
                         avatar(Some(evilrabbit_handle())).fallback("ER"),
-                    ]))
-                    .into(),
-                    item::content([
-                        item::title("No Team Members").into(),
-                        item::description("Invite your team to collaborate on this project.")
-                            .into(),
-                    ])
-                    .into(),
-                    item::actions([button("Invite")
-                        .style(button::Outline)
-                        .size(Size::Sm)
-                        .into()]),
-                ])
+                    ])),
+                    item::content![
+                        item::title("No Team Members"),
+                        item::description("Invite your team to collaborate on this project."),
+                    ],
+                    item::actions([button("Invite").style(button::Outline).size(Size::Sm)]),
+                ]
                 .style(item::Outline)
                 .into(),
             ])
@@ -312,17 +291,14 @@ impl page::Page for ItemPage {
                 static COVERS: [OnceLock<image::Handle>; 3] = [const { OnceLock::new() }; 3];
                 column(rows.into_iter().zip(&COVERS).map(
                     |((title, album, artist, duration, cover), cache)| {
-                        item::item([
-                            item::media(artwork(cover, cache)).style(item::Image).into(),
-                            item::content([
-                                item::title(format!("{title} - {album}")).into(),
-                                item::description(artist).into(),
-                            ])
-                            .into(),
-                            item::content([item::description(duration).into()])
-                                .width(Shrink)
-                                .into(),
-                        ])
+                        item![
+                            item::media(artwork(cover, cache)).style(item::Image),
+                            item::content![
+                                item::title(format!("{title} - {album}")),
+                                item::description(artist),
+                            ],
+                            item::content![item::description(duration)].width(Shrink),
+                        ]
                         .style(item::Outline)
                         .on_press(top.clone())
                     },
@@ -334,17 +310,11 @@ impl page::Page for ItemPage {
             .into(),
 
             "group" => column(people().map(|(name, email, portrait)| {
-                item::item([
-                    item::media(avatar(Some(portrait)).fallback(&name[..1])).into(),
-                    item::content([item::title(name).into(), item::description(email).into()])
-                        .spacing(4)
-                        .into(),
-                    item::actions([button(icon::plus())
-                        .style(button::Ghost)
-                        .square()
-                        .rounded()
-                        .into()]),
-                ])
+                item![
+                    item::media(avatar(Some(portrait)).fallback(&name[..1])),
+                    item::content![item::title(name), item::description(email)].spacing(4),
+                    item::actions([button(icon::plus()).style(button::Ghost).square().rounded()]),
+                ]
                 .style(item::Outline)
             }))
             .max_width(384.0)
@@ -374,14 +344,10 @@ impl page::Page for ItemPage {
                     .into_iter()
                     .zip(&IMAGES)
                     .map(|((name, description, asset), cache)| {
-                        item::item([
-                            item::header([aspect_ratio(artwork(asset, cache), 1.0).into()]),
-                            item::content([
-                                item::title(name).into(),
-                                item::description(description).into(),
-                            ])
-                            .into(),
-                        ])
+                        item![
+                            item::header([aspect_ratio(artwork(asset, cache), 1.0)]),
+                            item::content![item::title(name), item::description(description),],
+                        ]
                         .orientation(icedcn::Vertical)
                         .style(item::Outline)
                     }))
@@ -391,23 +357,21 @@ impl page::Page for ItemPage {
             .into(),
 
             "link" => column![
-                item::item([
-                    item::content([
-                        item::title("Visit our documentation").into(),
-                        item::description("Learn how to get started with our components.").into()
-                    ])
-                    .into(),
-                    item::actions([icon::chevron_right().size(16).into()])
-                ])
+                item![
+                    item::content![
+                        item::title("Visit our documentation"),
+                        item::description("Learn how to get started with our components.")
+                    ],
+                    item::actions([icon::chevron_right().size(16)])
+                ]
                 .on_press(top),
-                item::item([
-                    item::content([
-                        item::title("External resource").into(),
-                        item::description("Opens the project in your browser.").into()
-                    ])
-                    .into(),
-                    item::actions([icon::external_link().size(16).into()])
-                ])
+                item![
+                    item::content![
+                        item::title("External resource"),
+                        item::description("Opens the project in your browser.")
+                    ],
+                    item::actions([icon::external_link().size(16)])
+                ]
                 .style(item::Outline)
                 .on_press(Message::OpenUrl("https://github.com/airstrike/icedcn"))
             ]
@@ -421,16 +385,11 @@ impl page::Page for ItemPage {
                 |_| {
                     menu::group(people().map(|(name, email, portrait)| {
                         menu::item(
-                            item::item([
-                                item::media(avatar(Some(portrait)).fallback(&name[..1]).size(26.0))
-                                    .into(),
-                                item::content([
-                                    item::title(name).into(),
-                                    item::description(email).into(),
-                                ])
-                                .spacing(0)
-                                .into(),
-                            ])
+                            item![
+                                item::media(avatar(Some(portrait)).fallback(&name[..1]).size(26.0)),
+                                item::content![item::title(name), item::description(email),]
+                                    .spacing(0),
+                            ]
                             .size(item::Size::Xs),
                         )
                         .into()

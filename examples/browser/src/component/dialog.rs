@@ -138,7 +138,6 @@ impl page::Page for DialogPage {
                         )
                         .label(text::label(label).height(14))
                         .width(Fill)
-                        .into()
                     };
                     column![
                         dialog::header(

@@ -21,20 +21,14 @@ fn people() -> [(&'static str, &'static str, image::Handle); 3] {
 }
 
 column(people().map(|(name, email, portrait)| {
-    item::item([
-        item::media(avatar(Some(portrait)).fallback(&name[..1])).into(),
-        item::content([
-            item::title(name).into(),
-            item::description(email).into(),
-        ])
-        .spacing(4)
-        .into(),
+    item![
+        item::media(avatar(Some(portrait)).fallback(&name[..1])),
+        item::content![item::title(name), item::description(email),].spacing(4),
         item::actions([button(icon::plus())
             .style(button::Ghost)
             .square()
-            .rounded()
-            .into()]),
-    ])
+            .rounded()]),
+    ]
     .style(item::Outline)
 }))
 .max_width(384.0)

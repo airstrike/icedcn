@@ -16,7 +16,6 @@ pub fn view<'a>() -> View<'a> {
                     .spacing(12)
                     .label(text::label(label).height(14))
                     .width(Fill)
-                    .into()
             };
             sheet::content(
                 sheet::header("Edit profile", DESCRIPTION),

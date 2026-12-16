@@ -65,17 +65,16 @@ fn buy_card() -> View<'static, Message> {
     card::card(
         column![
             card::header("Buy Investment"),
-            card::content(field::group([
-                amount.into(),
-                order.into(),
+            card::content(field::group![
+                amount,
+                order,
                 column![
                     info_row("Estimated Shares", "1.95"),
                     info_row("Buying Power", "$12,450.00"),
                 ]
                 .spacing(8)
-                .width(Fill)
-                .into(),
-            ])),
+                .width(Fill),
+            ]),
             card::footer(
                 column![
                     button("Review Order").width(Fill).on_press(Message::Noop),
@@ -105,23 +104,18 @@ fn target(
     status: &'static str,
     amount: &'static str,
 ) -> View<'static, Message> {
-    item::item([
-        item::content([
+    item![
+        item::content![
             text::xs(label)
                 .medium()
                 .letter_spacing(0.08)
-                .style(theme::text::Muted)
-                .into(),
-            text::p(total).size(30.0).semibold().into(),
-            progress(value).width(Fill).into(),
-        ])
-        .spacing(12.0)
-        .into(),
-        item::footer([
-            text::muted(status).into(),
-            text::small(amount).medium().into(),
-        ]),
-    ])
+                .style(theme::text::Muted),
+            text::p(total).size(30.0).semibold(),
+            progress(value).width(Fill),
+        ]
+        .spacing(12.0),
+        item::footer([text::muted(status), text::small(amount).medium(),]),
+    ]
     .style(item::Muted)
     .orientation(Vertical)
     .into()

@@ -103,7 +103,7 @@ impl<'a> Component<'a, Message, Theme> for Form {
     fn view(&self, values: &Values) -> impl Widget<Event, Theme> + 'a {
         let email_invalid = !values.email.contains('@');
 
-        let mut email_field = field(
+        let email_field = field(
             input("you@example.com")
                 .value(values.email.clone())
                 .on_input(Event::Email)
@@ -112,11 +112,8 @@ impl<'a> Component<'a, Message, Theme> for Form {
         )
         .label("Email")
         .description("We use this to confirm your subscription.")
+        .error_maybe(email_invalid.then_some("Email needs an @ to be valid."))
         .width(Fill);
-
-        if email_invalid {
-            email_field = email_field.error("Email needs an @ to be valid.");
-        }
 
         let name_field = field(
             input("Display name")

@@ -28,7 +28,6 @@ fn environment<'a, M: Clone + 'static>() -> View<'a, M> {
                     .label(name)
                     .description(detail)
                     .card()
-                    .into()
             }))
             .width(320)
             .spacing(8)

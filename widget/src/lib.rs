@@ -395,7 +395,7 @@ pub fn progress<'a, Message: 'a>(value: f32) -> Progress<'a, Message> {
 }
 
 /// Create a [`Field`] wrapping the given input content.
-pub fn field<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Field<'a, Message> {
+pub fn field<W>(content: W) -> Field<W> {
     field::field(content)
 }
 
@@ -405,9 +405,7 @@ pub fn empty() -> Empty {
 }
 
 /// Create an [`Item`] from children.
-pub fn item<'a, Message: 'a>(
-    children: impl IntoIterator<Item = View<'a, Message>>,
-) -> Item<'a, Message> {
+pub fn item<W>(children: impl IntoIterator<Item = W>) -> Item<W> {
     item::item(children)
 }
 

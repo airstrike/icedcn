@@ -51,19 +51,14 @@ let rows = [
 static COVERS: [OnceLock<image::Handle>; 3] = [const { OnceLock::new() }; 3];
 column(rows.into_iter().zip(&COVERS).map(
     |((title, album, artist, duration, cover), cache)| {
-        item::item([
-            item::media(artwork(cover, cache))
-                .style(item::Image)
-                .into(),
-            item::content([
-                item::title(format!("{title} - {album}")).into(),
-                item::description(artist).into(),
-            ])
-            .into(),
-            item::content([item::description(duration).into()])
-                .width(Shrink)
-                .into(),
-        ])
+        item![
+            item::media(artwork(cover, cache)).style(item::Image),
+            item::content![
+                item::title(format!("{title} - {album}")),
+                item::description(artist),
+            ],
+            item::content![item::description(duration)].width(Shrink),
+        ]
         .style(item::Outline)
         .on_press(Message::Open)
     },
