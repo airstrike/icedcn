@@ -2,7 +2,7 @@
 use icedcn::widget::combobox;
 
 fn timezones<'a, Message: 'a>(
-    groups: &[(&str, &[&str])],
+    groups: &[(&'a str, &[&'a str])],
 ) -> combobox::Combobox<'a, Message> {
     let options = groups.iter().flat_map(|&(group, zones)| {
         zones

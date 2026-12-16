@@ -2,7 +2,7 @@
 use icedcn::View;
 use icedcn::widget::select;
 
-fn zone(label: &str, items: &[(&str, &str)]) -> select::Entry {
+fn zone<'a>(label: &'a str, items: &[(&'a str, &'a str)]) -> select::Entry<'a> {
     select::group(
         std::iter::once(select::label(label)).chain(
             items
