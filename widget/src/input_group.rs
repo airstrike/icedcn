@@ -111,9 +111,7 @@ pub fn text<'a>(content: impl iced_core::text::IntoFragment<'a>) -> Text<'a> {
 
 /// A compact ghost button for an addon (`InputGroupButton`, `size="xs"`).
 /// Chain `.square()` for `size="icon-xs"`.
-pub fn button<'a, Message: Clone + 'a>(
-    content: impl Into<View<'a, Message>>,
-) -> Button<'a, Message> {
+pub fn button<'a, Message, W>(content: W) -> Button<'a, Message, W> {
     button::button(content).size(Size::Xs).style(button::Ghost)
 }
 

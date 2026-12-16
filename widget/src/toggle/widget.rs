@@ -10,7 +10,7 @@ use crate::core::touch;
 use crate::core::widget::tree::{self, Tree};
 use crate::core::widget::{Meta, Operation};
 use crate::core::{
-    Background, Color, Element, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget,
+    Background, Color, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget,
 };
 use crate::operation::control::Control;
 
@@ -19,8 +19,8 @@ use icedcn_core::theme::button::{Spec, Status};
 use icedcn_core::theme::toggle;
 
 /// A pressable surface around `content` that is either on or off.
-pub struct Toggle<'a, Message, Renderer> {
-    content: Element<'a, Message, Theme, Renderer>,
+pub struct Toggle<'a, Message, W> {
+    content: W,
     /// The app's value when controlled.
     pressed: Option<bool>,
     default_pressed: bool,
@@ -29,9 +29,9 @@ pub struct Toggle<'a, Message, Renderer> {
     style: Spec,
 }
 
-impl<'a, Message, Renderer> Toggle<'a, Message, Renderer> {
+impl<'a, Message, W> Toggle<'a, Message, W> {
     /// Wrap `content`, painted with `style`.
-    pub fn new(content: Element<'a, Message, Theme, Renderer>, style: Spec) -> Self {
+    pub fn new(content: W, style: Spec) -> Self {
         Self {
             content,
             pressed: None,
@@ -86,9 +86,10 @@ impl<'a, Message, Renderer> Toggle<'a, Message, Renderer> {
     }
 }
 
-impl<Message, Renderer> Meta for Toggle<'_, Message, Renderer> {}
+impl<Message, W> Meta for Toggle<'_, Message, W> {}
 
-impl<Message, Renderer> Widget<Message, Theme, Renderer> for Toggle<'_, Message, Renderer>
+impl<Message, Renderer, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Toggle<'_, Message, W>
 where
     Renderer: crate::core::Renderer,
 {

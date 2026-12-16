@@ -14,8 +14,7 @@ pub fn view() -> View<'static, Message> {
         color: Some(theme.neutral.foreground.into()),
     });
 
-    button(branch)
-        .push("New Branch")
+    button![branch, "New Branch"]
         .size(Size::Sm)
         .style(button::Outline)
         .into()

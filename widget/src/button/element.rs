@@ -52,13 +52,12 @@ impl widget::Catalog for Theme {
 /// Holds a [`Size`] which is propagated to its content when converting
 /// to an `iced::Element`. This means a `Size::Lg` button automatically
 /// gets larger text, larger icons, etc.
-pub struct Button<'a, Message, Theme = icedcn_core::Theme, Renderer = iced_widget::Renderer>
+pub struct Button<'a, Message, W = View<'a, Message>, Theme = icedcn_core::Theme>
 where
-    Renderer: iced_core::Renderer,
     Theme: iced_widget::button::Catalog,
 {
     join: Option<super::group::Join>,
-    content: Vec<View<'a, Message, Theme, Renderer>>,
+    content: Vec<W>,
     size: Option<Size>,
     text_size: Option<Size>,
     weight: Option<crate::Weight>,
@@ -87,12 +86,10 @@ where
 }
 
 /// Create a button with default size and style
-pub fn button<'a, Message: Clone + 'a>(
-    content: impl Into<View<'a, Message>>,
-) -> Button<'a, Message> {
+pub fn button<'a, Message, W>(content: W) -> Button<'a, Message, W> {
     Button {
         join: None,
-        content: vec![content.into()],
+        content: vec![content],
         size: None,
         text_size: None,
         weight: None,
@@ -121,10 +118,10 @@ pub fn button<'a, Message: Clone + 'a>(
     }
 }
 
-impl<'a, Message: Clone + 'a> Button<'a, Message> {
+impl<'a, Message, W> Button<'a, Message, W> {
     /// Append inline content. The size variant supplies the gap between children.
-    pub fn push(mut self, content: impl Into<View<'a, Message>>) -> Self {
-        self.content.push(content.into());
+    pub fn push(mut self, content: W) -> Self {
+        self.content.push(content);
         self
     }
 
@@ -327,10 +324,10 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> From<Button<'a, Message>>
+impl<'a, Message: Clone + 'a, W: Into<View<'a, Message>> + 'a> From<Button<'a, Message, W>>
     for iced_core::Element<'a, Message, Theme, iced_widget::Renderer>
 {
-    fn from(mut btn: Button<'a, Message>) -> Self {
+    fn from(btn: Button<'a, Message, W>) -> Self {
         let size = btn.size.unwrap_or_default();
         let label = btn.text_size.unwrap_or(size);
         let h = btn.size_height();
@@ -347,13 +344,15 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>>
         if let Some(leading) = btn.leading.filter(|_| label.leading().is_none()) {
             inherited = inherited.with_line_height(leading);
         }
-        for child in &mut btn.content {
+        let mut children = btn.content.into_iter().map(|child| {
+            let mut child = child.into();
             child.inherit(&inherited);
-        }
-        let content = if btn.content.len() == 1 {
-            btn.content.pop().expect("Button content").compose()
+            child.compose()
+        });
+        let content = if children.len() == 1 {
+            children.next().expect("Button content")
         } else {
-            iced_widget::Row::with_children(btn.content.into_iter().map(View::compose))
+            iced_widget::Row::with_children(children)
                 .spacing(size.gap())
                 .align_y(alignment::Vertical::Center)
                 .boxed()
@@ -384,7 +383,7 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>>
             padding = join.padding(padding, 1.);
         }
         let mut iced_btn = if btn.square {
-            super::widget::Button::new(iced_widget::center(content))
+            widget::Button::new(iced_widget::center(content).boxed())
                 .width(h)
                 .height(h)
                 .padding(0)
@@ -483,13 +482,17 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>>
     }
 }
 
-impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for View<'a, Message> {
-    fn from(widget: Button<'a, Message>) -> Self {
+impl<'a, Message: Clone + 'a, W: Into<View<'a, Message>> + 'a> From<Button<'a, Message, W>>
+    for View<'a, Message>
+{
+    fn from(widget: Button<'a, Message, W>) -> Self {
         View::new(widget)
     }
 }
 
-impl<'a, Message: Clone + 'a> Compose<Message> for Button<'a, Message> {
+impl<'a, Message: Clone + 'a, W: Into<View<'a, Message>> + 'a> Compose<Message>
+    for Button<'a, Message, W>
+{
     fn inherit(&mut self, from: &Inherited) {
         self.join = self.join.or(from.join());
         self.weight = self.weight.or(from.weight());
@@ -563,7 +566,7 @@ mod tests {
     #[test]
     fn existing_style_forms_compile_and_stock_fields_stay_exact() {
         let callback: button::StyleFn<'_, Theme> = Box::new(stock);
-        let buttons: [Button<'_, ()>; 6] = [
+        let buttons: [Button<'_, (), &str>; 6] = [
             super::button("stock").style(callback),
             super::button("function").style(stock),
             super::button("closure").style(|_: &Theme, _: button::Status| button::Style::default()),
@@ -611,7 +614,7 @@ mod tests {
 
     #[test]
     fn group_mapping_keeps_underlines_rings_and_mapped_corners() {
-        let b: Button<'_, ()> =
+        let b: Button<'_, (), &str> =
             super::button("Link")
                 .style(theme::button::Link)
                 .map_style(|mut style| {

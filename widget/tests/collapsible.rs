@@ -126,7 +126,7 @@ fn folder_hover_can_change_immediately_without_changing_button_defaults() {
     for animate in [true, false] {
         let painted = Rc::new(RefCell::new(Vec::new()));
         let observed = painted.clone();
-        let control = button::<Message>(Space::new().width(80).height(18))
+        let control = button::<Message, _>(Space::new().width(80).height(18))
             .width(100)
             .height(32)
             .animate_hover(animate)

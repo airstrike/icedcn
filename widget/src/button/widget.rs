@@ -100,12 +100,11 @@ use crate::operation::focus;
 ///     button("I publish nothing")
 /// }
 /// ```
-pub struct Button<'a, Message, Theme = iced_widget::Theme, Renderer = iced_widget::Renderer>
+pub struct Button<'a, Message, W, Theme = iced_widget::Theme>
 where
-    Renderer: crate::core::Renderer,
     Theme: Catalog,
 {
-    content: Element<'a, Message, Theme, Renderer>,
+    content: W,
     on_press: Option<OnPress<'a, Message>>,
     disabled: bool,
     on_focus: Option<Message>,
@@ -144,15 +143,14 @@ impl<Message: Clone> OnPress<'_, Message> {
     }
 }
 
-impl<'a, Message, Theme, Renderer> Button<'a, Message, Theme, Renderer>
+impl<'a, Message, W, Theme> Button<'a, Message, W, Theme>
 where
-    Renderer: crate::core::Renderer,
     Theme: Catalog,
 {
     /// Creates a new [`Button`] with the given content.
-    pub fn new(content: impl Widget<Message, Theme, Renderer> + 'a) -> Self {
+    pub fn new(content: W) -> Self {
         Button {
-            content: content._boxed(),
+            content,
             on_press: None,
             disabled: false,
             on_focus: None,
@@ -406,18 +404,14 @@ impl operation::Focusable for State {
     }
 }
 
-impl<'a, Message, Theme, Renderer> widget::Meta for Button<'a, Message, Theme, Renderer>
-where
-    Renderer: crate::core::Renderer,
-    Theme: Catalog,
-{
-}
+impl<'a, Message, W, Theme> widget::Meta for Button<'a, Message, W, Theme> where Theme: Catalog {}
 
-impl<'a, Message, Theme, Renderer> Widget<Message, Theme, Renderer>
-    for Button<'a, Message, Theme, Renderer>
+impl<'a, Message, W, Theme, Renderer> Widget<Message, Theme, Renderer>
+    for Button<'a, Message, W, Theme>
 where
     Message: 'a + Clone,
     Renderer: 'a + crate::core::Renderer,
+    W: Widget<Message, Theme, Renderer>,
     Theme: Catalog,
 {
     fn tag(&self) -> tree::Tag {
@@ -901,14 +895,15 @@ where
     }
 }
 
-impl<'a, Message, Theme, Renderer> From<Button<'a, Message, Theme, Renderer>>
+impl<'a, Message, W, Theme, Renderer> From<Button<'a, Message, W, Theme>>
     for Element<'a, Message, Theme, Renderer>
 where
     Message: Clone + 'a,
     Theme: Catalog + 'a,
     Renderer: crate::core::Renderer + 'a,
+    W: Widget<Message, Theme, Renderer> + 'a,
 {
-    fn from(button: Button<'a, Message, Theme, Renderer>) -> Self {
+    fn from(button: Button<'a, Message, W, Theme>) -> Self {
         button._boxed()
     }
 }

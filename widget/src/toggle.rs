@@ -48,12 +48,10 @@ macro_rules! toggle {
     };
     ($($child:expr),+ $(,)?) => {
         $crate::toggle::toggle(
-            $crate::compose::View::new(
-                $crate::row::Row::with_children([
+            $crate::row::Row::with_children([
                     $(Into::<$crate::compose::View<'_, _>>::into($child)),+
                 ])
                 .spacing(4)
-            )
         )
     };
 }
@@ -63,8 +61,8 @@ macro_rules! toggle {
 /// Use [`default_pressed`](Self::default_pressed) to initialize widget-owned state, or
 /// [`pressed`](Self::pressed) and [`on_pressed_change`](Self::on_pressed_change) to manage it
 /// in the application. Disabled ancestors also disable the toggle.
-pub struct Toggle<'a, Message> {
-    content: View<'a, Message>,
+pub struct Toggle<'a, Message, W> {
+    content: W,
     pressed: Option<bool>,
     default_pressed: bool,
     on_pressed_change: Option<Box<dyn Fn(bool) -> Message + 'a>>,
@@ -74,9 +72,9 @@ pub struct Toggle<'a, Message> {
 }
 
 /// Create an off, uncontrolled [`Toggle`] showing `content`.
-pub fn toggle<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Toggle<'a, Message> {
+pub fn toggle<'a, Message, W>(content: W) -> Toggle<'a, Message, W> {
     Toggle {
-        content: content.into(),
+        content,
         pressed: None,
         default_pressed: false,
         on_pressed_change: None,
@@ -86,7 +84,7 @@ pub fn toggle<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Toggle<
     }
 }
 
-impl<'a, Message: 'a> Toggle<'a, Message> {
+impl<'a, Message, W> Toggle<'a, Message, W> {
     /// Control the toggle: it always shows `pressed`, and a press only
     /// publishes [`on_pressed_change`](Self::on_pressed_change).
     pub fn pressed(mut self, pressed: bool) -> Self {
@@ -126,7 +124,7 @@ impl<'a, Message: 'a> Toggle<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> Compose<Message> for Toggle<'a, Message> {
+impl<'a, Message: 'a, W: Into<View<'a, Message>>> Compose<Message> for Toggle<'a, Message, W> {
     fn inherit(&mut self, from: &Inherited) {
         self.size = self.size.or(from.size());
         self.disabled |= from.is_disabled();
@@ -137,7 +135,7 @@ impl<'a, Message: 'a> Compose<Message> for Toggle<'a, Message> {
         Self: 'b,
     {
         let Toggle {
-            mut content,
+            content,
             pressed,
             default_pressed,
             on_pressed_change,
@@ -147,6 +145,7 @@ impl<'a, Message: 'a> Compose<Message> for Toggle<'a, Message> {
         } = *self;
 
         let size = size.unwrap_or_default();
+        let mut content = content.into();
         content.inherit(
             &Inherited::default()
                 .with_size(size)
@@ -173,16 +172,4 @@ impl<'a, Message: 'a> Compose<Message> for Toggle<'a, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<Toggle<'a, Message>> for View<'a, Message> {
-    fn from(toggle: Toggle<'a, Message>) -> Self {
-        View::new(toggle)
-    }
-}
-
-impl<'a, Message: 'a> From<Toggle<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
-{
-    fn from(toggle: Toggle<'a, Message>) -> Self {
-        Box::new(toggle).compose()
-    }
-}
+crate::compose::from_compose!([W] Toggle<'a, Message, W>);

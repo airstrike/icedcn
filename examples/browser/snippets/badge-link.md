@@ -2,6 +2,7 @@
 use crate::icon;
 use iced::Task;
 use iced::widget::Id;
+use icedcn::View;
 use icedcn::widget::badge;
 use icedcn::widget::operation::scroll;
 
@@ -10,13 +11,14 @@ enum Message {
     OpenLink,
 }
 
-fn example<'a>() -> badge::Badge<'a, Message> {
+fn example() -> View<'static, Message> {
     badge![
         "Open Link",
         icon::arrow_up_right().size(12).line_height(1.0)
     ]
     .icon_end()
     .on_press(Message::OpenLink)
+    .into()
 }
 
 fn update(message: Message, scrollable: Id, link_section: Id) -> Task<Message> {

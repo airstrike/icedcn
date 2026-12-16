@@ -35,8 +35,10 @@ impl<'a, Message> From<View<'a, Message>> for HeaderItem<'a, Message> {
         HeaderItem::Other(slot)
     }
 }
-impl<'a, Message: Clone + 'a> From<crate::Button<'a, Message>> for HeaderItem<'a, Message> {
-    fn from(button: crate::Button<'a, Message>) -> Self {
+impl<'a, Message: Clone + 'a, W: Into<View<'a, Message>> + 'a> From<crate::Button<'a, Message, W>>
+    for HeaderItem<'a, Message>
+{
+    fn from(button: crate::Button<'a, Message, W>) -> Self {
         HeaderItem::Other(button.into())
     }
 }

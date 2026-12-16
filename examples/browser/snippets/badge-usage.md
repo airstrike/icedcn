@@ -1,10 +1,11 @@
 ## Usage
 
 ```rust
+use icedcn::View;
 use icedcn::widget::badge;
 
-fn example<'a>() -> badge::Badge<'a, ()> {
-    badge("Badge").style(badge::Default)
+fn example() -> View<'static> {
+    badge("Badge").style(badge::Default).into()
 }
 ```
 

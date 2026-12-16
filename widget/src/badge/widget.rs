@@ -11,8 +11,8 @@ use iced_core::widget::operation::{self, Focusable};
 use iced_core::widget::tree::{self, Tree};
 use iced_core::widget::{Id, Meta, Operation};
 use iced_core::{
-    Animation, Background, Color, Element, Event, Layout, Length, Padding, Rectangle, Shell, Size,
-    Vector, Widget, layout, mouse, overlay, renderer, touch, window,
+    Animation, Background, Color, Event, Layout, Length, Padding, Rectangle, Shell, Size, Vector,
+    Widget, layout, mouse, overlay, renderer, touch, window,
 };
 use iced_widget::Renderer;
 use icedcn_core::theme::badge::state::{Status, Style, StyleFn};
@@ -20,8 +20,8 @@ use icedcn_core::{self, Theme};
 
 use crate::operation::focus;
 
-pub(super) struct Badge<'a, Message> {
-    pub content: Element<'a, Message, Theme, Renderer>,
+pub(super) struct Badge<'a, Message, W> {
+    pub content: W,
     pub style: StyleFn<'a>,
     pub on_press: Option<Message>,
     pub disabled: bool,
@@ -72,9 +72,9 @@ impl Focusable for State {
     }
 }
 
-impl<Message> Meta for Badge<'_, Message> {}
+impl<Message, W> Meta for Badge<'_, Message, W> {}
 
-impl<Message> Badge<'_, Message> {
+impl<Message, W> Badge<'_, Message, W> {
     fn status(&self, state: &State, hovered: bool) -> Status {
         Status {
             hovered,
@@ -88,7 +88,9 @@ impl<Message> Badge<'_, Message> {
     }
 }
 
-impl<Message: Clone> Widget<Message, Theme, Renderer> for Badge<'_, Message> {
+impl<Message: Clone, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
+    for Badge<'_, Message, W>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }

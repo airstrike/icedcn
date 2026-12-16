@@ -166,9 +166,7 @@ pub use trace::trace;
 pub use weight::Weight;
 
 /// Create a [`Button`] with the given content and default style.
-pub fn button<'a, Message: Clone + 'a>(
-    content: impl Into<View<'a, Message>>,
-) -> Button<'a, Message> {
+pub fn button<'a, Message, W>(content: W) -> Button<'a, Message, W> {
     button::button(content)
 }
 
@@ -244,15 +242,15 @@ where
 
 /// Create an uncontrolled, single-mode [`ToggleGroup`] of the items
 /// `items` builds.
-pub fn toggle_group<'a, Message, I>(items: impl Fn() -> I + 'a) -> ToggleGroup<'a, Message>
+pub fn toggle_group<'a, Message, I, W>(items: impl Fn() -> I + 'a) -> ToggleGroup<'a, Message, W>
 where
-    I: IntoIterator<Item = toggle_group::Item<'a, Message>>,
+    I: IntoIterator<Item = toggle_group::Item<W>>,
 {
     toggle_group::toggle_group(items)
 }
 
 /// Create a [`Badge`] with the given content.
-pub fn badge<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Badge<'a, Message> {
+pub fn badge<'a, Message, W>(content: W) -> Badge<'a, Message, W> {
     badge::badge(content)
 }
 
@@ -273,7 +271,7 @@ pub fn separator() -> separator::Separator {
 }
 
 /// Create an off, uncontrolled [`Toggle`] showing `content`.
-pub fn toggle<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Toggle<'a, Message> {
+pub fn toggle<'a, Message, W>(content: W) -> Toggle<'a, Message, W> {
     toggle::toggle(content)
 }
 

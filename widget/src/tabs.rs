@@ -244,18 +244,15 @@ impl Handle {
     }
 
     /// A trigger that selects `value` and can be individually disabled.
-    pub fn trigger<'a, Message: Clone + 'a>(
+    pub fn trigger<'a, Message, W>(
         &self,
         value: impl Into<String>,
-        label: impl Into<View<'a, Message>>,
-    ) -> Trigger<'a, Message> {
+        label: W,
+    ) -> Trigger<'a, Message, W> {
         let value = value.into();
         let active = value == self.value;
         let line = self.line;
         let rounded = self.rounded;
-        let mut label = label.into();
-        let inherited = Inherited::default().with_size(Size::Default);
-        label.inherit(&inherited);
         let style: iced_widget::button::StyleFn<'a, Theme> = Box::new(move |theme, status| {
             let mut style = tabs::trigger(theme, status, active);
             if rounded {
@@ -271,6 +268,7 @@ impl Handle {
         });
         let mut button = button(label)
             .size(Size::Xs)
+            .text_size(Size::Default)
             .height(if self.orientation == Orientation::Vertical {
                 26
             } else {
@@ -311,8 +309,8 @@ impl Handle {
 }
 
 /// A trigger button that records [`Select`] when pressed.
-pub struct Trigger<'a, Message> {
-    button: crate::Button<'a, Message>,
+pub struct Trigger<'a, Message, W> {
+    button: crate::Button<'a, Message, W>,
     value: String,
     disabled: bool,
     active: bool,
@@ -320,7 +318,7 @@ pub struct Trigger<'a, Message> {
     orientation: Orientation,
 }
 
-impl<Message> Trigger<'_, Message> {
+impl<Message, W> Trigger<'_, Message, W> {
     /// Exclude this trigger from pointer and keyboard selection.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
@@ -328,7 +326,7 @@ impl<Message> Trigger<'_, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> Trigger<'a, Message> {
+impl<'a, Message, W> Trigger<'a, Message, W> {
     /// Show an inset keyboard focus border instead of the default outer ring.
     pub fn focus_border(
         mut self,
@@ -340,13 +338,17 @@ impl<'a, Message: Clone + 'a> Trigger<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> From<Trigger<'a, Message>> for View<'a, Message> {
-    fn from(trigger: Trigger<'a, Message>) -> Self {
+impl<'a, Message: Clone + 'a, W: Into<View<'a, Message>> + 'a> From<Trigger<'a, Message, W>>
+    for View<'a, Message>
+{
+    fn from(trigger: Trigger<'a, Message, W>) -> Self {
         View::new(trigger)
     }
 }
 
-impl<'a, Message: Clone + 'a> Compose<Message> for Trigger<'a, Message> {
+impl<'a, Message: Clone + 'a, W: Into<View<'a, Message>> + 'a> Compose<Message>
+    for Trigger<'a, Message, W>
+{
     fn inherit(&mut self, from: &Inherited) {
         self.disabled |= from.is_disabled();
         Compose::inherit(&mut self.button, from);

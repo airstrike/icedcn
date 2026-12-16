@@ -57,13 +57,13 @@ pub fn evilrabbit_handle() -> image::Handle { todo!() }
 ''',
 'toggle_group.rs': r'''
 use icedcn::widget::toggle_group;
-pub fn formatting<'a, M>() -> [toggle_group::Item<'a, M>; 3] { todo!() }
+pub fn formatting() -> [toggle_group::Item<Text<'static, Theme>>; 3] { todo!() }
 ''',
 }
 for pg in ('empty.rs', 'item.rs'):
     PAGES[pg] = PAGES['avatar.rs']
 
-PAGES['toggle_group.rs'] += "pub fn sides<'a, M>() -> [toggle_group::Item<'a, M>; 4] { todo!() }\n"
+PAGES['toggle_group.rs'] += "pub fn sides() -> [toggle_group::Item<&'static str>; 4] { todo!() }\n"
 PAGES['context_menu.rs'] += "pub fn state() -> Preferences { todo!() }\n"
 H = "let workspace: iced::widget::image::Handle = todo!(); let desk: iced::widget::image::Handle = todo!(); let office: iced::widget::image::Handle = todo!();"
 OV = {

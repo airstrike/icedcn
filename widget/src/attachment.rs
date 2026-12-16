@@ -100,9 +100,7 @@ impl<'a, Message: 'a> Attachment<'a, Message> {
 }
 
 /// An independent icon button in a file card.
-pub fn action<'a, Message: Clone + 'a>(
-    icon: impl Into<View<'a, Message>>,
-) -> crate::Button<'a, Message> {
+pub fn action<'a, Message, W>(icon: W) -> crate::Button<'a, Message, W> {
     button(icon).square().size(Size::Xs).style(button::Ghost)
 }
 fn truncate<'a, Message: 'a>(label: String, pixels: f32, medium: bool) -> View<'a, Message> {

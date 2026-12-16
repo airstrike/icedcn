@@ -39,7 +39,7 @@ pub fn trigger<'a, Message: Clone + 'a>() -> View<'a, Message> {
 
 /// The trigger button, marked to record [`Toggle`].
 struct Trigger<'a, Message> {
-    button: crate::Button<'a, Message>,
+    button: crate::Button<'a, Message, Element<'a, Message, Theme, Renderer>>,
 }
 
 impl<'a, Message: Clone + 'a> Compose<Message> for Trigger<'a, Message> {

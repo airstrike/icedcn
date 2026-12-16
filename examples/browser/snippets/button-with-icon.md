@@ -5,8 +5,7 @@ use icedcn::widget::button;
 
 let branch = icon::git_branch().size(14).line_height(1.0);
 
-button(branch)
-    .push("New Branch")
+button![branch, "New Branch"]
     .size(Size::Sm)
     .style(button::Outline)
 ```

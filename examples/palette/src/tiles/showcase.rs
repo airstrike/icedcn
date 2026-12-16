@@ -269,7 +269,7 @@ fn swatch(color: Color) -> View<'static, Message> {
         .into()
 }
 
-fn icon_button<'a>(icon: impl Into<View<'a, Message>>) -> Button<'a, Message> {
+fn icon_button<'a, W>(icon: W) -> Button<'a, Message, W> {
     button(icon)
         .style(button::Outline)
         .size(Size::Sm)

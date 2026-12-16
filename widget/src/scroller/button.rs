@@ -40,7 +40,7 @@ impl Program for Visibility {
 
 /// The end-of-transcript button layer, for use above a scroller in an iced stack.
 /// `visible` is the reader's `can_scroll_down`. The icon receives its animated size.
-pub(super) fn end<'a, Message: Clone + 'a, Icon: Into<View<'a, Message>>>(
+pub(super) fn end<'a, Message: Clone + 'a, Icon: Into<View<'a, Message>> + 'a>(
     visible: bool,
     icon: impl Fn(f32) -> Icon + 'a,
     press: Message,

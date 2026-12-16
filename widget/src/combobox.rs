@@ -699,7 +699,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                     group = group.addon(input_group::addon(leading().map(Event::App)));
                 }
                 if !self.popup {
-                    let end = if self.clear && !choice.is_empty() {
+                    let end: View<'a, Event<Message>> = if self.clear && !choice.is_empty() {
                         input_group::button(Container::new(Icon::Remove.boxed()).style(
                             |theme: &Theme| theme::container::Style {
                                 text_color: Some(theme.muted.foreground),
@@ -709,11 +709,13 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                         .square()
                         .translate(false)
                         .on_press(Event::Clear)
+                        .into()
                     } else {
                         input_group::button(chevron())
                             .square()
                             .translate(false)
                             .on_press(Event::Set(!open))
+                            .into()
                     };
                     group =
                         group.addon(input_group::addon(end).align(input_group::Align::InlineEnd));

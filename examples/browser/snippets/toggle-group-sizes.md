@@ -2,7 +2,7 @@
 use icedcn::Size;
 use icedcn::widget::{column, toggle_group};
 
-fn sides<'a>() -> [toggle_group::Item<'a, Message>; 4] {
+fn sides() -> [toggle_group::Item<&'static str>; 4] {
     ["Top", "Bottom", "Left", "Right"]
         .map(|side| toggle_group::item(side.to_lowercase(), side))
 }

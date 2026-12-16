@@ -77,29 +77,26 @@ impl Mode {
 }
 
 /// One toggle in a [`ToggleGroup`].
-pub struct Item<'a, Message> {
+pub struct Item<W> {
     value: String,
-    content: View<'a, Message>,
+    content: W,
     disabled: bool,
     style: Option<Spec>,
     square: Option<f32>,
 }
 
 /// Create a toggle group item for `value`, showing `content`.
-pub fn item<'a, Message: 'a>(
-    value: impl Into<String>,
-    content: impl Into<View<'a, Message>>,
-) -> Item<'a, Message> {
+pub fn item<W>(value: impl Into<String>, content: W) -> Item<W> {
     Item {
         value: value.into(),
-        content: content.into(),
+        content,
         disabled: false,
         style: None,
         square: None,
     }
 }
 
-impl<'a, Message: 'a> Item<'a, Message> {
+impl<W> Item<W> {
     /// Render a square item with the given side length.
     pub fn square(mut self, side: impl Into<iced_core::Pixels>) -> Self {
         self.square = Some(side.into().0);
@@ -120,11 +117,11 @@ impl<'a, Message: 'a> Item<'a, Message> {
 }
 
 /// The closure that builds a [`ToggleGroup`]'s items.
-type Items<'a, Message> = Box<dyn Fn() -> Vec<Item<'a, Message>> + 'a>;
+type Items<'a, W> = Box<dyn Fn() -> Vec<Item<W>> + 'a>;
 
 /// A row (or column) of toggles sharing one style, size and pressed set.
-pub struct ToggleGroup<'a, Message> {
-    items: Items<'a, Message>,
+pub struct ToggleGroup<'a, Message, W = View<'a, Message>> {
+    items: Items<'a, W>,
     mode: Mode,
     value: Option<Vec<String>>,
     default_value: Vec<String>,
@@ -155,9 +152,9 @@ pub struct State {
 
 /// Create an uncontrolled, single-mode [`ToggleGroup`] of the items
 /// `items` builds.
-pub fn toggle_group<'a, Message, I>(items: impl Fn() -> I + 'a) -> ToggleGroup<'a, Message>
+pub fn toggle_group<'a, Message, I, W>(items: impl Fn() -> I + 'a) -> ToggleGroup<'a, Message, W>
 where
-    I: IntoIterator<Item = Item<'a, Message>>,
+    I: IntoIterator<Item = Item<W>>,
 {
     ToggleGroup {
         items: Box::new(move || items().into_iter().collect()),
@@ -175,7 +172,7 @@ where
     }
 }
 
-impl<'a, Message> ToggleGroup<'a, Message> {
+impl<'a, Message, W> ToggleGroup<'a, Message, W> {
     /// Set how many items can be pressed at once.
     pub fn mode(mut self, mode: Mode) -> Self {
         self.mode = mode;
@@ -247,8 +244,8 @@ impl<'a, Message> ToggleGroup<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
-    for ToggleGroup<'a, Message>
+impl<'a, Message: Clone + 'static, W: Into<View<'a, Message>> + 'a>
+    Component<'a, Message, Theme, Renderer> for ToggleGroup<'a, Message, W>
 {
     type State = State;
     type Event = Event<Message>;
@@ -301,7 +298,7 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
                     }
                 });
 
-                let button = button::button(item.content.map(Event::App))
+                let button = button::button(item.content.into().map(Event::App))
                     .size(size)
                     .translate(false)
                     .style(paint)
@@ -339,7 +336,9 @@ impl<'a, Message: Clone + 'static> Component<'a, Message, Theme, Renderer>
     }
 }
 
-impl<'a, Message: Clone + 'static> Compose<Message> for ToggleGroup<'a, Message> {
+impl<'a, Message: Clone + 'static, W: Into<View<'a, Message>> + 'a> Compose<Message>
+    for ToggleGroup<'a, Message, W>
+{
     fn inherit(&mut self, from: &Inherited) {
         self.inherited = self.inherited.or(*from);
     }
@@ -352,16 +351,18 @@ impl<'a, Message: Clone + 'static> Compose<Message> for ToggleGroup<'a, Message>
     }
 }
 
-impl<'a, Message: Clone + 'static> From<ToggleGroup<'a, Message>> for View<'a, Message> {
-    fn from(group: ToggleGroup<'a, Message>) -> Self {
+impl<'a, Message: Clone + 'static, W: Into<View<'a, Message>> + 'a>
+    From<ToggleGroup<'a, Message, W>> for View<'a, Message>
+{
+    fn from(group: ToggleGroup<'a, Message, W>) -> Self {
         View::new(group)
     }
 }
 
-impl<'a, Message: Clone + 'static> From<ToggleGroup<'a, Message>>
-    for Element<'a, Message, Theme, Renderer>
+impl<'a, Message: Clone + 'static, W: Into<View<'a, Message>> + 'a>
+    From<ToggleGroup<'a, Message, W>> for Element<'a, Message, Theme, Renderer>
 {
-    fn from(group: ToggleGroup<'a, Message>) -> Self {
+    fn from(group: ToggleGroup<'a, Message, W>) -> Self {
         component::component(group).boxed()
     }
 }

@@ -106,8 +106,8 @@ impl<'a, Message: 'a> Compose<Message> for Actions<View<'a, Message>> {
 
 crate::compose::from_slots!([W] Actions<W>, |widget| widget.into_slots());
 
-impl<'a, Message> From<Button<'a, Message>> for Actions<Button<'a, Message>> {
-    fn from(button: Button<'a, Message>) -> Self {
+impl<'a, Message, W> From<Button<'a, Message, W>> for Actions<Button<'a, Message, W>> {
+    fn from(button: Button<'a, Message, W>) -> Self {
         actions(button)
     }
 }

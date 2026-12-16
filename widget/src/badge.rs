@@ -49,12 +49,10 @@ macro_rules! badge {
     // Multi-arg arm — wraps children in a row with 4px gap.
     ($($child:expr),+ $(,)?) => {
         $crate::badge::badge(
-            $crate::compose::View::new(
-                $crate::row::Row::with_children([
+            $crate::row::Row::with_children([
                     $(Into::<$crate::compose::View<'_, _>>::into($child)),+
                 ])
                 .spacing(4)
-            )
         )
     };
 }
@@ -69,8 +67,8 @@ pub use icedcn_core::theme::badge::state::{IntoStyle, Status, Style, StyleFn};
 pub use icedcn_core::theme::badge::{Default, Destructive, Ghost, Link, Outline, Secondary};
 
 /// A small inline pill label.
-pub struct Badge<'a, Message> {
-    content: View<'a, Message>,
+pub struct Badge<'a, Message, W> {
+    content: W,
     style: StyleFn<'a>,
     on_press: Option<Message>,
     start_icon: bool,
@@ -81,9 +79,9 @@ pub struct Badge<'a, Message> {
 }
 
 /// Create a [`Badge`] with the default variant.
-pub fn badge<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Badge<'a, Message> {
+pub fn badge<'a, Message, W>(content: W) -> Badge<'a, Message, W> {
     Badge {
-        content: content.into(),
+        content,
         style: Default.into_style(),
         on_press: None,
         start_icon: false,
@@ -94,7 +92,7 @@ pub fn badge<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> Badge<'a
     }
 }
 
-impl<'a, Message: 'a> Badge<'a, Message> {
+impl<'a, Message, W> Badge<'a, Message, W> {
     /// Tighten the inset on the side of an inline icon.
     pub fn icon_start(mut self) -> Self {
         self.start_icon = true;
@@ -132,7 +130,7 @@ impl<'a, Message: 'a> Badge<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> Badge<'a, Message> {
+impl<'a, Message, W> Badge<'a, Message, W> {
     /// Show a pointer cursor and emit `message` when the user releases the badge inside its
     /// bounds.
     pub fn on_press(mut self, message: Message) -> Self {
@@ -141,27 +139,15 @@ impl<'a, Message: Clone + 'a> Badge<'a, Message> {
     }
 }
 
-impl<'a, Message: Clone + 'a> From<Badge<'a, Message>>
-    for iced_core::Element<'a, Message, Theme, Renderer>
+impl<'a, Message: Clone + 'a, W: Into<View<'a, Message>>> Compose<Message>
+    for Badge<'a, Message, W>
 {
-    fn from(badge: Badge<'a, Message>) -> Self {
-        Box::new(badge).compose()
-    }
-}
-
-impl<'a, Message: Clone + 'a> From<Badge<'a, Message>> for View<'a, Message> {
-    fn from(widget: Badge<'a, Message>) -> Self {
-        View::new(widget)
-    }
-}
-
-impl<'a, Message: Clone + 'a> Compose<Message> for Badge<'a, Message> {
     fn inherit(&mut self, from: &Inherited) {
         self.disabled |= from.is_disabled();
         self.inherited = self.inherited.or(*from);
     }
 
-    fn compose<'b>(mut self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
+    fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
     {
@@ -176,7 +162,8 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Badge<'a, Message> {
         if self.on_press.is_some() {
             inherited = inherited.with_selectable(false);
         }
-        self.content.inherit(&inherited);
+        let mut content = self.content.into();
+        content.inherit(&inherited);
 
         let pad = Padding {
             top: 2.0,
@@ -187,7 +174,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Badge<'a, Message> {
             right: if self.end_icon { 7.0 } else { 9.0 },
         };
         widget::Badge {
-            content: self.content.compose(),
+            content: content.compose(),
             style: self.style,
             on_press: self.on_press,
             disabled: self.disabled,
@@ -210,15 +197,18 @@ mod macro_smoke {
 
     #[test]
     fn macro_arms_compile() {
-        let _: Badge<'_, Msg> = crate::badge!("default");
-        let _: Badge<'_, Msg> = crate::badge!["a", "b"].style(badge::Secondary);
-        let _: Badge<'_, Msg> = crate::badge!("o").style(badge::Outline);
+        let _: Badge<'_, Msg, _> = crate::badge!("default");
+        let _: Badge<'_, Msg, crate::Row<crate::View<'_, Msg>>> =
+            crate::badge!["a", "b"].style(badge::Secondary);
+        let _: Badge<'_, Msg, _> = crate::badge!("o").style(badge::Outline);
     }
 
     /// A leading identifier is an ordinary expression: the local itself.
     #[test]
     fn leading_ident_is_an_expression() {
         let label = "Tag";
-        let _: Badge<'_, Msg> = crate::badge![label, "New"];
+        let _: Badge<'_, Msg, crate::Row<crate::View<'_, Msg>>> = crate::badge![label, "New"];
     }
 }
+
+crate::compose::from_compose!([W] Badge<'a, Message, W>);

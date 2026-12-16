@@ -80,7 +80,7 @@ impl ToggleGroupPage {
 }
 
 /// Bold, italic and underline items.
-fn formatting<'a>() -> [toggle_group::Item<'a, Message>; 3] {
+fn formatting() -> [toggle_group::Item<iced::widget::Text<'static, Theme>>; 3] {
     [
         toggle_group::item("bold", icon::bold()),
         toggle_group::item("italic", icon::italic()),
@@ -89,7 +89,7 @@ fn formatting<'a>() -> [toggle_group::Item<'a, Message>; 3] {
 }
 
 /// Top, bottom, left and right items.
-fn sides<'a>() -> [toggle_group::Item<'a, Message>; 4] {
+fn sides() -> [toggle_group::Item<&'static str>; 4] {
     ["Top", "Bottom", "Left", "Right"].map(|side| toggle_group::item(side.to_lowercase(), side))
 }
 

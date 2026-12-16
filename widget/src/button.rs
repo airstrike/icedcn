@@ -49,7 +49,7 @@ macro_rules! button {
         $crate::button::button($single)
     };
     ($first:expr, $($rest:expr),+ $(,)?) => {
-        $crate::button::button($first)$(.push($rest))+
+        $crate::button::button($crate::View::from($first))$(.push($crate::View::from($rest)))+
     };
 }
 
@@ -65,9 +65,9 @@ mod macro_smoke {
 
     #[test]
     fn macro_arms_compile() {
-        let _: Button<'_, Msg> = crate::button!("default");
+        let _: Button<'_, Msg, &str> = crate::button!("default");
         let _: Button<'_, Msg> = crate::button!["a", "b"].style(button::Outline);
-        let _: Button<'_, Msg> = crate::button!("d").style(button::Destructive);
+        let _: Button<'_, Msg, &str> = crate::button!("d").style(button::Destructive);
     }
 
     /// A leading identifier is an ordinary expression: the local itself.

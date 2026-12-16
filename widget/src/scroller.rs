@@ -136,7 +136,7 @@ impl<'a, Message, W> Scroller<'a, Message, W> {
     }
     /// Show a floating end button while the reader can scroll down.
     /// Supply the icon and handle its press in `update` with [`scroll_to`].
-    pub fn end_button<Icon: Into<View<'a, Message>>>(
+    pub fn end_button<Icon: Into<View<'a, Message>> + 'a>(
         mut self,
         visible: bool,
         icon: impl Fn(f32) -> Icon + 'a,
