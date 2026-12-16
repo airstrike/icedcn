@@ -339,7 +339,6 @@ pub fn footer<W>(children: impl IntoIterator<Item = W>) -> Row<W> {
 }
 
 /// Combine children of different types in one item.
-
 #[macro_export]
 macro_rules! item {
     () => { $crate::item::item::<$crate::View<'_, _>>([]) };

@@ -76,7 +76,7 @@ OV = {
  'code-block-usage#1': {'locals': ['let output: &str = todo!();']},
  'code-block-syntax-guide#0': {'locals': ['let code: &str = todo!();']},
  'code-block-streaming#0': {'locals': ['let received: String = todo!(); let complete: bool = todo!();']},
- 'code-block-header-guide#0': {'ret': "icedcn::widget::code_block::Header<'static, Message>"},
+ 'code-block-header-guide#0': {'locals': ['let source: &str = todo!();']},
  'code-block-markdown#0': {'locals': ["let items: Vec<icedcn::widget::markdown::Item> = todo!(); let settings: icedcn::widget::markdown::Settings = todo!(); let reply = Reply { complete: true };"], 'ret': "iced::Element<'static, icedcn::widget::markdown::Uri, icedcn::Theme>"},
  'code-block-typeset#0': {'locals': ["let before: Vec<icedcn::widget::markdown::Item> = todo!(); let after: Vec<icedcn::widget::markdown::Item> = todo!(); let settings: icedcn::widget::markdown::Settings = todo!();"]},
  'context-menu-checkboxes#0': {'locals': ['let state = state();'], 'ret': "icedcn::View<'static, Choice>"},

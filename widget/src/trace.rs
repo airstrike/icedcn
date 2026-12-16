@@ -183,7 +183,6 @@ pub fn disclosure<'a, M: Clone + 'static, W: Into<View<'a, M>>, D: Into<View<'a,
 }
 
 /// Combine children of different types in one trace.
-
 #[macro_export]
 macro_rules! trace {
     () => { $crate::trace::<$crate::View<'_, _>>([]) };

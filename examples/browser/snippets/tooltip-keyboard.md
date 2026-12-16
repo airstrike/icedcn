@@ -3,7 +3,7 @@ use iced::Center;
 use icedcn::widget::{button, kbd, row, tooltip};
 use icedcn::{Size, View};
 
-pub fn save_hint<'a>(save_icon: impl Into<View<'a>>) -> View<'a> {
+pub fn save_hint<'a>(save_icon: impl Into<View<'a>> + 'a) -> View<'a> {
     tooltip(
         button(save_icon)
             .size(Size::Sm)

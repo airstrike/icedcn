@@ -28,11 +28,10 @@ fn types<'a>() -> View<'a, Message> {
         ("Error", Error, "Event has not been created"),
     ];
     let buttons = kinds.map(|(label, kind, title)| {
-        toast::trigger(
+        View::from(toast::trigger(
             button(label).style(button::Outline),
             toast::toast(title).kind(kind),
-        )
-        .into()
+        ))
     });
     Row::with_children(buttons)
         .push(

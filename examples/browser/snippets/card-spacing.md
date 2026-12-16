@@ -1,16 +1,19 @@
-Pass the login card from the Demo and keep the selected spacing in your application model, starting at 16.
+Pass the login form as the card content and keep the selected spacing in your application model, starting at 16.
 
 ```rust
 use iced::Fill;
 use icedcn::widget::{column, text, toggle_group};
-use icedcn::{Size, View, card::Card};
+use icedcn::{Size, View, card};
 
 #[derive(Clone)]
 enum Message {
     Spacing(u16),
 }
 
-fn spacing_view(spacing: u16, login: Card<'_, Message>) -> View<'_, Message> {
+fn spacing_view<'a>(
+    spacing: u16,
+    form: impl Into<View<'a, Message>>,
+) -> View<'a, Message> {
     let choices = toggle_group(|| {
         [16, 20, 24, 32].map(|n| {
             toggle_group::item(n.to_string(), text::small(format!("{n}px")))
@@ -28,7 +31,7 @@ fn spacing_view(spacing: u16, login: Card<'_, Message>) -> View<'_, Message> {
         Message::Spacing(value)
     });
 
-    column![choices, login.spacing(f32::from(spacing))]
+    column![choices, card(form).spacing(f32::from(spacing))]
         .spacing(16)
         .width(Fill.max(384))
         .into()

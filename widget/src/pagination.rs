@@ -250,7 +250,6 @@ impl<'a, Message: 'a> Compose<Message> for Ellipsis<View<'a, Message>> {
 }
 
 /// Combine children of different types in one pagination.
-
 #[macro_export]
 macro_rules! pagination {
     () => { $crate::pagination::<$crate::View<'_, _>>([]) };

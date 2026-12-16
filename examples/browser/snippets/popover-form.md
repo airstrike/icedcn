@@ -26,7 +26,6 @@ pub fn view<'a>(window_width: f32) -> View<'a> {
                 .orientation(Orientation::Horizontal)
                 .control_last()
                 .width(Fill)
-                .into()
             };
             column![
                 popover::header(

@@ -1,10 +1,9 @@
 ```rust
 use crate::icon;
 use iced::Fill;
-use icedcn::View;
 use icedcn::widget::{column, item};
 
-fn inbox<'a>(title: &'a str, description: &'a str) -> item::Item<View<'a>> {
+let inbox = |title, description| {
     item![
         item::media(icon::inbox()).style(item::Icon),
         item::content![
@@ -12,7 +11,7 @@ fn inbox<'a>(title: &'a str, description: &'a str) -> item::Item<View<'a>> {
             item::description(description),
         ],
     ]
-}
+};
 
 column![
     inbox(
