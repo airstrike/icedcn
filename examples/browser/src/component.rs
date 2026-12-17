@@ -26,6 +26,7 @@ pub mod drawer;
 pub mod dropdown_menu;
 pub mod empty;
 pub mod field;
+pub mod glyphs;
 pub mod hover_card;
 pub mod input;
 pub mod input_group;

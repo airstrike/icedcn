@@ -1,10 +1,11 @@
 ## Feature flags
 
-The root crate has no default features. Enable the capabilities needed by your application:
+The default features are `wgpu`, `vello-cpu`, and `symbols`. Enable additional features as needed.
 
 | Feature | Capability |
 | --- | --- |
 | `fount` | Search and load Google Fonts. |
+| `glyphs` | Render images and animations as [Glyphs](icedcn://component/glyphs). Enables `wgpu`. |
 | `svg` | SVG widget and theme support. |
 | `chart` | Native Hyozu charts with theme and composition support. |
 | `highlighter` | Syntax highlighting support. |

@@ -19,16 +19,17 @@ pub fn decodes() -> usize {
     DECODES.load(Ordering::Relaxed)
 }
 
-/// Full-resolution background.
-pub fn horizon() -> Source {
+/// Webb's Cosmic Cliffs in the Carina Nebula (NASA, ESA, CSA, STScI).
+/// <https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/>
+pub fn carina() -> Source {
     #[cfg(debug_assertions)]
     DECODES.fetch_add(1, Ordering::Relaxed);
-    let bytes = include_bytes!("../assets/horizon.png");
+    let bytes = include_bytes!("../assets/carina.png");
     let image = image::load_from_memory_with_format(bytes, image::ImageFormat::Png)
-        .expect("the bundled horizon is a PNG")
+        .expect("the bundled nebula is a PNG")
         .into_rgba8();
     Source::from_rgba(image.dimensions(), image.into_raw())
-        .expect("the bundled horizon fits a 2048² texture")
+        .expect("the bundled nebula fits a 2048² texture")
 }
 
 /// Twenty-four static poses over three seconds.

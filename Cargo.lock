@@ -576,6 +576,7 @@ dependencies = [
  "iced_test",
  "iced_widget",
  "icedcn",
+ "image",
  "js-sys",
  "open",
  "palette",

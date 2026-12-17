@@ -80,7 +80,7 @@ share the same types.
 
 Start with the default features; see the
 [Cargo guide](https://icedcn.airstrike.fyi/docs/cargo#feature-flags) for
-`chart`, `svg`, `markdown`, `highlighter`, `spinner`, and `sweeten`.
+`chart`, `glyphs`, `svg`, `markdown`, `highlighter`, `spinner`, and `sweeten`.
 
 ### Your first window
 
@@ -232,7 +232,8 @@ fn background(image: &Source) -> Glyphs<'_> {
 }
 ```
 
-Run the [Glyphs example](examples/glyphs) to try different images, fonts,
+Try [Glyphs in the browser](https://icedcn.airstrike.fyi/components/glyphs)
+or run the [standalone example](examples/glyphs) to try different images, fonts,
 and character sets. Use iced’s `stack!` to place controls over the image.
 
 ## Examples and development

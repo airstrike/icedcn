@@ -8,6 +8,7 @@ The repository separates theme data from widget behavior:
 | `icedcn_core` | Theme, palettes, styles, and constants. |
 | `icedcn_widget` | Controls, composition, and operations. |
 | `browser` | This documentation application. |
+| `glyphs` | Interactive image, character set, and animation controls. |
 | `palette` | Interactive palette example. |
 | `highlight` | Syntax highlighting example. |
 

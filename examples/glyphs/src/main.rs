@@ -10,12 +10,13 @@ use iced::widget::{
 use iced::{Backend, Theme, Widget};
 use icedcn::widget::glyphs;
 use icedcn::widget::glyphs::{Filter, Palette, Ramp, Source, ramp};
-use icedcn::{Alignment, Center, ContentFit, Fill, FillPortion, border, color};
+use icedcn::{Center, ContentFit, Fill, FillPortion, border, color};
 
 static GEIST_MONO: &[u8] = include_bytes!("../../browser/fonts/GeistMono-Regular.ttf");
 // JuliaMono 0.056, subset to U+2800–U+28FF for the ramp editor.
 static BRAILLE: &[u8] = include_bytes!("../assets/BraillePatterns.ttf");
 const MONO: &str = "Geist Mono";
+const EXPOSURE: f32 = 0.5;
 
 fn main() -> iced::Result {
     #[cfg(target_arch = "wasm32")]
@@ -28,8 +29,8 @@ fn main() -> iced::Result {
     let theme = Theme::custom(
         "Ink",
         palette::Seed {
-            background: color!(0x090f18),
-            text: color!(0xece4d8),
+            background: color!(0x0a0a0a),
+            text: color!(0xfafafa),
             primary: color!(0x79b8ff),
             ..palette::Seed::DARK
         },
@@ -102,7 +103,7 @@ const PRESETS: [Preset; 6] = [
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Image {
-    Horizon,
+    Carina,
     Logo,
     Moon,
 }
@@ -149,8 +150,8 @@ impl State {
     fn new() -> Self {
         let characters = Ramp::CLASSIC.as_str().to_owned();
         Self {
-            images: HashMap::from([(Image::Horizon, art::horizon())]),
-            image: Image::Horizon,
+            images: HashMap::from([(Image::Carina, art::carina())]),
+            image: Image::Carina,
             load_error: None,
             gradient: art::gradient(),
             playback: false,
@@ -162,7 +163,7 @@ impl State {
             mono: false,
             tinted: false,
             solid: false,
-            exposure: 0.0,
+            exposure: EXPOSURE,
             lens: true,
             drift: false,
             reduced: false,
@@ -177,7 +178,7 @@ impl State {
 
                 if let Entry::Vacant(slot) = self.images.entry(image) {
                     let result = match image {
-                        Image::Horizon => Ok(art::horizon()),
+                        Image::Carina => Ok(art::carina()),
                         Image::Logo => art::logo(),
                         Image::Moon => media::moon(),
                     };
@@ -229,7 +230,7 @@ impl State {
     fn view(&self) -> impl Widget<Message> + '_ {
         let image = glyphs(&self.images[&self.image]);
         let image = match self.image {
-            Image::Horizon => image.content_fit(ContentFit::Cover).anchor(Alignment::End),
+            Image::Carina => image.content_fit(ContentFit::Cover),
             Image::Logo | Image::Moon => image,
         };
         let palette = if self.tinted {
@@ -250,11 +251,6 @@ impl State {
             .palette(palette)
             .filter(Filter {
                 exposure: self.exposure,
-                contrast: if self.image == Image::Horizon {
-                    0.72
-                } else {
-                    1.0
-                },
                 ..Filter::default()
             })
             .solid(self.solid)
@@ -270,12 +266,12 @@ impl State {
                     space::horizontal(),
                     button(text("Reset").size(13))
                         .padding([8, 12])
-                        .on_press(Message::Exposure(0.0)),
+                        .on_press(Message::Exposure(EXPOSURE)),
                     container(self.exposure())
                         .padding([8, 12])
                         .width(248)
                         .style(
-                            |_| container::background(color!(0x0e1724)).border(border::rounded(8))
+                            |_| container::background(color!(0x171717)).border(border::rounded(8))
                         ),
                 ]
                 .padding([0, 20])
@@ -318,7 +314,7 @@ impl State {
         .on_press(Message::Controls);
         let switch = pick_list(
             Some(self.image),
-            [Image::Horizon, Image::Logo, Image::Moon],
+            [Image::Carina, Image::Logo, Image::Moon],
             |image| format!("{image:?}"),
         )
         .text_size(13)
@@ -370,7 +366,7 @@ impl State {
                 strip,
                 row![
                     option(self.mono, MONO, Message::Mono),
-                    (self.image != Image::Horizon).then(|| option(
+                    (self.image != Image::Carina).then(|| option(
                         self.playback,
                         "Play",
                         Message::Playback
@@ -405,8 +401,8 @@ impl State {
         container(column![header, load_error, panel].spacing(12).width(240))
             .padding(14)
             .style(|_| {
-                container::background(color!(0x0e1724, 0.97))
-                    .border(border::rounded(12).color(color!(0x263346)).width(1))
+                container::background(color!(0x171717, 0.97))
+                    .border(border::rounded(12).color(color!(0x333333)).width(1))
             })
     }
 }

@@ -116,11 +116,11 @@ impl App {
             accordion, alert, alert_dialog, aspect_ratio, attachment, avatar, badge, breadcrumb,
             bubble, button, button_group, calendar, card, carousel, chart, checkbox, code_block,
             collapsible, combobox, command, context_menu, data_table, date_picker, dialog, drawer,
-            dropdown_menu, empty, field, hover_card, input, input_group, input_otp, item, kbd,
-            label, marker, menubar, message, native_select, navigation_menu, pagination, popover,
-            progress, questionnaire, radio_group, resizable, scroll_area, scroller, select,
-            separator, sheet, sidebar, skeleton, slider, spinner, switch, table, tabs, text,
-            textarea, toast, toggle, toggle_group, tooltip, trace,
+            dropdown_menu, empty, field, glyphs, hover_card, input, input_group, input_otp, item,
+            kbd, label, marker, menubar, message, native_select, navigation_menu, pagination,
+            popover, progress, questionnaire, radio_group, resizable, scroll_area, scroller,
+            select, separator, sheet, sidebar, skeleton, slider, spinner, switch, table, tabs,
+            text, textarea, toast, toggle, toggle_group, tooltip, trace,
         };
 
         let constructors: Vec<fn(usize) -> Box<dyn page::Page>> = vec![
@@ -152,6 +152,7 @@ impl App {
             dropdown_menu::DropdownMenuPage::new,
             empty::EmptyPage::new,
             field::FieldPage::new,
+            glyphs::GlyphsPage::new,
             hover_card::HoverCardPage::new,
             input::InputPage::new,
             input_group::InputGroupPage::new,

@@ -1,10 +1,12 @@
 #[path = "src/page/heading.rs"]
 mod heading;
+#[path = "src/component/glyphs/samples.rs"]
+mod samples;
 
 use std::env;
 use std::fs;
 use std::io::{self, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo::rerun-if-changed=fonts/icons.toml");
@@ -12,7 +14,42 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo::rerun-if-changed=snippets");
     println!("cargo::rerun-if-changed=src/page/heading.rs");
     let output = PathBuf::from(env::var_os("OUT_DIR").ok_or("missing OUT_DIR")?);
+    glyphs(&output)?;
     bundle_snippets(output)?;
+    Ok(())
+}
+
+// Sample the original artwork above the resolution of the preview grids.
+// Only the prepared pixels go into the application.
+fn glyphs(output: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    use image::codecs::gif::GifDecoder;
+    use image::{AnimationDecoder, imageops};
+
+    let assets = Path::new("../glyphs/assets");
+    println!("cargo::rerun-if-changed=../glyphs/assets/carina.png");
+    println!("cargo::rerun-if-changed=../glyphs/assets/moon.gif");
+    let carina = image::open(assets.join("carina.png"))?;
+    let (width, height) = samples::CARINA;
+    let pixels = carina.thumbnail_exact(width, height).into_rgba8();
+    fs::write(output.join("carina.rgba"), pixels.as_raw())?;
+
+    // Tomruen's lunar GIF is grayscale. Start the loop at full moon so the
+    // paused preview has a visible disk, including on the software renderer.
+    let file = io::BufReader::new(fs::File::open(assets.join("moon.gif"))?);
+    let (width, height) = samples::MOON;
+    let mut moon = Vec::new();
+    let mut full = (0, 0);
+    for frame in GifDecoder::new(file)?.into_frames() {
+        let frame = frame?;
+        assert_eq!(frame.delay().numer_denom_ms(), (samples::DELAY_MS, 1));
+        let gray = imageops::grayscale(frame.buffer());
+        let pixels = imageops::thumbnail(&gray, width, height).into_raw();
+        let brightness = pixels.iter().map(|&sample| u32::from(sample)).sum::<u32>();
+        full = full.max((brightness, moon.len()));
+        moon.extend(pixels);
+    }
+    moon.rotate_left(full.1);
+    fs::write(output.join("moon.luma"), moon)?;
     Ok(())
 }
 

@@ -202,7 +202,7 @@ mod tests {
         #[cfg(debug_assertions)]
         let decoded = DECODES.load(Ordering::Relaxed);
         state.update(Message::Playback(true));
-        for image in [Image::Horizon, Image::Moon, Image::Logo, Image::Moon] {
+        for image in [Image::Carina, Image::Moon, Image::Logo, Image::Moon] {
             state.update(Message::Image(image));
             let _ = state.view();
         }
