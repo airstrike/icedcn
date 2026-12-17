@@ -951,12 +951,8 @@ fn snippet_settings(viewer: &SnippetViewer) -> markdown::Settings {
         line_height: markdown::LineHeight::Relative(1.75),
         ..markdown::Settings::with_style(viewer.style.clone())
     };
-    // `Settings::with_style` auto-derives inline_code_size as text_size *
-    // 0.875 (= 14 for body 16). Geist Mono's cap-height reads ~1px taller
-    // than Inter Tight at the same nominal size, so 14 still looks bigger
-    // than body. Pin inline at 13 to land visually-balanced with the
-    // surrounding prose.
-    settings.style.inline_code_size = Pixels(13.0);
+    // with_style derives a size from the body. Restore the docs' inline size.
+    settings.style.inline_code_size = viewer.style.inline_code_size;
     settings
 }
 
@@ -966,19 +962,19 @@ fn snippet_settings(viewer: &SnippetViewer) -> markdown::Settings {
 /// is a dark gray bg with a desaturated fg. Both flavors hand off via the
 /// same field and stay in sync with the page's `code_block` container.
 fn inline_style_from_theme(theme: &Theme, body: Font) -> markdown::Style {
+    // The desktop docs set inline code at 0.85em of 15px prose. The padding
+    // and corner radius are relative to the resulting monospace font size.
+    let em = 15.0 * 0.85;
     markdown::Style {
         font: body,
         inline_code_color: theme.neutral.foreground.into(),
         inline_code_highlight: Highlight {
             background: Background::Color(theme.muted.base.into()),
-            border: border::rounded(4),
+            border: border::rounded(0.35 * em),
         },
-        inline_code_padding: iced::Padding::default().left(2).right(2),
+        inline_code_padding: [0.125 * em, 0.3 * em].into(),
         inline_code_font: font::GEIST_MONO_NAME.into(),
-        // Baseline matching body=16; `markdown::Settings::with_text_size`
-        // overwrites this to `text_size * 0.875` when the snippet renders,
-        // so this only matters if a caller wires up `Settings` manually.
-        inline_code_size: Pixels(14.0),
+        inline_code_size: Pixels(em),
         code_block_font: font::GEIST_MONO_NAME.into(),
         // Snippet bodies rarely contain links, but when they do the
         // primary base reads as a "clickable" accent in either theme
@@ -1110,6 +1106,19 @@ impl SnippetViewer {
 impl<'a> markdown::Viewer<'a, Snippet, Theme, iced::Renderer> for SnippetViewer {
     fn on_link_click(url: markdown::Uri) -> Snippet {
         Snippet::Link(url)
+    }
+
+    fn paragraph(
+        &self,
+        settings: markdown::Settings,
+        text: &'a markdown::Text,
+    ) -> Element<'a, Snippet, Theme> {
+        use icedcn::widget::rich_text;
+
+        rich_text::markdown(settings, text, Self::on_link_click, |link| {
+            link.medium().underline(true).underline_opacity(0.3)
+        })
+        .boxed()
     }
 
     fn code_theme(&'a self) -> Option<&'a dyn markdown::highlighter::Theme> {

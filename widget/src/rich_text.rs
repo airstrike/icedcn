@@ -21,12 +21,18 @@
 //!
 //! # Implementation
 //!
-//! Iced 0.15's stock `iced_widget::text::Rich` takes per-span concrete
+//! iced 0.15's stock `iced_widget::text::Rich` takes per-span concrete
 //! `Color` at construction time. Per-span theme-resolved colors require
 //! reaching `&Theme` after the spans were built, which the stock widget
 //! doesn't expose. We vendor the minimal `Rich::layout` / `Rich::draw`
 //! algorithm here and resolve `Token` → `Color` at draw time, rebuilding
 //! the cached paragraph when the palette changes.
+
+mod decoration;
+#[cfg(feature = "markdown")]
+mod prose;
+#[cfg(feature = "markdown")]
+pub use prose::markdown;
 
 use crate::text::leading;
 use std::cell::RefCell;
@@ -35,7 +41,7 @@ use std::ops::Add;
 use crate::core::alignment;
 use crate::core::font;
 use crate::core::layout;
-use crate::core::mouse;
+use crate::core::mouse::{self, Button};
 use crate::core::renderer;
 use crate::core::text;
 use crate::core::text::paragraph::Paragraph as _;
@@ -43,8 +49,8 @@ use crate::core::widget::text::{Alignment, Catalog, Shaping, Wrapping};
 use crate::core::widget::tree::{self, Tree};
 use crate::core::widget::{Meta, Operation, operation};
 use crate::core::{
-    Border, Color, Element, Em, Layout, Length, Padding, Pixels, Point, Rectangle, Size, Text,
-    Vector, Widget,
+    Border, Color, Element, Em, Event, Font, Layout, Length, Padding, Pixels, Point, Rectangle,
+    Shell, Size, Text, Widget,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
@@ -58,52 +64,45 @@ type Fragment<'a> = text::Fragment<'a>;
 
 /// One inline run of text inside a [`RichText`].
 ///
-/// Mirrors the subset of iced's text `Span` we need, plus a
-/// [`Token`]-typed color that resolves against the active theme palette
-/// at draw time. Underline, strikethrough and link semantics are punted
-/// for now — no current call site needs them.
+/// Spans can combine a theme color with inline decoration. Underlines
+/// skip descending strokes by default, as in CSS.
 #[derive(Debug, Clone)]
 pub struct Span<'a> {
-    fragment: Fragment<'a>,
-    size: Option<Pixels>,
-    line_height: Option<text::LineHeight>,
+    run: text::Span<'a, String>,
     weight: Option<font::Weight>,
-    font: Option<iced_core::Font>,
     italic: bool,
-    color: Option<(Token, Token)>,
-    letter_spacing: Option<Em>,
-    padding: Padding,
-    background: Option<Token>,
-    border: Option<Border>,
+    paint: Paint,
 }
 
 /// Create a [`Span`] with the given text fragment.
 pub fn span<'a>(fragment: impl text::IntoFragment<'a>) -> Span<'a> {
-    Span {
-        fragment: fragment.into_fragment(),
-        size: None,
-        line_height: None,
-        weight: None,
-        font: None,
-        italic: false,
-        color: None,
-        letter_spacing: None,
-        padding: Padding::ZERO,
-        background: None,
-        border: None,
-    }
+    Span::new(text::Span::new(fragment))
 }
 
 impl<'a> Span<'a> {
+    fn new(run: text::Span<'a, String>) -> Self {
+        Self {
+            run,
+            weight: None,
+            italic: false,
+            paint: Paint {
+                color: None,
+                background: None,
+                skip_ink: true,
+                underline_opacity: 1.0,
+            },
+        }
+    }
+
     /// Set the font size of this span.
     pub fn size(mut self, size: impl Into<crate::Size>) -> Self {
-        self.size = Some(Pixels(size.into().text_size()));
+        self.run.size = Some(Pixels(size.into().text_size()));
         self
     }
 
     /// Override the font for this run, for example for inline code.
     pub fn font(mut self, font: impl Into<iced_core::Font>) -> Self {
-        self.font = Some(font.into());
+        self.run.font = Some(font.into());
         self
     }
 
@@ -136,32 +135,60 @@ impl<'a> Span<'a> {
 
     /// Override the line height of this span.
     pub fn line_height(mut self, line_height: impl Into<text::LineHeight>) -> Self {
-        self.line_height = Some(line_height.into());
+        self.run.line_height = Some(line_height.into());
         self
     }
 
     /// Override the letter spacing of this span.
     pub fn letter_spacing(mut self, letter_spacing: impl Into<Em>) -> Self {
-        self.letter_spacing = Some(letter_spacing.into());
+        self.run.letter_spacing = Some(letter_spacing.into());
         self
     }
 
     /// Set native span padding. Horizontal padding participates in shaping;
     /// vertical padding extends the highlight above and below the line box.
     pub fn padding(mut self, padding: impl Into<Padding>) -> Self {
-        self.padding = padding.into();
+        self.run.padding = padding.into();
         self
     }
 
     /// Paint a theme-aware background behind this span's wrapped regions.
     pub fn background(mut self, background: impl Into<Token>) -> Self {
-        self.background = Some(background.into());
+        self.paint.background = Some(background.into());
         self
     }
 
     /// Set the native border of the span highlight.
     pub fn border(mut self, border: impl Into<Border>) -> Self {
-        self.border = Some(border.into());
+        self.run = self.run.border(border);
+        self
+    }
+
+    /// Draw an underline in the span's text color.
+    pub fn underline(mut self, enabled: bool) -> Self {
+        self.run.underline = enabled;
+        self
+    }
+
+    /// Break the underline around intersecting ink (the default).
+    /// Use `false` for a continuous line. This does not enable the underline.
+    ///
+    /// ```
+    /// use icedcn_widget::{rich_text, span};
+    ///
+    /// rich_text([
+    ///     span("guide").underline(true),
+    ///     span("guide").underline(true).skip_ink(false),
+    /// ]);
+    /// ```
+    pub fn skip_ink(mut self, enabled: bool) -> Self {
+        self.paint.skip_ink = enabled;
+        self
+    }
+
+    /// Set the underline opacity. Hovered links use the full text color.
+    pub fn underline_opacity(mut self, opacity: f32) -> Self {
+        self.paint.underline_opacity = opacity.clamp(0.0, 1.0);
         self
     }
 
@@ -171,20 +198,20 @@ impl<'a> Span<'a> {
     /// span renders correctly in both light and dark modes.
     pub fn color(mut self, color: impl Into<Token>) -> Self {
         let color = color.into();
-        self.color = Some((color, color));
+        self.paint.color = Some((color, color));
         self
     }
 
     /// Use different span colors for light and dark themes.
     pub fn color_pair(mut self, light: impl Into<Token>, dark: impl Into<Token>) -> Self {
-        self.color = Some((light.into(), dark.into()));
+        self.paint.color = Some((light.into(), dark.into()));
         self
     }
 
     /// Set the size iff this span has none.
     fn fallback_size(mut self, size: f32) -> Self {
-        if self.size.is_none() {
-            self.size = Some(Pixels(size));
+        if self.run.size.is_none() {
+            self.run.size = Some(Pixels(size));
         }
         self
     }
@@ -197,32 +224,15 @@ impl<'a> Span<'a> {
         self
     }
 
-    /// Build the iced span used for *layout* (color stripped — color is a
-    /// rendering concern and including it would needlessly invalidate the
-    /// paragraph cache when the palette changes between draws).
-    fn to_layout_span(&self, default_font: iced_core::Font) -> text::Span<'static, ()> {
-        let mut font = self.font;
+    fn into_run(self, default_font: Font) -> (Run, Paint) {
+        let mut run = self.run.to_static();
         if self.italic {
-            font = Some(font.unwrap_or(default_font).style(font::Style::Italic));
+            run.font = Some(run.font.unwrap_or(default_font).style(font::Style::Italic));
         }
         if let Some(weight) = self.weight {
-            let base = font.unwrap_or(default_font);
-            font = Some(base.weight(weight));
+            run.font = Some(run.font.unwrap_or(default_font).weight(weight));
         }
-        let mut span = text::Span::new(self.fragment.clone().into_owned()).padding(self.padding);
-        if let Some(size) = self.size {
-            span = span.size(size);
-        }
-        if let Some(lh) = self.line_height {
-            span = span.line_height(lh);
-        }
-        if let Some(font) = font {
-            span = span.font(font);
-        }
-        if let Some(letter_spacing) = self.letter_spacing {
-            span = span.letter_spacing(letter_spacing);
-        }
-        span
+        (run, self.paint)
     }
 }
 
@@ -251,9 +261,9 @@ impl<'a> Add<Token> for Span<'a> {
 ///
 /// Theme-aware: each span's [`Token`] color is resolved against the active
 /// palette at draw time, so swapping themes re-colors spans correctly.
-pub struct RichText<'a> {
+pub struct RichText<'a, S = Vec<Span<'a>>> {
     font: Option<iced_core::Font>,
-    spans: Vec<Span<'a>>,
+    spans: S,
     size: Option<Pixels>,
     line_height: Option<text::LineHeight>,
     /// The leading of the `text-*` step or the cascade; `line_height` wins.
@@ -273,24 +283,28 @@ pub struct RichText<'a> {
 
 /// Create a [`RichText`] from an iterator of spans.
 pub fn rich_text<'a>(spans: impl IntoIterator<Item = Span<'a>>) -> RichText<'a> {
-    RichText {
-        font: None,
-        spans: spans.into_iter().collect(),
-        size: None,
-        line_height: None,
-        leading: None,
-        width: Length::Shrink,
-        height: Length::Shrink,
-        align_x: Alignment::Default,
-        align_y: alignment::Vertical::Top,
-        selectable: None,
-        wrapping: Wrapping::default(),
-        letter_spacing: Em::default(),
-        class: <Theme as Catalog>::default(),
-    }
+    RichText::new(spans.into_iter().collect())
 }
 
-impl<'a> RichText<'a> {
+impl<'a, S> RichText<'a, S> {
+    fn new(spans: S) -> Self {
+        Self {
+            font: None,
+            spans,
+            size: None,
+            line_height: None,
+            leading: None,
+            width: Length::Shrink,
+            height: Length::Shrink,
+            align_x: Alignment::Default,
+            align_y: alignment::Vertical::Top,
+            selectable: None,
+            wrapping: Wrapping::default(),
+            letter_spacing: Em::default(),
+            class: <Theme as Catalog>::default(),
+        }
+    }
+
     fn format<R: text::Renderer>(&self, renderer: &R, bounds: Size) -> Text<()> {
         Text {
             content: (),
@@ -383,12 +397,83 @@ impl<'a> RichText<'a> {
     }
 }
 
+type Run = text::Span<'static, String>;
+
+#[derive(Debug, PartialEq, Clone, Copy)]
+struct Paint {
+    color: Option<(Token, Token)>,
+    background: Option<Token>,
+    skip_ink: bool,
+    underline_opacity: f32,
+}
+
+#[derive(Default)]
+struct Runs {
+    spans: Vec<Run>,
+    paint: Vec<Paint>,
+    #[cfg(feature = "markdown")]
+    source: Option<prose::Source>,
+}
+
+impl Paint {
+    fn color(self, theme: &Theme) -> Option<Color> {
+        self.color.map(|(light, dark)| {
+            let token = if theme.neutral.is_dark { dark } else { light };
+            token.resolve(theme).into()
+        })
+    }
+}
+
+impl Runs {
+    fn collect<'a>(spans: impl Iterator<Item = Span<'a>>, font: Font) -> Self {
+        let (spans, paint) = spans.map(|span| span.into_run(font)).unzip();
+        Self {
+            spans,
+            paint,
+            #[cfg(feature = "markdown")]
+            source: None,
+        }
+    }
+}
+
+trait Content<Message> {
+    fn prepare(&self, font: Font, runs: &mut Runs) -> bool;
+    fn click(&self, _url: &str) -> Option<Message> {
+        None
+    }
+}
+
+impl<Message> Content<Message> for Vec<Span<'_>> {
+    fn prepare(&self, font: Font, runs: &mut Runs) -> bool {
+        let next = Runs::collect(self.iter().cloned(), font);
+        // iced's Span equality compares the shaping attributes only.
+        let changed = runs.paint != next.paint
+            || runs.spans.len() != next.spans.len()
+            || runs.spans.iter().zip(&next.spans).any(|(a, b)| {
+                a != b
+                    || a.padding != b.padding
+                    || a.highlight != b.highlight
+                    || a.underline != b.underline
+                    || a.strikethrough != b.strikethrough
+                    || a.link != b.link
+            });
+        if changed {
+            *runs = next;
+        }
+        changed
+    }
+}
+
 // Selection belongs to the laid-out paragraph. The renderer retains a weak
 // reference to the colored paragraph, so keep its owner through presentation.
+#[derive(Default)]
 struct State<P: text::Paragraph> {
-    spans: Vec<text::Span<'static, ()>>,
+    runs: Runs,
     paragraph: P,
     colored: RefCell<Option<(Vec<Option<Color>>, P)>>,
+    decorations: decoration::Layout,
+    hovered: Option<usize>,
+    pressed: Option<usize>,
 }
 
 struct Operand<'a, P: text::Paragraph> {
@@ -400,6 +485,7 @@ struct Operand<'a, P: text::Paragraph> {
 impl<P: text::Paragraph> operation::Text for Operand<'_, P> {
     fn text(&self) -> Fragment<'_> {
         self.state
+            .runs
             .spans
             .iter()
             .map(|span| span.text.as_ref())
@@ -435,21 +521,19 @@ impl<P: text::Paragraph> operation::Text for Operand<'_, P> {
     }
 }
 
-impl Meta for RichText<'_> {}
+impl<S> Meta for RichText<'_, S> {}
 
 // Generic over the renderer, as iced's text widgets are, so the paragraph is
 // the renderer's own type rather than a concrete one fixed by features.
-impl<'a, Message: 'a, R: text::Renderer> Widget<Message, Theme, R> for RichText<'a> {
+impl<'a, Message: 'a, R: text::Renderer, S: Content<Message>> Widget<Message, Theme, R>
+    for RichText<'a, S>
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State<R::Paragraph>>()
     }
 
     fn state(&self) -> tree::State {
-        tree::State::new(State {
-            spans: Vec::<text::Span<'static, ()>>::new(),
-            paragraph: R::Paragraph::default(),
-            colored: RefCell::default(),
-        })
+        tree::State::new(State::<R::Paragraph>::default())
     }
 
     fn size(&self) -> Size<Length> {
@@ -460,40 +544,28 @@ impl<'a, Message: 'a, R: text::Renderer> Widget<Message, Theme, R> for RichText<
     }
 
     fn layout(&mut self, tree: &mut Tree, renderer: &R, limits: &layout::Limits) {
-        // We don't have the theme here, so layout uses each span's
-        // *layout* shape (no color). Color is rendering-only and gets
-        // applied in `draw` by reshaping the paragraph against the live
-        // palette. The cached paragraph's dimensions are color-independent.
         let state = tree.state.downcast_mut::<State<R::Paragraph>>();
-        let default_font = self.font.unwrap_or_else(|| text::Renderer::font(renderer));
-        let layout_spans: Vec<_> = self
-            .spans
-            .iter()
-            .map(|span| span.to_layout_span(default_font))
-            .collect();
-
+        let font = self.font.unwrap_or_else(|| text::Renderer::font(renderer));
+        let changed = self.spans.prepare(font, &mut state.runs);
         tree.size = layout::sized(limits, self.width, self.height, |limits| {
-            let bounds = limits.bounds();
-            let text = self
-                .format(renderer, bounds)
-                .with_content(layout_spans.as_slice());
-            let difference = if state.spans == layout_spans {
-                state.paragraph.compare(text.with_content(()))
-            } else {
+            let format = self.format(renderer, limits.bounds());
+            let difference = if changed {
+                state.pressed = None;
                 text::Difference::Shape
+            } else {
+                state.paragraph.compare(format.clone())
             };
             match difference {
-                text::Difference::None => {}
-                text::Difference::Bounds => {
-                    state.paragraph.resize(bounds);
-                    *state.colored.get_mut() = None;
-                }
+                text::Difference::None => return state.paragraph.min_bounds(),
+                text::Difference::Bounds => state.paragraph.resize(format.bounds),
                 text::Difference::Shape => {
-                    state.paragraph = text::Paragraph::with_spans(text);
-                    state.spans = layout_spans;
-                    *state.colored.get_mut() = None;
+                    state.paragraph = text::Paragraph::with_spans(
+                        format.with_content(state.runs.spans.as_slice()),
+                    );
                 }
             }
+            *state.colored.get_mut() = None;
+            state.decorations = decoration::layout(&state.paragraph, &state.runs);
             state.paragraph.min_bounds()
         });
     }
@@ -505,7 +577,7 @@ impl<'a, Message: 'a, R: text::Renderer> Widget<Message, Theme, R> for RichText<
         theme: &Theme,
         defaults: &renderer::Style,
         layout: Layout,
-        _cursor: mouse::Cursor,
+        cursor: mouse::Cursor,
         viewport: &Rectangle,
     ) {
         if !layout.bounds().intersects(viewport) {
@@ -517,66 +589,17 @@ impl<'a, Message: 'a, R: text::Renderer> Widget<Message, Theme, R> for RichText<
         let anchor = layout
             .bounds()
             .anchor(paragraph.min_bounds(), self.align_x, self.align_y);
-        // Match iced's native rich-text highlights: only the first and last
-        // wrapped regions receive horizontal padding and rounded outer ends.
-        for (index, span) in self.spans.iter().enumerate() {
-            if span.background.is_none() && span.border.is_none() {
-                continue;
-            }
-            let highlight = text::Highlight {
-                background: span
-                    .background
-                    .map(|token| token.resolve(theme).into())
-                    .unwrap_or(Color::TRANSPARENT.into()),
-                border: span.border.unwrap_or_default(),
-            };
-            let regions = paragraph.span_bounds(index);
-            for (i, bounds) in regions.iter().enumerate() {
-                use crate::core::border::Radius;
-
-                let starts = i == 0;
-                let ends = i + 1 == regions.len();
-                let left = if starts { span.padding.left } else { 0.0 };
-                let right = if ends { span.padding.right } else { 0.0 };
-                let bounds = Rectangle::new(
-                    bounds.position() - Vector::new(left, span.padding.top),
-                    bounds.size() + Size::new(left + right, span.padding.y()),
-                );
-                let radius = Radius {
-                    top_left: highlight.border.radius.top_left * f32::from(starts),
-                    bottom_left: highlight.border.radius.bottom_left * f32::from(starts),
-                    top_right: highlight.border.radius.top_right * f32::from(ends),
-                    bottom_right: highlight.border.radius.bottom_right * f32::from(ends),
-                };
-                renderer.fill_quad(
-                    renderer::Quad {
-                        bounds: bounds + (anchor - Point::ORIGIN),
-                        border: Border {
-                            radius,
-                            ..highlight.border
-                        },
-                        ..Default::default()
-                    },
-                    highlight.background.clone(),
-                );
-            }
-        }
-        let colors = || {
-            self.spans.iter().map(|span| {
-                span.color.map(|(light, dark)| {
-                    let color = if theme.neutral.is_dark { dark } else { light };
-                    color.resolve(theme).into()
-                })
-            })
-        };
+        let offset = anchor - Point::ORIGIN;
+        let hovered = state.decorations.hit(cursor, anchor, viewport);
+        let colors = || state.runs.paint.iter().map(|paint| paint.color(theme));
         let mut colored = state.colored.borrow_mut();
-        let ink = if self.spans.iter().any(|span| span.color.is_some()) {
+        let ink = if state.decorations.themed {
             colored.take_if(|(palette, _)| palette.iter().copied().ne(colors()));
             let (_, ink) = colored.get_or_insert_with(|| {
                 let palette: Vec<_> = colors().collect();
-                let mut spans = state.spans.clone();
+                let mut spans = state.runs.spans.clone();
                 for (span, color) in spans.iter_mut().zip(&palette) {
-                    span.color = *color;
+                    span.color = color.or(span.color);
                 }
                 let text = self
                     .format(renderer, paragraph.bounds())
@@ -588,12 +611,11 @@ impl<'a, Message: 'a, R: text::Renderer> Widget<Message, Theme, R> for RichText<
             paragraph
         };
         let style = <Theme as Catalog>::style(theme, &self.class);
-        renderer.fill_paragraph(
-            ink,
-            anchor,
-            style.color.unwrap_or(defaults.text_color),
-            *viewport,
-        );
+        let color = style.color.unwrap_or(defaults.text_color);
+        state
+            .decorations
+            .draw(renderer, theme, offset, color, hovered, &state.runs);
+        renderer.fill_paragraph(ink, anchor, color, *viewport);
         for region in paragraph.selection() {
             renderer.fill_quad(
                 renderer::Quad {
@@ -602,6 +624,51 @@ impl<'a, Message: 'a, R: text::Renderer> Widget<Message, Theme, R> for RichText<
                 },
                 style.selection.unwrap_or_else(|| theme.selection()),
             );
+        }
+    }
+
+    fn update(
+        &mut self,
+        tree: &mut Tree,
+        event: &Event,
+        layout: Layout,
+        cursor: mouse::Cursor,
+        _renderer: &R,
+        shell: &mut Shell<'_, Message>,
+        viewport: &Rectangle,
+    ) {
+        let state = tree.state.downcast_mut::<State<R::Paragraph>>();
+        if state.decorations.links.is_empty() {
+            return;
+        }
+        let anchor =
+            layout
+                .bounds()
+                .anchor(state.paragraph.min_bounds(), self.align_x, self.align_y);
+        let hovered = state.decorations.hit(cursor, anchor, viewport);
+        if hovered != state.hovered {
+            state.hovered = hovered;
+            if !matches!(event, Event::Window(_)) {
+                shell.request_redraw();
+            }
+        }
+        match event {
+            Event::Mouse(mouse::Event::ButtonPressed(Button::Left)) => {
+                state.pressed = hovered;
+                if hovered.is_some() {
+                    shell.capture_event();
+                }
+            }
+            Event::Mouse(mouse::Event::ButtonReleased(Button::Left)) => {
+                if let Some(index) = state.pressed.take()
+                    && hovered == Some(index)
+                    && let Some(uri) = &state.runs.spans[index].link
+                    && let Some(message) = self.spans.click(uri)
+                {
+                    shell.publish(message);
+                }
+            }
+            _ => {}
         }
     }
 
@@ -638,6 +705,9 @@ impl<'a, Message: 'a, R: text::Renderer> Widget<Message, Theme, R> for RichText<
         let state = tree.state.downcast_ref::<State<R::Paragraph>>();
         let bounds = layout.bounds();
         let anchor = bounds.anchor(state.paragraph.min_bounds(), self.align_x, self.align_y);
+        if state.decorations.hit(cursor, anchor, viewport).is_some() {
+            return mouse::Interaction::Pointer;
+        }
         if self.selectable.unwrap_or(true)
             && cursor.is_over(*viewport)
             && cursor.is_over(bounds)
