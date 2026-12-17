@@ -1,3 +1,6 @@
+// The native wgpu bind group has a deeply nested Sync bound.
+#![cfg_attr(feature = "glyphs", recursion_limit = "256")]
+
 use iced_core as core;
 
 pub mod accordion;
@@ -35,6 +38,8 @@ pub mod field;
 mod flex;
 #[cfg(feature = "symbols")]
 pub mod font;
+#[cfg(feature = "glyphs")]
+pub mod glyphs;
 #[cfg(feature = "highlighter")]
 #[path = "markdown/highlighter.rs"]
 pub mod highlighter;
@@ -127,6 +132,8 @@ pub use dropdown_menu::DropdownMenu;
 pub use edit::Platform;
 pub use empty::Empty;
 pub use field::Field;
+#[cfg(feature = "glyphs")]
+pub use glyphs::{Glyphs, glyphs};
 pub use hover_card::HoverCard;
 pub use input::Input;
 pub use input_group::InputGroup;

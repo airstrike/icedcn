@@ -26,6 +26,7 @@ pub struct Source {
 pub enum Repeat {
     /// Additional passes. Zero plays the sequence once.
     Finite(u16),
+    /// Repeat until playback stops.
     Infinite,
 }
 
@@ -43,18 +44,24 @@ pub struct Frames {
 /// An invalid frame, duration or texture size.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum Error {
+    /// Invalid original or sampled dimensions.
     #[error(
         "Expected nonzero dimensions up to 4 megapixels and a tile up to 2048², received {0:?}"
     )]
     Dimensions(Size<u32>),
+    /// Byte length differs from the sampled dimensions at four bytes per pixel.
     #[error("Expected {expected} RGBA bytes, received {actual}")]
     Length { expected: usize, actual: usize },
+    /// Frame count outside the supported range.
     #[error("Expected 1–120 frames, received {0}")]
     Count(usize),
+    /// More or fewer frames than declared at construction.
     #[error("Expected {expected} frames, received {actual}")]
     Incomplete { expected: usize, actual: usize },
+    /// No rectangular packing fits the texture limit.
     #[error("{count} frames of {tile:?} exceed a 2048² texture")]
     Capacity { count: usize, tile: Size<u32> },
+    /// Cumulative frame delays exceed 30 seconds.
     #[error("One pass exceeds 30 seconds")]
     Duration,
 }

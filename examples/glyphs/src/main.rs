@@ -1,8 +1,4 @@
-// The native wgpu bind group has a deeply nested Sync bound.
-#![recursion_limit = "256"]
-
 mod art;
-mod glyphs;
 mod media;
 
 use std::collections::HashMap;
@@ -14,13 +10,20 @@ use iced::widget::{
 use iced::{
     Alignment, Backend, Center, ContentFit, Fill, FillPortion, Theme, Widget, border, color,
 };
-
-use glyphs::{Filter, Palette, Ramp, Source, glyphs, ramp};
+use icedcn::widget::glyphs;
+use icedcn::widget::glyphs::{Filter, Palette, Ramp, Source, ramp};
 
 static GEIST_MONO: &[u8] = include_bytes!("../../browser/fonts/GeistMono-Regular.ttf");
 const MONO: &str = "Geist Mono";
 
 fn main() -> iced::Result {
+    #[cfg(target_arch = "wasm32")]
+    std::panic::set_hook(Box::new(|panic| {
+        use web_sys::console;
+
+        console::error_1(&panic.to_string().into());
+    }));
+
     let theme = Theme::custom(
         "Ink",
         palette::Seed {

@@ -18,6 +18,7 @@ vello-cpu = ["iced_renderer/vello-cpu"]
 chart = ["dep:hyozu", "icedcn_core/chart"]
 canvas = ["iced_widget/canvas"]
 crisp = []
+glyphs = ["wgpu", "dep:bytemuck", "dep:thiserror"]
 highlighter = [
     "dep:iced_highlighter",
     "dep:log",
@@ -35,11 +36,11 @@ sweeten = ["dep:sweeten", "icedcn_core/sweeten"]
 symbols = []
 
 [dependencies]
+bytemuck = { version = "1", features = ["derive"], optional = true }
 hyozu = { workspace = true, optional = true }
 icedcn_core.workspace = true
 iced_core.workspace = true
 iced_graphics.workspace = true
-# Only here so the renderer features can reach `iced_renderer`'s.
 iced_renderer.workspace = true
 iced_highlighter = { workspace = true, optional = true }
 iced_runtime = { workspace = true, features = ["selector"] }
@@ -53,6 +54,7 @@ pulldown-cmark = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 sweeten = { workspace = true, optional = true }
+thiserror = { version = "2", optional = true }
 unicode-normalization = "0.1"
 unicode-segmentation = "1.11.0"
 jalali-rs = "0.1.1"
@@ -63,3 +65,4 @@ web-sys = { version = "0.3", features = ["Navigator", "Window"] }
 
 [dev-dependencies]
 iced_test.workspace = true
+naga = { version = "=30.0.1", features = ["wgsl-in"] }

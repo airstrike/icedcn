@@ -5,9 +5,9 @@ use std::f32::consts::TAU;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use iced_core::time::Duration;
+use icedcn::widget::glyphs::{Source, source};
 use resvg::{tiny_skia, usvg};
 
-use crate::glyphs::{Source, source};
 use crate::media;
 
 #[cfg(debug_assertions)]

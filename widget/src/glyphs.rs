@@ -1,4 +1,44 @@
-//! Sample an image on a fixed grid, with independent tone, ink and coverage.
+//! Render a still or timed frames as a grid of glyphs.
+//!
+//! Enable the `glyphs` feature on `icedcn` and import `icedcn::widget::glyphs`.
+//! Prepare a [`Source`] once during initialization or update. Borrow it in the view.
+//!
+//! ```
+//! use icedcn_widget::{View, button, glyphs};
+//! use icedcn_widget::glyphs::{Ramp, Source};
+//!
+//! fn view(source: &Source) -> View<'_, ()> {
+//!     glyphs(source)
+//!         .ramp(Ramp::STARS)
+//!         .lens(true)
+//!         .behind(button("Reset").on_press(()))
+//!         .into()
+//! }
+//!
+//! let source = Source::from_rgba([2, 1], [20, 40, 60, 255, 250, 200, 100, 255])?;
+//! let background = view(&source);
+//! # Ok::<(), glyphs::source::Error>(())
+//! ```
+//!
+//! A literal such as `.ramp("  .+*#@")` reserves two dark bands for blank cells.
+//! Use 1–128 characters from printable ASCII or `░▒▓█`. Invalid input falls
+//! back to [`Ramp::CLASSIC`]. For an editable ramp, check [`Ramp::prepare`]
+//! in update to report an error before changing the selection.
+//!
+//! The default glyphs are 5×7 bitmaps. To use `.font("Geist Mono")`, register
+//! the font in the application with `.fonts([include_bytes!("GeistMono-Regular.ttf").as_slice()])`.
+//! Missing glyphs use their bitmap shapes. The foreground font is independent.
+//!
+//! For animation, append straight sRGB RGBA8 frames to [`source::Frames`],
+//! call [`source::Frames::finish`] and set `.playback(true)`. Each pass is
+//! limited to 120 frames and 30 seconds, with a minimum delay of 10 ms.
+//! Original dimensions may cover up to 4,194,304 pixels per frame. The packed
+//! texture must fit in 2048×2048 texels (up to 16 MiB each on CPU and GPU).
+//! For smaller samples with the original proportions, use [`source::Frames::with_samples`].
+//!
+//! The `glyphs` feature enables wgpu. With `vello-cpu` also enabled, software
+//! rendering uses a cached still of the first frame (up to 16 MiB), without
+//! lens, drift or playback. Foreground controls remain interactive.
 
 mod atlas;
 mod motion;
@@ -11,16 +51,19 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{array, slice};
 
-use iced::widget::{Space, space};
 use iced_core::Length::Fill;
 use iced_core::widget::{self, Tree, tree};
 use iced_core::window::RedrawRequest;
 use iced_core::{
-    Alignment, Color, ContentFit, Event, Font, Layout, Length, Point, Rectangle, Shell, Size,
-    Vector, Widget,
+    Alignment, Color, ContentFit, Element, Event, Font, Layout, Length, Point, Rectangle, Shell,
+    Size, Vector, Widget,
 };
 use iced_core::{image, layout, mouse, overlay, renderer};
 use iced_renderer::Renderer;
+use iced_widget::{Space, space};
+use icedcn_core::Theme;
+
+use crate::compose::{Compose, Inherited, View};
 
 use atlas::Atlas;
 pub use ramp::Ramp;
@@ -41,10 +84,15 @@ static REDRAWS: AtomicUsize = AtomicUsize::new(0);
 #[cfg(debug_assertions)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Counts {
+    /// Individual font glyphs rasterized.
     pub rasterizations: usize,
+    /// Coverage textures uploaded to the GPU.
     pub atlas_uploads: usize,
+    /// Sources prepared from pixels, including stills.
     pub bakes: usize,
+    /// Packed image textures uploaded to the GPU.
     pub source_uploads: usize,
+    /// Redraws requested for lens, drift or playback.
     pub redraws: usize,
 }
 
@@ -96,8 +144,10 @@ impl Default for Filter {
 /// Ink from the filtered sample or a three-color sRGB gradient.
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub enum Palette {
+    /// Preserve the sampled color after filtering.
     #[default]
     Source,
+    /// Interpolate between shadow, midtone and highlight colors.
     Gradient([Color; 3]),
 }
 
@@ -159,6 +209,12 @@ pub fn glyphs(source: &Source) -> Glyphs<'_> {
 impl<'a> Glyphs<'a> {
     /// Draws the grid under interactive content clipped to the same bounds.
     pub fn behind<W>(self, content: W) -> Glyphs<'a, W> {
+        self.map_content(|_| content)
+    }
+}
+
+impl<'a, W> Glyphs<'a, W> {
+    fn map_content<C>(self, f: impl FnOnce(W) -> C) -> Glyphs<'a, C> {
         Glyphs {
             source: self.source,
             ramp: self.ramp,
@@ -166,12 +222,10 @@ impl<'a> Glyphs<'a> {
             size: self.size,
             options: self.options,
             motion: self.motion,
-            content,
+            content: f(self.content),
         }
     }
-}
 
-impl<'a, W> Glyphs<'a, W> {
     /// Overrides the fill width.
     pub fn width(mut self, width: impl Into<Length>) -> Self {
         self.size.width = width.into();
@@ -422,6 +476,38 @@ where
     }
 }
 
+impl<'a, W, Message: 'a> From<Glyphs<'a, W>> for View<'a, Message>
+where
+    W: Into<View<'a, Message>>,
+{
+    fn from(widget: Glyphs<'a, W>) -> Self {
+        View::new(widget.map_content(Into::into))
+    }
+}
+
+impl<'a, W, Message: 'a> From<Glyphs<'a, W>> for Element<'a, Message, Theme, Renderer>
+where
+    W: Into<View<'a, Message>>,
+{
+    fn from(widget: Glyphs<'a, W>) -> Self {
+        widget.map_content(|child| child.into().compose())._boxed()
+    }
+}
+
+impl<W: Compose<Message>, Message> Compose<Message> for Glyphs<'_, W> {
+    fn inherit(&mut self, inherited: &Inherited) {
+        self.content.inherit(inherited);
+    }
+
+    fn compose<'b>(self: Box<Self>) -> Element<'b, Message, Theme, Renderer>
+    where
+        Self: 'b,
+        Message: 'b,
+    {
+        self.map_content(|child| Box::new(child).compose())._boxed()
+    }
+}
+
 trait Backend {
     fn hardware(&self) -> bool;
 }
@@ -636,6 +722,9 @@ impl Grid {
 }
 
 #[cfg(test)]
+static GEIST_MONO: &[u8] = include_bytes!("../../examples/browser/fonts/GeistMono-Regular.ttf");
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -649,15 +738,41 @@ mod tests {
     }
 
     #[test]
+    fn the_foreground_inherits_disabled_state_and_forwards_one_press() {
+        use iced_test::{Simulator, simulator};
+
+        let source = Source::from_rgba([1, 1], [255; 4]).unwrap();
+        let _: Element<'_, bool, Theme, Renderer> = glyphs(&source).into();
+        let message = String::from("pressed");
+        for disabled in [false, true] {
+            let child = crate::button(space().width(40).height(40)).on_press(message.as_str());
+            let mut view: View<'_, &str> = glyphs(&source)
+                .width(64)
+                .height(64)
+                .lens(true)
+                .behind(child)
+                .into();
+            view.inherit(&Inherited::default().with_disabled(disabled));
+            let mut ui = Simulator::new(view.compose());
+            ui.point_at(Point::new(10.0, 10.0));
+            ui.simulate(simulator::click());
+            assert!(ui.drain().eq((!disabled).then_some("pressed")));
+        }
+    }
+
+    #[test]
     fn fonts_share_geometry_and_preserve_band_order() {
         use iced_core::font::Family;
         use iced_renderer::graphics::text;
         use std::borrow::Cow;
 
+        // View construction in concurrent tests can change the font cache version.
+        #[cfg(feature = "symbols")]
+        crate::font::load();
         text::font_system()
             .write()
             .unwrap()
-            .load_font(Cow::Borrowed(crate::GEIST_MONO));
+            .load_font(Cow::Borrowed(GEIST_MONO));
         let source = Source::from_rgba([1, 1], [255; 4]).unwrap();
         let bitmap = glyphs(&source).ramp("  @");
         let named = glyphs(&source).ramp("  @").font("Geist Mono");

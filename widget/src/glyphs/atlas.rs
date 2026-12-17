@@ -248,7 +248,7 @@ mod tests {
         assert_eq!(fallback.coverage(a, 3, 3), 255);
         assert!(fallback.pixels().iter().all(|&v| v == 0 || v == 255));
 
-        let bytes = crate::GEIST_MONO;
+        let bytes = crate::glyphs::GEIST_MONO;
         fonts.db_mut().load_font_data(bytes.to_vec());
         let version = {
             let mut system = text::font_system().write().unwrap();

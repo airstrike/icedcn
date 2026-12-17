@@ -1634,13 +1634,11 @@ dependencies = [
 name = "glyphs"
 version = "0.1.0"
 dependencies = [
- "bytemuck",
  "gif",
  "iced",
  "iced_core",
- "iced_renderer",
+ "icedcn",
  "image",
- "naga",
  "resvg",
  "thiserror 2.0.18",
  "web-sys",
@@ -2168,6 +2166,7 @@ dependencies = [
 name = "icedcn_widget"
 version = "0.1.0"
 dependencies = [
+ "bytemuck",
  "chrono",
  "hyozu",
  "iced_core",
@@ -2183,11 +2182,13 @@ dependencies = [
  "lyon_algorithms",
  "mesquite",
  "mesquite_rust",
+ "naga",
  "num-traits",
  "pulldown-cmark",
  "serde",
  "serde_json",
  "sweeten",
+ "thiserror 2.0.18",
  "unicode-normalization",
  "unicode-segmentation",
  "web-sys",

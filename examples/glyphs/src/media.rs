@@ -6,11 +6,10 @@ use std::num::NonZeroU64;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use iced_core::time::Duration;
+use icedcn::widget::glyphs::{Source, source};
 use image::codecs::gif::GifDecoder;
 use image::{AnimationDecoder, ImageDecoder, imageops};
 use resvg::usvg;
-
-use crate::glyphs::{Source, source};
 
 #[cfg(debug_assertions)]
 static DECODES: AtomicUsize = AtomicUsize::new(0);

@@ -16,14 +16,18 @@ pub struct Prepared {
 /// The first problem with an edited sequence.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum Error {
+    /// No brightness bands.
     #[error("Enter at least one character")]
     Empty,
+    /// More than [`LIMIT`] bands, counting repeated characters.
     #[error("Use at most {LIMIT} characters")]
     Length,
+    /// The first character without a bitmap.
     #[error("Unsupported character {0:?}")]
     Unsupported(char),
 }
 
+/// Maximum number of brightness bands per ramp.
 pub const LIMIT: usize = 128;
 
 impl<'a> From<&'a str> for Ramp<'a> {
@@ -45,10 +49,15 @@ impl From<String> for Ramp<'_> {
 }
 
 impl Ramp<'_> {
+    /// The default ten bands, from a space through punctuation to `@`.
     pub const CLASSIC: Self = Self(Cow::Borrowed(" .:-=+*%#@"));
+    /// Five bands of light punctuation for subdued backgrounds.
     pub const MINIMAL: Self = Self(Cow::Borrowed(" .:-+"));
+    /// Dots across two bands, then a plus and an asterisk.
     pub const STARS: Self = Self(Cow::Borrowed(" ..+*"));
+    /// A space followed by `░▒▓█`.
     pub const BLOCKS: Self = Self(Cow::Borrowed(" ░▒▓█"));
+    /// A space, then `1` and `0` in order of increasing ink.
     pub const BINARY: Self = Self(Cow::Borrowed(" 10"));
 
     /// The sequence as entered, including any leading spaces.
@@ -84,6 +93,7 @@ impl Ramp<'_> {
 }
 
 impl Prepared {
+    /// Bitmap indices in order of increasing input brightness.
     pub fn tiles(&self) -> &[u32] {
         &self.indices
     }
@@ -93,6 +103,7 @@ impl Prepared {
         self.symbols
     }
 
+    /// The bitmap index for a brightness clamped to 0–1.
     pub fn tile(&self, luma: f32) -> u32 {
         let n = self.indices.len();
         self.indices[((luma.clamp(0.0, 1.0) * n as f32) as usize).min(n - 1)]
@@ -111,6 +122,7 @@ const fn mask(rows: [u8; 7]) -> [u32; 2] {
     [bits as u32, (bits >> 32) as u32]
 }
 
+/// Packed 5×7 bitmaps in printable ASCII order, followed by `░▒▓█`.
 #[rustfmt::skip]
 pub const MASKS: [[u32; 2]; 99] = [
     mask([ 0, 0, 0, 0, 0, 0, 0]), // space
