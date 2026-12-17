@@ -1,0 +1,21 @@
+{
+  "name": "icedcn-theme",
+  "displayName": "icedcn",
+  "description": "The icedcn dark code theme.",
+  "version": "0.1.0",
+  "publisher": "icedcn",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Themes"],
+  "contributes": {
+    "themes": [
+      {
+        "label": "icedcn dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/icedcn-dark-color-theme.json"
+      }
+    ]
+  }
+}
