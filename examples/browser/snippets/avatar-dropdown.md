@@ -1,9 +1,12 @@
 ```rust
 use iced::widget::image;
-use icedcn::widget::avatar;
-use icedcn::widget::{button, column, dropdown_menu, menu};
+use icedcn::widget::{
+    DropdownMenu, avatar, button, column, dropdown_menu, menu,
+};
 
-fn view<'a>(portrait: image::Handle) -> dropdown_menu::DropdownMenu<'a, ()> {
+fn view<Message: Clone + 'static>(
+    portrait: image::Handle,
+) -> DropdownMenu<'static, Message> {
     dropdown_menu(
         move |menu| {
             menu.trigger(

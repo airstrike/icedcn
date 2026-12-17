@@ -6,7 +6,7 @@ use iced_test::{Simulator, simulator};
 use icedcn::Theme;
 use icedcn::widget::{button, column, tabs};
 
-type Ui<'a> = Simulator<'a, String, Theme, iced::Renderer>;
+type Ui<'a> = Simulator<'a, String, Theme>;
 
 fn view(selected: Option<&str>, vertical: bool) -> Element<'_, String, Theme> {
     let mut strip = tabs(|t| {

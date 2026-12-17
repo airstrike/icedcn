@@ -4,10 +4,7 @@ use crate::icon;
 use crate::page::{rhea, theme_blue};
 use crate::{Message, page};
 use iced::border;
-use iced::font::Weight;
 use iced::widget::Id;
-use iced::widget::text::LineHeight;
-use iced::widget::{rich_text, text::Span, themer};
 use iced::{Element, Task};
 use iced::{
     Fill,
@@ -16,13 +13,13 @@ use iced::{
         Vertical::{Bottom, Top},
     },
 };
-use iced::{Font, Widget};
 use icedcn::Size;
 use icedcn::theme::text::muted;
 use icedcn::theme::{Fg, Token, fg};
 use icedcn::widget::bubble::{Destructive, Ghost, Muted, Outline, Secondary, Tinted};
 use icedcn::widget::{
-    bubble, button, collapsible, column, container, popover, row, text, toast, tooltip,
+    bubble, button, collapsible, column, container, popover, rich_text, row, span, text, toast,
+    tooltip,
 };
 use icedcn::{Theme, View};
 use page::Block;
@@ -187,22 +184,39 @@ fn review<'a>() -> View<'a, Message> {
     })
     .into()
 }
-fn ghost_text<'a>(theme: &Theme) -> View<'a, Message> {
-    let bold = Font::DEFAULT.weight(Weight::Bold);
-    let code = Span::<()>::new("code")
+fn ghost_text() -> View<'static, Message> {
+    let code = span("code")
         .font("Geist Mono")
         .size(12.25)
-        .color(theme.neutral.foreground)
-        .background(iced::Background::Color(theme.muted.base.into()))
+        .color(Token::Foreground)
+        .background(Token::Muted)
         .border(border::rounded(4))
         .padding([1, 4]);
+
     column![
-        rich_text([Span::<()>::new("Ghost bubbles work for assistant text, "), Span::<()>::new("markdown").font(bold), Span::<()>::new(", and other content that should not be framed.")])
-            .size(14).line_height(LineHeight::Absolute(22.75.into())).boxed(),
-        rich_text([Span::<()>::new("This is perfect for assistant messages that should not have a frame and can take the full width of the container. You can also render "), code, Span::<()>::new(" in it.")])
-            .size(14).line_height(LineHeight::Absolute(22.75.into())).boxed(),
-        text("Ghost bubbles are full width and can take the full width of the container.")
-    ].spacing(16).into()
+        rich_text![
+            "Ghost bubbles work for assistant text, ",
+            span("markdown").bold(),
+            ", and other content that should not be framed."
+        ]
+        .size(14)
+        .line_height(1.625),
+        rich_text![
+            "This is perfect for assistant messages that should not have \
+             a frame and can take the full width of the container. You \
+             can also render ",
+            code,
+            " in it."
+        ]
+        .size(14)
+        .line_height(1.625),
+        text(
+            "Ghost bubbles are full width and can take the full width of the \
+             container."
+        )
+    ]
+    .spacing(16)
+    .into()
 }
 fn demo() -> View<'static, Message> {
     frame(
@@ -226,7 +240,7 @@ fn demo() -> View<'static, Message> {
     )
 }
 
-fn variants(theme: &Theme) -> View<'static, Message> {
+fn variants() -> View<'static, Message> {
     frame(
         column![
             bubble("This is the default primary bubble."),
@@ -246,7 +260,7 @@ fn variants(theme: &Theme) -> View<'static, Message> {
                 .style(Destructive)
                 .align(Right)
                 .reactions("🔥", Right, Bottom),
-            bubble(ghost_text(theme)).style(Ghost)
+            bubble(ghost_text()).style(Ghost)
         ]
         .spacing(48)
         .width(Fill),
@@ -445,21 +459,10 @@ impl page::Page for BubblePage {
     fn preview_theme(&self, outer: &Theme) -> Option<Theme> {
         Some(theme_blue::theme(outer))
     }
-    fn themed_preview(&self, id: &str, outer: &Theme) -> Element<'_, Message, Theme> {
-        let theme = theme_blue::theme(outer);
-        let content = if id == "variants" {
-            variants(&theme).into()
-        } else {
-            self.preview(id)
-        };
-        themer(Some(theme), content)
-            .text_color(|theme| theme.neutral.foreground.into())
-            .boxed()
-    }
     fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => demo().into(),
-            "variants" => variants(&Theme::light()).into(),
+            "variants" => variants().into(),
             "alignment" => alignment().into(),
             "group-demo" => group_demo().into(),
             "link-button" => link_button().into(),

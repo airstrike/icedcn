@@ -1,9 +1,8 @@
 use crate::icon;
 use crate::{Message, page};
-use iced::alignment::Horizontal;
 use iced::widget::component::{Component, component};
+use iced::{Center, Fill, Widget};
 use iced::{Element, Task};
-use iced::{Fill, Widget};
 use icedcn::Theme;
 use icedcn::widget::input_otp::Pattern;
 use icedcn::widget::{button, column, container, field, input_otp, row, space, text};
@@ -199,7 +198,7 @@ impl<'a> Component<'a, Message, Theme> for Verification {
             return Element::from(
                 column![entry, text::small(caption)]
                     .spacing(8)
-                    .align_x(Horizontal::Center),
+                    .align_x(Center),
             );
         }
         let invalid = state.attempted && state.code.len() != 6;

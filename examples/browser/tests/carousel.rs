@@ -30,7 +30,7 @@ impl Operation for Bounds {
     }
 }
 
-fn bounds(ui: &mut Simulator<'_, Message, Theme, iced::Renderer>) -> Bounds {
+fn bounds(ui: &mut Simulator<'_, Message, Theme>) -> Bounds {
     let mut bounds = Bounds::default();
     ui.operate(&mut bounds);
     bounds

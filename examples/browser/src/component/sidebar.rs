@@ -313,7 +313,7 @@ fn platform(compact: bool, selected: Option<&'static str>) -> View<'static, Choi
     };
     sidebar::group([label, sidebar::menu(items).into()]).into()
 }
-fn heading<'a, M: 'a>(label: &'a str) -> View<'a, M> {
+fn heading<'a, Message: 'a>(label: &'a str) -> View<'a, Message> {
     container(sidebar::group_label(label))
         .center_y(32)
         .padding([0, 8])
@@ -422,7 +422,7 @@ fn account(compact: bool, mobile: bool) -> View<'static, Choice> {
     .into()
 }
 
-fn group_example<'a, M: Clone + 'static>() -> View<'a, M> {
+fn group_example<'a, Message: Clone + 'static>() -> View<'a, Message> {
     sidebar::floating(
         collapsible(|c| {
             let links = ["Support", "Feedback"].map(|name| sidebar::menu_button(name));
@@ -451,7 +451,7 @@ fn group_example<'a, M: Clone + 'static>() -> View<'a, M> {
     .into()
 }
 
-fn header_example<'a, M: Clone + 'static>() -> View<'a, M> {
+fn header_example<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let switcher = dropdown_menu(
         |m| {
             m.trigger(sidebar::menu_button(

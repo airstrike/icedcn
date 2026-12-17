@@ -30,7 +30,7 @@ const PANELS: [(&str, &str, &str); 4] = [
     ),
 ];
 
-pub fn view<'a, M: Clone + 'static>() -> View<'a, M> {
+pub fn view<'a, Message: Clone + 'static>() -> View<'a, Message> {
     tabs(|t| {
         let list = t.list(PANELS.map(|(title, _, _)| t.trigger(title, title)));
         let panels = PANELS.map(|(title, description, detail)| {

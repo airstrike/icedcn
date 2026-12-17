@@ -12,7 +12,7 @@ use std::time::Duration;
 fn resizing_an_open_dialog_preserves_cancel_first_and_reverses_only_mobile_layout() {
     let page = AlertDialogPage::new(0);
     let theme = Theme::light();
-    let mut ui: Simulator<'_, Message, Theme, iced::Renderer> = Simulator::with_size(
+    let mut ui: Simulator<'_, Message, Theme> = Simulator::with_size(
         Default::default(),
         Size::new(1440., 900.),
         page.preview("demo"),
@@ -59,7 +59,7 @@ fn every_recipe_retains_keyboard_dismissal_and_trigger_reactivation() {
         ("small-media", "Show Dialog", "Don't allow", "Allow"),
         ("destructive", "Delete Chat", "Cancel", "Delete"),
     ] {
-        let mut ui: Simulator<'_, Message, Theme, iced::Renderer> =
+        let mut ui: Simulator<'_, Message, Theme> =
             Simulator::with_size(Default::default(), Size::new(1440., 900.), page.preview(id));
         ui.draw(&theme);
         ui.click(trigger).expect("mounted trigger");

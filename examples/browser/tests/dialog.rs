@@ -40,7 +40,7 @@ impl Operation for Contents {
     }
 }
 
-type Ui<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Ui<'a> = Simulator<'a, Message, Theme>;
 
 fn contents(ui: &mut Ui<'_>) -> Contents {
     let mut contents = Contents::default();

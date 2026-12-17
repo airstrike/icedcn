@@ -3,7 +3,7 @@ use icedcn::Horizontal;
 use icedcn::View;
 use icedcn::widget::{field, switch};
 
-fn authentication<'a, M: Clone + 'a>() -> View<'a, M> {
+fn authentication<'a, Message: Clone + 'a>() -> View<'a, Message> {
     field(switch())
         .orientation(Horizontal)
         .control_last()

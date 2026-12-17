@@ -22,7 +22,7 @@ enum Message {
     Pick(Option<Selection>),
     Month(Date),
 }
-type Preview = Simulator<'static, Message, Theme, iced::Renderer>;
+type Preview = Simulator<'static, Message, Theme>;
 fn date(month: u32, day: u32) -> Date {
     Date::from_ymd_opt(2026, month, day).unwrap()
 }
@@ -48,7 +48,7 @@ fn focus(ui: &mut Preview) -> focusable::Count {
         _ => panic!("focus count completes"),
     }
 }
-fn advance<'a, Message: 'a>(ui: &mut Simulator<'a, Message, Theme, iced::Renderer>, reverse: bool) {
+fn advance<'a, Message: 'a>(ui: &mut Simulator<'a, Message, Theme>, reverse: bool) {
     let mut op: Box<dyn Operation> = if reverse {
         Box::new(focusable::focus_previous::<()>())
     } else {
@@ -60,10 +60,7 @@ fn advance<'a, Message: 'a>(ui: &mut Simulator<'a, Message, Theme, iced::Rendere
     }
 }
 
-fn tab_to_day<'a, Message: 'a>(
-    ui: &mut Simulator<'a, Message, Theme, iced::Renderer>,
-    stops: usize,
-) -> String {
+fn tab_to_day<'a, Message: 'a>(ui: &mut Simulator<'a, Message, Theme>, stops: usize) -> String {
     #[derive(Default)]
     struct Focused {
         bounds: Option<Rectangle>,
@@ -604,10 +601,7 @@ struct Pixels {
 }
 impl Pixels {
     const SCALE: f32 = 2.;
-    fn new<'a, Message: 'a>(
-        ui: &mut Simulator<'a, Message, Theme, iced::Renderer>,
-        theme: &Theme,
-    ) -> Self {
+    fn new<'a, Message: 'a>(ui: &mut Simulator<'a, Message, Theme>, theme: &Theme) -> Self {
         static RENDERS: AtomicUsize = AtomicUsize::new(0);
         let render = RENDERS.fetch_add(1, Ordering::Relaxed);
         let dir =
@@ -699,7 +693,7 @@ fn day_numerals_are_centered_in_their_cells() {
     }
 }
 
-type Range = Simulator<'static, Message, Theme, iced::Renderer>;
+type Range = Simulator<'static, Message, Theme>;
 
 /// The range example's calendar: two months side by side from `month`.
 fn range_view(

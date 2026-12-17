@@ -14,7 +14,7 @@ use iced_widget::core::widget::{Id, Operation, operation};
 use icedcn::Theme;
 use icedcn::widget::operation::control::Control;
 
-type Preview<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Preview<'a> = Simulator<'a, Message, Theme>;
 
 fn preview<'a>(page: &'a dyn Page, id: &str) -> Preview<'a> {
     preview_at(page, id, 425.)

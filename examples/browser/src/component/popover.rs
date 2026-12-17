@@ -59,11 +59,11 @@ impl PopoverPage {
 }
 
 /// A linked label and an input occupying the remaining two column shares.
-fn dimension<'a, M: Clone + 'a>(
-    label: impl field::IntoLabel<'a, M>,
+fn dimension<'a, Message: Clone + 'a>(
+    label: impl field::IntoLabel<'a, Message>,
     value: &'a str,
     size: f32,
-) -> View<'a, M> {
+) -> View<'a, Message> {
     field(
         input("")
             .default_value(value)

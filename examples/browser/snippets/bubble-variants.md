@@ -1,19 +1,15 @@
 ```rust
-use iced::Fill;
 use iced::alignment::Horizontal::Right;
 use iced::alignment::Vertical::Bottom;
-use iced::font::Weight;
-use iced::widget::text::LineHeight;
-use iced::widget::{rich_text, text::Span};
-use iced::{Font, Widget, border};
-use icedcn::Theme;
+use iced::{Fill, border};
 use icedcn::View;
+use icedcn::theme::Token;
 use icedcn::widget::bubble::{
     Destructive, Ghost, Muted, Outline, Secondary, Tinted,
 };
-use icedcn::widget::{bubble, column, container, text};
+use icedcn::widget::{bubble, column, container, rich_text, span, text};
 
-fn example<'a>(theme: &Theme) -> View<'a> {
+fn example() -> View<'static> {
     frame(
         column![
             bubble("This is the default primary bubble."),
@@ -37,7 +33,7 @@ fn example<'a>(theme: &Theme) -> View<'a> {
                 .style(Destructive)
                 .align(Right)
                 .reactions("🔥", Right, Bottom),
-            bubble(ghost_text(theme)).style(Ghost)
+            bubble(ghost_text()).style(Ghost)
         ]
         .spacing(48)
         .width(Fill),
@@ -52,39 +48,35 @@ fn frame<'a>(body: impl Into<View<'a>>) -> View<'a> {
         .into()
 }
 
-fn ghost_text<'a>(theme: &Theme) -> View<'a> {
-    let bold = Font::DEFAULT.weight(Weight::Bold);
-    let code = Span::<()>::new("code")
+fn ghost_text() -> View<'static> {
+    let code = span("code")
         .font("Geist Mono")
         .size(12.25)
-        .color(theme.neutral.foreground)
-        .background(iced::Background::Color(theme.muted.base.into()))
+        .color(Token::Foreground)
+        .background(Token::Muted)
         .border(border::rounded(4))
         .padding([1, 4]);
+
     column![
-        rich_text([
-            Span::<()>::new("Ghost bubbles work for assistant text, "),
-            Span::<()>::new("markdown").font(bold),
-            Span::<()>::new(", and other content that should not be framed.")
-        ])
+        rich_text![
+            "Ghost bubbles work for assistant text, ",
+            span("markdown").bold(),
+            ", and other content that should not be framed."
+        ]
         .size(14)
-        .line_height(LineHeight::Absolute(22.75.into()))
-        .boxed(),
-        rich_text([
-            Span::<()>::new(
-                "This is perfect for assistant messages that should not have \
-                 a frame and can take the full width of the container. You \
-                 can also render "
-            ),
+        .line_height(1.625),
+        rich_text![
+            "This is perfect for assistant messages that should not have \
+             a frame and can take the full width of the container. You \
+             can also render ",
             code,
-            Span::<()>::new(" in it.")
-        ])
+            " in it."
+        ]
         .size(14)
-        .line_height(LineHeight::Absolute(22.75.into()))
-        .boxed(),
+        .line_height(1.625),
         text(
             "Ghost bubbles are full width and can take the full width of the \
-              container."
+             container."
         )
     ]
     .spacing(16)

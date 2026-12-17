@@ -176,7 +176,7 @@ fn search_result_viewport_and_hitbox_fill_the_dialog() {
     for width in [375., 1440.] {
         let _ = app.update(Message::Width(width));
         let _ = app.update(Message::Search(true));
-        let mut ui: Simulator<'_, Message, Theme, iced::Renderer> = Simulator::with_size(
+        let mut ui: Simulator<'_, Message, Theme> = Simulator::with_size(
             Settings {
                 text_size: 14.into(),
                 ..Settings::default()
@@ -347,7 +347,7 @@ fn command_keyboard_skips_disabled_stops_at_edges_and_tracks_pointer_selection()
         command::item("Settings").on_select(Message::Width(3.)),
     ])
     .width(384.);
-    let mut ui: Simulator<'_, Message, Theme, Renderer> = Simulator::with_size(
+    let mut ui: Simulator<'_, Message, Theme> = Simulator::with_size(
         Settings::default(),
         Size::new(500., 500.),
         icedcn::View::from(view).compose(),
@@ -405,7 +405,7 @@ fn installed_command_modals_focus_search_and_reveal_the_last_item() {
     for width in [375., 1440.] {
         for id in ["basic", "shortcuts", "groups", "scrollable"] {
             let page = CommandPage::new(0);
-            let mut ui: Simulator<'_, Message, Theme, Renderer> = Simulator::with_size(
+            let mut ui: Simulator<'_, Message, Theme> = Simulator::with_size(
                 Settings::default(),
                 Size::new(width, 900.),
                 page.preview(id),
@@ -533,7 +533,7 @@ fn command_keyboard_reveal_keeps_selection_under_a_stationary_pointer() {
         command::item(format!("Action {index}")).on_select(Message::Width(index as f32))
     }))
     .width(343.);
-    let mut ui: Simulator<'_, Message, Theme, Renderer> = Simulator::with_size(
+    let mut ui: Simulator<'_, Message, Theme> = Simulator::with_size(
         Settings::default(),
         Size::new(375., 700.),
         icedcn::View::from(view).compose(),

@@ -4,7 +4,7 @@ use iced::Fill;
 use icedcn::View;
 use icedcn::widget::{alert, column};
 
-fn demo<'a, M: 'a>() -> View<'a, M> {
+fn demo<'a, Message: 'a>() -> View<'a, Message> {
     let notice = |icon, title, description| {
         alert().icon(icon).title(title).description(description)
     };

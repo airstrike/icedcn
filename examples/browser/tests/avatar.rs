@@ -211,7 +211,7 @@ fn registered_dropdown_supports_pointer_keyboard_dismissal_and_focus_return() {
     use iced_test::core::widget::operation::{Focusable, focusable};
     use iced_test::simulator;
 
-    type Ui<'a> = Simulator<'a, browser::Message, Theme, Renderer>;
+    type Ui<'a> = Simulator<'a, browser::Message, Theme>;
 
     fn frame(ui: &mut Ui<'_>) {
         ui.draw(&Theme::light());

@@ -63,7 +63,7 @@ impl TablePage {
 }
 
 /// Render the provided invoice records and the statement total.
-fn invoices<'a, M: 'a>(records: &'a [[&'a str; 4]]) -> View<'a, M> {
+fn invoices<'a, Message: 'a>(records: &'a [[&'a str; 4]]) -> View<'a, Message> {
     let header = table::header([table::row![
         table::head("Invoice").width(100),
         table::head("Status"),
@@ -89,7 +89,7 @@ fn invoices<'a, M: 'a>(records: &'a [[&'a str; 4]]) -> View<'a, M> {
     table![grid, table::caption("A list of your recent invoices.")].into()
 }
 
-fn actions<'a, M: Clone + 'static>() -> View<'a, M> {
+fn actions<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let products = [
         ("Wireless Mouse", "$29.99"),
         ("Mechanical Keyboard", "$129.99"),

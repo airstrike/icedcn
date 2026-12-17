@@ -2,15 +2,15 @@
 use iced::Fill;
 use icedcn::Horizontal;
 use icedcn::View;
-use icedcn::widget::Input;
+use icedcn::widget::{Field, Input};
 use icedcn::widget::{
     button, checkbox, column, field, row, select, separator, text, textarea,
 };
 
-fn payment<'a, M: Clone + 'static>(
-    required: impl Fn(&'static str, &'static str) -> field::Field<Input<'a, M>>,
-    submit: M,
-) -> View<'a, M> {
+fn payment<'a, Message: Clone + 'static>(
+    required: impl Fn(&'static str, &'static str) -> Field<Input<'a, Message>>,
+    submit: Message,
+) -> View<'a, Message> {
     let date = |range: std::ops::RangeInclusive<u16>, hint| {
         select(range.map(|n| {
             let label = format!("{n:02}");

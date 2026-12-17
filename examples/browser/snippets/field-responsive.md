@@ -1,12 +1,12 @@
 ```rust
 use icedcn::View;
-use icedcn::widget::Input;
+use icedcn::widget::{Field, Input};
 use icedcn::widget::{button, field};
 
-fn profile<'a, M: Clone + 'a>(
-    name: field::Field<Input<'a, M>>,
-    submit: M,
-) -> View<'a, M> {
+fn profile<'a, Message: Clone + 'a>(
+    name: Field<Input<'a, Message>>,
+    submit: Message,
+) -> View<'a, Message> {
     field::set(
         field::legend("Profile"),
         Some("Fill in your profile information."),

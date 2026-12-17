@@ -187,7 +187,7 @@ impl App {
     }
 }
 
-impl<'a> markdown::Viewer<'a, markdown::Uri, Theme, iced::Renderer> for App {
+impl<'a> markdown::Viewer<'a, markdown::Uri, Theme> for App {
     fn on_link_click(url: markdown::Uri) -> markdown::Uri {
         url
     }

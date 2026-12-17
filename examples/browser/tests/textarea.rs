@@ -22,7 +22,7 @@ impl Operation for Editors {
     }
 }
 
-fn editor<'a, M: 'a>(ui: &mut Simulator<'a, M, Theme>) -> (Rectangle, String) {
+fn editor<'a, Message: 'a>(ui: &mut Simulator<'a, Message, Theme>) -> (Rectangle, String) {
     let mut editors = Editors::default();
     ui.operate(&mut editors);
     assert_eq!(editors.0.len(), 1);

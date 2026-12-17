@@ -28,7 +28,11 @@ impl Component<'static, Message, Theme> for Buttons {
     }
 }
 
-fn buttons<'a, M: Clone + 'static>(size: f32, favorite: bool, toggle: M) -> View<'a, M> {
+fn buttons<'a, Message: Clone + 'static>(
+    size: f32,
+    favorite: bool,
+    toggle: Message,
+) -> View<'a, Message> {
     let url = "https://github.com/airstrike/icedcn";
     let info = popover(
         |p| {

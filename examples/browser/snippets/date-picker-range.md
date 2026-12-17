@@ -6,10 +6,9 @@ use icedcn::widget::calendar::{
 };
 use icedcn::widget::{date_picker, field, text};
 
-pub fn view<'a, M: 'static>(window_width: f32) -> View<'a, M>
-where
-    M: Clone,
-{
+pub fn view<'a, Message: Clone + 'static>(
+    window_width: f32,
+) -> View<'a, Message> {
     let start =
         Date::from_ymd_opt(today().year(), 1, 20).expect("January 20 exists");
     let dates = Selection::range(start, start + Duration::days(20));

@@ -2,7 +2,7 @@
 use icedcn::widget::{field, switch};
 use icedcn::{Horizontal, View};
 
-fn preferences<'a, M: Clone + 'a>() -> View<'a, M> {
+fn preferences<'a, Message: Clone + 'a>() -> View<'a, Message> {
     field::group![
         field(switch())
             .orientation(Horizontal)

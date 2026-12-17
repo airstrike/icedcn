@@ -25,11 +25,11 @@ pub(super) enum Event {
     Submit,
 }
 
-impl<'a, M: 'a> Component<'a, M, Theme> for Form {
+impl<'a, Message: 'a> Component<'a, Message, Theme> for Form {
     type State = State;
     type Event = Event;
 
-    fn update(&self, state: &mut State, event: Event, _: &iced::Renderer) -> Option<M> {
+    fn update(&self, state: &mut State, event: Event, _: &iced::Renderer) -> Option<Message> {
         match event {
             Event::Edit(name, value) => {
                 state.values.insert(name, value);

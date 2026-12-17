@@ -3,7 +3,7 @@ use iced::Fill;
 use icedcn::View;
 use icedcn::widget::{field, select};
 
-fn department<'a, M: Clone + 'static>() -> View<'a, M> {
+fn department<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let options = [
         ("engineering", "Engineering"),
         ("design", "Design"),

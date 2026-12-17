@@ -3,7 +3,7 @@ use iced::Shrink;
 use icedcn::widget::{field, radio_group};
 use icedcn::{Horizontal, View};
 
-fn described<'a, M: Clone + 'static>() -> View<'a, M> {
+fn described<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let choices = [
         ("Default", "Standard spacing for most use cases."),
         ("Comfortable", "More space between elements."),

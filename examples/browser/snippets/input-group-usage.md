@@ -6,7 +6,7 @@ Place the input or textarea inside the group. A passive addon focuses the contro
 use icedcn::View;
 use icedcn::widget::{input, input_group};
 
-fn website<'a, M: Clone + 'a>() -> View<'a, M> {
+fn website<'a, Message: Clone + 'a>() -> View<'a, Message> {
     input_group(input("example.com"))
         .addon(input_group::addon(input_group::text("https://")))
         .into()

@@ -4,9 +4,9 @@ use crate::icon;
 use icedcn::theme;
 // RTL is omitted because the native application uses left-to-right layout.
 
-use iced::alignment::{Horizontal, Vertical};
+use iced::alignment::Vertical;
 use iced::widget::text::LineHeight;
-use iced::{Fill, Padding, Task};
+use iced::{Center, Fill, Padding, Task};
 use icedcn::theme::{Bg, Fg, Token, border};
 use icedcn::widget::{button, collapsible, column, container, input, row, space, tabs, text};
 use icedcn::{Size, Theme, View, card, radius};
@@ -109,7 +109,7 @@ fn demo<'a, Message: Clone + 'static>() -> View<'a, Message> {
                         ),
                     ]
                     .spacing(16)
-                    .align_y(Vertical::Center)
+                    .align_y(Center)
                     .width(Fill)
                 )
                 .padding([0, 16]),
@@ -306,7 +306,7 @@ fn entry<'a, Message: Clone + 'static>(node: &'a Entry) -> View<'a, Message> {
         Entry::File(name) => button(
             row![icon::file().size(14).line_height(1.0), *name,]
                 .spacing(8)
-                .align_y(Vertical::Center)
+                .align_y(Center)
                 .width(Fill),
         )
         .size(Size::Sm)
@@ -323,7 +323,7 @@ fn entry<'a, Message: Clone + 'static>(node: &'a Entry) -> View<'a, Message> {
                             *name,
                         ]
                         .spacing(4)
-                        .align_y(Vertical::Center)
+                        .align_y(Center)
                         .width(Fill)
                     )
                     .size(Size::Sm)
@@ -406,7 +406,7 @@ impl page::Page for CollapsiblePage {
         container(self.themed_preview(id, outer))
             .width(Fill)
             .min_height(if id == "file-tree" { 576 } else { 288 })
-            .align_x(Horizontal::Center)
+            .align_x(Center)
             .align_y(if matches!(id, "demo" | "basic") {
                 Vertical::Top
             } else {

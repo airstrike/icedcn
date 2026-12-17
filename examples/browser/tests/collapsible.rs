@@ -11,7 +11,7 @@ use iced_test::core::widget::operation::{Operation, Outcome, focusable};
 use iced_test::{Simulator, selector, simulator};
 use icedcn::Theme;
 
-type Ui<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Ui<'a> = Simulator<'a, Message, Theme>;
 fn preview<'a>(page: &'a dyn Page, id: &str, width: f32) -> Ui<'a> {
     Simulator::with_size(
         Settings::default(),

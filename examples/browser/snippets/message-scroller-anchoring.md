@@ -8,10 +8,10 @@ pub enum Speaker {
     Assistant,
 }
 
-pub fn transcript<'a, M: Clone + 'a>(
+pub fn transcript<'a, Message: Clone + 'a>(
     turns: &'a [(u64, Speaker, &'a str)],
     anchor: Speaker,
-) -> View<'a, M> {
+) -> View<'a, Message> {
     scroller(turns.iter().map(|&(key, speaker, body)| {
         scroller::item(key, message(bubble(body))).anchor(speaker == anchor)
     }))

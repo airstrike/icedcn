@@ -884,11 +884,11 @@ impl Snippet {
 }
 
 /// A ghost copy button inset in the top-right corner, layered over `body`.
-fn with_copy<'a, M: Clone + 'a>(
-    body: impl Into<iced::Element<'a, M, Theme>>,
-    on_copy: M,
-) -> iced::Element<'a, M, Theme> {
-    let copy: View<'a, M> = button(icon::copy().size(14))
+fn with_copy<'a, Message: Clone + 'a>(
+    body: impl Into<iced::Element<'a, Message, Theme>>,
+    on_copy: Message,
+) -> iced::Element<'a, Message, Theme> {
+    let copy: View<'a, Message> = button(icon::copy().size(14))
         .style(button::Ghost)
         .size(Sm)
         .square()
@@ -1060,7 +1060,7 @@ impl SnippetViewer {
         language: Option<&'a str>,
         code: &'a str,
         lines: &'a [markdown::Text],
-    ) -> iced::Element<'a, Snippet, Theme, iced::Renderer> {
+    ) -> iced::Element<'a, Snippet, Theme> {
         use iced::alignment::Horizontal;
         use iced::widget::{row, text};
         use icedcn::core::oklch;
@@ -1080,7 +1080,7 @@ impl SnippetViewer {
             markdown::code(settings.clone(), lines, Some(&self.map)).on_link_click(Snippet::Link)
         })
         .boxed();
-        let source: iced::Element<'a, Snippet, Theme, iced::Renderer> =
+        let source: iced::Element<'a, Snippet, Theme> =
             scrollable::scrollable(body).horizontal().spacing(2).into();
 
         let numbers = (1..=lines.len())
@@ -1103,7 +1103,7 @@ impl SnippetViewer {
     }
 }
 
-impl<'a> markdown::Viewer<'a, Snippet, Theme, iced::Renderer> for SnippetViewer {
+impl<'a> markdown::Viewer<'a, Snippet, Theme> for SnippetViewer {
     fn on_link_click(url: markdown::Uri) -> Snippet {
         Snippet::Link(url)
     }
@@ -1131,7 +1131,7 @@ impl<'a> markdown::Viewer<'a, Snippet, Theme, iced::Renderer> for SnippetViewer 
         language: Option<&'a str>,
         code: &'a str,
         lines: &'a [markdown::Text],
-    ) -> iced::Element<'a, Snippet, Theme, iced::Renderer> {
+    ) -> iced::Element<'a, Snippet, Theme> {
         use icedcn::widget::scrollable;
 
         // Span construction clones every highlighted token. Reuse the selectable

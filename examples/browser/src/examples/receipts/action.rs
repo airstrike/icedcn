@@ -46,7 +46,9 @@
 //! enum-based approach may be more appropriate, for example:
 //!
 //! ```rust
-//! pub enum Action {
+//! use iced::Task;
+//!
+//! pub enum Action<Message> {
 //!     Instruction1,
 //!     Instruction2,
 //!     Run(Task<Message>),

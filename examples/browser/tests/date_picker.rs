@@ -9,7 +9,7 @@ use iced_widget::core::widget::{Id, Operation, operation::TextInput};
 use icedcn::Theme;
 use icedcn::widget::calendar::Date;
 
-type Ui<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Ui<'a> = Simulator<'a, Message, Theme>;
 fn frame(ui: &mut Ui<'_>) {
     ui.draw(&Theme::light());
     ui.simulate([Event::Window(

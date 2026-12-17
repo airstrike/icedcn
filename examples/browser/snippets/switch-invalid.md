@@ -3,7 +3,7 @@ use icedcn::theme::text::Destructive;
 use icedcn::widget::{field, switch};
 use icedcn::{Horizontal, View};
 
-fn terms<'a, M: Clone + 'a>() -> View<'a, M> {
+fn terms<'a, Message: Clone + 'a>() -> View<'a, Message> {
     field(switch().style(switch::Invalid))
         .orientation(Horizontal)
         .control_last()

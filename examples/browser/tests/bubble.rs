@@ -13,7 +13,7 @@ use iced_widget::core::widget::operation::{self, Outcome, focusable};
 use icedcn::widget::{bubble, container, toaster};
 use icedcn::{Inherited, Theme, View};
 
-type Preview<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Preview<'a> = Simulator<'a, Message, Theme>;
 
 fn preview<'a>(page: &'a dyn Page, id: &str, width: f32) -> Preview<'a> {
     Simulator::with_size(

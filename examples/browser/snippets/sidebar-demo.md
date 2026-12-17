@@ -2,13 +2,14 @@
 use iced::widget::Space;
 use iced::{Fill, Shrink};
 use icedcn::View;
+use icedcn::widget::sidebar::Handle;
 use icedcn::widget::{column, container, row, scrollable, sidebar};
 
-pub fn workspace<'a, M: Clone + 'static>(
-    teams: impl Fn(&sidebar::Handle<'_, 'a, M>) -> View<'a, M> + 'a,
-    links: impl Fn(&sidebar::Handle<'_, 'a, M>) -> View<'a, M> + 'a,
-    account: impl Fn(&sidebar::Handle<'_, 'a, M>) -> View<'a, M> + 'a,
-) -> View<'a, M> {
+pub fn workspace<'a, Message: Clone + 'static>(
+    teams: impl Fn(&Handle<'_, 'a, Message>) -> View<'a, Message> + 'a,
+    links: impl Fn(&Handle<'_, 'a, Message>) -> View<'a, Message> + 'a,
+    account: impl Fn(&Handle<'_, 'a, Message>) -> View<'a, Message> + 'a,
+) -> View<'a, Message> {
     sidebar::provider(move |s| {
         let panel = sidebar::fixed(
             column![

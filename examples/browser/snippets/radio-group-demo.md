@@ -3,7 +3,7 @@ use iced::Shrink;
 use icedcn::widget::{field, radio_group, text};
 use icedcn::{Horizontal, View};
 
-fn density<'a, M: Clone + 'static>() -> View<'a, M> {
+fn density<'a, Message: Clone + 'static>() -> View<'a, Message> {
     radio_group(|g| {
         field::group(["Default", "Comfortable", "Compact"].map(|name| {
             field(g.item(name))

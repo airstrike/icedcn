@@ -5,7 +5,7 @@ use icedcn::Theme;
 
 use super::{Message, contributions, controls};
 
-type Ui = Simulator<'static, Message, Theme, iced::Renderer>;
+type Ui = Simulator<'static, Message, Theme>;
 
 fn frame(ui: &mut Ui) {
     ui.draw(&Theme::light());

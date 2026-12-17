@@ -24,10 +24,10 @@ When the application owns the selection, pass its current `Option<usize>` and ha
 ```rust
 use icedcn::widget::{Accordion, accordion};
 
-fn questions<'a, M: 'a>(
+fn questions<'a, Message: 'a>(
     selected: Option<usize>,
-    changed: impl Fn(Option<usize>) -> M + 'a,
-) -> Accordion<'a, M> {
+    changed: impl Fn(Option<usize>) -> Message + 'a,
+) -> Accordion<'a, Message> {
     accordion![
         ("Shipping", "Standard and express delivery."),
         ("Returns", "Within 30 days.")
@@ -43,11 +43,11 @@ Use record keys for a collection whose order can change. This example keeps the 
 use icedcn::View;
 use icedcn::widget::accordion;
 
-fn records<'a, M: 'a>(
+fn records<'a, Message: 'a>(
     items: impl IntoIterator<Item = (u64, String, String)>,
     selected: Vec<u64>,
-    changed: impl Fn(Vec<u64>) -> M + 'a,
-) -> View<'a, M> {
+    changed: impl Fn(Vec<u64>) -> Message + 'a,
+) -> View<'a, Message> {
     accordion::keyed(
         items
             .into_iter()

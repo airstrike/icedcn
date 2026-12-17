@@ -1,8 +1,7 @@
 ```rust
 use crate::icon;
-use iced::alignment::Horizontal;
 use iced::widget::component::Component;
-use iced::{Element, Fill, Widget};
+use iced::{Center, Element, Fill, Widget};
 use icedcn::widget::{
     button, column, container, field, input_otp, row, space, text,
 };
@@ -59,7 +58,7 @@ impl<'a> Component<'a, Message, Theme> for Verification {
             return Element::from(
                 column![entry, text::small(caption)]
                     .spacing(8)
-                    .align_x(Horizontal::Center),
+                    .align_x(Center),
             );
         }
         let invalid = state.attempted && state.code.len() != 6;

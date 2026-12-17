@@ -79,10 +79,10 @@ pub static BLOCKS: &[page::Block] = &[
     },
 ];
 
-fn login_card<'a, M: Clone + 'a>(
+fn login_card<'a, Message: Clone + 'a>(
     input_size: f32,
-    forgot: M,
-) -> card::Card<'a, Column<View<'a, M>>> {
+    forgot: Message,
+) -> card::Card<'a, Column<View<'a, Message>>> {
     let password_label = responsive(move |area| {
         // The 14px password label and recovery link occupy 211px on one line.
         let wraps = area.width < 211.;

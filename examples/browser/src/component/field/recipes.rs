@@ -1,14 +1,14 @@
 use iced::widget::{rich_text, span};
 use iced::{Fill, Widget};
 use icedcn::theme::text::muted;
-use icedcn::widget::Input;
+use icedcn::widget::{Field, Input};
 use icedcn::widget::{
     button, checkbox, column, field, input, radio_group, row, select, separator, switch, text,
     textarea,
 };
 use icedcn::{Horizontal, View};
 
-pub(super) fn credentials<'a, M: Clone + 'a>(text_size: f32) -> View<'a, M> {
+pub(super) fn credentials<'a, Message: Clone + 'a>(text_size: f32) -> View<'a, Message> {
     field::group![
         field(input("Max Leiter").width(Fill).text_size(text_size))
             .label("Username")
@@ -27,7 +27,7 @@ pub(super) fn credentials<'a, M: Clone + 'a>(text_size: f32) -> View<'a, M> {
     .into()
 }
 
-pub(super) fn feedback<'a, M: Clone + 'a>() -> View<'a, M> {
+pub(super) fn feedback<'a, Message: Clone + 'a>() -> View<'a, Message> {
     field(textarea("Your feedback helps us improve..."))
         .label("Feedback")
         .description("Share your thoughts about our service.")
@@ -35,7 +35,7 @@ pub(super) fn feedback<'a, M: Clone + 'a>() -> View<'a, M> {
         .into()
 }
 
-pub(super) fn department<'a, M: Clone + 'static>() -> View<'a, M> {
+pub(super) fn department<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let options = [
         ("engineering", "Engineering"),
         ("design", "Design"),
@@ -57,7 +57,7 @@ pub(super) fn department<'a, M: Clone + 'static>() -> View<'a, M> {
     .into()
 }
 
-pub(super) fn address<'a, M: Clone + 'a>(text_size: f32) -> View<'a, M> {
+pub(super) fn address<'a, Message: Clone + 'a>(text_size: f32) -> View<'a, Message> {
     let address = |label, hint| {
         field(input(hint).width(Fill).text_size(text_size))
             .label(label)
@@ -77,7 +77,7 @@ pub(super) fn address<'a, M: Clone + 'a>(text_size: f32) -> View<'a, M> {
     .into()
 }
 
-pub(super) fn authentication<'a, M: Clone + 'a>() -> View<'a, M> {
+pub(super) fn authentication<'a, Message: Clone + 'a>() -> View<'a, Message> {
     field(switch())
         .orientation(Horizontal)
         .control_last()
@@ -85,7 +85,7 @@ pub(super) fn authentication<'a, M: Clone + 'a>() -> View<'a, M> {
         .into()
 }
 
-pub(super) fn environment<'a, M: Clone + 'static>() -> View<'a, M> {
+pub(super) fn environment<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let environments = [
         (
             "kubernetes",
@@ -120,7 +120,7 @@ pub(super) fn environment<'a, M: Clone + 'static>() -> View<'a, M> {
     .into()
 }
 
-pub(super) fn devices<'a, M: Clone + 'a>() -> View<'a, M> {
+pub(super) fn devices<'a, Message: Clone + 'a>() -> View<'a, Message> {
     let devices = [
         "Hard disks",
         "External disks",
@@ -142,7 +142,7 @@ pub(super) fn devices<'a, M: Clone + 'a>() -> View<'a, M> {
 ].width(320).into()
 }
 
-pub(super) fn plans<'a, M: Clone + 'static>() -> View<'a, M> {
+pub(super) fn plans<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let plans = [
         ("monthly", "Monthly ($9.99/month)"),
         ("yearly", "Yearly ($99.99/year)"),
@@ -165,7 +165,7 @@ pub(super) fn plans<'a, M: Clone + 'static>() -> View<'a, M> {
     .into()
 }
 
-pub(super) fn notifications<'a, M: Clone + 'a>(manage: M) -> View<'a, M> {
+pub(super) fn notifications<'a, Message: Clone + 'a>(manage: Message) -> View<'a, Message> {
     let description = rich_text([
         span("Get notified when tasks you've created have updates. "),
         span("Manage tasks").link(()).underline(true),
@@ -193,10 +193,10 @@ pub(super) fn notifications<'a, M: Clone + 'a>(manage: M) -> View<'a, M> {
 ].width(320).into()
 }
 
-pub(super) fn payment<'a, M: Clone + 'static>(
-    required: impl Fn(&'static str, &'static str) -> field::Field<Input<'a, M>>,
-    submit: M,
-) -> View<'a, M> {
+pub(super) fn payment<'a, Message: Clone + 'static>(
+    required: impl Fn(&'static str, &'static str) -> Field<Input<'a, Message>>,
+    submit: Message,
+) -> View<'a, Message> {
     let date = |range: std::ops::RangeInclusive<u16>, hint| {
         select(range.map(|n| {
             let label = format!("{n:02}");
@@ -243,10 +243,10 @@ pub(super) fn payment<'a, M: Clone + 'static>(
     .into()
 }
 
-pub(super) fn profile<'a, M: Clone + 'a>(
-    name: field::Field<Input<'a, M>>,
-    submit: M,
-) -> View<'a, M> {
+pub(super) fn profile<'a, Message: Clone + 'a>(
+    name: Field<Input<'a, Message>>,
+    submit: Message,
+) -> View<'a, Message> {
     field::set(
         field::legend("Profile"),
         Some("Fill in your profile information."),

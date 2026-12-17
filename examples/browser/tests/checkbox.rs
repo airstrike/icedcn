@@ -14,7 +14,7 @@ use icedcn::Theme;
 use icedcn::widget::markdown;
 use icedcn::widget::operation::control;
 
-type Preview<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Preview<'a> = Simulator<'a, Message, Theme>;
 
 #[derive(Default, Debug)]
 struct Controls(Vec<(Rectangle, bool)>, Vector);

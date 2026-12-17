@@ -75,7 +75,7 @@ fn view<'a>(
 }
 
 /// The area that responds to a secondary click.
-fn area<'a, M: 'a>() -> View<'a, M> {
+fn area<'a, Message: 'a>() -> View<'a, Message> {
     container(text("Right click here"))
         .center(Fill)
         .width(320)

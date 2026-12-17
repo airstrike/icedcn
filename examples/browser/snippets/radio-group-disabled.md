@@ -5,7 +5,7 @@ use icedcn::theme::alpha;
 use icedcn::widget::{field, radio_group, text};
 use icedcn::{Horizontal, View};
 
-fn availability<'a, M: Clone + 'static>() -> View<'a, M> {
+fn availability<'a, Message: Clone + 'static>() -> View<'a, Message> {
     radio_group(|g| {
         field::group(["Disabled", "Option 2", "Option 3"].map(|name| {
             let disabled = name == "Disabled";

@@ -3,7 +3,7 @@ use icedcn::Horizontal;
 use icedcn::View;
 use icedcn::widget::{field, radio_group};
 
-fn environment<'a, M: Clone + 'static>() -> View<'a, M> {
+fn environment<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let environments = [
         (
             "kubernetes",

@@ -10,7 +10,7 @@ use iced_test::core::widget::operation::{Operation, Outcome, focusable};
 use iced_test::{Simulator, simulator};
 use icedcn::Theme;
 
-type Preview<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Preview<'a> = Simulator<'a, Message, Theme>;
 
 #[derive(Default)]
 struct Controls(Vec<Rectangle>);

@@ -229,7 +229,7 @@ fn paragraph(content: &str) -> text::Text<'_> {
     text::p(content).line_height(Pixels(28.)).width(Fill)
 }
 
-fn h2_with_border<'a, M: 'a>(content: &'a str) -> View<'a, M> {
+fn h2_with_border<'a, Message: 'a>(content: &'a str) -> View<'a, Message> {
     column![
         text::h2(content)
             .size(30)
@@ -242,7 +242,7 @@ fn h2_with_border<'a, M: 'a>(content: &'a str) -> View<'a, M> {
     .into()
 }
 
-fn table_card<'a, M: 'a>() -> View<'a, M> {
+fn table_card<'a, Message: 'a>() -> View<'a, Message> {
     text::table(
         ["King's Treasury", "People's happiness"],
         [

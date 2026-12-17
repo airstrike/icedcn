@@ -7,7 +7,7 @@ use iced_test::simulator::Simulator;
 use icedcn::Theme;
 use std::path::PathBuf;
 
-type Ui<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Ui<'a> = Simulator<'a, Message, Theme>;
 
 fn preview<'a>(page: &'a dyn Page, id: &str) -> Ui<'a> {
     Simulator::with_size(Default::default(), Size::new(448., 680.), page.preview(id))

@@ -26,7 +26,7 @@ impl Operation for Inputs {
     }
 }
 
-type Ui<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Ui<'a> = Simulator<'a, Message, Theme>;
 
 fn inputs(ui: &mut Ui<'_>) -> Vec<(String, Rectangle)> {
     let mut values = Inputs::default();

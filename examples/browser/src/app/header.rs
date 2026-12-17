@@ -358,7 +358,7 @@ mod tests {
         App::new(Map::from(&Theme::light()), Map::from(&Theme::dark())).0
     }
 
-    fn header(app: &App, width: f32) -> Simulator<'_, Message, Theme, iced::Renderer> {
+    fn header(app: &App, width: f32) -> Simulator<'_, Message, Theme> {
         Simulator::with_size(
             Settings::default(),
             iced::Size::new(width, 640.),

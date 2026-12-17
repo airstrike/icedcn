@@ -25,7 +25,7 @@ impl Operation for Containers {
     }
 }
 
-fn card<M: 'static>(ui: &mut Simulator<'_, M, Theme>, title: &str) -> Rectangle {
+fn card<Message: 'static>(ui: &mut Simulator<'_, Message, Theme>, title: &str) -> Rectangle {
     let point = ui.find(title).unwrap().bounds().center();
     let mut boxes = Containers::default();
     ui.operate(&mut boxes);
@@ -83,7 +83,7 @@ fn notes() -> Element<'static, (), Theme> {
     .into()
 }
 
-fn point<M: 'static>(ui: &mut Simulator<'_, M, Theme>, p: Point) {
+fn point<Message: 'static>(ui: &mut Simulator<'_, Message, Theme>, p: Point) {
     ui.point_at(p);
     ui.simulate([Event::Mouse(mouse::Event::CursorMoved { position: p })]);
     ui.draw(&Theme::light());

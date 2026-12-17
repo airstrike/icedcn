@@ -17,12 +17,12 @@ type Glyph = fn() -> Text<'static, Theme>;
 fn line(title: &'static str, glyph: Glyph) -> Line<'static, Text<'static, Theme>> {
     trace::line(title).icon(glyph().size(16))
 }
-fn output<M: 'static>(value: &'static str) -> View<'static, M> {
+fn output<Message: 'static>(value: &'static str) -> View<'static, Message> {
     code_block(code_block::content(value).wrap(true).max_height(256))
         .size(Size::Sm)
         .into()
 }
-fn command_output<M: 'static>(value: &'static str, error: bool) -> View<'static, M> {
+fn command_output<Message: 'static>(value: &'static str, error: bool) -> View<'static, Message> {
     if error {
         code_block(code_block::content(value).wrap(true).max_height(256))
             .size(Size::Sm)
@@ -32,13 +32,13 @@ fn command_output<M: 'static>(value: &'static str, error: bool) -> View<'static,
         output(value)
     }
 }
-fn result<M: Clone + 'static>(
+fn result<Message: Clone + 'static>(
     title: &'static str,
     glyph: Glyph,
     body: &'static str,
     status: Status,
     open: bool,
-) -> View<'static, M> {
+) -> View<'static, Message> {
     trace::disclosure(
         move || line(title, glyph).status(status),
         move || command_output(body, status == Status::Error),

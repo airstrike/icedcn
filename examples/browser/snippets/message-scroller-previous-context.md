@@ -1,10 +1,10 @@
 ```rust
 use icedcn::widget::scroller::{Item, Scroller, scroller};
 
-pub fn transcript<'a, M, W>(
+pub fn transcript<'a, Message, W>(
     rows: Vec<Item<W>>,
     peek: f32,
-) -> Scroller<'a, M, W> {
+) -> Scroller<'a, Message, W> {
     scroller(rows).scroll_margin(24.).previous_item_peek(peek)
 }
 ```

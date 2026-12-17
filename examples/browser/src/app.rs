@@ -510,7 +510,7 @@ impl App {
                 self.update_inner(Message::Navigate(index, section))
             }
             Message::CopyText(value) => clipboard::write(value).discard(),
-            Message::CreateEvent => toast::promise::<_, Message, _, ()>(
+            Message::CreateEvent => toast::promise::<_, Message, _, _>(
                 "Loading...",
                 async {
                     sleep(Duration::from_secs(2)).await;

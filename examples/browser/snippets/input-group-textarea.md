@@ -6,7 +6,7 @@ use icedcn::View;
 use icedcn::widget::input_group::{Align, addon};
 use icedcn::widget::{button, container, input_group, row, space, textarea};
 
-fn editor<'a, M: Clone + 'a>(size: f32) -> View<'a, M> {
+fn editor<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
     container(
         input_group(
             textarea("console.log('Hello, world!');")

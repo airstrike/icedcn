@@ -19,7 +19,7 @@ fn the_article_balances_headings_and_keeps_its_inline_link_interactive() {
     };
     let title = "Taxing Laughter: The Joke Tax Chronicles";
     for (width, height) in [(384., 80.), (230., 160.)] {
-        let mut ui = Simulator::<Message, Theme, iced::Renderer>::with_size(
+        let mut ui = Simulator::<Message, Theme>::with_size(
             settings.clone(),
             Size::new(width, 200.),
             page.preview("h1"),
@@ -29,7 +29,7 @@ fn the_article_balances_headings_and_keeps_its_inline_link_interactive() {
         assert!((height..height + 8.).contains(&actual), "{actual}");
     }
 
-    let mut code = Simulator::<Message, Theme, iced::Renderer>::with_size(
+    let mut code = Simulator::<Message, Theme>::with_size(
         settings.clone(),
         Size::new(230., 120.),
         page.preview("inline-code"),
@@ -42,7 +42,7 @@ fn the_article_balances_headings_and_keeps_its_inline_link_interactive() {
             > 30.
     );
 
-    let mut ui = Simulator::<Message, Theme, iced::Renderer>::with_size(
+    let mut ui = Simulator::<Message, Theme>::with_size(
         settings,
         Size::new(384., 2200.),
         page.preview("demo"),
@@ -74,11 +74,8 @@ fn span_padding_participates_in_native_inline_layout() {
             span(" after"),
         ])
         .size(14);
-        let mut ui = Simulator::<(), Theme, iced::Renderer>::with_size(
-            settings.clone(),
-            Size::new(400., 80.),
-            content,
-        );
+        let mut ui =
+            Simulator::<(), Theme>::with_size(settings.clone(), Size::new(400., 80.), content);
         widths.push(ui.find("before code after").unwrap().bounds().width);
         ui.draw(&Theme::light());
         ui.draw(&Theme::dark());
@@ -86,8 +83,7 @@ fn span_padding_participates_in_native_inline_layout() {
     assert!((widths[1] - widths[0] - 10.).abs() < 0.1);
 
     let content = text::inline_code("widget::alert_dialog::AlertDialog").width(Fill);
-    let mut ui =
-        Simulator::<(), Theme, iced::Renderer>::with_size(settings, Size::new(120., 160.), content);
+    let mut ui = Simulator::<(), Theme>::with_size(settings, Size::new(120., 160.), content);
     let bounds = ui
         .find("widget::alert_dialog::AlertDialog")
         .unwrap()

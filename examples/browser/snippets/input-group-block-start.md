@@ -5,7 +5,7 @@ use icedcn::View;
 use icedcn::widget::input_group::{Align, addon};
 use icedcn::widget::{column, field, input, input_group, row, space, textarea};
 
-fn block_start<'a, M: Clone + 'a>(size: f32) -> View<'a, M> {
+fn block_start<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
     column![
         field(input_group(input("Enter your name").text_size(size)).addon(
             addon(input_group::text("Full Name")).align(Align::BlockStart)

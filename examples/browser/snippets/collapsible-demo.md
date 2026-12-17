@@ -1,8 +1,7 @@
 ```rust
 use crate::icon;
-use iced::alignment::Vertical;
 use iced::widget::text::LineHeight;
-use iced::{Fill, Padding};
+use iced::{Center, Fill, Padding};
 use icedcn::theme;
 use icedcn::theme::{Token, border};
 use icedcn::widget::{
@@ -55,7 +54,7 @@ fn demo<'a, Message: Clone + 'static>() -> View<'a, Message> {
                         ),
                     ]
                     .spacing(16)
-                    .align_y(Vertical::Center)
+                    .align_y(Center)
                     .width(Fill)
                 )
                 .padding([0, 16]),

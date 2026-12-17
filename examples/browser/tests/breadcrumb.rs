@@ -12,7 +12,7 @@ use iced_test::simulator;
 use iced_test::{Simulator, selector};
 use icedcn::Theme;
 
-type Preview<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Preview<'a> = Simulator<'a, Message, Theme>;
 
 fn preview<'a>(page: &'a dyn Page, id: &str, width: f32) -> Preview<'a> {
     let settings = Settings {

@@ -5,7 +5,7 @@ use icedcn::View;
 use icedcn::widget::input_group::{Align, addon};
 use icedcn::widget::{button, container, input_group, row, space, textarea};
 
-fn custom<'a, M: Clone + 'a>(size: f32) -> View<'a, M> {
+fn custom<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
     container(
         input_group(textarea("Autoresize textarea...").text_size(size)).addon(
             addon(

@@ -182,7 +182,7 @@ fn repeated_escape_and_close_restore_the_attachment_trigger() {
     use icedcn::Theme;
     use std::time::Duration;
     let page = attachment::AttachmentPage::new(0);
-    let mut ui: Simulator<'_, browser::Message, Theme, iced::Renderer> =
+    let mut ui: Simulator<'_, browser::Message, Theme> =
         Simulator::with_size(settings(), Size::new(384., 600.), page.preview("trigger"));
     for (key, close) in [
         (Named::Enter, false),
@@ -220,7 +220,7 @@ fn a_wheel_gesture_settles_on_the_next_card_with_scroll_padding() {
     use icedcn::Theme;
     use std::time::Duration;
     let page = attachment::AttachmentPage::new(0);
-    let mut ui: Simulator<'_, browser::Message, Theme, iced::Renderer> =
+    let mut ui: Simulator<'_, browser::Message, Theme> =
         Simulator::with_size(settings(), Size::new(384., 600.), page.preview("group"));
     ui.point_at(Point::new(150., 80.));
     ui.scroll(ScrollDelta::Pixels { x: -230., y: 0. });
@@ -243,7 +243,7 @@ fn arrow_keys_scroll_while_a_file_action_keeps_focus() {
     use icedcn::Theme;
     use std::time::Duration;
     let page = attachment::AttachmentPage::new(0);
-    let mut ui: Simulator<'_, browser::Message, Theme, iced::Renderer> =
+    let mut ui: Simulator<'_, browser::Message, Theme> =
         Simulator::with_size(settings(), Size::new(384., 600.), page.preview("group"));
     ui.operate(&mut Focus {
         target: 1,

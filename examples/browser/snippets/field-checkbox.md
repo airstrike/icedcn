@@ -3,7 +3,7 @@ use icedcn::Horizontal;
 use icedcn::View;
 use icedcn::widget::{checkbox, field, separator, text};
 
-fn devices<'a, M: Clone + 'a>() -> View<'a, M> {
+fn devices<'a, Message: Clone + 'a>() -> View<'a, Message> {
     let devices = [
         "Hard disks",
         "External disks",

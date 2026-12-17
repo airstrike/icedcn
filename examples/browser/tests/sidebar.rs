@@ -7,7 +7,7 @@ use iced::{Event, Size, window};
 use iced_test::{Simulator, simulator};
 use icedcn::Theme;
 
-type Ui<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Ui<'a> = Simulator<'a, Message, Theme>;
 
 fn frame(ui: &mut Ui<'_>) {
     let start = Instant::now();

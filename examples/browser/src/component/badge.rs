@@ -1,9 +1,7 @@
 use crate::icon;
 // Custom Colors and RTL are excluded by the browser component scope.
 
-use iced::alignment;
-use iced::widget;
-use iced::{Task, Widget};
+use iced::{Center, Task};
 
 use icedcn::widget::{badge, row, spinner};
 use icedcn::{Theme, View};
@@ -75,16 +73,15 @@ impl BadgePage {
 
 fn view(id: &str) -> View<'static, page::Message> {
     match id {
-        "demo" => widget::row::<iced::Element<'_, _, Theme>>([
-            badge("Badge").into(),
-            badge("Secondary").style(badge::Secondary).into(),
-            badge("Destructive").style(badge::Destructive).into(),
-            badge("Outline").style(badge::Outline).into(),
-        ])
+        "demo" => row![
+            badge("Badge"),
+            badge("Secondary").style(badge::Secondary),
+            badge("Destructive").style(badge::Destructive),
+            badge("Outline").style(badge::Outline),
+        ]
         .spacing(8)
         .wrap()
-        .align_x(alignment::Horizontal::Center)
-        .boxed()
+        .align_x(Center)
         .into(),
         "variants" => row![
             badge("Default"),

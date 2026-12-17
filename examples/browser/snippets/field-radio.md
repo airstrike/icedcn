@@ -3,7 +3,7 @@ use icedcn::Horizontal;
 use icedcn::View;
 use icedcn::widget::{field, radio_group, text};
 
-fn plans<'a, M: Clone + 'static>() -> View<'a, M> {
+fn plans<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let plans = [
         ("monthly", "Monthly ($9.99/month)"),
         ("yearly", "Yearly ($99.99/year)"),

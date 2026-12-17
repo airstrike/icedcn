@@ -11,10 +11,10 @@ pub struct Payment<'a> {
     pub amount: f64,
 }
 
-pub fn payments<'a, M: Clone + 'static>(
+pub fn payments<'a, Message: Clone + 'static>(
     records: &'a [Payment<'a>],
-    copy_id: impl Fn(String) -> M + 'a,
-) -> View<'a, M> {
+    copy_id: impl Fn(String) -> Message + 'a,
+) -> View<'a, Message> {
     data_table(
         records,
         |p| p.id.to_owned(),

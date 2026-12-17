@@ -2,7 +2,7 @@
 use iced::Element;
 use icedcn::Theme;
 use icedcn::widget::calendar;
-use icedcn::widget::calendar::{Date, Selection, System};
+use icedcn::widget::calendar::{Date, Selection, System, persian};
 
 pub fn hijri<'a, Message: 'static>() -> Element<'a, Message, Theme> {
     calendar()
@@ -18,8 +18,7 @@ pub fn hijri<'a, Message: 'static>() -> Element<'a, Message, Theme> {
 }
 
 fn main() -> iced::Result {
-    use icedcn::widget::calendar::persian;
-    iced::application(|| (), |_: &mut (), _: ()| {}, |_: &()| hijri::<()>())
+    iced::application(|| (), |_: &mut (), _: ()| {}, |_: &()| hijri())
         .fonts([persian::FONT])
         .theme(|_: &()| Theme::light())
         .run()

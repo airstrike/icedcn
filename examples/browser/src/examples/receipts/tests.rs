@@ -27,7 +27,7 @@ fn show_message(state: &mut State, message: show::Message) -> Task<Message> {
     state.update(Message::Sale(id, sale::Message::Show(message)))
 }
 
-fn apply(ui: &mut Simulator<'_, Message, icedcn::Theme, iced::Renderer>, effect: Task<Message>) {
+fn apply(ui: &mut Simulator<'_, Message, icedcn::Theme>, effect: Task<Message>) {
     let Some(mut actions) = task::into_stream(effect) else {
         return;
     };

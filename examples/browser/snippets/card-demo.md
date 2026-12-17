@@ -5,7 +5,10 @@ use iced::{Element, Fill, Shrink, Widget};
 use icedcn::widget::{button, column, container, field, input, row, text};
 use icedcn::{View, card};
 
-fn login_card<'a, M: Clone + 'a>(input_size: f32, forgot: M) -> View<'a, M> {
+fn login_card<'a, Message: Clone + 'a>(
+    input_size: f32,
+    forgot: Message,
+) -> View<'a, Message> {
     let password = responsive(move |area| {
         let wraps = area.width < 211.;
         let link = button(

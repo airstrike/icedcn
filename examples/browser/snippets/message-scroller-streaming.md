@@ -2,10 +2,10 @@
 use icedcn::View;
 use icedcn::widget::{bubble, message, scroller};
 
-pub fn live_reply<'a, M: Clone + 'a>(
+pub fn live_reply<'a, Message: Clone + 'a>(
     question: &'a str,
     reply: &'a str,
-) -> View<'a, M> {
+) -> View<'a, Message> {
     scroller([
         scroller::item(1, message(bubble(question))).anchor(true),
         scroller::item(2, message(bubble(reply).style(bubble::Ghost))),

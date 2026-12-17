@@ -1,7 +1,7 @@
 //! Markdown cells keep the surrounding paragraph's line box for inline code.
 use std::borrow::Cow;
 
-use iced::{Pixels, Renderer, Size};
+use iced::{Pixels, Size};
 use iced_test::Simulator;
 use iced_test::core::Settings;
 use icedcn::Theme;
@@ -28,7 +28,7 @@ fn code_only_and_mixed_table_cells_share_the_computed_line_height() {
     ] {
         let mut settings = markdown::Settings::with_text_size(size, Theme::light().seed);
         settings.line_height = line_height;
-        let mut ui = Simulator::<markdown::Uri, Theme, Renderer>::with_size(
+        let mut ui = Simulator::<markdown::Uri, Theme>::with_size(
             renderer.clone(),
             Size::new(800., 160.),
             markdown::view(&items, settings),

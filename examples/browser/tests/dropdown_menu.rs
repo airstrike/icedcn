@@ -10,7 +10,7 @@ use iced_widget::core::widget::{Id, Operation, operation::Focusable};
 use icedcn::Theme;
 use std::time::Duration;
 
-type Ui<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Ui<'a> = Simulator<'a, Message, Theme>;
 
 fn frame(ui: &mut Ui<'_>) {
     ui.draw(&Theme::light());

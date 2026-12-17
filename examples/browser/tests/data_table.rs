@@ -35,7 +35,7 @@ fn inventory(rows: &[Inventory], controlled: Option<Value<u8>>) -> Element<'_, M
     }
     table.into()
 }
-type Ui<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Ui<'a> = Simulator<'a, Message, Theme>;
 fn open() -> Ui<'static> {
     Simulator::with_size(
         Settings::default(),

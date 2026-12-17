@@ -2,10 +2,10 @@
 use icedcn::View;
 use icedcn::widget::{bubble, message, scroller};
 
-pub fn archive<'a, M: Clone + 'a>(
+pub fn archive<'a, Message: Clone + 'a>(
     history: &'a [(u64, &'a str)],
     first: usize,
-) -> View<'a, M> {
+) -> View<'a, Message> {
     let rows = history
         .iter()
         .skip(first)

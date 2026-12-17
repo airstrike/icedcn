@@ -2,7 +2,7 @@
 use icedcn::widget::{field, radio_group};
 use icedcn::{Horizontal, View};
 
-fn plans<'a, M: Clone + 'static>() -> View<'a, M> {
+fn plans<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let plans = [
         ("Plus", "For individuals and small teams."),
         ("Pro", "For growing businesses."),

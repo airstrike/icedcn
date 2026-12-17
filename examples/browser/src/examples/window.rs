@@ -1,6 +1,5 @@
 //! Decorative desktop chrome for the runnable application gallery.
-use iced::alignment::Horizontal;
-use iced::{Element, Fill, Vector};
+use iced::{Center, Element, Fill, Right, Vector};
 use icedcn::core::{Border, Radius, Shadow};
 use icedcn::theme::container::Style;
 use icedcn::widget::{column, container, row, space, text};
@@ -131,7 +130,7 @@ impl Platform {
                 ]
                 .spacing(8)
                 .width(96),
-                title.align_x(Horizontal::Center),
+                title.align_x(Center),
                 space::horizontal().width(96),
             ]
             .width(Fill)
@@ -150,10 +149,8 @@ impl Platform {
             .into(),
             Self::Other | Self::Mobile => row![
                 space::horizontal().width(24),
-                title.align_x(Horizontal::Center),
-                container(icon::x().size(14))
-                    .width(24)
-                    .align_x(Horizontal::Right),
+                title.align_x(Center),
+                container(icon::x().size(14)).width(24).align_x(Right),
             ]
             .width(Fill)
             .into(),
@@ -298,7 +295,7 @@ mod tests {
     fn resizing_preserves_input_focus_and_chrome_adds_no_tab_stops() {
         let view =
             |width| Platform::Mac.view(width, WIDTH, "Receipts".into(), input("Name").id("name"));
-        let mut ui: Simulator<'_, (), Theme, iced::Renderer> = Simulator::with_size(
+        let mut ui: Simulator<'_, (), Theme> = Simulator::with_size(
             Settings::default(),
             iced::Size::new(1200., 800.),
             view(1200.),

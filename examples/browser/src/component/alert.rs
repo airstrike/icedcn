@@ -71,7 +71,7 @@ impl AlertPage {
     }
 }
 
-fn demo<'a, M: 'a>() -> View<'a, M> {
+fn demo<'a, Message: 'a>() -> View<'a, Message> {
     let notice =
         |icon, title, description| alert().icon(icon).title(title).description(description);
     column![

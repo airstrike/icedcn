@@ -6,10 +6,10 @@ A switch keeps its checked state across view rebuilds. Set an initial value with
 use icedcn::View;
 use icedcn::widget::switch;
 
-fn notifications<'a, M: 'a>(
+fn notifications<'a, Message: 'a>(
     enabled: bool,
-    changed: impl Fn(bool) -> M + 'a,
-) -> View<'a, M> {
+    changed: impl Fn(bool) -> Message + 'a,
+) -> View<'a, Message> {
     switch().checked(enabled).on_checked_change(changed).into()
 }
 ```

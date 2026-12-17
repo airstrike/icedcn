@@ -3,7 +3,7 @@ use icedcn::theme;
 use icedcn::widget::{field, radio_group, text};
 use icedcn::{Horizontal, View};
 
-fn notifications<'a, M: Clone + 'static>() -> View<'a, M> {
+fn notifications<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let choices = radio_group(|g| {
         field::group(["Email only", "SMS only", "Both Email & SMS"].map(
             |name| {

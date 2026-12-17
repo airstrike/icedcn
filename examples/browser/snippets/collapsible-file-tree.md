@@ -1,7 +1,6 @@
 ```rust
 use crate::icon;
-use iced::alignment::Vertical;
-use iced::{Fill, Padding};
+use iced::{Center, Fill, Padding};
 use icedcn::theme::Fg;
 use icedcn::widget::{button, collapsible, column, row, tabs};
 use icedcn::{Size, View, card};
@@ -72,7 +71,7 @@ fn entry<'a, Message: Clone + 'static>(node: &'a Entry) -> View<'a, Message> {
         Entry::File(name) => button(
             row![icon::file().size(14).line_height(1.0), *name,]
                 .spacing(8)
-                .align_y(Vertical::Center)
+                .align_y(Center)
                 .width(Fill),
         )
         .size(Size::Sm)
@@ -89,7 +88,7 @@ fn entry<'a, Message: Clone + 'static>(node: &'a Entry) -> View<'a, Message> {
                             *name,
                         ]
                         .spacing(4)
-                        .align_y(Vertical::Center)
+                        .align_y(Center)
                         .width(Fill)
                     )
                     .size(Size::Sm)

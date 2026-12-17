@@ -3,7 +3,7 @@ use iced::Fill;
 use icedcn::View;
 use icedcn::widget::{field, input, row};
 
-fn address<'a, M: Clone + 'a>(text_size: f32) -> View<'a, M> {
+fn address<'a, Message: Clone + 'a>(text_size: f32) -> View<'a, Message> {
     let address = |label, hint| {
         field(input(hint).width(Fill).text_size(text_size))
             .label(label)

@@ -5,7 +5,7 @@ use icedcn::View;
 use icedcn::widget::input_group::addon;
 use icedcn::widget::{container, field, input, input_group};
 
-fn inline_start<'a, M: Clone + 'a>(size: f32) -> View<'a, M> {
+fn inline_start<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
     container(
         field(
             input_group(input("Search...").text_size(size))

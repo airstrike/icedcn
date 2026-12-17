@@ -107,7 +107,7 @@ impl ContextMenuPage {
 }
 
 /// The `aspect-video max-w-xs rounded-xl border border-dashed` area.
-fn area<'a, M: 'a>() -> View<'a, M> {
+fn area<'a, Message: 'a>() -> View<'a, Message> {
     container(text("Right click here"))
         .center(Fill)
         .width(320)
@@ -123,7 +123,7 @@ fn area<'a, M: 'a>() -> View<'a, M> {
         .into()
 }
 
-fn with_icon<'a, M: 'a>(glyph: Text<'a, Theme>, label: &'a str) -> View<'a, M> {
+fn with_icon<'a, Message: 'a>(glyph: Text<'a, Theme>, label: &'a str) -> View<'a, Message> {
     row![glyph.size(16), text(label)]
         .spacing(6)
         .align_y(iced::Center)

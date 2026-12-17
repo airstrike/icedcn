@@ -2,7 +2,7 @@
 use icedcn::widget::{field, switch};
 use icedcn::{Horizontal, View};
 
-fn sharing<'a, M: Clone + 'a>() -> View<'a, M> {
+fn sharing<'a, Message: Clone + 'a>() -> View<'a, Message> {
     field(switch())
         .orientation(Horizontal)
         .control_last()

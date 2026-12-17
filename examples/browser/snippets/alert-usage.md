@@ -7,7 +7,7 @@ use crate::icon;
 use icedcn::View;
 use icedcn::widget::{alert, button};
 
-fn heads_up<'a, M: Clone + 'a>(enable: M) -> View<'a, M> {
+fn heads_up<'a, Message: Clone + 'a>(enable: Message) -> View<'a, Message> {
     alert()
         .icon(icon::info().size(16).line_height(1.0))
         .title("Heads up!")

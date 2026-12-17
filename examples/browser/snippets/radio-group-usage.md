@@ -6,10 +6,10 @@ Use `.default_value(..)` to let the group own its selection. Use `.value(..)` an
 use icedcn::widget::{field, radio_group};
 use icedcn::{Horizontal, View};
 
-fn delivery<'a, M: Clone + 'static>(
+fn delivery<'a, Message: Clone + 'static>(
     value: String,
-    changed: impl Fn(String) -> M + 'a,
-) -> View<'a, M> {
+    changed: impl Fn(String) -> Message + 'a,
+) -> View<'a, Message> {
     radio_group(|g| {
         field::group(["Email", "SMS"].map(|name| {
             field(g.item(name)).orientation(Horizontal).label(name)

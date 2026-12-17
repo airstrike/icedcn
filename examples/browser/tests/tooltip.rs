@@ -14,23 +14,23 @@ enum Message {
     Activate,
 }
 
-fn frame<M: 'static>(ui: &mut Simulator<'_, M, Theme>) {
+fn frame<Message: 'static>(ui: &mut Simulator<'_, Message, Theme>) {
     ui.draw(&Theme::light());
 }
 
 /// Let a closing hint finish its fade-out.
-fn settle<M: 'static>(ui: &mut Simulator<'_, M, Theme>) {
+fn settle<Message: 'static>(ui: &mut Simulator<'_, Message, Theme>) {
     let later = Instant::now() + animation::TOOLTIP * 2;
     ui.simulate([Event::Window(window::Event::RedrawRequested(later))]);
 }
 
-fn move_to<M: 'static>(ui: &mut Simulator<'_, M, Theme>, position: Point) {
+fn move_to<Message: 'static>(ui: &mut Simulator<'_, Message, Theme>, position: Point) {
     ui.point_at(position);
     ui.simulate([Event::Mouse(mouse::Event::CursorMoved { position })]);
     frame(ui);
 }
 
-fn next<M: 'static>(ui: &mut Simulator<'_, M, Theme>) {
+fn next<Message: 'static>(ui: &mut Simulator<'_, Message, Theme>) {
     let mut op = focusable::focus_next::<()>();
     ui.operate(&mut op);
     if let Outcome::Chain(mut step) = op.finish() {

@@ -30,7 +30,7 @@ impl Operation for Switches {
     }
 }
 
-fn controls<'a, M: 'a>(ui: &mut Simulator<'a, M, Theme, iced::Renderer>) -> Switches {
+fn controls<'a, Message: 'a>(ui: &mut Simulator<'a, Message, Theme>) -> Switches {
     let mut state = Switches::default();
     ui.operate(&mut state);
     state

@@ -126,11 +126,11 @@ mod tests {
         app
     }
 
-    fn ui(app: &App) -> Simulator<'_, Message, Theme, iced::Renderer> {
+    fn ui(app: &App) -> Simulator<'_, Message, Theme> {
         Simulator::with_size(Settings::default(), Size::new(1440.0, 900.0), app.view())
     }
 
-    fn right_click(ui: &mut Simulator<'_, Message, Theme, iced::Renderer>, point: Point) {
+    fn right_click(ui: &mut Simulator<'_, Message, Theme>, point: Point) {
         ui.point_at(point);
         let _ = ui.simulate([
             Event::Mouse(mouse::Event::CursorMoved { position: point }),

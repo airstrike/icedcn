@@ -288,7 +288,7 @@ impl Operation for Editors {
     }
 }
 
-fn editor<'a, M: 'a>(ui: &mut Simulator<'a, M, Theme>) -> (Rectangle, String) {
+fn editor<'a, Message: 'a>(ui: &mut Simulator<'a, Message, Theme>) -> (Rectangle, String) {
     let mut editors = Editors::default();
     ui.operate(&mut editors);
     assert_eq!(editors.0.len(), 1);
@@ -425,7 +425,9 @@ impl Operation for Offsets {
 }
 
 /// Each scrollable's offset as of the next frame.
-fn offsets<'a, M: 'a>(ui: &mut Simulator<'a, M, Theme>) -> Vec<(Rectangle, Size, Vector)> {
+fn offsets<'a, Message: 'a>(
+    ui: &mut Simulator<'a, Message, Theme>,
+) -> Vec<(Rectangle, Size, Vector)> {
     ui.draw(&Theme::light());
     let mut offsets = Offsets::default();
     ui.operate(&mut offsets);

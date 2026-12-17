@@ -8,7 +8,7 @@ use iced_test::core::Settings;
 use iced_test::{Simulator, simulator};
 use icedcn::Theme;
 
-type Preview<'a> = Simulator<'a, Message, Theme, iced::Renderer>;
+type Preview<'a> = Simulator<'a, Message, Theme>;
 
 /// Component events from overlays invalidate the application view.
 fn rebuild<'a>(ui: Preview<'a>, page: &'a dyn Page, id: &str) -> Preview<'a> {

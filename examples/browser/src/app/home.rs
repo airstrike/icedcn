@@ -117,7 +117,7 @@ pub(super) fn view<'a>(width: f32) -> Element<'a, Message, Theme> {
     .into()
 }
 
-fn panel<'a, M: 'a>(content: impl Into<View<'a, M>>) -> View<'a, M> {
+fn panel<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> View<'a, Message> {
     card(card::content(content)).width(Fill).into()
 }
 
