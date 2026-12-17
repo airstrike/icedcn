@@ -41,6 +41,7 @@ members = [
   "widget",
   "examples/browser",
   "examples/browser/routing",
+  "examples/glyphs",
   "examples/highlight",
   "examples/palette",
 ]

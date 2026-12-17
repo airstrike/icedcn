@@ -1631,6 +1631,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "glyphs"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "iced",
+ "iced_core",
+ "iced_renderer",
+ "image",
+ "naga",
+ "resvg",
+ "thiserror 2.0.18",
+ "web-sys",
+]
+
+[[package]]
 name = "gpu-allocator"
 version = "0.28.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
