@@ -8,7 +8,9 @@ use iced::theme::palette;
 use iced::widget::{
     button, checkbox, column, container, pick_list, row, slider, space, stack, text, text_input,
 };
-use iced::{Alignment, Backend, Center, ContentFit, Fill, Theme, Widget, border, color};
+use iced::{
+    Alignment, Backend, Center, ContentFit, Fill, FillPortion, Theme, Widget, border, color,
+};
 
 use glyphs::{Filter, Palette, Ramp, Source, glyphs, ramp};
 
@@ -95,6 +97,10 @@ struct State {
     tinted: bool,
     solid: bool,
     exposure: f32,
+    lens: bool,
+    drift: bool,
+    reduced: bool,
+    foreground: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -107,6 +113,10 @@ enum Message {
     Tint(bool),
     Solid(bool),
     Exposure(f32),
+    Lens(bool),
+    Drift(bool),
+    Reduced(bool),
+    Foreground(bool),
 }
 
 impl State {
@@ -126,6 +136,10 @@ impl State {
             tinted: false,
             solid: false,
             exposure: 0.0,
+            lens: true,
+            drift: false,
+            reduced: false,
+            foreground: false,
         }
     }
 
@@ -151,6 +165,10 @@ impl State {
             Message::Tint(value) => self.tinted = value,
             Message::Solid(value) => self.solid = value,
             Message::Exposure(value) => self.exposure = value,
+            Message::Lens(value) => self.lens = value,
+            Message::Drift(value) => self.drift = value,
+            Message::Reduced(value) => self.reduced = value,
+            Message::Foreground(value) => self.foreground = value,
         }
     }
 
@@ -173,11 +191,52 @@ impl State {
             .palette(palette)
             .filter(Filter {
                 exposure: self.exposure,
+                contrast: if self.show_logo { 1.0 } else { 0.72 },
                 ..Filter::default()
             })
-            .solid(self.solid);
+            .solid(self.solid)
+            .lens(self.lens)
+            .drift(self.drift)
+            .reduced_motion(self.reduced);
 
-        stack![image, container(self.controls()).padding(20)]
+        let foreground = (self.expanded && self.foreground).then(|| {
+            column![
+                space::vertical().height(FillPortion(3)),
+                row![
+                    space::horizontal(),
+                    button(text("Reset").size(13))
+                        .padding([8, 12])
+                        .on_press(Message::Exposure(0.0)),
+                    container(self.exposure())
+                        .padding([8, 12])
+                        .width(248)
+                        .style(
+                            |_| container::background(color!(0x0e1724)).border(border::rounded(8))
+                        ),
+                ]
+                .padding([0, 20])
+                .spacing(8)
+                .align_y(Center),
+                space::vertical(),
+            ]
+        });
+        image.behind(stack![
+            container(self.controls())
+                .width(Fill)
+                .height(Fill)
+                .padding(20),
+            foreground,
+        ])
+    }
+
+    fn exposure(&self) -> impl Widget<Message> + '_ {
+        row![
+            text("Exposure").size(12),
+            slider(-1.5..=1.5, self.exposure, Message::Exposure).step(0.05),
+            text(format!("{:+.2}", self.exposure)).size(12).width(38),
+        ]
+        .align_y(Center)
+        .spacing(10)
     }
 
     fn controls(&self) -> impl Widget<Message> + '_ {
@@ -204,6 +263,13 @@ impl State {
         .padding([5, 8])
         .on_press(Message::Image);
         let panel = self.expanded.then(|| {
+            let option = |checked, label: &'static str, message: fn(bool) -> Message| {
+                checkbox(checked)
+                    .label(label)
+                    .text_size(12)
+                    .size(14)
+                    .on_toggle(message)
+            };
             let strip = glyphs(&self.gradient)
                 .ramp(&self.characters)
                 .content_fit(ContentFit::Fill)
@@ -231,32 +297,25 @@ impl State {
                 .align_y(Center),
                 error,
                 strip,
-                checkbox(self.mono)
-                    .label(MONO)
-                    .text_size(12)
-                    .size(14)
-                    .on_toggle(Message::Mono),
+                option(self.mono, MONO, Message::Mono),
                 row![
-                    text("Exposure").size(12),
-                    slider(-1.5..=1.5, self.exposure, Message::Exposure).step(0.05),
-                    text(format!("{:+.2}", self.exposure)).size(12).width(38),
-                ]
-                .align_y(Center)
-                .spacing(10),
-                row![
-                    checkbox(self.tinted)
-                        .label("Palette")
-                        .text_size(12)
-                        .size(14)
-                        .on_toggle(Message::Tint),
-                    checkbox(self.solid)
-                        .label("Solid cells")
-                        .text_size(12)
-                        .size(14)
-                        .on_toggle(Message::Solid),
+                    option(self.tinted, "Palette", Message::Tint),
+                    option(self.solid, "Solid cells", Message::Solid),
                 ]
                 .align_y(Center)
                 .spacing(24),
+                row![
+                    option(self.lens, "Lens", Message::Lens),
+                    option(self.drift, "Drift", Message::Drift),
+                    option(self.reduced, "Reduce motion", Message::Reduced),
+                ]
+                .spacing(12),
+                option(
+                    self.foreground,
+                    "Exposure in foreground",
+                    Message::Foreground
+                ),
+                (!self.foreground).then(|| self.exposure()),
             ]
             .spacing(12)
         });

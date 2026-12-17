@@ -1,20 +1,25 @@
 //! Sample an image on a fixed grid, with independent tone, ink and coverage.
 
 mod atlas;
+mod motion;
 mod pipeline;
 pub mod ramp;
 pub mod source;
 
-use std::array;
 use std::sync::Arc;
 #[cfg(debug_assertions)]
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::{array, slice};
 
+use iced::widget::{Space, space};
+use iced_core::Length::Fill;
 use iced_core::widget::{self, Tree, tree};
+use iced_core::window::RedrawRequest;
 use iced_core::{
-    Alignment, Color, ContentFit, Font, Layout, Length, Point, Rectangle, Size, Widget,
+    Alignment, Color, ContentFit, Event, Font, Layout, Length, Point, Rectangle, Shell, Size,
+    Vector, Widget,
 };
-use iced_core::{image, layout, mouse, renderer};
+use iced_core::{image, layout, mouse, overlay, renderer};
 use iced_renderer::Renderer;
 
 use atlas::Atlas;
@@ -37,12 +42,14 @@ pub fn counts() -> (usize, usize) {
 
 /// A fixed-pitch rendering of an immutable image.
 #[derive(Debug)]
-pub struct Glyphs<'a> {
+pub struct Glyphs<'a, W = Space> {
     source: &'a Source,
     ramp: Ramp<'a>,
     font: Option<Font>,
     size: Size<Length>,
     options: Options,
+    motion: motion::Settings,
+    content: W,
 }
 
 /// Tone adjustment in sRGB, applied before measuring brightness.
@@ -93,6 +100,7 @@ struct State {
     atlas: Arc<Atlas>,
     ramp: Option<(String, Arc<ramp::Prepared>)>,
     still: Option<Still>,
+    motion: motion::State,
 }
 
 struct Still {
@@ -115,7 +123,9 @@ pub fn glyphs(source: &Source) -> Glyphs<'_> {
         source,
         ramp: Ramp::CLASSIC,
         font: None,
-        size: Size::new(Length::Fill, Length::Fill),
+        size: Size::new(Fill, Fill),
+        content: space().width(Fill).height(Fill),
+        motion: motion::Settings::default(),
         options: Options {
             fit: ContentFit::Contain,
             anchor: Alignment::Center,
@@ -127,6 +137,21 @@ pub fn glyphs(source: &Source) -> Glyphs<'_> {
 }
 
 impl<'a> Glyphs<'a> {
+    /// Draws the grid under interactive content clipped to the same bounds.
+    pub fn behind<W>(self, content: W) -> Glyphs<'a, W> {
+        Glyphs {
+            source: self.source,
+            ramp: self.ramp,
+            font: self.font,
+            size: self.size,
+            options: self.options,
+            motion: self.motion,
+            content,
+        }
+    }
+}
+
+impl<'a, W> Glyphs<'a, W> {
     /// Overrides the fill width.
     pub fn width(mut self, width: impl Into<Length>) -> Self {
         self.size.width = width.into();
@@ -180,17 +205,42 @@ impl<'a> Glyphs<'a> {
         self.options.solid = solid;
         self
     }
+
+    /// Magnifies the image under the pointer and brightens a narrow ring. Off by default.
+    pub fn lens(mut self, enabled: bool) -> Self {
+        self.motion.lens = enabled;
+        self
+    }
+
+    /// Moves the image slowly under the fixed grid, independently of the pointer. Off by default.
+    pub fn drift(mut self, enabled: bool) -> Self {
+        self.motion.drift = enabled;
+        self
+    }
+
+    /// Disables both lens and drift without changing the foreground.
+    pub fn reduced_motion(mut self, reduced: bool) -> Self {
+        self.motion.reduced = reduced;
+        self
+    }
 }
 
-impl widget::Meta for Glyphs<'_> {}
+impl<W> widget::Meta for Glyphs<'_, W> {}
 
-impl<Message, Theme> Widget<Message, Theme, Renderer> for Glyphs<'_> {
+impl<W, Message, Theme> Widget<Message, Theme, Renderer> for Glyphs<'_, W>
+where
+    W: Widget<Message, Theme, Renderer>,
+{
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }
 
     fn state(&self) -> tree::State {
         tree::State::new(State::default())
+    }
+
+    fn diff(&mut self, tree: &mut Tree) {
+        tree.diff_children(slice::from_mut(&mut self.content));
     }
 
     fn size(&self) -> Size<Length> {
@@ -200,25 +250,96 @@ impl<Message, Theme> Widget<Message, Theme, Renderer> for Glyphs<'_> {
     fn layout(&mut self, tree: &mut Tree, renderer: &Renderer, limits: &layout::Limits) {
         use iced_core::Renderer as _;
 
-        tree.size = layout::atomic(limits, self.size.width, self.size.height);
+        layout::contained(
+            tree,
+            limits,
+            self.size.width,
+            self.size.height,
+            |tree, limits| {
+                self.content.layout(tree, renderer, &limits.loose());
+                tree.size
+            },
+        );
         let state = tree.state.downcast_mut::<State>();
         let scale = renderer.scale().unwrap_or_default().total();
         if renderer.hardware() {
             state.prepare(self, scale);
             state.still = None;
         } else {
+            state.motion = motion::State::default();
             state.rasterize(self, tree.size, scale);
         }
+    }
+
+    fn update(
+        &mut self,
+        tree: &mut Tree,
+        event: &Event,
+        layout: Layout,
+        cursor: mouse::Cursor,
+        renderer: &Renderer,
+        shell: &mut Shell<'_, Message>,
+        viewport: &Rectangle,
+    ) {
+        if renderer.hardware() {
+            let state = tree.state.downcast_mut::<State>();
+            let request =
+                state
+                    .motion
+                    .update(self.motion, event, layout.bounds(), cursor, viewport);
+            if request != RedrawRequest::Wait {
+                shell.request_redraw_at(request);
+            }
+        }
+
+        let (layout, child) = layout
+            .iter_mut(&mut tree.children)
+            .next()
+            .expect("diff installs one foreground child");
+        self.content
+            .update(child, event, layout, cursor, renderer, shell, viewport);
+    }
+
+    fn mouse_interaction(
+        &self,
+        tree: &Tree,
+        layout: Layout,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+        renderer: &Renderer,
+    ) -> mouse::Interaction {
+        let (layout, child) = layout
+            .iter(&tree.children)
+            .next()
+            .expect("diff installs one foreground child");
+        self.content
+            .mouse_interaction(child, layout, cursor, viewport, renderer)
+    }
+
+    fn operate(
+        &mut self,
+        tree: &mut Tree,
+        layout: Layout,
+        viewport: &Rectangle,
+        renderer: &Renderer,
+        operation: &mut dyn widget::Operation,
+    ) {
+        let (layout, child) = layout
+            .iter_mut(&mut tree.children)
+            .next()
+            .expect("diff installs one foreground child");
+        self.content
+            .operate(child, layout, viewport, renderer, operation);
     }
 
     fn draw(
         &self,
         tree: &Tree,
         renderer: &mut Renderer,
-        _theme: &Theme,
-        _style: &renderer::Style,
+        theme: &Theme,
+        style: &renderer::Style,
         layout: Layout,
-        _cursor: mouse::Cursor,
+        cursor: mouse::Cursor,
         viewport: &Rectangle,
     ) {
         use iced_core::Renderer as _;
@@ -239,10 +360,36 @@ impl<Message, Theme> Widget<Message, Theme, Renderer> for Glyphs<'_> {
         } else if let Some((_, ramp)) = &state.ramp
             && renderer.hardware()
         {
-            renderer.with_layer(clip, |renderer| {
-                renderer.draw_primitive(bounds, pipeline::Draw::new(self, ramp, &state.atlas));
-            });
+            let draw = pipeline::Draw::new(self, ramp, &state.atlas, state.motion.offset);
+            renderer.with_layer(clip, |renderer| renderer.draw_primitive(bounds, draw));
         }
+
+        // Quads in the primitive's own layer would appear beneath it.
+        let (layout, child) = layout
+            .iter(&tree.children)
+            .next()
+            .expect("diff installs one foreground child");
+        renderer.with_layer(clip, |renderer| {
+            self.content
+                .draw(child, renderer, theme, style, layout, cursor, &clip);
+        });
+    }
+
+    fn overlay<'b>(
+        &'b mut self,
+        tree: &'b mut Tree,
+        layout: Layout,
+        renderer: &Renderer,
+        viewport: &Rectangle,
+        translation: Vector,
+        window: Size,
+    ) -> Vec<overlay::Element<'b, Message, Theme, Renderer>> {
+        let (layout, child) = layout
+            .iter_mut(&mut tree.children)
+            .next()
+            .expect("diff installs one foreground child");
+        self.content
+            .overlay(child, layout, renderer, viewport, translation, window)
     }
 }
 
@@ -270,12 +417,13 @@ impl Default for State {
             atlas: Arc::clone(&atlas::BITMAP),
             ramp: None,
             still: None,
+            motion: motion::State::default(),
         }
     }
 }
 
 impl State {
-    fn prepare(&mut self, widget: &Glyphs<'_>, scale: f32) {
+    fn prepare<W>(&mut self, widget: &Glyphs<'_, W>, scale: f32) {
         self.resolve(&widget.ramp);
         if let Some((_, ramp)) = &self.ramp {
             let atlas = Atlas::prepare(widget.font, Grid::cell(scale), ramp);
@@ -305,7 +453,7 @@ impl State {
         self.still = None;
     }
 
-    fn rasterize(&mut self, widget: &Glyphs<'_>, size: Size, scale: f32) {
+    fn rasterize<W>(&mut self, widget: &Glyphs<'_, W>, size: Size, scale: f32) {
         // A software still occupies at most 16 MiB even on a HiDPI display.
         let scale = scale.min(2048.0 / size.width.max(size.height));
         self.prepare(widget, scale);
@@ -564,6 +712,10 @@ mod tests {
         };
         let first = paint(glyphs(&source), CELL, 1.0);
         assert!(first.is_some());
+        assert_eq!(
+            paint(glyphs(&source).lens(true).drift(true), CELL, 1.0),
+            first
+        );
         assert_eq!(paint(glyphs(&source.clone()), CELL, 1.0), first);
         let changed = paint(glyphs(&source).ramp("*"), CELL, 1.0);
         assert_ne!(first, changed);

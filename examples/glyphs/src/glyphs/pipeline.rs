@@ -5,11 +5,11 @@ use std::mem;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use iced_core::{Rectangle, Size};
+use iced_core::{Point, Rectangle, Size};
 use iced_renderer::graphics::Viewport;
 use iced_renderer::wgpu::{primitive, wgpu};
 
-use super::{Atlas, Glyphs, Grid, Options, Palette, Source, atlas, ramp};
+use super::{Atlas, Glyphs, Grid, Options, Palette, Source, atlas, motion, ramp};
 
 const SHADER: &str = include_str!("glyphs.wgsl");
 
@@ -20,6 +20,7 @@ struct Uniforms {
     image: [f32; 4],
     glyph: [f32; 4],
     curve: [f32; 4],
+    motion: [f32; 4],
     flags: [u32; 4],
     colors: [[f32; 4]; 3],
     indices: [u32; ramp::LIMIT],
@@ -29,6 +30,7 @@ struct Uniforms {
 pub struct Draw {
     source: Source,
     options: Options,
+    offset: motion::Offset,
     ramp: Arc<ramp::Prepared>,
     atlas: Arc<Atlas>,
     slot: AtomicUsize,
@@ -59,18 +61,30 @@ struct Slot {
 }
 
 impl Draw {
-    pub(super) fn new(widget: &Glyphs<'_>, ramp: &Arc<ramp::Prepared>, atlas: &Arc<Atlas>) -> Self {
+    pub(super) fn new<W>(
+        widget: &Glyphs<'_, W>,
+        ramp: &Arc<ramp::Prepared>,
+        atlas: &Arc<Atlas>,
+        offset: motion::Offset,
+    ) -> Self {
         Self {
             source: widget.source.clone(),
             options: widget.options,
+            offset,
             ramp: Arc::clone(ramp),
             atlas: Arc::clone(atlas),
             slot: AtomicUsize::new(0),
         }
     }
 
-    fn uniforms(&self, grid: Grid, srgb: bool) -> Uniforms {
+    fn uniforms(&self, size: Size, scale: f32, srgb: bool) -> Uniforms {
+        let grid = Grid::new(&self.source, self.options, size, scale);
         let [gain, power, black] = self.options.filter.curve();
+        let (cursor, radius) = match self.offset.cursor {
+            Some(point) => (point, 78.0 * scale),
+            None => (Point::ORIGIN, 0.0),
+        };
+        let drift = self.offset.drift;
         let (inset, glyph) = self.atlas.placement(grid.cell);
         let mut indices = [0; ramp::LIMIT];
         let tiles = self.ramp.tiles();
@@ -90,7 +104,8 @@ impl Draw {
                 grid.image.height,
             ],
             glyph: [inset.width, inset.height, glyph.width, glyph.height].map(|v| v as f32),
-            curve: [gain, power, black, 0.0],
+            curve: [gain, power, black, radius],
+            motion: [cursor.x, cursor.y, drift.x, drift.y].map(|v| v * scale),
             flags: [
                 tiles.len() as u32,
                 u32::from(matches!(self.options.palette, Palette::Gradient(_))),
@@ -199,13 +214,7 @@ impl primitive::Primitive for Draw {
             pipeline.slots[index].textures = bind();
             pipeline.slots[index].pair = pair;
         }
-        let grid = Grid::new(
-            &self.source,
-            self.options,
-            bounds.size(),
-            viewport.scale_factor(),
-        );
-        let uniforms = self.uniforms(grid, pipeline.srgb);
+        let uniforms = self.uniforms(bounds.size(), viewport.scale_factor(), pipeline.srgb);
         let slot = &mut pipeline.slots[index];
         if slot.previous != Some(uniforms) {
             queue.write_buffer(&slot.buffer, 0, bytemuck::bytes_of(&uniforms));
@@ -311,6 +320,7 @@ fn upload(
 
 #[cfg(test)]
 mod tests {
+    use iced_core::Vector;
     use naga::front::wgsl;
     use naga::valid::{Capabilities, ValidationFlags, Validator};
 
@@ -344,27 +354,69 @@ mod tests {
     }
 
     #[test]
+    fn lens_has_finite_center_local_distortion_and_a_dark_field_halo() {
+        // Evaluate the shader's arithmetic with Naga's constant folder, without a GPU.
+        let body = SHADER.split_once("fn lens(").unwrap().1;
+        let body = body
+            .split_once('{')
+            .unwrap()
+            .1
+            .split_once('}')
+            .unwrap()
+            .0
+            .replace("let ", "const ")
+            .replace("return ", "const offset = ");
+        for (delta, check) in [
+            ("0, 0", "all(offset == vec3f(0))"),
+            ("0, 78", "all(offset == vec3f(0))"),
+            ("90, 90", "all(offset == vec3f(0))"),
+            (
+                "-30, 0",
+                "offset.x < -12 && offset.x > -30 && offset.y == 0",
+            ),
+            ("0, 47", "offset.z > 0.2 && offset.z < 0.3"),
+        ] {
+            let test = format!(
+                "const delta = vec2f({delta}); const radius = 78.0f; {body} const_assert {check};"
+            );
+            wgsl::parse_str(&test)
+                .unwrap_or_else(|error| panic!("{}", error.emit_to_string(&test)));
+        }
+    }
+
+    #[test]
     fn two_draws_keep_independent_uniforms_in_reverse_order() {
         let source = Source::from_rgba([1, 1], [255; 4]).unwrap();
         let a = Draw::new(
             &glyphs(&source),
             &Arc::new(Ramp::CLASSIC.prepare().unwrap()),
             &atlas::BITMAP,
+            motion::Offset::default(),
         );
         let b = Draw::new(
-            &glyphs(&source).solid(true),
+            &glyphs(&source).solid(true).lens(true).drift(true),
             &Arc::new(Ramp::BLOCKS.prepare().unwrap()),
             &atlas::BITMAP,
+            motion::Offset {
+                cursor: Some(Point::new(15.0, 25.0)),
+                drift: Vector::new(3.0, -2.0),
+            },
         );
-        let grid = Grid::new(&source, a.options, Size::new(60.0, 100.0), 1.0);
+        let size = Size::new(60.0, 100.0);
         let mut slots = [None, None];
         let mut next = 0;
         for draw in [&a, &b] {
-            slots[draw.reserve(&mut next)] = Some(draw.uniforms(grid, false));
+            slots[draw.reserve(&mut next)] = Some(draw.uniforms(size, 2.0, false));
         }
-        let flags = |draw: &Draw| slots[draw.slot.load(Ordering::Relaxed)].unwrap().flags;
-        assert_eq!(flags(&b), [5, 0, 1, 0]);
-        assert_eq!(flags(&a), [10, 0, 0, 0]);
+        let slot = |draw: &Draw| slots[draw.slot.load(Ordering::Relaxed)].unwrap();
+        assert_eq!(slot(&b).flags, [5, 0, 1, 0]);
+        assert_eq!(slot(&b).motion, [30.0, 50.0, 6.0, -4.0]);
+        assert_eq!(slot(&b).curve[3], 156.0);
+        assert_eq!(slot(&a).flags, [10, 0, 0, 0]);
+        assert_eq!(slot(&a).motion, [0.0; 4]);
+        assert_eq!(slot(&a).curve[3], 0.0);
+        assert_eq!(slot(&a).grid, slot(&b).grid);
+        assert_eq!(slot(&a).image, slot(&b).image);
         assert_eq!(a.reserve(&mut 0), 0);
     }
 }

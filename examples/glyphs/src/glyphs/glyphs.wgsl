@@ -3,7 +3,8 @@ struct Uniforms {
     grid: vec4f,        // screen size and cell pitch
     image: vec4f,       // origin and fitted size
     glyph: vec4f,       // inset and painted size
-    curve: vec4f,       // exposure gain, power, cutoff, reserved
+    curve: vec4f,       // exposure gain, power, cutoff, lens radius
+    motion: vec4f,      // pointer and drift offset
     flags: vec4u,       // band count, gradient, solid, sRGB target
     colors: array<vec4f, 3>,
     indices: array<vec4u, 32>,
@@ -26,13 +27,31 @@ fn vertex(@builtin(vertex_index) index: u32) -> Vertex {
     return Vertex(vec4f(uv * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0), 0.0, 1.0), uv);
 }
 
+// Scaling the unnormalized delta gives zero displacement at the center.
+fn lens(delta: vec2f, radius: f32) -> vec3f {
+    let r2 = dot(delta, delta) / (radius * radius);
+    let fade = 1.0 - saturate(r2);
+    let band = (r2 - 0.37) / 0.34;
+    let glow = 1.0 - saturate(band * band);
+    return vec3f(delta * (0.88 * fade * fade), 0.24 * glow * glow);
+}
+
 @fragment
 fn fragment(input: Vertex) -> @location(0) vec4f {
     let pixel = floor(input.uv * params.grid.xy) + 0.5;
     let pitch = params.grid.zw;
     let origin = floor(pixel / pitch) * pitch;
     let center = min(origin + pitch * 0.5, params.grid.xy - 0.5);
-    let uv = (center - params.image.xy) / params.image.zw;
+    let edge = min(center, params.grid.xy - center);
+    var lookup = center + params.motion.zw * saturate(edge / (2.0 * pitch));
+    var halo = 0.0;
+    let radius = params.curve.w;
+    if radius > 0.0 {
+        let offset = lens(center - params.motion.xy, radius);
+        lookup -= offset.xy;
+        halo = offset.z;
+    }
+    let uv = (lookup - params.image.xy) / params.image.zw;
     if any(uv < vec2f(0.0)) || any(uv > vec2f(1.0)) {
         return vec4f(0.0);
     }
@@ -43,7 +62,8 @@ fn fragment(input: Vertex) -> @location(0) vec4f {
     }
     let black = params.curve.z;
     let exposed = (rgba.rgb / rgba.a * params.curve.x - black) / (1.0 - black);
-    let color = pow(saturate(exposed), vec3f(params.curve.y));
+    let filtered = pow(saturate(exposed), vec3f(params.curve.y));
+    let color = mix(filtered, vec3f(1.0), halo);
     let luma = saturate(dot(color, vec3f(0.2126, 0.7152, 0.0722)));
 
     var alpha = rgba.a;
