@@ -7,11 +7,16 @@
 //! use icedcn_widget::{View, button, glyphs};
 //! use icedcn_widget::glyphs::{Ramp, Source};
 //!
-//! fn view(source: &Source) -> View<'_, ()> {
+//! #[derive(Debug, Clone)]
+//! enum Message {
+//!     Reset,
+//! }
+//!
+//! fn view(source: &Source) -> View<'_, Message> {
 //!     glyphs(source)
 //!         .ramp(Ramp::STARS)
 //!         .lens(true)
-//!         .behind(button("Reset").on_press(()))
+//!         .behind(button("Reset").on_press(Message::Reset))
 //!         .into()
 //! }
 //!
@@ -195,7 +200,10 @@ pub fn glyphs(source: &Source) -> Glyphs<'_> {
         font: None,
         size: Size::new(Fill, Fill),
         content: space().width(Fill).height(Fill),
-        motion: motion::Settings::default(),
+        motion: motion::Settings {
+            clip: source.animated().then_some(source),
+            ..motion::Settings::default()
+        },
         options: Options {
             fit: ContentFit::Contain,
             anchor: Alignment::Center,
@@ -292,9 +300,12 @@ impl<'a, W> Glyphs<'a, W> {
         self
     }
 
-    /// Plays the source with its own timing and repeat count. Off selects frame zero.
+    /// Set to `true` to play timed frames. Off by default.
+    ///
+    /// Set to `false` to pause on the current frame. Resume with the same source
+    /// to keep the remaining delay. A different source starts at frame zero.
     pub fn playback(mut self, enabled: bool) -> Self {
-        self.motion.playback = (enabled && self.source.animated()).then_some(self.source);
+        self.motion.playback = enabled;
         self
     }
 

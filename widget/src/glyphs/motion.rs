@@ -10,7 +10,8 @@ use super::Source;
 
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Settings<'a> {
-    pub playback: Option<&'a Source>,
+    pub clip: Option<&'a Source>,
+    pub playback: bool,
     pub lens: bool,
     pub drift: bool,
     pub reduced: bool,
@@ -50,12 +51,15 @@ impl Clock {
 
 impl State {
     pub fn select(&mut self, settings: Settings<'_>) {
-        let source = settings.playback.map(Source::id);
+        let source = settings.clip.map(Source::id);
         if source != self.source {
             self.source = source;
             self.playback = Clock::default();
             self.offset.frame = 0;
             self.ended = false;
+        }
+        if !settings.playback {
+            self.playback.last = None;
         }
     }
 
@@ -94,11 +98,13 @@ impl State {
             self.offset.drift = Vector::ZERO;
         }
         let drift = settings.drift && !self.unfocused;
-        let playback = settings.playback.filter(|_| !self.unfocused && !self.ended);
+        let playback = settings
+            .clip
+            .filter(|_| settings.playback && !self.unfocused && !self.ended);
         if !drift {
             self.drift.last = None;
         }
-        if playback.is_none() {
+        if self.unfocused {
             self.playback.last = None;
         }
 
@@ -339,23 +345,67 @@ mod tests {
     }
 
     #[test]
+    fn playback_resumes_in_place_after_rebuilds_and_independent_drift() {
+        let source = clip(source::Repeat::Finite(1));
+        let playing = glyphs(&source).playback(true).motion;
+        let mut state = State::default();
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        state.update(playing, &redraw(start), BOUNDS, CURSOR, &VIEW);
+        state.update(playing, &redraw(at(160)), BOUNDS, CURSOR, &VIEW);
+
+        let rebuilt = source.clone();
+        let paused = glyphs(&rebuilt).playback(false).motion;
+        state.select(paused);
+        assert_eq!(state.offset.frame, 1);
+        assert_eq!(state.playback.last, None);
+        for event in [redraw(at(250)), Event::Mouse(mouse::Event::CursorEntered)] {
+            let request = state.update(paused, &event, BOUNDS, CURSOR, &VIEW);
+            assert_eq!(request, RedrawRequest::Wait);
+        }
+
+        let drift = glyphs(&rebuilt).drift(true).playback(false).motion;
+        for ms in [500, 533] {
+            let request = state.update(drift, &redraw(at(ms)), BOUNDS, CURSOR, &VIEW);
+            assert_eq!(request, RedrawRequest::At(at(ms + 33)));
+            assert_eq!(state.offset.frame, 1);
+        }
+        assert_ne!(state.offset.drift, Vector::ZERO);
+        assert_eq!(state.playback.elapsed, Duration::from_millis(160));
+
+        let mut resume = |ms| {
+            let request = state.update(playing, &redraw(at(ms)), BOUNDS, CURSOR, &VIEW);
+            (state.offset.frame, request)
+        };
+        assert_eq!(resume(1000), (1, RedrawRequest::At(at(1090))));
+        assert_eq!(resume(1090), (0, RedrawRequest::At(at(1190))));
+        assert_eq!(resume(1190), (1, RedrawRequest::Wait));
+    }
+
+    #[test]
     fn stopped_clips_stay_idle_and_source_changes_restart_at_zero() {
         let once = clip(source::Repeat::Finite(0));
         let other = clip(source::Repeat::Infinite);
         let still = Source::from_rgba([1, 1], [255; 4]).unwrap();
         let mut state = State::default();
         let start = Instant::now();
-        let mut send = |source: &Source, ms| {
-            let settings = glyphs(source).playback(true).motion;
+        let mut send = |settings, ms| {
             let event = redraw(start + Duration::from_millis(ms));
             let request = state.update(settings, &event, BOUNDS, CURSOR, &VIEW);
             (state.offset.frame, request)
         };
-        assert_eq!(send(&once, 0).0, 0);
-        assert_eq!(send(&once, 100), (1, RedrawRequest::Wait));
-        assert_eq!(send(&once, 1100), (1, RedrawRequest::Wait));
-        assert_eq!(send(&other, 1200).0, 0);
-        assert_eq!(send(&other, 1350).0, 1);
-        assert_eq!(send(&still, 1400), (0, RedrawRequest::Wait));
+        let playing = glyphs(&once).playback(true).motion;
+        assert_eq!(send(playing, 0).0, 0);
+        assert_eq!(send(playing, 100), (1, RedrawRequest::Wait));
+        assert_eq!(send(glyphs(&once).motion, 200), (1, RedrawRequest::Wait));
+        assert_eq!(send(playing, 1100), (1, RedrawRequest::Wait));
+        assert_eq!(send(glyphs(&other).motion, 1150), (0, RedrawRequest::Wait));
+        let next = glyphs(&other).playback(true).motion;
+        assert_eq!(send(next, 1200).0, 0);
+        assert_eq!(send(next, 1350).0, 1);
+        assert_eq!(
+            send(glyphs(&still).playback(true).motion, 1400),
+            (0, RedrawRequest::Wait)
+        );
     }
 }
