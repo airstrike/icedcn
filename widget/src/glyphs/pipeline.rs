@@ -63,8 +63,8 @@ struct Slot {
 }
 
 impl Draw {
-    pub(super) fn new<W>(
-        widget: &Glyphs<'_, W>,
+    pub(super) fn new(
+        widget: &Glyphs<'_>,
         ramp: &Arc<ramp::Prepared>,
         atlas: &Arc<Atlas>,
         offset: motion::Offset,

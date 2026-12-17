@@ -2,11 +2,27 @@
 //! and customize their appearance with the shared theme and design tokens.
 
 pub mod card;
-#[cfg(feature = "symbols")]
-pub use icedcn_widget::font;
 #[cfg(feature = "fount")]
 pub mod fount;
 pub mod separator;
+
+/// Font settings and the optional Inter Symbols font.
+pub mod font {
+    pub use iced_core::font::*;
+    #[cfg(feature = "symbols")]
+    pub use icedcn_widget::font::{SYMBOLS, SYMBOLS_NAME};
+}
+
+pub use iced_core::{
+    Alignment, Animation, Background, Border, ContentFit, Degrees, Em, Font, Gradient, Length,
+    Pixels, Point, Radians, Rectangle, Rotation, Shadow, Transformation, Vector,
+};
+pub use iced_core::{alignment, animation, border, color, gradient};
+
+pub use Alignment::Center;
+pub use Length::{Fill, FillPortion, Fit, Shrink};
+pub use alignment::Horizontal::{Left, Right};
+pub use alignment::Vertical::{Bottom, Top};
 
 // Re-export `card::card` as `icedcn::card` so `use icedcn::card;` brings
 // both the module (for `card::title(...)`, `card::header(...)`, etc.) and

@@ -214,6 +214,27 @@ they do not require an API key or proxy. The snapshot currently contains 1,961
 families, refreshed on 2026-11-15. Its provenance and refresh command are in
 [fount's README](https://github.com/airstrike/fount#catalog-snapshot).
 
+## Glyphs
+
+Enable the `glyphs` feature to render an image as a grid of characters. Prepare
+the image once with `Source::from_rgba` during initialization or update.
+
+```rust
+use icedcn::widget::glyphs::Source;
+use icedcn::widget::{Glyphs, glyphs};
+use icedcn::{Alignment, ContentFit};
+
+fn background(image: &Source) -> Glyphs<'_> {
+    glyphs(image)
+        .content_fit(ContentFit::Cover)
+        .anchor(Alignment::End)
+        .lens(true)
+}
+```
+
+Run the [Glyphs example](examples/glyphs) to try different images, fonts,
+and character sets. Use iced’s `stack!` to place controls over the image.
+
 ## Examples and development
 
 The [component pages](examples/browser/src/component) pair previews with
@@ -222,6 +243,7 @@ The [component pages](examples/browser/src/component) pair previews with
 
 ```sh
 cargo run -p browser
+cargo run -p glyphs
 cargo run -p palette
 cargo check -p browser
 cargo test -p icedcn_widget

@@ -4,26 +4,19 @@
 //! Prepare a [`Source`] once during initialization or update. Borrow it in the view.
 //!
 //! ```
-//! use icedcn_widget::{View, button, glyphs};
+//! use icedcn_widget::{Glyphs, glyphs};
 //! use icedcn_widget::glyphs::{Ramp, Source};
 //!
-//! #[derive(Debug, Clone)]
-//! enum Message {
-//!     Reset,
-//! }
-//!
-//! fn view(source: &Source) -> View<'_, Message> {
-//!     glyphs(source)
-//!         .ramp(Ramp::STARS)
-//!         .lens(true)
-//!         .behind(button("Reset").on_press(Message::Reset))
-//!         .into()
+//! fn background(source: &Source) -> Glyphs<'_> {
+//!     glyphs(source).ramp(Ramp::STARS).lens(true)
 //! }
 //!
 //! let source = Source::from_rgba([2, 1], [20, 40, 60, 255, 250, 200, 100, 255])?;
-//! let background = view(&source);
+//! let stars = background(&source);
 //! # Ok::<(), glyphs::source::Error>(())
 //! ```
+//!
+//! Use iced's `stack![background(source), controls]` to layer controls over the grid.
 //!
 //! A literal such as `.ramp("  .+*#@")` reserves two dark bands for blank cells.
 //! Use 1–128 characters from printable ASCII, `░▒▓█` or Braille (U+2800–U+28FF).
@@ -36,8 +29,8 @@
 //! Both forms use round dots independent of the selected font.
 //!
 //! The default glyphs are 5×7 bitmaps. To use `.font("Geist Mono")`, register
-//! the font in the application with `.fonts([include_bytes!("GeistMono-Regular.ttf").as_slice()])`.
-//! Missing glyphs use their bitmap shapes. The foreground font is independent.
+//! the font in the application with `.fonts([include_bytes!("GeistMono-Regular.ttf")])`.
+//! Missing glyphs use their bitmap shapes.
 //!
 //! For animation, append straight sRGB RGBA8 frames to [`source::Frames`],
 //! call [`source::Frames::finish`] and set `.playback(true)`. Each pass is
@@ -48,7 +41,7 @@
 //!
 //! The `glyphs` feature enables wgpu. With `vello-cpu` also enabled, software
 //! rendering uses a cached still of the first frame (up to 16 MiB), without
-//! lens, drift or playback. Foreground controls remain interactive.
+//! lens, drift or playback.
 
 mod atlas;
 mod braille;
@@ -57,24 +50,23 @@ mod pipeline;
 pub mod ramp;
 pub mod source;
 
+use std::array;
 use std::sync::Arc;
 #[cfg(debug_assertions)]
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::{array, slice};
 
 use iced_core::Length::Fill;
 use iced_core::widget::{self, Tree, tree};
 use iced_core::window::RedrawRequest;
 use iced_core::{
     Alignment, Color, ContentFit, Element, Event, Font, Layout, Length, Point, Rectangle, Shell,
-    Size, Vector, Widget,
+    Size, Widget,
 };
-use iced_core::{image, layout, mouse, overlay, renderer};
+use iced_core::{image, layout, mouse, renderer};
 use iced_renderer::Renderer;
-use iced_widget::{Space, space};
 use icedcn_core::Theme;
 
-use crate::compose::{Compose, Inherited, View};
+use crate::compose::Compose;
 
 use atlas::Atlas;
 pub use ramp::Ramp;
@@ -91,7 +83,7 @@ static SOURCE_UPLOADS: AtomicUsize = AtomicUsize::new(0);
 #[cfg(debug_assertions)]
 static REDRAWS: AtomicUsize = AtomicUsize::new(0);
 
-/// Process totals for the effect, excluding foreground widgets.
+/// Process totals for the effect.
 #[cfg(debug_assertions)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Counts {
@@ -121,14 +113,13 @@ pub fn counts() -> Counts {
 
 /// A fixed-pitch rendering of an immutable image.
 #[derive(Debug)]
-pub struct Glyphs<'a, W = Space> {
+pub struct Glyphs<'a> {
     source: &'a Source,
     ramp: Ramp<'a>,
     font: Option<Font>,
     size: Size<Length>,
     options: Options,
     motion: motion::Settings<'a>,
-    content: W,
 }
 
 /// Tone adjustment in sRGB, applied before measuring brightness.
@@ -225,7 +216,6 @@ pub fn glyphs(source: &Source) -> Glyphs<'_> {
         ramp: Ramp::CLASSIC,
         font: None,
         size: Size::new(Fill, Fill),
-        content: space().width(Fill).height(Fill),
         motion: motion::Settings {
             clip: source.animated().then_some(source),
             ..motion::Settings::default()
@@ -242,25 +232,6 @@ pub fn glyphs(source: &Source) -> Glyphs<'_> {
 }
 
 impl<'a> Glyphs<'a> {
-    /// Draws the grid under interactive content clipped to the same bounds.
-    pub fn behind<W>(self, content: W) -> Glyphs<'a, W> {
-        self.map_content(|_| content)
-    }
-}
-
-impl<'a, W> Glyphs<'a, W> {
-    fn map_content<C>(self, f: impl FnOnce(W) -> C) -> Glyphs<'a, C> {
-        Glyphs {
-            source: self.source,
-            ramp: self.ramp,
-            font: self.font,
-            size: self.size,
-            options: self.options,
-            motion: self.motion,
-            content: f(self.content),
-        }
-    }
-
     /// Overrides the fill width.
     pub fn width(mut self, width: impl Into<Length>) -> Self {
         self.size.width = width.into();
@@ -343,29 +314,22 @@ impl<'a, W> Glyphs<'a, W> {
         self
     }
 
-    /// Freezes playback and disables lens and drift without changing the foreground.
+    /// Freezes playback and disables lens and drift.
     pub fn reduced_motion(mut self, reduced: bool) -> Self {
         self.motion.reduced = reduced;
         self
     }
 }
 
-impl<W> widget::Meta for Glyphs<'_, W> {}
+impl widget::Meta for Glyphs<'_> {}
 
-impl<W, Message, Theme> Widget<Message, Theme, Renderer> for Glyphs<'_, W>
-where
-    W: Widget<Message, Theme, Renderer>,
-{
+impl<Message, Theme> Widget<Message, Theme, Renderer> for Glyphs<'_> {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
     }
 
     fn state(&self) -> tree::State {
         tree::State::new(State::default())
-    }
-
-    fn diff(&mut self, tree: &mut Tree) {
-        tree.diff_children(slice::from_mut(&mut self.content));
     }
 
     fn size(&self) -> Size<Length> {
@@ -375,16 +339,9 @@ where
     fn layout(&mut self, tree: &mut Tree, renderer: &Renderer, limits: &layout::Limits) {
         use iced_core::Renderer as _;
 
-        layout::contained(
-            tree,
-            limits,
-            self.size.width,
-            self.size.height,
-            |tree, limits| {
-                self.content.layout(tree, renderer, &limits.loose());
-                tree.size
-            },
-        );
+        tree.size = layout::sized(limits, self.size.width, self.size.height, |limits| {
+            limits.resolve(Fill, Fill, Size::ZERO)
+        });
         let state = tree.state.downcast_mut::<State>();
         let scale = renderer.scale().unwrap_or_default().total();
         if renderer.hardware() {
@@ -419,55 +376,16 @@ where
                 shell.request_redraw_at(request);
             }
         }
-
-        let (layout, child) = layout
-            .iter_mut(&mut tree.children)
-            .next()
-            .expect("diff installs one foreground child");
-        self.content
-            .update(child, event, layout, cursor, renderer, shell, viewport);
-    }
-
-    fn mouse_interaction(
-        &self,
-        tree: &Tree,
-        layout: Layout,
-        cursor: mouse::Cursor,
-        viewport: &Rectangle,
-        renderer: &Renderer,
-    ) -> mouse::Interaction {
-        let (layout, child) = layout
-            .iter(&tree.children)
-            .next()
-            .expect("diff installs one foreground child");
-        self.content
-            .mouse_interaction(child, layout, cursor, viewport, renderer)
-    }
-
-    fn operate(
-        &mut self,
-        tree: &mut Tree,
-        layout: Layout,
-        viewport: &Rectangle,
-        renderer: &Renderer,
-        operation: &mut dyn widget::Operation,
-    ) {
-        let (layout, child) = layout
-            .iter_mut(&mut tree.children)
-            .next()
-            .expect("diff installs one foreground child");
-        self.content
-            .operate(child, layout, viewport, renderer, operation);
     }
 
     fn draw(
         &self,
         tree: &Tree,
         renderer: &mut Renderer,
-        theme: &Theme,
-        style: &renderer::Style,
+        _theme: &Theme,
+        _style: &renderer::Style,
         layout: Layout,
-        cursor: mouse::Cursor,
+        _cursor: mouse::Cursor,
         viewport: &Rectangle,
     ) {
         use iced_core::Renderer as _;
@@ -491,65 +409,17 @@ where
             let draw = pipeline::Draw::new(self, ramp, &state.atlas, state.motion.offset);
             renderer.with_layer(clip, |renderer| renderer.draw_primitive(bounds, draw));
         }
-
-        // Quads in the primitive's own layer would appear beneath it.
-        let (layout, child) = layout
-            .iter(&tree.children)
-            .next()
-            .expect("diff installs one foreground child");
-        renderer.with_layer(clip, |renderer| {
-            self.content
-                .draw(child, renderer, theme, style, layout, cursor, &clip);
-        });
-    }
-
-    fn overlay<'b>(
-        &'b mut self,
-        tree: &'b mut Tree,
-        layout: Layout,
-        renderer: &Renderer,
-        viewport: &Rectangle,
-        translation: Vector,
-        window: Size,
-    ) -> Vec<overlay::Element<'b, Message, Theme, Renderer>> {
-        let (layout, child) = layout
-            .iter_mut(&mut tree.children)
-            .next()
-            .expect("diff installs one foreground child");
-        self.content
-            .overlay(child, layout, renderer, viewport, translation, window)
     }
 }
 
-impl<'a, W, Message: 'a> From<Glyphs<'a, W>> for View<'a, Message>
-where
-    W: Into<View<'a, Message>>,
-{
-    fn from(widget: Glyphs<'a, W>) -> Self {
-        View::new(widget.map_content(Into::into))
-    }
-}
+crate::compose::from_compose!([] Glyphs<'a>);
 
-impl<'a, W, Message: 'a> From<Glyphs<'a, W>> for Element<'a, Message, Theme, Renderer>
-where
-    W: Into<View<'a, Message>>,
-{
-    fn from(widget: Glyphs<'a, W>) -> Self {
-        widget.map_content(|child| child.into().compose())._boxed()
-    }
-}
-
-impl<W: Compose<Message>, Message> Compose<Message> for Glyphs<'_, W> {
-    fn inherit(&mut self, inherited: &Inherited) {
-        self.content.inherit(inherited);
-    }
-
+impl<Message> Compose<Message> for Glyphs<'_> {
     fn compose<'b>(self: Box<Self>) -> Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
-        Message: 'b,
     {
-        self.map_content(|child| Box::new(child).compose())._boxed()
+        (*self)._boxed()
     }
 }
 
@@ -583,7 +453,7 @@ impl Default for State {
 }
 
 impl State {
-    fn prepare<W>(&mut self, widget: &Glyphs<'_, W>, scale: f32) {
+    fn prepare(&mut self, widget: &Glyphs<'_>, scale: f32) {
         self.resolve(&widget.ramp);
         if !widget.options.braille
             && let Some((_, ramp)) = &self.ramp
@@ -615,7 +485,7 @@ impl State {
         self.still = None;
     }
 
-    fn rasterize<W>(&mut self, widget: &Glyphs<'_, W>, size: Size, scale: f32) {
+    fn rasterize(&mut self, widget: &Glyphs<'_>, size: Size, scale: f32) {
         // A software still occupies at most 16 MiB even on a HiDPI display.
         let scale = scale.min(2048.0 / size.width.max(size.height));
         self.prepare(widget, scale);
@@ -816,26 +686,19 @@ mod tests {
     }
 
     #[test]
-    fn the_foreground_inherits_disabled_state_and_forwards_one_press() {
+    fn a_button_stacked_over_the_lens_receives_one_press() {
+        use crate::View;
         use iced_test::{Simulator, simulator};
+        use iced_widget::{space, stack};
 
         let source = Source::from_rgba([1, 1], [255; 4]).unwrap();
-        let _: Element<'_, bool, Theme, Renderer> = glyphs(&source).into();
-        let message = String::from("pressed");
-        for disabled in [false, true] {
-            let child = crate::button(space().width(40).height(40)).on_press(message.as_str());
-            let mut view: View<'_, &str> = glyphs(&source)
-                .width(64)
-                .height(64)
-                .lens(true)
-                .behind(child)
-                .into();
-            view.inherit(&Inherited::default().with_disabled(disabled));
-            let mut ui = Simulator::new(view.compose());
-            ui.point_at(Point::new(10.0, 10.0));
-            ui.simulate(simulator::click());
-            assert!(ui.drain().eq((!disabled).then_some("pressed")));
-        }
+        let grid = glyphs(&source).width(64).height(64).lens(true);
+        let button = crate::button(space().width(40).height(40)).on_press("pressed");
+        let mut ui = Simulator::new(stack![grid, View::from(button).compose()]);
+
+        ui.point_at(Point::new(10.0, 10.0));
+        ui.simulate(simulator::click());
+        assert!(ui.drain().eq(["pressed"]));
     }
 
     #[test]

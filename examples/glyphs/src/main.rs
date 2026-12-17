@@ -7,11 +7,10 @@ use iced::theme::palette;
 use iced::widget::{
     button, checkbox, column, container, pick_list, row, slider, space, stack, text, text_input,
 };
-use iced::{
-    Alignment, Backend, Center, ContentFit, Fill, FillPortion, Theme, Widget, border, color,
-};
+use iced::{Backend, Theme, Widget};
 use icedcn::widget::glyphs;
 use icedcn::widget::glyphs::{Filter, Palette, Ramp, Source, ramp};
+use icedcn::{Alignment, Center, ContentFit, Fill, FillPortion, border, color};
 
 static GEIST_MONO: &[u8] = include_bytes!("../../browser/fonts/GeistMono-Regular.ttf");
 // JuliaMono 0.056, subset to U+2800–U+28FF for the ramp editor.
@@ -53,7 +52,7 @@ fn main() -> iced::Result {
     });
     #[cfg(target_arch = "wasm32")]
     let application = application
-        .fonts([include_bytes!("../../browser/fonts/Geist.ttf").as_slice()])
+        .fonts([include_bytes!("../../browser/fonts/Geist.ttf")])
         .font("Geist".into());
     application.run()
 }
@@ -234,7 +233,13 @@ impl State {
             Image::Logo | Image::Moon => image,
         };
         let palette = if self.tinted {
-            Palette::Gradient([color!(0x79b8ff), color!(0xffab70), color!(0xece4d8)])
+            let mut colors = [color!(0x79b8ff), color!(0xffab70), color!(0xece4d8)];
+            if self.solid {
+                // Match opacity to brightness when there's no glyph mask.
+                colors[0].a = 0.0;
+                colors[1].a = 0.5;
+            }
+            Palette::Gradient(colors)
         } else {
             Palette::Source
         };
@@ -279,13 +284,14 @@ impl State {
                 space::vertical(),
             ]
         });
-        image.behind(stack![
+        stack![
+            image,
             container(self.controls())
                 .width(Fill)
                 .height(Fill)
                 .padding(20),
             foreground,
-        ])
+        ]
     }
 
     fn exposure(&self) -> impl Widget<Message> + '_ {
