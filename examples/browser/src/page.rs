@@ -5,6 +5,8 @@ mod heading;
 )]
 pub(crate) mod rhea;
 mod sections;
+#[cfg(test)]
+mod tests;
 pub(crate) mod theme_blue;
 
 use iced::Element;
@@ -35,7 +37,8 @@ use icedcn::theme::container::{
 };
 use icedcn::theme::opaque;
 use icedcn::widget::markdown;
-use icedcn::widget::markdown::widget::Highlight;
+use icedcn::widget::markdown::widget::{Column, Highlight, Row};
+use icedcn::widget::markdown::{HeadingLevel, LineHeight};
 use icedcn::widget::sidebar::MenuButtonSize;
 use icedcn::widget::{Text, button, rule, text};
 use icedcn::widget::{container, toast};
@@ -60,6 +63,11 @@ const COLLAPSED_CODE_HEIGHT: f32 = 160.0;
 
 /// Lines of source a collapsed code panel previews.
 const PREVIEW_LINES: usize = 3;
+
+/// The docs article has its own type scale, independent of the widgets in it.
+const BODY: f32 = 15.0;
+pub(crate) const MOBILE_BODY: f32 = 16.8;
+const LEADING: f32 = 1.75;
 
 /// Static metadata for a component page.
 pub struct Meta {
@@ -86,7 +94,7 @@ pub struct Meta {
 ///   no card chrome. Used by typography for the joke-tax article.
 /// - [`Block::Group`] wraps a section heading + nested children. The
 ///   heading's depth is derived from the group's nesting level: depth 0
-///   uses `text::h2`, depth >= 1 uses `text::h3`. Children inherit
+///   uses h2, depth >= 1 uses h3. Children inherit
 ///   `depth + 1` for THEIR own headings, and the right-side TOC indents
 ///   them by 12px per level with a 0.85x alpha multiplier on each level
 ///   below the top.
@@ -354,19 +362,34 @@ pub fn has_toc(page: &dyn Page) -> bool {
     sections(page).nth(1).is_some()
 }
 
-/// Heading widget for a TOC-bearing section. Depth 0 → `h2`, depth >= 1
-/// → `h3`. Centralized so render-side and any future depth-aware sizing
-/// changes update in one place.
-fn heading_for<'a>(
-    depth: u8,
-    title: impl Into<String>,
-) -> iced::Element<'a, super::Message, Theme> {
-    let title = title.into();
-    if depth == 0 {
-        text::h2(title).into()
-    } else {
-        text::h3(title).into()
+/// Font size and relative line height for both section titles and Markdown headings.
+fn heading_metrics(body: f32, level: HeadingLevel) -> (f32, f32) {
+    match level {
+        HeadingLevel::H1 => (body * 1.75, 1.3),
+        HeadingLevel::H2 => (body * 1.25, 1.4),
+        HeadingLevel::H3 => (body * 1.125, 1.45),
+        HeadingLevel::H4 => (body, 1.5),
+        HeadingLevel::H5 => (body * 0.875, 1.5),
+        HeadingLevel::H6 => (body * 0.8125, 1.5),
     }
+}
+
+fn heading_for<'a>(
+    body: f32,
+    depth: u8,
+    title: &'a str,
+) -> iced::Element<'a, super::Message, Theme> {
+    let level = if depth == 0 {
+        HeadingLevel::H2
+    } else {
+        HeadingLevel::H3
+    };
+    let (size, leading) = heading_metrics(body, level);
+    text(title)
+        .size(size)
+        .line_height(leading)
+        .semibold()
+        .into()
 }
 
 fn render_blocks<'a>(
@@ -431,7 +454,9 @@ fn walk_blocks<'a>(
                 render_example(pi, i, depth, id, "", None, snippet, true, st, viewer, page)
             }
             Block::Inline { id } => prose(page.themed_preview(id, &viewer.theme)),
-            Block::Group { title, .. } => prose(heading_for(depth, *title)),
+            Block::Group { title, .. } => {
+                prose(heading_for(viewer.settings.text_size.0, depth, title))
+            }
         };
 
         items.push(container(body).id(block_id).width(Fill).into());
@@ -449,9 +474,10 @@ fn render_md<'a>(
     st: &'a State,
     viewer: &'a SnippetViewer,
 ) -> iced::Element<'a, super::Message, Theme> {
-    let mut col = column![].spacing(16).width(Fill);
+    let size = viewer.settings.text_size.0;
+    let mut col = column![].spacing(size).width(Fill);
     if let Some(t) = st.title(path) {
-        col = col.push(prose(heading_for(depth, t.to_owned())));
+        col = col.push(prose(heading_for(size, depth, t)));
     }
     match st.md_items.get(path) {
         Some(Some(items)) if !items.is_empty() => {
@@ -509,6 +535,7 @@ fn render_example<'a>(
         .and_then(|items| items.as_deref())
         .map_or(0, columns);
     let example = framed_example(
+        viewer.settings.text_size.0,
         depth,
         title,
         description,
@@ -530,8 +557,15 @@ pub fn example_card<'a>(
     preview: iced::Element<'a, super::Message, Theme>,
     code: Option<iced::Element<'a, super::Message, Theme>>,
 ) -> iced::Element<'a, super::Message, Theme> {
-    let description = description.map(|d| text::p(d).style(theme::text::Muted).into());
+    let description = description.map(|d| {
+        text(d)
+            .size(BODY)
+            .line_height(LEADING)
+            .style(theme::text::Muted)
+            .into()
+    });
     framed_example(
+        BODY,
         depth,
         title,
         description,
@@ -542,6 +576,7 @@ pub fn example_card<'a>(
 }
 
 fn framed_example<'a>(
+    size: f32,
     depth: u8,
     title: &'a str,
     description: Option<iced::Element<'a, super::Message, Theme>>,
@@ -573,8 +608,8 @@ fn framed_example<'a>(
         return card_el;
     }
 
-    let mut col = column![].spacing(16).width(Fill);
-    col = col.push(prose(heading_for(depth, title)));
+    let mut col = column![].spacing(size).width(Fill);
+    col = col.push(prose(heading_for(size, depth, title)));
     if let Some(d) = description {
         col = col.push(prose(d));
     }
@@ -780,7 +815,7 @@ pub fn snippet<'a>(
     items: &'a Vec<markdown::Item>,
     viewer: &'a SnippetViewer,
 ) -> View<'a, super::Message> {
-    markdown::view_with(items, snippet_settings(viewer), viewer)
+    markdown::view_with(items, viewer.settings.clone(), viewer)
         .map(move |event| event.route(page_index))
         .boxed()
         .into()
@@ -849,7 +884,7 @@ fn article<'a>(
     items: &'a [markdown::Item],
     viewer: &'a SnippetViewer,
 ) -> iced::Element<'a, super::Message, Theme> {
-    let settings = snippet_settings(viewer);
+    let settings = &viewer.settings;
     let blocks = items.iter().enumerate().map(|(index, item)| {
         let block = markdown::item(viewer, settings.clone(), item, index)
             .map(move |event: Snippet| event.route(page_index))
@@ -911,7 +946,7 @@ fn panel_snippet<'a>(
     viewer: &'a SnippetViewer,
     collapsed: bool,
 ) -> View<'a, super::Message> {
-    let settings = snippet_settings(viewer);
+    let settings = &viewer.settings;
     let source = |item: &'a markdown::Item, limit: usize| match item {
         markdown::Item::CodeBlock {
             language,
@@ -945,15 +980,16 @@ fn panel_snippet<'a>(
         .into()
 }
 
-fn snippet_settings(viewer: &SnippetViewer) -> markdown::Settings {
-    let mut settings = markdown::Settings {
+fn snippet_settings(theme: &Theme, font: Font, size: f32) -> markdown::Settings {
+    let style = inline_style_from_theme(theme, font, size * 0.85);
+    markdown::Settings {
         code_size: Pixels(13.0),
-        line_height: markdown::LineHeight::Relative(1.75),
-        ..markdown::Settings::with_style(viewer.style.clone())
-    };
-    // with_style derives a size from the body. Restore the docs' inline size.
-    settings.style.inline_code_size = viewer.style.inline_code_size;
-    settings
+        line_height: LineHeight::Relative(LEADING),
+        spacing: Pixels(size),
+        // Keep the docs' 0.85em inline code instead of the Markdown default.
+        style: style.clone(),
+        ..markdown::Settings::with_text_size(size, style)
+    }
 }
 
 /// Build a [`markdown::Style`] whose inline-code chip pulls from the
@@ -961,10 +997,7 @@ fn snippet_settings(viewer: &SnippetViewer) -> markdown::Settings {
 /// pair: light-mode chip is a near-white bg with body fg; dark-mode chip
 /// is a dark gray bg with a desaturated fg. Both flavors hand off via the
 /// same field and stay in sync with the page's `code_block` container.
-fn inline_style_from_theme(theme: &Theme, body: Font) -> markdown::Style {
-    // The desktop docs set inline code at 0.85em of 15px prose. The padding
-    // and corner radius are relative to the resulting monospace font size.
-    let em = 15.0 * 0.85;
+fn inline_style_from_theme(theme: &Theme, body: Font, em: f32) -> markdown::Style {
     markdown::Style {
         font: body,
         inline_code_color: theme.neutral.foreground.into(),
@@ -983,13 +1016,8 @@ fn inline_style_from_theme(theme: &Theme, body: Font) -> markdown::Style {
     }
 }
 
-/// Markdown viewer for code-snippet rendering. Holds an owned
-/// [`markdown::highlighter::Map`] derived from the current app theme
-/// (or supplied directly by the app) plus a [`markdown::Style`] whose
-/// inline-code chip is tinted to the active [`Theme`]. Both fields
-/// are baked at construction time and the App rebuilds the viewer
-/// whenever the theme toggles, so view-time rendering stays a pure
-/// read.
+/// Markdown viewer shared by the docs articles and example snippets.
+/// The app updates its settings when the theme, font or type scale changes.
 ///
 /// Overrides `code_block` to skip iced's default container chrome —
 /// bg + radius + padding come from the page-level container, the
@@ -999,12 +1027,8 @@ pub struct SnippetViewer {
     theme: Theme,
     code_theme_id: Id,
     map: markdown::highlighter::Map,
-    /// Palette-derived markdown style. Inline-code fields (color +
-    /// highlight bg) are driven by `palette.code`; everything else
-    /// is the icedcn default. Private because only [`snippet`] in
-    /// this module reads it; the App swaps the whole viewer on theme
-    /// toggle rather than mutating in place.
-    style: markdown::Style,
+    /// Prepared once per type scale or theme change.
+    settings: markdown::Settings,
 }
 
 impl SnippetViewer {
@@ -1018,14 +1042,27 @@ impl SnippetViewer {
             map,
             code_theme_id: Id::unique(),
             theme: theme.clone(),
-            style: inline_style_from_theme(theme, font::BODY.into()),
+            settings: snippet_settings(theme, font::BODY.into(), BODY),
         };
         viewer.set_font(font::BODY.into());
         viewer
     }
 
+    pub(crate) fn set_width(&mut self, width: f32) {
+        let size = if width < 640.0 {
+            MOBILE_BODY * 1.125
+        } else if width < 768.0 {
+            BODY * 1.125
+        } else {
+            BODY
+        };
+        if self.settings.text_size.0 != size {
+            self.settings = snippet_settings(&self.theme, self.settings.style.font, size);
+        }
+    }
+
     pub(crate) fn set_font(&mut self, body: Font) {
-        self.style.font = body;
+        self.settings.style.font = body;
         self.theme = Theme::new(self.theme.design().clone().with_font_sans(FontFamily {
             regular: body,
             medium: body.weight(Weight::Medium.into()),
@@ -1045,7 +1082,8 @@ impl SnippetViewer {
                 .clone()
                 .with_font_sans(self.theme.font_sans.clone()),
         );
-        self.style = inline_style_from_theme(&theme, self.style.font);
+        self.settings =
+            snippet_settings(&theme, self.settings.style.font, self.settings.text_size.0);
         self.theme = theme;
         self.map = map;
         self.code_theme_id = Id::unique();
@@ -1106,6 +1144,35 @@ impl SnippetViewer {
 impl<'a> markdown::Viewer<'a, Snippet, Theme> for SnippetViewer {
     fn on_link_click(url: markdown::Uri) -> Snippet {
         Snippet::Link(url)
+    }
+
+    fn heading(
+        &self,
+        mut settings: markdown::Settings,
+        level: &'a HeadingLevel,
+        text: &'a markdown::Text,
+        _index: usize,
+    ) -> Element<'a, Snippet, Theme> {
+        let (size, leading) = heading_metrics(settings.text_size.0, *level);
+        let weight = match level {
+            HeadingLevel::H5 | HeadingLevel::H6 => Weight::Medium,
+            _ => Weight::Semibold,
+        };
+        let font = settings.style.font.weight(weight.into());
+        settings.style = inline_style_from_theme(&self.theme, font, size * 0.9);
+        settings.text_size = Pixels(size);
+        settings.line_height = LineHeight::Relative(leading);
+        self.paragraph(settings, text)
+    }
+
+    fn table(
+        &'a self,
+        mut settings: markdown::Settings,
+        columns: &'a [Column],
+        rows: &'a [Row],
+    ) -> Element<'a, Snippet, Theme> {
+        settings.line_height = LineHeight::Relative(1.5);
+        markdown::table(self, settings, columns, rows)
     }
 
     fn paragraph(

@@ -450,6 +450,7 @@ impl App {
             Message::Escape => Task::none(),
             Message::Width(width) => {
                 self.width = width;
+                self.snippet_viewer.set_width(width);
                 for page in &mut self.pages {
                     page.window_width(width);
                 }
@@ -855,6 +856,8 @@ impl App {
         let mut description = text::p(meta.description).style(theme::text::Muted);
         if width >= 640.0 {
             description = description.wrapping(text::Wrapping::Balanced);
+        } else {
+            description = description.size(page::MOBILE_BODY).line_height(1.5);
         }
         let description =
             container(description).max_width(if width >= 768.0 { 512.0 } else { f32::INFINITY });
