@@ -3,8 +3,9 @@ mod samples;
 
 use std::time::Duration;
 
+use iced::mouse;
 use iced::widget::component::{Component, component};
-use iced::widget::{Id, space};
+use iced::widget::{Id, mouse_area, sensor, space};
 use iced::{Element, Task, Widget};
 use icedcn::core::border;
 use icedcn::theme::container::Style;
@@ -27,6 +28,7 @@ pub static BLOCKS: &[Block] = &[
         description: None,
         snippet: "examples/browser/snippets/glyphs-demo.md",
     },
+    Block::Md("examples/browser/snippets/glyphs-example.md"),
     Block::Md("examples/browser/snippets/glyphs-usage.md"),
     Block::Group {
         title: "Examples",
@@ -59,7 +61,7 @@ pub static BLOCKS: &[Block] = &[
                 id: "animation",
                 title: "Animation",
                 description: Some(
-                    "Play a lunar cycle, then pause on any phase. Resume with the same source to continue where you left off.",
+                    "Click the Moon to pause or resume. Playback pauses automatically when you scroll past it.",
                 ),
                 snippet: "examples/browser/snippets/glyphs-animation.md",
             },
@@ -87,12 +89,13 @@ struct Images {
     moon: Source,
 }
 
+pub(crate) fn carina() -> Source {
+    let pixels = include_bytes!(concat!(env!("OUT_DIR"), "/carina.rgba"));
+    Source::from_rgba(samples::CARINA, pixels).expect("the bundled nebula fits the grid")
+}
+
 impl Images {
     fn load() -> Self {
-        let pixels = include_bytes!(concat!(env!("OUT_DIR"), "/carina.rgba"));
-        let carina =
-            Source::from_rgba(samples::CARINA, pixels).expect("the bundled nebula fits the grid");
-
         let moon = include_bytes!(concat!(env!("OUT_DIR"), "/moon.luma"));
         let (width, height) = samples::MOON;
         let frames = moon.chunks_exact((width * height) as usize);
@@ -104,7 +107,7 @@ impl Images {
             clip.push(pixels, delay).expect("valid lunar frame");
         }
         Self {
-            carina,
+            carina: carina(),
             moon: clip
                 .finish(source::Repeat::Infinite)
                 .expect("complete lunar cycle"),
@@ -114,7 +117,7 @@ impl Images {
 
 fn nebula(image: &Source) -> Glyphs<'_> {
     glyphs(image)
-        .height(320)
+        .height(406)
         .content_fit(ContentFit::Cover)
         .filter(Filter {
             exposure: 0.5,
@@ -158,6 +161,9 @@ impl page::Page for GlyphsPage {
     fn reset_volatile(&mut self) {
         self.state.reset_volatile();
     }
+    fn preview_width(&self) -> f32 {
+        page::WIDE
+    }
     fn backdrop(&self) -> page::Backdrop {
         page::Backdrop {
             padding: 0.into(),
@@ -182,7 +188,7 @@ impl page::Page for GlyphsPage {
             "braille" => {
                 let sample = |label: &'static str, braille| {
                     column![
-                        moon(&images.moon).braille(braille).height(218),
+                        moon(&images.moon).braille(braille).height(290),
                         text::muted(label).size(13),
                     ]
                     .width(Fill)
@@ -267,7 +273,7 @@ impl<'a> Component<'a, Message, Theme> for Characters<'a> {
             .spacing(6)
         });
         Element::from(
-            column![nebula(self.0).height(244).ramp(ramp), controls]
+            column![nebula(self.0).height(344).ramp(ramp), controls]
                 .extend(editor.map(Into::into))
                 .width(Fill)
                 .align_x(Center)
@@ -279,36 +285,61 @@ impl<'a> Component<'a, Message, Theme> for Characters<'a> {
 
 struct Animation<'a>(&'a Source);
 
-impl<'a> Component<'a, Message, Theme> for Animation<'a> {
-    type State = bool;
-    type Event = bool;
+#[derive(Default)]
+struct Playback {
+    visible: bool,
+    paused: bool,
+}
 
-    fn update(&self, playing: &mut bool, value: bool, _: &iced::Renderer) -> Option<Message> {
-        *playing = value;
+#[derive(Clone, Debug)]
+enum PlaybackEvent {
+    Visible(bool),
+    Toggle,
+}
+
+impl<'a> Component<'a, Message, Theme> for Animation<'a> {
+    type State = Playback;
+    type Event = PlaybackEvent;
+
+    fn update(
+        &self,
+        state: &mut Playback,
+        event: PlaybackEvent,
+        _: &iced::Renderer,
+    ) -> Option<Message> {
+        match event {
+            PlaybackEvent::Visible(visible) => state.visible = visible,
+            PlaybackEvent::Toggle => state.paused = !state.paused,
+        }
         None
     }
 
-    fn view(&self, playing: &bool) -> impl Widget<bool, Theme> + 'a {
-        let control: Element<'_, bool, Theme> = if crate::cpu_renderer() {
-            text::muted("Playback requires GPU rendering.")
-                .size(13)
-                .into()
+    fn view(&self, state: &Playback) -> impl Widget<PlaybackEvent, Theme> + 'a {
+        let image = moon(self.0).height(360).braille(true);
+        let content = if crate::cpu_renderer() {
+            column![
+                image,
+                text::muted("Playback requires GPU rendering.").size(13)
+            ]
         } else {
-            button(if *playing { "Pause" } else { "Play" })
+            let moon = mouse_area(image.playback(state.visible && !state.paused))
+                .interaction(mouse::Interaction::Pointer)
+                .on_release(PlaybackEvent::Toggle);
+            let visible = sensor(moon)
+                .on_show(|_| PlaybackEvent::Visible(true))
+                .on_hide(PlaybackEvent::Visible(false));
+            let control = button(if state.paused { "Play" } else { "Pause" })
                 .style(button::Outline)
                 .width(80)
-                .on_press(!playing)
-                .into()
+                .on_press(PlaybackEvent::Toggle);
+            column![visible.boxed(), control]
         };
         Element::from(
-            column![
-                moon(self.0).height(232).braille(true).playback(*playing),
-                control,
-            ]
-            .width(Fill)
-            .align_x(Center)
-            .spacing(12)
-            .padding([20, 0]),
+            content
+                .width(Fill)
+                .align_x(Center)
+                .spacing(12)
+                .padding([20, 0]),
         )
     }
 }

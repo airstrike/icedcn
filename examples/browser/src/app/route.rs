@@ -10,6 +10,7 @@ pub(super) enum Route {
     Examples,
     Receipts,
     Playground,
+    Glyphs,
     NotFound(String),
 }
 

@@ -1,6 +1,10 @@
 ## Complete interfaces
 
-The Examples gallery shows how icedcn components work together in application screens. Open **Receipts** for a complete application, or **Playground** for a Rust scratchpad.
+Explore complete application screens built with icedcn components.
+
+### Glyphs
+
+Drop a photo into [Glyphs](icedcn://examples/glyphs) and adjust the characters, palette, exposure, and motion. Images stay on your device.
 
 ### Receipts
 
@@ -16,4 +20,4 @@ To run the browser from a checkout:
 cargo run -p browser
 ```
 
-Choose **Examples → Receipts** or **Examples → Playground**. Read the [Components guide](icedcn://guide/components) for how to combine controls and keep state in your own application.
+Choose **Examples** and open a demo. Read the [Components guide](icedcn://guide/components) for how to combine controls and keep state in your own application.

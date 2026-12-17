@@ -86,6 +86,9 @@ pub fn write_routes() -> serde_json::Result<()> {
                 route::Route::Playground => {
                     "A Rust scratchpad built with icedcn."
                 }
+                route::Route::Glyphs => {
+                    "Drop an image into Glyphs and experiment with character sets, colors, and light."
+                }
                 route::Route::NotFound(_) => "This page could not be found.",
             };
             Route {

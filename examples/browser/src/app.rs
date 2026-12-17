@@ -249,6 +249,12 @@ impl App {
                         name: "Playground",
                         title: Some("Playground"),
                     },
+                    route::Definition {
+                        destination: Route::Glyphs,
+                        path: "/examples/glyphs".into(),
+                        name: "Glyphs",
+                        title: Some("Glyphs · Examples"),
+                    },
                 ]),
         );
         tasks.push(
@@ -324,6 +330,8 @@ impl App {
     }
 
     pub fn subscription(&self) -> Subscription<Message> {
+        use crate::examples::glyphs;
+
         let i = self.current_page;
         let page = match self
             .pages
@@ -338,6 +346,11 @@ impl App {
         };
         Subscription::batch([
             page,
+            if self.destination == Route::Glyphs {
+                glyphs::subscription().map(|event| Message::Example(examples::Event::Glyphs(event)))
+            } else {
+                Subscription::none()
+            },
             header::shortcuts(),
             system::theme_changes().map(Message::SystemMode),
             browser_routing::subscription().map(Message::History),
@@ -378,7 +391,7 @@ impl App {
     fn showing_examples(&self) -> bool {
         matches!(
             self.destination,
-            Route::Examples | Route::Receipts | Route::Playground
+            Route::Examples | Route::Receipts | Route::Playground | Route::Glyphs
         )
     }
 
@@ -395,6 +408,7 @@ impl App {
             Route::Examples => Message::Example(examples::Event::Gallery),
             Route::Receipts => Message::Example(examples::Event::OpenReceipts),
             Route::Playground => Message::Example(examples::Event::OpenPlayground),
+            Route::Glyphs => Message::Example(examples::Event::OpenGlyphs),
         };
         let task = self.update_inner(message);
         browser_routing::set_title(&self.title());
@@ -429,15 +443,16 @@ impl App {
     fn update_inner(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::History(_) | Message::GoTo(_) => Task::none(),
+            // A file read can finish after the user has left the example.
+            Message::Example(event @ examples::Event::Glyphs(_)) => self.examples.update(event),
             Message::Example(event) => {
                 self.search = false;
                 let task = self.examples.update(event);
-                self.destination = if self.examples.is_playground() {
-                    Route::Playground
-                } else if self.examples.is_open() {
-                    Route::Receipts
-                } else {
-                    Route::Examples
+                self.destination = match self.examples.open() {
+                    Some(examples::Open::Receipts) => Route::Receipts,
+                    Some(examples::Open::Playground) => Route::Playground,
+                    Some(examples::Open::Glyphs) => Route::Glyphs,
+                    None => Route::Examples,
                 };
                 task
             }

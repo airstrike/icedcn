@@ -36,6 +36,12 @@ fn history_restores_components_guides_gallery_and_receipts() {
     assert_eq!(app.route(), Route::Receipts);
     let _ = app.update(Message::History("/examples/".into()));
     assert_eq!(app.route(), Route::Examples);
+    let _ = app.update(Message::GoTo("/examples/glyphs"));
+    assert_eq!(app.route(), Route::Glyphs);
+    let _ = app.update(Message::History("/components/glyphs".into()));
+    assert!(matches!(app.route(), Route::Page(_)));
+    let _ = app.update(Message::History("/examples/glyphs".into()));
+    assert_eq!(app.route(), Route::Glyphs);
     let _ = app.update(Message::History("/docs/installation".into()));
     assert_eq!(app.title(), "Installation — icedcn");
     let _ = app.update(Message::History("/components/button".into()));

@@ -11,7 +11,8 @@ browser-routing = { path = "routing" }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 serde.workspace = true
 serde_json.workspace = true
-rfd = "0.17"
+rfd = { version = "0.17", features = ["file-handle-inner"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 icedcn = { workspace = true, features = ["chart", "fount", "glyphs", "markdown", "spinner", "svg", "sweeten"] }
 iced = { workspace = true, features = ["default", "advanced", "advanced-shaping", "markdown", "highlighter", "selector", "svg", "image"] }
 iced_widget.workspace = true
@@ -33,7 +34,9 @@ getrandom = { version = "0.3", features = ["wasm_js"] }
 iced = { workspace = true, features = ["webgl"] }
 js-sys = "0.3"
 wasmtimer = "0.4"
-web-sys = { version = "0.3", features = ["Window", "Navigator", "console"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["Window", "Navigator", "console", "DragEvent", "MouseEvent", "DataTransfer", "FileList", "File", "Blob"] }
 
 [build-dependencies]
 iced_lucide = { git = "https://github.com/airstrike/iced_lucide", branch = "codex/configurable-source" }
@@ -41,5 +44,4 @@ image = { version = "0.25", default-features = false, features = ["gif", "png"] 
 
 [dev-dependencies]
 iced_test.workspace = true
-image = { version = "0.25", default-features = false }
 png = "0.18"

@@ -1,6 +1,6 @@
 use browser::component::glyphs::GlyphsPage;
 use iced::Size;
-use iced_test::Simulator;
+use iced_test::{Simulator, simulator};
 use icedcn::Theme;
 #[cfg(debug_assertions)]
 use icedcn::widget::glyphs;
@@ -15,7 +15,7 @@ fn revisit_and_change_controls_without_rebuilding_the_images() {
 
     for width in [638., 288.] {
         let _ = page.on_visible();
-        let size = Size::new(width, 360.);
+        let size = Size::new(width, 520.);
         let mut presets = Simulator::with_size(
             Default::default(),
             size,
@@ -36,11 +36,14 @@ fn revisit_and_change_controls_without_rebuilding_the_images() {
             size,
             page.docs_preview("animation", &theme),
         );
+        animation.draw(&theme);
+        animation.find("Pause").unwrap();
+        animation.point_at(iced::Point::new(width / 2., 185.));
+        let _ = animation.simulate(simulator::click());
+        animation.draw(&theme);
         animation.click("Play").unwrap();
         animation.draw(&theme);
-        animation.click("Pause").unwrap();
-        animation.draw(&theme);
-        animation.find("Play").unwrap();
+        animation.find("Pause").unwrap();
     }
 
     #[cfg(debug_assertions)]

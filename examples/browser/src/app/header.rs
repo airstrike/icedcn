@@ -290,6 +290,10 @@ impl App {
     }
 
     fn palette(&self) -> View<'_, Message> {
+        let glyphs = command::item("Glyphs · Image playground")
+            .group("Examples")
+            .icon(icon::image)
+            .on_select(Message::GoTo("/examples/glyphs"));
         let receipts = command::item("Receipts")
             .group("Examples")
             .icon(icon::book_open)
@@ -331,7 +335,7 @@ impl App {
             });
         command(
             pages
-                .chain([settings, receipts])
+                .chain([settings, receipts, glyphs])
                 .chain(links)
                 .chain(guides)
                 .chain(sections),

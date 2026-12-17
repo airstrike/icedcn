@@ -1,6 +1,8 @@
 # Examples
 
-Run `cargo run -p browser` and choose **Examples → Receipts** or **Examples → Playground**.
+Run `cargo run -p browser` and choose **Examples**.
+
+In **Glyphs**, drop a PNG, JPEG, or WebP into the window or choose a file. Adjust the characters, palette, exposure, and motion in the settings panel. Images stay on your device. The sample is [Webb’s Cosmic Cliffs in the Carina Nebula](https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/) by NASA, ESA, CSA, and STScI.
 
 Receipts ports [iced_receipts](https://github.com/airstrike/iced_receipts) to icedcn widgets. It keeps the original screens, layout, messages, calculations, and Action/task flow.
 

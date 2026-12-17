@@ -33,8 +33,7 @@ fn glyphs(output: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let pixels = carina.thumbnail_exact(width, height).into_rgba8();
     fs::write(output.join("carina.rgba"), pixels.as_raw())?;
 
-    // Tomruen's lunar GIF is grayscale. Start the loop at full moon so the
-    // paused preview has a visible disk, including on the software renderer.
+    // Start at full moon so the disk is visible on the software renderer too.
     let file = io::BufReader::new(fs::File::open(assets.join("moon.gif"))?);
     let (width, height) = samples::MOON;
     let mut moon = Vec::new();
@@ -42,7 +41,14 @@ fn glyphs(output: &Path) -> Result<(), Box<dyn std::error::Error>> {
     for frame in GifDecoder::new(file)?.into_frames() {
         let frame = frame?;
         assert_eq!(frame.delay().numer_denom_ms(), (samples::DELAY_MS, 1));
-        let gray = imageops::grayscale(frame.buffer());
+        let mut gray = imageops::grayscale(frame.buffer());
+        // In this GIF the timestamp is white on black in the first 20 rows.
+        // Keep the much dimmer lunar limb that reaches those rows.
+        for sample in gray.rows_mut().take(20).flatten() {
+            if sample[0] == 254 {
+                sample[0] = 0;
+            }
+        }
         let pixels = imageops::thumbnail(&gray, width, height).into_raw();
         let brightness = pixels.iter().map(|&sample| u32::from(sample)).sum::<u32>();
         full = full.max((brightness, moon.len()));

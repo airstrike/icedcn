@@ -289,6 +289,11 @@ pub trait Page: Send {
         Backdrop::default()
     }
 
+    /// Preferred width for the examples, subject to the article's available space.
+    fn preview_width(&self) -> f32 {
+        PROSE
+    }
+
     /// The preview frame for an individual example.
     fn example_backdrop(&self, _id: &str) -> Backdrop {
         self.backdrop()
@@ -543,7 +548,10 @@ fn render_example<'a>(
         code,
         backdrop,
     );
-    fit(example, PANEL + columns as f32 * CHAR)
+    fit(
+        example,
+        page.preview_width().max(PANEL + columns as f32 * CHAR),
+    )
 }
 
 /// Render example-card chrome: an optional depth-aware heading
@@ -1501,6 +1509,9 @@ pub(crate) fn slug(title: &str) -> String {
 
 /// Route documentation links to installed pages and external URLs to the system handler.
 pub fn open_link(url: &str) -> Task<super::Message> {
+    if url == "icedcn://examples/glyphs" {
+        return Task::done(super::Message::GoTo("/examples/glyphs"));
+    }
     if let Some(target) = url
         .strip_prefix("icedcn://component/")
         .or_else(|| url.strip_prefix("icedcn://guide/"))

@@ -5,7 +5,7 @@ use icedcn::widget::{Glyphs, glyphs};
 
 fn nebula(image: &Source) -> Glyphs<'_> {
     glyphs(image)
-        .height(320)
+        .height(406)
         .content_fit(ContentFit::Cover)
         .filter(Filter {
             exposure: 0.5,

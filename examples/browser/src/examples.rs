@@ -1,4 +1,5 @@
 //! Runnable applications assembled from icedcn components.
+pub mod glyphs;
 pub mod playground;
 pub mod receipts;
 mod window;
@@ -13,6 +14,7 @@ use crate::Message;
 
 #[derive(Default)]
 pub struct State {
+    glyphs: Option<glyphs::State>,
     receipts: receipts::State,
     playground: playground::State,
     open: Option<Open>,
@@ -21,9 +23,10 @@ pub struct State {
 
 /// The example on screen.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Open {
+pub(crate) enum Open {
     Receipts,
     Playground,
+    Glyphs,
 }
 
 #[derive(Debug, Clone)]
@@ -33,6 +36,8 @@ pub enum Event {
     Receipts(receipts::Message),
     OpenPlayground,
     Playground(playground::Message),
+    OpenGlyphs,
+    Glyphs(glyphs::Message),
 }
 
 impl State {
@@ -40,14 +45,24 @@ impl State {
         self.open.is_some()
     }
 
-    /// Whether the example on screen is the playground.
-    pub(crate) fn is_playground(&self) -> bool {
-        self.open == Some(Open::Playground)
+    pub(crate) fn open(&self) -> Option<Open> {
+        self.open
     }
 
     pub fn update(&mut self, event: Event) -> Task<Message> {
         match event {
             Event::Gallery => self.open = None,
+            Event::OpenGlyphs => {
+                self.glyphs.get_or_insert_default().hovering = false;
+                self.open = Some(Open::Glyphs);
+            }
+            Event::Glyphs(message) => {
+                if let Some(glyphs) = &mut self.glyphs {
+                    return glyphs
+                        .update(message)
+                        .map(|m| Message::Example(Event::Glyphs(m)));
+                }
+            }
             Event::OpenReceipts => self.open = Some(Open::Receipts),
             Event::Receipts(message) => {
                 return self
@@ -96,6 +111,16 @@ impl State {
     pub fn view(&self, width: f32) -> Element<'_, Message, Theme> {
         if let Some(open) = self.open {
             let (title, max_width, example) = match open {
+                Open::Glyphs => (
+                    "Glyphs".to_owned(),
+                    1480.,
+                    self.glyphs
+                        .as_ref()
+                        .expect("opened Glyphs")
+                        .view(width)
+                        .map(|message| Message::Example(Event::Glyphs(message)))
+                        .boxed(),
+                ),
                 Open::Receipts => (
                     self.receipts.title(),
                     window::WIDTH,
@@ -129,6 +154,14 @@ impl State {
         }
         let content = column![
             text::h1("Examples"),
+            card(column![
+                card::header("Glyphs").description("Turn a photo into a grid of characters."),
+                card::footer(row![
+                    button("Open Glyphs").anchor().on_press(Message::Example(Event::OpenGlyphs)),
+                    button("View source").anchor().style(button::Outline)
+                        .on_press(Message::OpenUrl("https://github.com/airstrike/icedcn/blob/master/examples/browser/src/examples/glyphs.rs")),
+                ].spacing(8).width(Fill)),
+            ].width(Fill)).width(Fill),
             card(column![
                 card::header("Receipts").description("A sales notebook."),
                 card::footer(row![
@@ -197,6 +230,27 @@ mod tests {
     }
 
     #[test]
+    fn glyphs_opens_from_the_gallery_on_desktop_and_mobile() {
+        for width in [390., 1440.] {
+            let mut state = State::default();
+            let size = iced::Size::new(width, 900.);
+            let mut ui = Simulator::with_size(Settings::default(), size, state.view(width));
+            ui.click("Open Glyphs").unwrap();
+            let Some(Message::Example(event)) = ui.into_messages().next() else {
+                panic!("the card should open Glyphs");
+            };
+            let _ = state.update(event);
+            assert_eq!(state.open(), Some(Open::Glyphs));
+            let mut ui = Simulator::with_size(Settings::default(), size, state.view(width));
+            ui.click("Choose image").unwrap();
+            assert!(matches!(
+                ui.into_messages().next(),
+                Some(Message::Example(Event::Glyphs(glyphs::Message::Choose)))
+            ));
+        }
+    }
+
+    #[test]
     fn playground_card_opens_and_prints_the_starter_program() {
         let mut state = State::default();
         let mut ui = Simulator::with_size(
@@ -210,7 +264,7 @@ mod tests {
         };
         assert!(matches!(event, Event::OpenPlayground));
         let _ = state.update(event);
-        assert!(state.is_playground());
+        assert_eq!(state.open(), Some(Open::Playground));
         let printed = state
             .playground
             .printed()

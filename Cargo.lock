@@ -588,6 +588,8 @@ dependencies = [
  "serde_json",
  "sweeten",
  "tokio",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
  "wasmtimer",
  "web-sys",
 ]

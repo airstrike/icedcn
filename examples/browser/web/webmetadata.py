@@ -61,11 +61,11 @@ def source(path):
 def prose_links(markdown):
     # Preserve copyable code exactly; rewrite only Markdown prose links.
     def rewrite(match):
-        namespace = "components" if match[1] == "component" else "docs"
+        namespace = {"component": "components", "guide": "docs", "examples": "examples"}[match[1]]
         return f"]({ORIGIN}/{namespace}/{match[2]})"
     parts = re.split(r"(^```.*?^```[^\n]*$)", markdown, flags=re.M | re.S)
     return "".join(part if part.startswith("```") else
-                   re.sub(r"\]\(icedcn://(component|guide)/([^\s)]+)\)", rewrite, part)
+                   re.sub(r"\]\(icedcn://(component|guide|examples)/([^\s)]+)\)", rewrite, part)
                    for part in parts)
 
 
