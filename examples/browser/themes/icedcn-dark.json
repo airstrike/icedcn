@@ -198,6 +198,43 @@
     "inactive": "#6e675a",
     "suggestion": "#9a917c"
   },
+  "_unusedTokenColors": {
+    "favorites": {
+      "Nougat": "#c8ad9a",
+      "Vanilla": "#f4e7b2",
+      "Pistachio": "#cadab9",
+      "Berry": "#e99dbf",
+      "Guava": "#f39381",
+      "Melon": "#a6eaab"
+    },
+    "alternatives": {
+      "Oat": "#d3cbbf",
+      "Almond": "#e5c8a7",
+      "Cashew": "#d3bf9e",
+      "Lychee": "#e5c9c6",
+      "Lemon": "#f6db63",
+      "Mango": "#ffbf48",
+      "Apricot": "#ffcca1",
+      "Papaya": "#ff9961",
+      "Peach": "#ffaf95",
+      "Pear": "#d4df9a",
+      "Lime": "#c5f464",
+      "Kiwi": "#98d65d",
+      "Mint": "#88e4be",
+      "Pomelo": "#ff8191",
+      "Apple": "#ff646a",
+      "Dragonfruit": "#ff6da7",
+      "Fig": "#d2a4cb",
+      "Blue": "#acc5e7",
+      "Cyan": "#98d0d0",
+      "Lavender": "#c8b9e6",
+      "Silver": "#d6d6d6",
+      "Linen": "#d9cbbb",
+      "Sage": "#b5cda7",
+      "Rose": "#e2b5b2",
+      "Wheat": "#e1cd91"
+    }
+  },
   "name": "icedcn-dark",
   "semanticHighlighting": true,
   "tokenColors": [
@@ -245,7 +282,7 @@
     {
       "scope": "keyword",
       "settings": {
-        "foreground": "#827b75"
+        "foreground": "#b8bfc6"
       }
     },
     {
@@ -254,7 +291,7 @@
         "storage.type"
       ],
       "settings": {
-        "foreground": "#827b75"
+        "foreground": "#b8bfc6"
       }
     },
     {
@@ -296,9 +333,10 @@
       }
     },
     {
+      "name": "Coconut",
       "scope": "variable.other",
       "settings": {
-        "foreground": "#b8bfc6"
+        "foreground": "#ece4d8"
       }
     },
     {
@@ -586,7 +624,7 @@
         "variable.other.property"
       ],
       "settings": {
-        "foreground": "#b8bfc6"
+        "foreground": "#ece4d8"
       }
     },
     {
