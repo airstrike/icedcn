@@ -14,6 +14,8 @@ use icedcn::widget::glyphs;
 use icedcn::widget::glyphs::{Filter, Palette, Ramp, Source, ramp};
 
 static GEIST_MONO: &[u8] = include_bytes!("../../browser/fonts/GeistMono-Regular.ttf");
+// JuliaMono 0.056, subset to U+2800–U+28FF for the ramp editor.
+static BRAILLE: &[u8] = include_bytes!("../assets/BraillePatterns.ttf");
 const MONO: &str = "Geist Mono";
 
 fn main() -> iced::Result {
@@ -39,7 +41,7 @@ fn main() -> iced::Result {
         .backend(backend())
         .window_size([1224.0, 720.0])
         .theme(theme)
-        .fonts([GEIST_MONO]);
+        .fonts([GEIST_MONO, BRAILLE]);
     #[cfg(debug_assertions)]
     let application = application.title(|_: &State| {
         let counts = glyphs::counts();
