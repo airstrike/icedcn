@@ -1635,6 +1635,7 @@ name = "glyphs"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
+ "gif",
  "iced",
  "iced_core",
  "iced_renderer",

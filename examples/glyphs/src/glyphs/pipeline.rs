@@ -18,6 +18,7 @@ const SHADER: &str = include_str!("glyphs.wgsl");
 struct Uniforms {
     grid: [f32; 4],
     image: [f32; 4],
+    frame: [f32; 4],
     glyph: [f32; 4],
     curve: [f32; 4],
     motion: [f32; 4],
@@ -39,6 +40,7 @@ pub struct Draw {
 pub struct Pipeline {
     render: wgpu::RenderPipeline,
     srgb: bool,
+    limit: u32,
     linear: wgpu::Sampler,
     nearest: wgpu::Sampler,
     atlases: HashMap<Option<atlas::Key>, Resident>,
@@ -73,7 +75,7 @@ impl Draw {
             offset,
             ramp: Arc::clone(ramp),
             atlas: Arc::clone(atlas),
-            slot: AtomicUsize::new(0),
+            slot: AtomicUsize::new(usize::MAX),
         }
     }
 
@@ -103,6 +105,7 @@ impl Draw {
                 grid.image.width,
                 grid.image.height,
             ],
+            frame: self.source.tile(self.offset.frame),
             glyph: [inset.width, inset.height, glyph.width, glyph.height].map(|v| v as f32),
             curve: [gain, power, black, radius],
             motion: [cursor.x, cursor.y, drift.x, drift.y].map(|v| v * scale),
@@ -137,15 +140,22 @@ impl primitive::Primitive for Draw {
         bounds: &Rectangle,
         viewport: &Viewport,
     ) {
+        let extent = self.source.extent();
+        if extent.width.max(extent.height) > pipeline.limit {
+            self.slot.store(usize::MAX, Ordering::Relaxed);
+            return;
+        }
         let pair = (self.source.id(), self.atlas.key());
         let source = pipeline.sources.entry(pair.0).or_insert_with(|| {
             let view = upload(
                 device,
                 queue,
-                self.source.size(),
+                extent,
                 wgpu::TextureFormat::Rgba8Unorm,
                 self.source.pixels(),
             );
+            #[cfg(debug_assertions)]
+            super::SOURCE_UPLOADS.fetch_add(1, Ordering::Relaxed);
             Resident { view, used: true }
         });
         source.used = true;
@@ -223,7 +233,9 @@ impl primitive::Primitive for Draw {
     }
 
     fn draw(&self, pipeline: &Pipeline, pass: &mut wgpu::RenderPass<'_>) -> bool {
-        let slot = &pipeline.slots[self.slot.load(Ordering::Relaxed)];
+        let Some(slot) = pipeline.slots.get(self.slot.load(Ordering::Relaxed)) else {
+            return true;
+        };
         pass.set_pipeline(&pipeline.render);
         pass.set_bind_group(0, &slot.group, &[]);
         pass.set_bind_group(1, &slot.textures, &[]);
@@ -266,6 +278,7 @@ impl primitive::Pipeline for Pipeline {
         Self {
             render,
             srgb: format.is_srgb(),
+            limit: device.limits().max_texture_dimension_2d,
             linear: device.create_sampler(&wgpu::SamplerDescriptor {
                 min_filter: wgpu::FilterMode::Linear,
                 mag_filter: wgpu::FilterMode::Linear,
@@ -325,7 +338,7 @@ mod tests {
     use naga::valid::{Capabilities, ValidationFlags, Validator};
 
     use super::*;
-    use crate::glyphs::{Ramp, glyphs};
+    use crate::glyphs::{Ramp, glyphs, source};
 
     #[test]
     fn shader_validates_and_matches_uniform_size() {
@@ -386,7 +399,12 @@ mod tests {
 
     #[test]
     fn two_draws_keep_independent_uniforms_in_reverse_order() {
-        let source = Source::from_rgba([1, 1], [255; 4]).unwrap();
+        use iced_core::time::Duration;
+
+        let mut frames = source::Frames::new([1, 1], 2).unwrap();
+        frames.push([255; 4], Duration::ZERO).unwrap();
+        frames.push([0; 4], Duration::ZERO).unwrap();
+        let source = frames.finish(source::Repeat::Infinite).unwrap();
         let a = Draw::new(
             &glyphs(&source),
             &Arc::new(Ramp::CLASSIC.prepare().unwrap()),
@@ -400,6 +418,7 @@ mod tests {
             motion::Offset {
                 cursor: Some(Point::new(15.0, 25.0)),
                 drift: Vector::new(3.0, -2.0),
+                frame: 1,
             },
         );
         let size = Size::new(60.0, 100.0);
@@ -415,6 +434,8 @@ mod tests {
         assert_eq!(slot(&a).flags, [10, 0, 0, 0]);
         assert_eq!(slot(&a).motion, [0.0; 4]);
         assert_eq!(slot(&a).curve[3], 0.0);
+        assert_eq!(slot(&a).frame, [0.0, 0.0, 1.0, 1.0]);
+        assert_eq!(slot(&b).frame, [1.0, 0.0, 1.0, 1.0]);
         assert_eq!(slot(&a).grid, slot(&b).grid);
         assert_eq!(slot(&a).image, slot(&b).image);
         assert_eq!(a.reserve(&mut 0), 0);

@@ -2,6 +2,7 @@ struct Uniforms {
     // Each pair is in physical pixels, relative to the widget.
     grid: vec4f,        // screen size and cell pitch
     image: vec4f,       // origin and fitted size
+    frame: vec4f,       // origin and size in source texels
     glyph: vec4f,       // inset and painted size
     curve: vec4f,       // exposure gain, power, cutoff, lens radius
     motion: vec4f,      // pointer and drift offset
@@ -56,7 +57,9 @@ fn fragment(input: Vertex) -> @location(0) vec4f {
         return vec4f(0.0);
     }
 
-    let rgba = textureSampleLevel(source, linear, uv, 0.0);
+    let texel = params.frame.xy + clamp(uv * params.frame.zw, vec2f(0.5), params.frame.zw - 0.5);
+    let source_uv = texel / vec2f(textureDimensions(source, 0));
+    let rgba = textureSampleLevel(source, linear, source_uv, 0.0);
     if rgba.a <= 0.0 {
         return vec4f(0.0);
     }

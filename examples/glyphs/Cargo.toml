@@ -8,10 +8,11 @@ publish = false
 
 [dependencies]
 bytemuck = { version = "1", features = ["derive"] }
+gif = "0.14.2"
 iced = { workspace = true, features = ["default", "image-without-codecs"] }
 iced_core.workspace = true
 iced_renderer.workspace = true
-image = { version = "0.25.10", default-features = false, features = ["png"] }
+image = { version = "0.25.10", default-features = false, features = ["png", "gif"] }
 resvg = { version = "0.48", default-features = false }
 thiserror = "2"
 

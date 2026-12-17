@@ -3,6 +3,9 @@
 
 mod art;
 mod glyphs;
+mod media;
+
+use std::collections::HashMap;
 
 use iced::theme::palette;
 use iced::widget::{
@@ -36,8 +39,12 @@ fn main() -> iced::Result {
         .fonts([GEIST_MONO]);
     #[cfg(debug_assertions)]
     let application = application.title(|_: &State| {
-        let (glyphs, uploads) = glyphs::counts();
-        format!("Glyphs · {glyphs} rasterizations · {uploads} atlas uploads")
+        let counts = glyphs::counts();
+        format!(
+            "Glyphs · {} decodes · {} bakes · {} rasterizations · {} atlas uploads · {} source uploads · {} redraws",
+            media::decodes(), counts.bakes, counts.rasterizations, counts.atlas_uploads,
+            counts.source_uploads, counts.redraws,
+        )
     });
     #[cfg(target_arch = "wasm32")]
     let application = application
@@ -83,11 +90,19 @@ const PRESETS: [Preset; 5] = [
     ("Binary", Ramp::BINARY),
 ];
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum Image {
+    Horizon,
+    Logo,
+    Moon,
+}
+
 struct State {
-    horizon: Source,
-    logo: Source,
+    images: HashMap<Image, Source>,
+    image: Image,
+    load_error: Option<media::Error>,
     gradient: Source,
-    show_logo: bool,
+    playback: bool,
     expanded: bool,
     preset: Option<Preset>,
     characters: String,
@@ -105,7 +120,8 @@ struct State {
 
 #[derive(Debug, Clone)]
 enum Message {
-    Image,
+    Image(Image),
+    Playback(bool),
     Controls,
     Preset(Preset),
     Edit(String),
@@ -123,10 +139,11 @@ impl State {
     fn new() -> Self {
         let characters = Ramp::CLASSIC.as_str().to_owned();
         Self {
-            horizon: art::horizon(),
-            logo: art::logo(),
+            images: HashMap::from([(Image::Horizon, art::horizon())]),
+            image: Image::Horizon,
+            load_error: None,
             gradient: art::gradient(),
-            show_logo: false,
+            playback: false,
             expanded: true,
             preset: Some(PRESETS[0].clone()),
             draft: characters.clone(),
@@ -145,7 +162,29 @@ impl State {
 
     fn update(&mut self, message: Message) {
         match message {
-            Message::Image => self.show_logo = !self.show_logo,
+            Message::Image(image) => {
+                use std::collections::hash_map::Entry;
+
+                if let Entry::Vacant(slot) = self.images.entry(image) {
+                    let result = match image {
+                        Image::Horizon => Ok(art::horizon()),
+                        Image::Logo => art::logo(),
+                        Image::Moon => media::moon(),
+                    };
+                    match result {
+                        Ok(source) => {
+                            slot.insert(source);
+                        }
+                        Err(error) => {
+                            self.load_error = Some(error);
+                            return;
+                        }
+                    }
+                }
+                self.load_error = None;
+                self.image = image;
+            }
+            Message::Playback(value) => self.playback = value,
             Message::Controls => self.expanded = !self.expanded,
             Message::Preset(preset) => {
                 self.characters = preset.1.as_str().to_owned();
@@ -173,12 +212,10 @@ impl State {
     }
 
     fn view(&self) -> impl Widget<Message> + '_ {
-        let image = if self.show_logo {
-            glyphs(&self.logo)
-        } else {
-            glyphs(&self.horizon)
-                .content_fit(ContentFit::Cover)
-                .anchor(Alignment::End)
+        let image = glyphs(&self.images[&self.image]);
+        let image = match self.image {
+            Image::Horizon => image.content_fit(ContentFit::Cover).anchor(Alignment::End),
+            Image::Logo | Image::Moon => image,
         };
         let palette = if self.tinted {
             Palette::Gradient([color!(0x79b8ff), color!(0xffab70), color!(0xece4d8)])
@@ -191,12 +228,17 @@ impl State {
             .palette(palette)
             .filter(Filter {
                 exposure: self.exposure,
-                contrast: if self.show_logo { 1.0 } else { 0.72 },
+                contrast: if self.image == Image::Horizon {
+                    0.72
+                } else {
+                    1.0
+                },
                 ..Filter::default()
             })
             .solid(self.solid)
             .lens(self.lens)
             .drift(self.drift)
+            .playback(self.playback)
             .reduced_motion(self.reduced);
 
         let foreground = (self.expanded && self.foreground).then(|| {
@@ -251,17 +293,19 @@ impl State {
         .style(button::subtle)
         .padding([5, 8])
         .on_press(Message::Controls);
-        let switch = button(
-            text(if self.show_logo {
-                "Show horizon"
-            } else {
-                "Show logo"
-            })
-            .size(12),
+        let switch = pick_list(
+            Some(self.image),
+            [Image::Horizon, Image::Logo, Image::Moon],
+            |image| format!("{image:?}"),
         )
-        .style(button::secondary)
+        .text_size(13)
         .padding([5, 8])
-        .on_press(Message::Image);
+        .width(100)
+        .on_select(Message::Image);
+        let load_error = self
+            .load_error
+            .as_ref()
+            .map(|error| text(error.to_string()).color(color!(0xffab70)).size(12));
         let panel = self.expanded.then(|| {
             let option = |checked, label: &'static str, message: fn(bool) -> Message| {
                 checkbox(checked)
@@ -297,7 +341,16 @@ impl State {
                 .align_y(Center),
                 error,
                 strip,
-                option(self.mono, MONO, Message::Mono),
+                row![
+                    option(self.mono, MONO, Message::Mono),
+                    (self.image != Image::Horizon).then(|| option(
+                        self.playback,
+                        "Play",
+                        Message::Playback
+                    )),
+                ]
+                .align_y(Center)
+                .spacing(24),
                 row![
                     option(self.tinted, "Palette", Message::Tint),
                     option(self.solid, "Solid cells", Message::Solid),
@@ -322,7 +375,7 @@ impl State {
         let header = row![switch, space::horizontal(), toggle]
             .align_y(Center)
             .width(Fill);
-        container(column![header, panel].spacing(12).width(240))
+        container(column![header, load_error, panel].spacing(12).width(240))
             .padding(14)
             .style(|_| {
                 container::background(color!(0x0e1724, 0.97))

@@ -6,8 +6,11 @@ use iced_core::time::{Duration, Instant};
 use iced_core::window::RedrawRequest;
 use iced_core::{Event, Point, Rectangle, Vector, mouse, window};
 
+use super::Source;
+
 #[derive(Debug, Default, Clone, Copy)]
-pub struct Settings {
+pub struct Settings<'a> {
+    pub playback: Option<&'a Source>,
     pub lens: bool,
     pub drift: bool,
     pub reduced: bool,
@@ -15,6 +18,7 @@ pub struct Settings {
 
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct Offset {
+    pub frame: usize,
     pub cursor: Option<Point>,
     pub drift: Vector,
 }
@@ -23,25 +27,55 @@ pub struct Offset {
 pub struct State {
     pub offset: Offset,
     unfocused: bool,
+    drift: Clock,
+    source: Option<u64>,
+    playback: Clock,
+    ended: bool,
+}
+
+#[derive(Default)]
+struct Clock {
     last: Option<Instant>,
     elapsed: Duration,
 }
 
+impl Clock {
+    fn advance(&mut self, now: Instant) -> Duration {
+        if let Some(last) = self.last.replace(now) {
+            self.elapsed += now.saturating_duration_since(last);
+        }
+        self.elapsed
+    }
+}
+
 impl State {
+    pub fn select(&mut self, settings: Settings<'_>) {
+        let source = settings.playback.map(Source::id);
+        if source != self.source {
+            self.source = source;
+            self.playback = Clock::default();
+            self.offset.frame = 0;
+            self.ended = false;
+        }
+    }
+
     pub fn update(
         &mut self,
-        settings: Settings,
+        settings: Settings<'_>,
         event: &Event,
         bounds: Rectangle,
         cursor: mouse::Cursor,
         viewport: &Rectangle,
     ) -> RedrawRequest {
+        self.select(settings);
         if let Event::Window(window::Event::Focused | window::Event::Unfocused) = event {
             self.unfocused = matches!(event, Event::Window(window::Event::Unfocused));
         }
         if settings.reduced || !bounds.intersects(viewport) {
-            self.last = None;
-            self.offset = Offset::default();
+            self.drift.last = None;
+            self.playback.last = None;
+            self.offset.drift = Vector::ZERO;
+            self.offset.cursor = None;
             return RedrawRequest::Wait;
         }
 
@@ -59,24 +93,40 @@ impl State {
         if !settings.drift {
             self.offset.drift = Vector::ZERO;
         }
-        let running = settings.drift && !self.unfocused;
-        if !running {
-            self.last = None;
+        let drift = settings.drift && !self.unfocused;
+        let playback = settings.playback.filter(|_| !self.unfocused && !self.ended);
+        if !drift {
+            self.drift.last = None;
         }
-        if let Event::Window(window::Event::RedrawRequested(now)) = event {
-            if !running {
-                return RedrawRequest::Wait;
-            }
-            if let Some(last) = self.last.replace(*now) {
-                self.elapsed += now.saturating_duration_since(last);
-            }
-            let angle = TAU * (self.elapsed.as_secs_f64() % 18.0) / 18.0;
-            self.offset.drift =
-                Vector::new(6.0 * angle.sin() as f32, 3.0 * (2.0 * angle).sin() as f32);
-            return RedrawRequest::At(*now + Duration::from_millis(33));
+        if playback.is_none() {
+            self.playback.last = None;
         }
 
-        if self.offset != previous || (running && self.last.is_none()) {
+        if let Event::Window(window::Event::RedrawRequested(now)) = event {
+            let mut request = RedrawRequest::Wait;
+            if let Some(source) = playback {
+                let (frame, delay) = source.frame(self.playback.advance(*now));
+                self.offset.frame = frame;
+                if let Some(delay) = delay {
+                    request = RedrawRequest::At(*now + delay);
+                } else {
+                    self.ended = true;
+                }
+            }
+            if drift {
+                let elapsed = self.drift.advance(*now);
+                let angle = TAU * (elapsed.as_secs_f64() % 18.0) / 18.0;
+                self.offset.drift =
+                    Vector::new(6.0 * angle.sin() as f32, 3.0 * (2.0 * angle).sin() as f32);
+                request = request.min(RedrawRequest::At(*now + Duration::from_millis(33)));
+            }
+            return request;
+        }
+
+        if self.offset != previous
+            || (drift && self.drift.last.is_none())
+            || (playback.is_some() && self.playback.last.is_none())
+        {
             RedrawRequest::NextFrame
         } else {
             RedrawRequest::Wait
@@ -89,6 +139,7 @@ mod tests {
     use iced_core::Size;
 
     use super::*;
+    use crate::glyphs::{glyphs, source};
 
     const BOUNDS: Rectangle = Rectangle::new(Point::new(50.0, 20.0), Size::new(100.0, 100.0));
     const VIEW: Rectangle = Rectangle::new(Point::new(80.0, 10.0), Size::new(100.0, 100.0));
@@ -191,7 +242,7 @@ mod tests {
         let active = Settings {
             lens: true,
             drift: true,
-            reduced: false,
+            ..Settings::default()
         };
         let now = Instant::now();
         let later = redraw(now + Duration::from_secs(2));
@@ -213,5 +264,98 @@ mod tests {
                 assert_eq!(state.offset, Offset::default());
             }
         }
+    }
+
+    fn clip(repeat: source::Repeat) -> Source {
+        let mut frames = source::Frames::new([1, 1], 2).unwrap();
+        for delay in [100, 150] {
+            frames.push([255; 4], Duration::from_millis(delay)).unwrap();
+        }
+        frames.finish(repeat).unwrap()
+    }
+
+    #[test]
+    fn two_loops_and_a_cursor_sweep_reuse_the_same_bake() {
+        let source = clip(source::Repeat::Infinite);
+        let mut state = State::default();
+        let mut still = State::default();
+        let start = Instant::now();
+        let ms = Duration::from_millis;
+        for tick in 0..=50 {
+            let time = tick * 10;
+            let now = start + ms(time);
+            let position = Point::new(90.0 + tick as f32, 75.0);
+            let event = Event::Mouse(mouse::Event::CursorMoved { position });
+            let cursor = mouse::Cursor::Available(position);
+            let current = source.clone();
+            let settings = glyphs(&current).playback(true).lens(true).motion;
+            state.update(settings, &event, BOUNDS, cursor, &VIEW);
+            assert_eq!(state.offset.cursor, cursor.position_in(BOUNDS));
+            let request = state.update(settings, &redraw(now), BOUNDS, cursor, &VIEW);
+            let index = usize::from(time % 250 >= 100);
+            let end = time / 250 * 250 + [100, 250][index];
+            assert_eq!(request, RedrawRequest::At(start + ms(end)));
+            assert_eq!(state.offset.frame, index);
+            assert_eq!(state.source, Some(source.id()));
+            assert!(std::ptr::eq(current.pixels(), source.pixels()));
+            assert_eq!(
+                still.update(glyphs(&source).motion, &redraw(now), BOUNDS, cursor, &VIEW),
+                RedrawRequest::Wait
+            );
+            assert_eq!(still.offset.frame, 0);
+        }
+    }
+
+    #[test]
+    fn pause_preserves_the_remaining_delay_and_drift_uses_the_earlier_deadline() {
+        let source = clip(source::Repeat::Infinite);
+        let settings = glyphs(&source).playback(true).motion;
+        let reduced = Settings {
+            reduced: true,
+            ..settings
+        };
+        let drift = Settings {
+            drift: true,
+            ..settings
+        };
+        let mut state = State::default();
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut send = |settings, ms, viewport: Rectangle| {
+            let request = state.update(settings, &redraw(at(ms)), BOUNDS, CURSOR, &viewport);
+            (state.offset.frame, request)
+        };
+        assert_eq!(send(drift, 0, VIEW), (0, RedrawRequest::At(at(33))));
+        assert_eq!(send(drift, 90, VIEW), (0, RedrawRequest::At(at(100))));
+        assert_eq!(send(settings, 1410, VIEW), (1, RedrawRequest::At(at(1500))));
+        assert_eq!(
+            send(settings, 1420, Rectangle::default()),
+            (1, RedrawRequest::Wait)
+        );
+        assert_eq!(send(settings, 5500, VIEW), (1, RedrawRequest::At(at(5590))));
+        assert_eq!(send(reduced, 5530, VIEW), (1, RedrawRequest::Wait));
+        assert_eq!(send(settings, 8600, VIEW), (1, RedrawRequest::At(at(8690))));
+        assert_eq!(send(settings, 8690, VIEW), (0, RedrawRequest::At(at(8790))));
+    }
+
+    #[test]
+    fn stopped_clips_stay_idle_and_source_changes_restart_at_zero() {
+        let once = clip(source::Repeat::Finite(0));
+        let other = clip(source::Repeat::Infinite);
+        let still = Source::from_rgba([1, 1], [255; 4]).unwrap();
+        let mut state = State::default();
+        let start = Instant::now();
+        let mut send = |source: &Source, ms| {
+            let settings = glyphs(source).playback(true).motion;
+            let event = redraw(start + Duration::from_millis(ms));
+            let request = state.update(settings, &event, BOUNDS, CURSOR, &VIEW);
+            (state.offset.frame, request)
+        };
+        assert_eq!(send(&once, 0).0, 0);
+        assert_eq!(send(&once, 100), (1, RedrawRequest::Wait));
+        assert_eq!(send(&once, 1100), (1, RedrawRequest::Wait));
+        assert_eq!(send(&other, 1200).0, 0);
+        assert_eq!(send(&other, 1350).0, 1);
+        assert_eq!(send(&still, 1400), (0, RedrawRequest::Wait));
     }
 }

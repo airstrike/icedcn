@@ -30,14 +30,34 @@ pub use source::Source;
 static RASTERIZATIONS: AtomicUsize = AtomicUsize::new(0);
 #[cfg(debug_assertions)]
 static ATLAS_UPLOADS: AtomicUsize = AtomicUsize::new(0);
-
-/// Total font glyph rasterizations and atlas uploads since startup.
 #[cfg(debug_assertions)]
-pub fn counts() -> (usize, usize) {
-    (
-        RASTERIZATIONS.load(Ordering::Relaxed),
-        ATLAS_UPLOADS.load(Ordering::Relaxed),
-    )
+static BAKES: AtomicUsize = AtomicUsize::new(0);
+#[cfg(debug_assertions)]
+static SOURCE_UPLOADS: AtomicUsize = AtomicUsize::new(0);
+#[cfg(debug_assertions)]
+static REDRAWS: AtomicUsize = AtomicUsize::new(0);
+
+/// Process totals for the effect, excluding foreground widgets.
+#[cfg(debug_assertions)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Counts {
+    pub rasterizations: usize,
+    pub atlas_uploads: usize,
+    pub bakes: usize,
+    pub source_uploads: usize,
+    pub redraws: usize,
+}
+
+/// A snapshot of CPU preparation, texture uploads and requests to iced.
+#[cfg(debug_assertions)]
+pub fn counts() -> Counts {
+    Counts {
+        rasterizations: RASTERIZATIONS.load(Ordering::Relaxed),
+        atlas_uploads: ATLAS_UPLOADS.load(Ordering::Relaxed),
+        bakes: BAKES.load(Ordering::Relaxed),
+        source_uploads: SOURCE_UPLOADS.load(Ordering::Relaxed),
+        redraws: REDRAWS.load(Ordering::Relaxed),
+    }
 }
 
 /// A fixed-pitch rendering of an immutable image.
@@ -48,7 +68,7 @@ pub struct Glyphs<'a, W = Space> {
     font: Option<Font>,
     size: Size<Length>,
     options: Options,
-    motion: motion::Settings,
+    motion: motion::Settings<'a>,
     content: W,
 }
 
@@ -218,7 +238,13 @@ impl<'a, W> Glyphs<'a, W> {
         self
     }
 
-    /// Disables both lens and drift without changing the foreground.
+    /// Plays the source with its own timing and repeat count. Off selects frame zero.
+    pub fn playback(mut self, enabled: bool) -> Self {
+        self.motion.playback = (enabled && self.source.animated()).then_some(self.source);
+        self
+    }
+
+    /// Freezes playback and disables lens and drift without changing the foreground.
     pub fn reduced_motion(mut self, reduced: bool) -> Self {
         self.motion.reduced = reduced;
         self
@@ -264,6 +290,7 @@ where
         let scale = renderer.scale().unwrap_or_default().total();
         if renderer.hardware() {
             state.prepare(self, scale);
+            state.motion.select(self.motion);
             state.still = None;
         } else {
             state.motion = motion::State::default();
@@ -288,6 +315,8 @@ where
                     .motion
                     .update(self.motion, event, layout.bounds(), cursor, viewport);
             if request != RedrawRequest::Wait {
+                #[cfg(debug_assertions)]
+                REDRAWS.fetch_add(1, Ordering::Relaxed);
                 shell.request_redraw_at(request);
             }
         }
