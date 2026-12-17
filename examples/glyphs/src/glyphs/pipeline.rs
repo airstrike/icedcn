@@ -9,7 +9,7 @@ use iced_core::{Rectangle, Size};
 use iced_renderer::graphics::Viewport;
 use iced_renderer::wgpu::{primitive, wgpu};
 
-use super::{Glyphs, Grid, Options, Palette, Source, atlas, ramp};
+use super::{Atlas, Glyphs, Grid, Options, Palette, Source, atlas, ramp};
 
 const SHADER: &str = include_str!("glyphs.wgsl");
 
@@ -30,6 +30,7 @@ pub struct Draw {
     source: Source,
     options: Options,
     ramp: Arc<ramp::Prepared>,
+    atlas: Arc<Atlas>,
     slot: AtomicUsize,
 }
 
@@ -38,14 +39,14 @@ pub struct Pipeline {
     srgb: bool,
     linear: wgpu::Sampler,
     nearest: wgpu::Sampler,
-    atlas: wgpu::TextureView,
+    atlases: HashMap<Option<atlas::Key>, Resident>,
     sources: HashMap<u64, Resident>,
     slots: Vec<Slot>,
     used: usize,
 }
 
 struct Resident {
-    group: wgpu::BindGroup,
+    view: wgpu::TextureView,
     used: bool,
 }
 
@@ -53,20 +54,24 @@ struct Slot {
     buffer: wgpu::Buffer,
     group: wgpu::BindGroup,
     previous: Option<Uniforms>,
+    textures: wgpu::BindGroup,
+    pair: (u64, Option<atlas::Key>),
 }
 
 impl Draw {
-    pub(super) fn new(widget: &Glyphs<'_>, ramp: &Arc<ramp::Prepared>) -> Self {
+    pub(super) fn new(widget: &Glyphs<'_>, ramp: &Arc<ramp::Prepared>, atlas: &Arc<Atlas>) -> Self {
         Self {
             source: widget.source.clone(),
             options: widget.options,
             ramp: Arc::clone(ramp),
+            atlas: Arc::clone(atlas),
             slot: AtomicUsize::new(0),
         }
     }
 
     fn uniforms(&self, grid: Grid, srgb: bool) -> Uniforms {
         let [gain, power, black] = self.options.filter.curve();
+        let (inset, glyph) = self.atlas.placement(grid.cell);
         let mut indices = [0; ramp::LIMIT];
         let tiles = self.ramp.tiles();
         indices[..tiles.len()].copy_from_slice(tiles);
@@ -84,13 +89,7 @@ impl Draw {
                 grid.image.width,
                 grid.image.height,
             ],
-            glyph: [
-                grid.inset.width,
-                grid.inset.height,
-                grid.glyph.width,
-                grid.glyph.height,
-            ]
-            .map(|v| v as f32),
+            glyph: [inset.width, inset.height, glyph.width, glyph.height].map(|v| v as f32),
             curve: [gain, power, black, 0.0],
             flags: [
                 tiles.len() as u32,
@@ -123,42 +122,55 @@ impl primitive::Primitive for Draw {
         bounds: &Rectangle,
         viewport: &Viewport,
     ) {
-        pipeline
-            .sources
-            .entry(self.source.id())
-            .or_insert_with(|| {
-                let view = upload(
-                    device,
-                    queue,
-                    self.source.size(),
-                    wgpu::TextureFormat::Rgba8Unorm,
-                    self.source.pixels(),
-                );
-                let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                    label: Some("glyphs textures"),
-                    layout: &pipeline.render.get_bind_group_layout(1),
-                    entries: &[
-                        wgpu::BindGroupEntry {
-                            binding: 0,
-                            resource: wgpu::BindingResource::TextureView(&view),
-                        },
-                        wgpu::BindGroupEntry {
-                            binding: 1,
-                            resource: wgpu::BindingResource::Sampler(&pipeline.linear),
-                        },
-                        wgpu::BindGroupEntry {
-                            binding: 2,
-                            resource: wgpu::BindingResource::TextureView(&pipeline.atlas),
-                        },
-                        wgpu::BindGroupEntry {
-                            binding: 3,
-                            resource: wgpu::BindingResource::Sampler(&pipeline.nearest),
-                        },
-                    ],
-                });
-                Resident { group, used: true }
+        let pair = (self.source.id(), self.atlas.key());
+        let source = pipeline.sources.entry(pair.0).or_insert_with(|| {
+            let view = upload(
+                device,
+                queue,
+                self.source.size(),
+                wgpu::TextureFormat::Rgba8Unorm,
+                self.source.pixels(),
+            );
+            Resident { view, used: true }
+        });
+        source.used = true;
+        let atlas = pipeline.atlases.entry(pair.1).or_insert_with(|| {
+            let view = upload(
+                device,
+                queue,
+                self.atlas.size(),
+                wgpu::TextureFormat::R8Unorm,
+                self.atlas.pixels(),
+            );
+            #[cfg(debug_assertions)]
+            super::ATLAS_UPLOADS.fetch_add(1, Ordering::Relaxed);
+            Resident { view, used: true }
+        });
+        atlas.used = true;
+        let bind = || {
+            device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("glyphs textures"),
+                layout: &pipeline.render.get_bind_group_layout(1),
+                entries: &[
+                    wgpu::BindGroupEntry {
+                        binding: 0,
+                        resource: wgpu::BindingResource::TextureView(&source.view),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 1,
+                        resource: wgpu::BindingResource::Sampler(&pipeline.linear),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 2,
+                        resource: wgpu::BindingResource::TextureView(&atlas.view),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 3,
+                        resource: wgpu::BindingResource::Sampler(&pipeline.nearest),
+                    },
+                ],
             })
-            .used = true;
+        };
 
         let index = self.reserve(&mut pipeline.used);
         if index == pipeline.slots.len() {
@@ -180,7 +192,12 @@ impl primitive::Primitive for Draw {
                 buffer,
                 group,
                 previous: None,
+                textures: bind(),
+                pair,
             });
+        } else if pipeline.slots[index].pair != pair {
+            pipeline.slots[index].textures = bind();
+            pipeline.slots[index].pair = pair;
         }
         let grid = Grid::new(
             &self.source,
@@ -198,17 +215,16 @@ impl primitive::Primitive for Draw {
 
     fn draw(&self, pipeline: &Pipeline, pass: &mut wgpu::RenderPass<'_>) -> bool {
         let slot = &pipeline.slots[self.slot.load(Ordering::Relaxed)];
-        let source = &pipeline.sources[&self.source.id()];
         pass.set_pipeline(&pipeline.render);
         pass.set_bind_group(0, &slot.group, &[]);
-        pass.set_bind_group(1, &source.group, &[]);
+        pass.set_bind_group(1, &slot.textures, &[]);
         pass.draw(0..3, 0..1);
         true
     }
 }
 
 impl primitive::Pipeline for Pipeline {
-    fn new(device: &wgpu::Device, queue: &wgpu::Queue, format: wgpu::TextureFormat) -> Self {
+    fn new(device: &wgpu::Device, _queue: &wgpu::Queue, format: wgpu::TextureFormat) -> Self {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("glyphs"),
             source: wgpu::ShaderSource::Wgsl(SHADER.into()),
@@ -247,13 +263,7 @@ impl primitive::Pipeline for Pipeline {
                 ..wgpu::SamplerDescriptor::default()
             }),
             nearest: device.create_sampler(&wgpu::SamplerDescriptor::default()),
-            atlas: upload(
-                device,
-                queue,
-                atlas::SIZE,
-                wgpu::TextureFormat::R8Unorm,
-                &atlas::PIXELS,
-            ),
+            atlases: HashMap::new(),
             sources: HashMap::new(),
             slots: Vec::new(),
             used: 0,
@@ -263,6 +273,7 @@ impl primitive::Pipeline for Pipeline {
     fn trim(&mut self) {
         self.slots.truncate(self.used);
         self.used = 0;
+        self.atlases.retain(|_, atlas| mem::take(&mut atlas.used));
         self.sources.retain(|_, source| mem::take(&mut source.used));
     }
 }
@@ -313,6 +324,13 @@ mod tests {
         Validator::new(ValidationFlags::all(), Capabilities::empty())
             .validate(&module)
             .unwrap();
+        let bindings: Vec<_> = module
+            .global_variables
+            .iter()
+            .filter_map(|(_, var)| var.binding.as_ref())
+            .map(|b| (b.group, b.binding))
+            .collect();
+        assert_eq!(bindings, [(0, 0), (1, 0), (1, 1), (1, 2), (1, 3)]);
         let uniforms = module
             .types
             .iter()
@@ -331,10 +349,12 @@ mod tests {
         let a = Draw::new(
             &glyphs(&source),
             &Arc::new(Ramp::CLASSIC.prepare().unwrap()),
+            &atlas::BITMAP,
         );
         let b = Draw::new(
             &glyphs(&source).solid(true),
             &Arc::new(Ramp::BLOCKS.prepare().unwrap()),
+            &atlas::BITMAP,
         );
         let grid = Grid::new(&source, a.options, Size::new(60.0, 100.0), 1.0);
         let mut slots = [None, None];

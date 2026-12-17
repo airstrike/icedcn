@@ -55,9 +55,10 @@ fn fragment(input: Vertex) -> @location(0) vec4f {
         let count = params.flags.x;
         let band = min(u32(luma * f32(count)), count - 1u);
         let tile = params.indices[band / 4u][band % 4u];
-        let size = vec2f(5.0, 7.0);
-        let texel = vec2f(f32(tile) * size.x, 0.0) + floor(local * size) + 0.5;
-        let coord = texel / vec2f(textureDimensions(atlas, 0));
+        let extent = vec2f(textureDimensions(atlas, 0));
+        let size = extent / vec2f(11.0, 9.0);
+        let offset = vec2f(vec2u(tile % 11u, tile / 11u)) * size;
+        let coord = (offset + floor(local * size) + 0.5) / extent;
         alpha *= textureSampleLevel(atlas, nearest, coord, 0.0).r;
     }
 

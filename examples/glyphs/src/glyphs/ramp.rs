@@ -8,7 +8,10 @@ pub struct Ramp<'a>(Cow<'a, str>);
 
 /// A nonempty, bounded sequence of atlas tile indices.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Prepared(Vec<u32>);
+pub struct Prepared {
+    indices: Vec<u32>,
+    symbols: u128,
+}
 
 /// The first problem with an edited sequence.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -59,32 +62,40 @@ impl Ramp<'_> {
     /// Rejects unsupported characters and lengths outside 1–128.
     pub fn prepare(&self) -> Result<Prepared, Error> {
         let mut indices = Vec::with_capacity(self.0.len().min(LIMIT));
+        let mut symbols = 0;
         for ch in self.0.chars() {
             if indices.len() == LIMIT {
                 return Err(Error::Length);
             }
-            indices.push(match ch {
+            let tile = match ch {
                 ' '..='~' => ch as u32 - 32,
                 '░'..='▓' => 95 + ch as u32 - '░' as u32,
                 '█' => 98,
                 other => return Err(Error::Unsupported(other)),
-            });
+            };
+            indices.push(tile);
+            symbols |= 1 << tile;
         }
         if indices.is_empty() {
             return Err(Error::Empty);
         }
-        Ok(Prepared(indices))
+        Ok(Prepared { indices, symbols })
     }
 }
 
 impl Prepared {
     pub fn tiles(&self) -> &[u32] {
-        &self.0
+        &self.indices
+    }
+
+    /// One bit per tile, independent of band order and weight.
+    pub(super) fn symbols(&self) -> u128 {
+        self.symbols
     }
 
     pub fn tile(&self, luma: f32) -> u32 {
-        let n = self.0.len();
-        self.0[((luma.clamp(0.0, 1.0) * n as f32) as usize).min(n - 1)]
+        let n = self.indices.len();
+        self.indices[((luma.clamp(0.0, 1.0) * n as f32) as usize).min(n - 1)]
     }
 }
 

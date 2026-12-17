@@ -7,20 +7,40 @@ pub mod source;
 
 use std::array;
 use std::sync::Arc;
+#[cfg(debug_assertions)]
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use iced_core::widget::{self, Tree, tree};
-use iced_core::{Alignment, Color, ContentFit, Layout, Length, Rectangle, Size, Widget};
+use iced_core::{
+    Alignment, Color, ContentFit, Font, Layout, Length, Point, Rectangle, Size, Widget,
+};
 use iced_core::{image, layout, mouse, renderer};
 use iced_renderer::Renderer;
 
+use atlas::Atlas;
 pub use ramp::Ramp;
 pub use source::Source;
+
+#[cfg(debug_assertions)]
+static RASTERIZATIONS: AtomicUsize = AtomicUsize::new(0);
+#[cfg(debug_assertions)]
+static ATLAS_UPLOADS: AtomicUsize = AtomicUsize::new(0);
+
+/// Total font glyph rasterizations and atlas uploads since startup.
+#[cfg(debug_assertions)]
+pub fn counts() -> (usize, usize) {
+    (
+        RASTERIZATIONS.load(Ordering::Relaxed),
+        ATLAS_UPLOADS.load(Ordering::Relaxed),
+    )
+}
 
 /// A fixed-pitch rendering of an immutable image.
 #[derive(Debug)]
 pub struct Glyphs<'a> {
     source: &'a Source,
     ramp: Ramp<'a>,
+    font: Option<Font>,
     size: Size<Length>,
     options: Options,
 }
@@ -69,8 +89,8 @@ struct Options {
     solid: bool,
 }
 
-#[derive(Default)]
 struct State {
+    atlas: Arc<Atlas>,
     ramp: Option<(String, Arc<ramp::Prepared>)>,
     still: Option<Still>,
 }
@@ -87,8 +107,6 @@ struct Grid {
     pixels: Size<u32>,
     cell: Size<u32>,
     image: Rectangle,
-    inset: Size<u32>,
-    glyph: Size<u32>,
 }
 
 /// Draws the image centered and contained, using 6×10 logical cells.
@@ -96,6 +114,7 @@ pub fn glyphs(source: &Source) -> Glyphs<'_> {
     Glyphs {
         source,
         ramp: Ramp::CLASSIC,
+        font: None,
         size: Size::new(Length::Fill, Length::Fill),
         options: Options {
             fit: ContentFit::Contain,
@@ -138,6 +157,12 @@ impl<'a> Glyphs<'a> {
         self
     }
 
+    /// Use a font registered with iced for the ramp, with 5×7 bitmaps for missing glyphs.
+    pub fn font(mut self, font: impl Into<Font>) -> Self {
+        self.font = Some(font.into());
+        self
+    }
+
     /// Adjusts the sampled image before glyph selection.
     pub fn filter(mut self, filter: impl Into<Filter>) -> Self {
         self.options.filter = filter.into();
@@ -177,11 +202,11 @@ impl<Message, Theme> Widget<Message, Theme, Renderer> for Glyphs<'_> {
 
         tree.size = layout::atomic(limits, self.size.width, self.size.height);
         let state = tree.state.downcast_mut::<State>();
-        state.resolve(&self.ramp);
+        let scale = renderer.scale().unwrap_or_default().total();
         if renderer.hardware() {
+            state.prepare(self, scale);
             state.still = None;
         } else {
-            let scale = renderer.scale().unwrap_or_default().total();
             state.rasterize(self, tree.size, scale);
         }
     }
@@ -215,7 +240,7 @@ impl<Message, Theme> Widget<Message, Theme, Renderer> for Glyphs<'_> {
             && renderer.hardware()
         {
             renderer.with_layer(clip, |renderer| {
-                renderer.draw_primitive(bounds, pipeline::Draw::new(self, ramp));
+                renderer.draw_primitive(bounds, pipeline::Draw::new(self, ramp, &state.atlas));
             });
         }
     }
@@ -239,7 +264,28 @@ impl<Software> Backend
     }
 }
 
+impl Default for State {
+    fn default() -> Self {
+        Self {
+            atlas: Arc::clone(&atlas::BITMAP),
+            ramp: None,
+            still: None,
+        }
+    }
+}
+
 impl State {
+    fn prepare(&mut self, widget: &Glyphs<'_>, scale: f32) {
+        self.resolve(&widget.ramp);
+        if let Some((_, ramp)) = &self.ramp {
+            let atlas = Atlas::prepare(widget.font, Grid::cell(scale), ramp);
+            if !Arc::ptr_eq(&self.atlas, &atlas) {
+                self.atlas = atlas;
+                self.still = None;
+            }
+        }
+    }
+
     fn resolve(&mut self, ramp: &Ramp<'_>) {
         // No valid symbol occupies more than three UTF-8 bytes.
         let key = if ramp.as_str().len() > ramp::LIMIT * 3 {
@@ -262,6 +308,7 @@ impl State {
     fn rasterize(&mut self, widget: &Glyphs<'_>, size: Size, scale: f32) {
         // A software still occupies at most 16 MiB even on a HiDPI display.
         let scale = scale.min(2048.0 / size.width.max(size.height));
+        self.prepare(widget, scale);
         let grid = Grid::new(widget.source, widget.options, size, scale);
         if grid.pixels.width == 0 || grid.pixels.height == 0 {
             self.still = None;
@@ -275,7 +322,7 @@ impl State {
             return;
         }
         if let Some((_, ramp)) = &self.ramp {
-            let pixels = grid.rasterize(widget.source, options, ramp);
+            let pixels = grid.rasterize(widget.source, options, ramp, &self.atlas);
             let handle = image::Handle::from_rgba(grid.pixels.width, grid.pixels.height, pixels);
             self.still = Some(Still {
                 source,
@@ -307,15 +354,19 @@ impl Palette {
 }
 
 impl Grid {
+    fn cell(scale: f32) -> Size<u32> {
+        Size::new(
+            (6.0 * scale).round().max(1.0) as u32,
+            (10.0 * scale).round().max(1.0) as u32,
+        )
+    }
+
     fn new(source: &Source, options: Options, size: Size, scale: f32) -> Self {
         let pixels = Size::new(
             (size.width * scale).round() as u32,
             (size.height * scale).round() as u32,
         );
-        let cell = Size::new(
-            (6.0 * scale).round().max(1.0) as u32,
-            (10.0 * scale).round().max(1.0) as u32,
-        );
+        let cell = Self::cell(scale);
         let natural = source.size();
         let fitted = options
             .fit
@@ -327,17 +378,25 @@ impl Grid {
             width: fitted.width * scale,
             height: fitted.height * scale,
         };
-        let (inset, glyph) = atlas::placement(cell);
         Self {
             pixels,
             cell,
             image,
-            inset,
-            glyph,
         }
     }
 
-    fn rasterize(self, source: &Source, options: Options, ramp: &ramp::Prepared) -> Vec<u8> {
+    fn rasterize(
+        self,
+        source: &Source,
+        options: Options,
+        ramp: &ramp::Prepared,
+        atlas: &Atlas,
+    ) -> Vec<u8> {
+        let (offset, size) = if options.solid {
+            (Size::default(), self.cell)
+        } else {
+            atlas.placement(self.cell)
+        };
         let [gain, power, black] = options.filter.curve();
         let tone = |value: f32| {
             ((value * gain - black) / (1.0 - black))
@@ -375,24 +434,14 @@ impl Grid {
                 };
                 ink[3] *= a;
                 let color = ink.map(|value| (value * 255.0).round() as u8);
-                let (offset, size) = if options.solid {
-                    (Size::default(), self.cell)
-                } else {
-                    (self.inset, self.glyph)
-                };
                 let x0 = left + offset.width;
                 let y0 = top + offset.height;
-                let texel = |position, length, extent| (2 * position + 1) * extent / (2 * length);
                 for y in y0..(y0 + size.height).min(height) {
                     for x in x0..(x0 + size.width).min(width) {
                         let coverage = if options.solid {
                             255
                         } else {
-                            atlas::coverage(
-                                tile,
-                                texel(x - x0, size.width, atlas::TILE.width),
-                                texel(y - y0, size.height, atlas::TILE.height),
-                            )
+                            atlas.sample(tile, Point::new(x - x0, y - y0), size)
                         };
                         if coverage == 0 {
                             continue;
@@ -417,11 +466,64 @@ mod tests {
 
     fn render(widget: &Glyphs<'_>, size: Size, scale: f32) -> Vec<u8> {
         let grid = Grid::new(widget.source, widget.options, size, scale);
-        grid.rasterize(
-            widget.source,
-            widget.options,
-            &widget.ramp.prepare().unwrap(),
-        )
+        let ramp = widget.ramp.prepare().unwrap();
+        let atlas = Atlas::prepare(widget.font, grid.cell, &ramp);
+        grid.rasterize(widget.source, widget.options, &ramp, &atlas)
+    }
+
+    #[test]
+    fn fonts_share_geometry_and_preserve_band_order() {
+        use iced_core::font::Family;
+        use iced_renderer::graphics::text;
+        use std::borrow::Cow;
+
+        text::font_system()
+            .write()
+            .unwrap()
+            .load_font(Cow::Borrowed(crate::GEIST_MONO));
+        let source = Source::from_rgba([1, 1], [255; 4]).unwrap();
+        let bitmap = glyphs(&source).ramp("  @");
+        let named = glyphs(&source).ramp("  @").font("Geist Mono");
+        let family = glyphs(&source).ramp("  @").font(Family::Name("Geist Mono"));
+        let font = glyphs(&source).ramp("  @").font(Font::new("Geist Mono"));
+        assert_eq!(named.font, family.font);
+        assert_eq!(named.font, font.font);
+        let mut left = State::default();
+        let mut right = State::default();
+        left.rasterize(&bitmap, CELL, 2.0);
+        right.rasterize(&named, CELL, 2.0);
+        let a = left.still.as_ref().unwrap();
+        let b = right.still.as_ref().unwrap();
+        assert_eq!(a.source, b.source);
+        assert_eq!(a.grid, b.grid);
+        assert_eq!(left.ramp, right.ramp);
+        assert_ne!(left.atlas.key(), right.atlas.key());
+        assert_ne!(render(&bitmap, CELL, 2.0), render(&named, CELL, 2.0));
+
+        let old = b.handle.id();
+        let atlas = Arc::clone(&right.atlas);
+        right.rasterize(&bitmap, CELL, 2.0);
+        assert!(Arc::ptr_eq(&left.atlas, &right.atlas));
+        assert_ne!(right.still.as_ref().unwrap().handle.id(), old);
+        right.rasterize(&named, CELL, 2.0);
+        let old = right.still.as_ref().unwrap().handle.id();
+        right.rasterize(&family, CELL, 2.0);
+        assert_eq!(right.still.as_ref().unwrap().handle.id(), old);
+        let revised = font.ramp("@ @").palette([Color::WHITE; 3]).filter(Filter {
+            exposure: 0.5,
+            ..Filter::default()
+        });
+        right.rasterize(&revised, CELL, 2.0);
+        assert_ne!(right.still.as_ref().unwrap().handle.id(), old);
+        assert!(Arc::ptr_eq(&atlas, &right.atlas));
+        right.prepare(&revised, 1.0);
+        assert_ne!(right.atlas.key(), atlas.key());
+        right.prepare(&revised.ramp("@ +"), 2.0);
+        assert_ne!(right.atlas.key(), atlas.key());
+        right.prepare(&named.font(Font::DEFAULT), 2.0);
+        assert_ne!(right.atlas.key(), atlas.key());
+        right.prepare(&family, 100.0);
+        assert_eq!(right.atlas.size(), Size::new(528, 720));
     }
 
     #[test]
@@ -457,7 +559,6 @@ mod tests {
         let source = Source::from_rgba([1, 1], [255; 4]).unwrap();
         let mut state = State::default();
         let mut paint = |widget: Glyphs<'_>, size, scale| {
-            state.resolve(&widget.ramp);
             state.rasterize(&widget, size, scale);
             state.still.as_ref().map(|still| still.handle.id())
         };

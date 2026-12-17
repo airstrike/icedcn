@@ -8,9 +8,12 @@ use iced::theme::palette;
 use iced::widget::{
     button, checkbox, column, container, pick_list, row, slider, space, stack, text, text_input,
 };
-use iced::{Alignment, Backend, Center, ContentFit, Fill, Font, Theme, Widget, border, color};
+use iced::{Alignment, Backend, Center, ContentFit, Fill, Theme, Widget, border, color};
 
 use glyphs::{Filter, Palette, Ramp, Source, glyphs, ramp};
+
+static GEIST_MONO: &[u8] = include_bytes!("../../browser/fonts/GeistMono-Regular.ttf");
+const MONO: &str = "Geist Mono";
 
 fn main() -> iced::Result {
     let theme = Theme::custom(
@@ -23,12 +26,22 @@ fn main() -> iced::Result {
         },
     );
 
-    iced::application(State::new, State::update, State::view)
+    let application = iced::application(State::new, State::update, State::view)
         .title("Glyphs")
         .backend(backend())
         .window_size([1224.0, 720.0])
         .theme(theme)
-        .run()
+        .fonts([GEIST_MONO]);
+    #[cfg(debug_assertions)]
+    let application = application.title(|_: &State| {
+        let (glyphs, uploads) = glyphs::counts();
+        format!("Glyphs · {glyphs} rasterizations · {uploads} atlas uploads")
+    });
+    #[cfg(target_arch = "wasm32")]
+    let application = application
+        .fonts([include_bytes!("../../browser/fonts/Geist.ttf").as_slice()])
+        .font("Geist".into());
+    application.run()
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -78,6 +91,7 @@ struct State {
     characters: String,
     draft: String,
     error: Option<ramp::Error>,
+    mono: bool,
     tinted: bool,
     solid: bool,
     exposure: f32,
@@ -89,6 +103,7 @@ enum Message {
     Controls,
     Preset(Preset),
     Edit(String),
+    Mono(bool),
     Tint(bool),
     Solid(bool),
     Exposure(f32),
@@ -107,6 +122,7 @@ impl State {
             draft: characters.clone(),
             characters,
             error: None,
+            mono: false,
             tinted: false,
             solid: false,
             exposure: 0.0,
@@ -131,6 +147,7 @@ impl State {
                     self.preset = None;
                 }
             }
+            Message::Mono(value) => self.mono = value,
             Message::Tint(value) => self.tinted = value,
             Message::Solid(value) => self.solid = value,
             Message::Exposure(value) => self.exposure = value,
@@ -150,6 +167,7 @@ impl State {
         } else {
             Palette::Source
         };
+        let image = if self.mono { image.font(MONO) } else { image };
         let image = image
             .ramp(&self.characters)
             .palette(palette)
@@ -191,6 +209,7 @@ impl State {
                 .content_fit(ContentFit::Fill)
                 .width(240)
                 .height(10);
+            let strip = if self.mono { strip.font(MONO) } else { strip };
             let error = self
                 .error
                 .map(|error| text(error.to_string()).color(color!(0xffab70)).size(12));
@@ -203,7 +222,7 @@ impl State {
                         .padding([5, 8])
                         .width(100),
                     text_input("Characters", self.draft.as_str())
-                        .font(Font::MONOSPACE)
+                        .font(MONO.into())
                         .size(13)
                         .padding([5, 8])
                         .on_input(Message::Edit),
@@ -212,6 +231,11 @@ impl State {
                 .align_y(Center),
                 error,
                 strip,
+                checkbox(self.mono)
+                    .label(MONO)
+                    .text_size(12)
+                    .size(14)
+                    .on_toggle(Message::Mono),
                 row![
                     text("Exposure").size(12),
                     slider(-1.5..=1.5, self.exposure, Message::Exposure).step(0.05),
