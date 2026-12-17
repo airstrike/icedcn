@@ -26,9 +26,14 @@
 //! ```
 //!
 //! A literal such as `.ramp("  .+*#@")` reserves two dark bands for blank cells.
-//! Use 1–128 characters from printable ASCII or `░▒▓█`. Invalid input falls
-//! back to [`Ramp::CLASSIC`]. For an editable ramp, check [`Ramp::prepare`]
-//! in update to report an error before changing the selection.
+//! Use 1–128 characters from printable ASCII, `░▒▓█` or Braille (U+2800–U+28FF).
+//! Invalid input falls back to [`Ramp::CLASSIC`]. For an editable ramp, check
+//! [`Ramp::prepare`] in update to report an error before changing the selection.
+//!
+//! With [`.braille(true)`](Glyphs::braille), each position in a 2×4 dot grid
+//! has its own image sample and brightness threshold. Use a literal such as
+//! `.ramp(" ⠁⠟⣿")` to select a whole pattern from a single sample per cell.
+//! Both forms use round dots independent of the selected font.
 //!
 //! The default glyphs are 5×7 bitmaps. To use `.font("Geist Mono")`, register
 //! the font in the application with `.fonts([include_bytes!("GeistMono-Regular.ttf").as_slice()])`.
@@ -46,6 +51,7 @@
 //! lens, drift or playback. Foreground controls remain interactive.
 
 mod atlas;
+mod braille;
 mod motion;
 mod pipeline;
 pub mod ramp;
@@ -169,6 +175,26 @@ struct Options {
     filter: Filter,
     palette: Palette,
     solid: bool,
+    braille: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Mask {
+    Ramp = 0,
+    Solid = 1,
+    Braille = 2,
+}
+
+impl Options {
+    fn mask(self) -> Mask {
+        if self.solid {
+            Mask::Solid
+        } else if self.braille {
+            Mask::Braille
+        } else {
+            Mask::Ramp
+        }
+    }
 }
 
 struct State {
@@ -210,6 +236,7 @@ pub fn glyphs(source: &Source) -> Glyphs<'_> {
             filter: Filter::default(),
             palette: Palette::Source,
             solid: false,
+            braille: false,
         },
     }
 }
@@ -264,7 +291,14 @@ impl<'a, W> Glyphs<'a, W> {
         self
     }
 
-    /// Use a font registered with iced for the ramp, with 5×7 bitmaps for missing glyphs.
+    /// Sample each of eight Braille dots independently, with ordered dithering.
+    /// Disable to use the configured ramp. [`Self::solid`] takes precedence.
+    pub fn braille(mut self, enabled: bool) -> Self {
+        self.options.braille = enabled;
+        self
+    }
+
+    /// Use a registered font for ASCII and block shades, with 5×7 bitmaps for missing glyphs.
     pub fn font(mut self, font: impl Into<Font>) -> Self {
         self.font = Some(font.into());
         self
@@ -551,7 +585,9 @@ impl Default for State {
 impl State {
     fn prepare<W>(&mut self, widget: &Glyphs<'_, W>, scale: f32) {
         self.resolve(&widget.ramp);
-        if let Some((_, ramp)) = &self.ramp {
+        if !widget.options.braille
+            && let Some((_, ramp)) = &self.ramp
+        {
             let atlas = Atlas::prepare(widget.font, Grid::cell(scale), ramp);
             if !Arc::ptr_eq(&self.atlas, &atlas) {
                 self.atlas = atlas;
@@ -666,7 +702,10 @@ impl Grid {
         ramp: &ramp::Prepared,
         atlas: &Atlas,
     ) -> Vec<u8> {
-        let (offset, size) = if options.solid {
+        let mask = options.mask();
+        let dots = braille::dots(self.cell);
+        let center = Point::new(self.cell.width as f32 * 0.5, self.cell.height as f32 * 0.5);
+        let (offset, size) = if mask == Mask::Solid {
             (Size::default(), self.cell)
         } else {
             atlas.placement(self.cell)
@@ -684,46 +723,74 @@ impl Grid {
         for top in rows {
             let columns = (0..width).step_by(self.cell.width as usize);
             for left in columns {
-                let center = |start: u32, pitch: u32, end: u32| {
-                    (start as f32 + pitch as f32 * 0.5).min(end as f32 - 0.5)
+                let clip = Size::new(width - left, height - top);
+                let sample = |point: Point| {
+                    let x = (left as f32 + point.x).min(width as f32 - 0.5);
+                    let y = (top as f32 + point.y).min(height as f32 - 0.5);
+                    let u = (x - self.image.x) / self.image.width;
+                    let v = (y - self.image.y) / self.image.height;
+                    let [r, g, b, a] = source.sample(u, v)?;
+                    let [r, g, b] = [r, g, b].map(tone);
+                    let luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    let mut ink = match options.palette {
+                        Palette::Source => [r, g, b, 1.0],
+                        Palette::Gradient(_) => {
+                            let (low, high, t) = if luma < 0.5 {
+                                (dark, middle, luma * 2.0)
+                            } else {
+                                (middle, light, luma * 2.0 - 1.0)
+                            };
+                            array::from_fn(|i| low[i] * (1.0 - t) + high[i] * t)
+                        }
+                    };
+                    ink[3] *= a;
+                    Some((luma, ink.map(|value| (value * 255.0).round() as u8)))
                 };
-                let u = (center(left, self.cell.width, width) - self.image.x) / self.image.width;
-                let v = (center(top, self.cell.height, height) - self.image.y) / self.image.height;
-                let Some([r, g, b, a]) = source.sample(u, v) else {
+                let mut paint = |x: u32, y: u32, color: [u8; 4], coverage: u8| {
+                    let (x, y) = (left + x, top + y);
+                    if coverage == 0 {
+                        return;
+                    }
+                    let index = ((y * width + x) * 4) as usize;
+                    pixels[index..index + 4].copy_from_slice(&color);
+                    pixels[index + 3] =
+                        ((u16::from(color[3]) * u16::from(coverage) + 127) / 255) as u8;
+                };
+
+                if mask == Mask::Braille {
+                    for dot in &dots {
+                        if let Some((luma, color)) = sample(dot.center)
+                            && luma >= dot.threshold
+                        {
+                            dot.paint(clip, |x, y, coverage| paint(x, y, color, coverage));
+                        }
+                    }
+                    continue;
+                }
+                let Some((luma, color)) = sample(center) else {
                     continue;
                 };
-                let [r, g, b] = [r, g, b].map(tone);
-                let luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
                 let tile = ramp.tile(luma);
-                let mut ink = match options.palette {
-                    Palette::Source => [r, g, b, 1.0],
-                    Palette::Gradient(_) => {
-                        let (low, high, t) = if luma < 0.5 {
-                            (dark, middle, luma * 2.0)
-                        } else {
-                            (middle, light, luma * 2.0 - 1.0)
-                        };
-                        array::from_fn(|i| low[i] * (1.0 - t) + high[i] * t)
+                if mask == Mask::Ramp && tile >= 0x2800 {
+                    for dot in &dots {
+                        if tile & dot.bit != 0 {
+                            dot.paint(clip, |x, y, coverage| paint(x, y, color, coverage));
+                        }
                     }
-                };
-                ink[3] *= a;
-                let color = ink.map(|value| (value * 255.0).round() as u8);
-                let x0 = left + offset.width;
-                let y0 = top + offset.height;
-                for y in y0..(y0 + size.height).min(height) {
-                    for x in x0..(x0 + size.width).min(width) {
-                        let coverage = if options.solid {
+                    continue;
+                }
+                for y in offset.height..(offset.height + size.height).min(clip.height) {
+                    for x in offset.width..(offset.width + size.width).min(clip.width) {
+                        let coverage = if mask == Mask::Solid {
                             255
                         } else {
-                            atlas.sample(tile, Point::new(x - x0, y - y0), size)
+                            atlas.sample(
+                                tile,
+                                Point::new(x - offset.width, y - offset.height),
+                                size,
+                            )
                         };
-                        if coverage == 0 {
-                            continue;
-                        }
-                        let index = ((y * width + x) * 4) as usize;
-                        pixels[index..index + 4].copy_from_slice(&color);
-                        pixels[index + 3] =
-                            ((u16::from(color[3]) * u16::from(coverage) + 127) / 255) as u8;
+                        paint(x, y, color, coverage);
                     }
                 }
             }
@@ -812,6 +879,10 @@ mod tests {
         let old = right.still.as_ref().unwrap().handle.id();
         right.rasterize(&family, CELL, 2.0);
         assert_eq!(right.still.as_ref().unwrap().handle.id(), old);
+        let mixed = glyphs(&source).ramp(" ⣿@").font("Geist Mono");
+        right.rasterize(&mixed, CELL, 2.0);
+        assert!(Arc::ptr_eq(&atlas, &right.atlas));
+        assert_eq!(render(&mixed, CELL, 2.0), render(&named, CELL, 2.0));
         let revised = font.ramp("@ @").palette([Color::WHITE; 3]).filter(Filter {
             exposure: 0.5,
             ..Filter::default()
@@ -872,6 +943,12 @@ mod tests {
             first
         );
         assert_eq!(paint(glyphs(&source.clone()), CELL, 1.0), first);
+        let spatial = paint(glyphs(&source).braille(true), CELL, 1.0);
+        assert_ne!(first, spatial);
+        assert_eq!(
+            paint(glyphs(&source).braille(true).font("Geist Mono"), CELL, 1.0),
+            spatial
+        );
         let changed = paint(glyphs(&source).ramp("*"), CELL, 1.0);
         assert_ne!(first, changed);
         assert_eq!(paint(glyphs(&source).ramp("*"), CELL, 1.0), changed);
@@ -906,6 +983,70 @@ mod tests {
         let blank = Source::from_rgba([1, 1], [255, 255, 255, 0]).unwrap();
         let pixels = render(&glyphs(&blank).ramp("█").solid(true), CELL, 1.0);
         assert!(pixels.iter().all(|&v| v == 0));
+    }
+
+    #[test]
+    fn braille_matches_unicode_for_each_isolated_sample() {
+        let white = [255, 255, 255, 128];
+        let flat = Source::from_rgba([1, 1], white).unwrap();
+        let marks = ['⠁', '⠈', '⠂', '⠐', '⠄', '⠠', '⡀', '⢀'];
+        for (index, mark) in marks.into_iter().enumerate() {
+            let mut samples = [[0, 0, 0, 255]; 8];
+            samples[index] = white;
+            samples[index ^ 1] = [255, 255, 255, 0];
+            let image = Source::from_rgba([2, 4], samples.concat()).unwrap();
+            let spatial = glyphs(&image).content_fit(ContentFit::Fill).braille(true);
+            let literal = glyphs(&flat).ramp(mark.to_string()).font("Geist Mono");
+            for scale in [1, 2] {
+                let pixels = render(&spatial, CELL, scale as f32);
+                assert_eq!(pixels, render(&literal, CELL, scale as f32));
+                let x = (index % 2 * 3 * scale) + 3 * scale / 2;
+                let y = (2 * (index / 2) + 1) * 10 * scale / 8;
+                let start = (y * 6 * scale + x) * 4;
+                assert_eq!(&pixels[start..start + 4], white);
+                assert!(pixels.chunks_exact(4).all(|p| p[3] <= 128));
+            }
+        }
+    }
+
+    #[test]
+    fn spatial_braille_adds_one_dot_per_band_after_filtering() {
+        let mut pattern = 0x2800;
+        for (level, bit) in [0, 1, 4, 16, 128, 8, 32, 2, 64].into_iter().enumerate() {
+            pattern |= bit;
+            let gray = (level * 28 + 14) as u8;
+            let source = Source::from_rgba([1, 1], [gray, gray, gray, 255]).unwrap();
+            let spatial = glyphs(&source).content_fit(ContentFit::Fill).braille(true);
+            let literal = glyphs(&source).ramp(char::from_u32(pattern).unwrap().to_string());
+            assert_eq!(render(&spatial, CELL, 1.0), render(&literal, CELL, 1.0));
+        }
+        let source = Source::from_rgba([1, 1], [20, 20, 20, 255]).unwrap();
+        let spatial = glyphs(&source).content_fit(ContentFit::Fill).braille(true);
+        assert_eq!(render(&spatial, CELL, 1.0), [0; 240]);
+        let ink = [Color::from_rgb8(255, 0, 0); 3];
+        let brighter = spatial.palette(ink).filter(Filter {
+            exposure: 1.0,
+            ..Filter::default()
+        });
+        let literal = glyphs(&source).palette(ink).ramp("⠁");
+        assert_eq!(render(&brighter, CELL, 1.0), render(&literal, CELL, 1.0));
+    }
+
+    #[test]
+    fn braille_clips_partial_cells_and_solid_bypasses_both_masks() {
+        let source = Source::from_rgba([1, 1], [255; 4]).unwrap();
+        let widget = glyphs(&source).content_fit(ContentFit::Fill).ramp("⣿");
+        let size = Size::new(9.0, 13.0);
+        let dots = render(&widget, size, 1.0);
+        let spatial = widget.braille(true);
+        assert_eq!(dots.len(), 9 * 13 * 4);
+        assert_eq!(dots, render(&spatial, size, 1.0));
+        let solid = spatial.solid(true);
+        assert_eq!(render(&solid, size, 1.0), vec![255; dots.len()]);
+        assert_eq!(
+            render(&solid.braille(false), size, 1.0),
+            vec![255; dots.len()]
+        );
     }
 
     #[test]

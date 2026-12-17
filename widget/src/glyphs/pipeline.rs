@@ -112,7 +112,7 @@ impl Draw {
             flags: [
                 tiles.len() as u32,
                 u32::from(matches!(self.options.palette, Palette::Gradient(_))),
-                u32::from(self.options.solid),
+                self.options.mask() as u32,
                 u32::from(srgb),
             ],
             colors: self.options.palette.colors(),
@@ -395,6 +395,27 @@ mod tests {
             wgsl::parse_str(&test)
                 .unwrap_or_else(|error| panic!("{}", error.emit_to_string(&test)));
         }
+    }
+
+    #[test]
+    fn braille_modes_use_the_same_uniform_layout_and_preserve_literal_masks() {
+        let source = Source::from_rgba([1, 1], [255; 4]).unwrap();
+        let ramp = Arc::new(Ramp::from(" ⠁⠟⣿").prepare().unwrap());
+        let uniforms = |widget: Glyphs<'_>| {
+            Draw::new(&widget, &ramp, &atlas::BITMAP, motion::Offset::default()).uniforms(
+                Size::new(60.0, 100.0),
+                1.0,
+                false,
+            )
+        };
+        let literal = uniforms(glyphs(&source));
+        assert_eq!(literal.flags, [4, 0, 0, 0]);
+        assert_eq!(&literal.indices[..4], &[0, 0x2801, 0x281f, 0x28ff]);
+        let spatial = uniforms(glyphs(&source).braille(true));
+        assert_eq!(spatial.flags, [4, 0, 2, 0]);
+        assert_eq!(literal.grid, spatial.grid);
+        let solid = uniforms(glyphs(&source).solid(true).braille(true));
+        assert_eq!(solid.flags, [4, 0, 1, 0]);
     }
 
     #[test]

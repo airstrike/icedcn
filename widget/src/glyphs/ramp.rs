@@ -2,11 +2,11 @@
 
 use std::borrow::Cow;
 
-/// A sequence of printable ASCII and block shades. Repeat characters for wider bands.
+/// Printable ASCII, block shades and Braille patterns. Repeat characters for wider bands.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ramp<'a>(Cow<'a, str>);
 
-/// A nonempty, bounded sequence of atlas tile indices.
+/// A nonempty, bounded sequence of atlas indices or literal Braille patterns.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Prepared {
     indices: Vec<u32>,
@@ -22,7 +22,7 @@ pub enum Error {
     /// More than [`LIMIT`] bands, counting repeated characters.
     #[error("Use at most {LIMIT} characters")]
     Length,
-    /// The first character without a bitmap.
+    /// The first character outside the supported sets.
     #[error("Unsupported character {0:?}")]
     Unsupported(char),
 }
@@ -65,7 +65,7 @@ impl Ramp<'_> {
         &self.0
     }
 
-    /// Resolves one tile per band.
+    /// Resolves one glyph per band. Braille patterns need no font or atlas tile.
     ///
     /// # Errors
     /// Rejects unsupported characters and lengths outside 1–128.
@@ -80,6 +80,10 @@ impl Ramp<'_> {
                 ' '..='~' => ch as u32 - 32,
                 '░'..='▓' => 95 + ch as u32 - '░' as u32,
                 '█' => 98,
+                '\u{2800}'..='\u{28ff}' => {
+                    indices.push(ch as u32);
+                    continue;
+                }
                 other => return Err(Error::Unsupported(other)),
             };
             indices.push(tile);
@@ -93,7 +97,8 @@ impl Ramp<'_> {
 }
 
 impl Prepared {
-    /// Bitmap indices in order of increasing input brightness.
+    /// Glyphs in order of increasing brightness. Values 0–98 index [`MASKS`].
+    /// Values 0x2800–0x28FF are Unicode Braille characters with the dot mask in the low byte.
     pub fn tiles(&self) -> &[u32] {
         &self.indices
     }
@@ -103,7 +108,7 @@ impl Prepared {
         self.symbols
     }
 
-    /// The bitmap index for a brightness clamped to 0–1.
+    /// The entry in [`Self::tiles`] for a brightness clamped to 0–1.
     pub fn tile(&self, luma: f32) -> u32 {
         let n = self.indices.len();
         self.indices[((luma.clamp(0.0, 1.0) * n as f32) as usize).min(n - 1)]
@@ -279,6 +284,25 @@ mod tests {
     }
 
     #[test]
+    fn braille_patterns_preserve_weights_without_using_atlas_space() {
+        for pattern in '\u{2800}'..='\u{28ff}' {
+            let ramp = Ramp::from(format!(" {pattern}{pattern}█"))
+                .prepare()
+                .unwrap();
+            assert_eq!(ramp.tiles(), &[0, pattern as u32, pattern as u32, 98]);
+            assert_eq!(ramp.symbols(), 1 | 1 << 98);
+        }
+        assert_eq!(
+            Ramp::from("⣿".repeat(LIMIT)).prepare().unwrap().symbols(),
+            0
+        );
+        assert_eq!(
+            Ramp::from("⣿".repeat(LIMIT + 1)).prepare(),
+            Err(Error::Length)
+        );
+    }
+
+    #[test]
     fn limits_count_characters_and_reject_unsupported_input() {
         assert_eq!(Ramp::from("").prepare(), Err(Error::Empty));
         assert_eq!(
@@ -286,7 +310,7 @@ mod tests {
             128
         );
         assert_eq!(Ramp::from("*".repeat(129)).prepare(), Err(Error::Length));
-        for ch in ['\n', '\u{7f}', '♥'] {
+        for ch in ['\n', '\u{7f}', '♥', '\u{27ff}', '\u{2900}'] {
             assert_eq!(
                 Ramp::from(ch.to_string()).prepare(),
                 Err(Error::Unsupported(ch))

@@ -55,7 +55,8 @@ impl Atlas {
     }
 
     pub fn prepare(font: Option<Font>, cell: Size<u32>, ramp: &ramp::Prepared) -> Arc<Self> {
-        let Some(font) = font else {
+        // Spaces and literal Braille do not require any font glyphs.
+        let Some(font) = font.filter(|_| ramp.symbols() & !1 != 0) else {
             return Arc::clone(&BITMAP);
         };
         let mut system = text::font_system().write().expect("iced font system");

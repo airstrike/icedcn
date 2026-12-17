@@ -6,10 +6,13 @@ struct Uniforms {
     glyph: vec4f,       // inset and painted size
     curve: vec4f,       // exposure gain, power, cutoff, lens radius
     motion: vec4f,      // pointer and drift offset
-    flags: vec4u,       // band count, gradient, solid, sRGB target
+    flags: vec4u,       // band count, gradient, mask, sRGB target
     colors: array<vec4f, 3>,
     indices: array<vec4u, 32>,
 }
+
+const RAMP = 0u;
+const BRAILLE = 2u;
 
 @group(0) @binding(0) var<uniform> params: Uniforms;
 @group(1) @binding(0) var source: texture_2d<f32>;
@@ -42,7 +45,11 @@ fn fragment(input: Vertex) -> @location(0) vec4f {
     let pixel = floor(input.uv * params.grid.xy) + 0.5;
     let pitch = params.grid.zw;
     let origin = floor(pixel / pitch) * pitch;
-    let center = min(origin + pitch * 0.5, params.grid.xy - 0.5);
+    let spatial = params.flags.z == BRAILLE;
+    let spacing = pitch * vec2f(0.5, 0.25);
+    let position = floor((pixel - origin) / spacing);
+    let dot_center = (position + 0.5) * spacing;
+    let center = min(origin + select(pitch * 0.5, dot_center, spatial), params.grid.xy - 0.5);
     let edge = min(center, params.grid.xy - center);
     var lookup = center + params.motion.zw * saturate(edge / (2.0 * pitch));
     var halo = 0.0;
@@ -70,14 +77,33 @@ fn fragment(input: Vertex) -> @location(0) vec4f {
     let luma = saturate(dot(color, vec3f(0.2126, 0.7152, 0.0722)));
 
     var alpha = rgba.a;
-    if params.flags.z == 0u {
+    var tile = 0u;
+    if params.flags.z == RAMP {
+        let count = params.flags.x;
+        let band = min(u32(luma * f32(count)), count - 1u);
+        tile = params.indices[band / 4u][band % 4u];
+    }
+    if spatial || tile >= 0x2800u {
+        let right = position.x > 0.0;
+        let row = u32(position.y);
+        if spatial {
+            let ranks = select(vec4f(1, 7, 2, 8), vec4f(5, 3, 6, 4), right);
+            if luma < ranks[row] / 9.0 {
+                return vec4f(0.0);
+            }
+        } else {
+            let bits = select(vec4u(0, 1, 2, 6), vec4u(3, 4, 5, 7), right);
+            if (tile & (1u << bits[row])) == 0u {
+                return vec4f(0.0);
+            }
+        }
+        let dot_radius = 0.36 * min(spacing.x, spacing.y);
+        alpha *= saturate(dot_radius + 0.5 - length(pixel - origin - dot_center));
+    } else if params.flags.z == RAMP {
         let local = (pixel - origin - params.glyph.xy) / params.glyph.zw;
         if any(local < vec2f(0.0)) || any(local >= vec2f(1.0)) {
             return vec4f(0.0);
         }
-        let count = params.flags.x;
-        let band = min(u32(luma * f32(count)), count - 1u);
-        let tile = params.indices[band / 4u][band % 4u];
         let extent = vec2f(textureDimensions(atlas, 0));
         let size = extent / vec2f(11.0, 9.0);
         let offset = vec2f(vec2u(tile % 11u, tile / 11u)) * size;

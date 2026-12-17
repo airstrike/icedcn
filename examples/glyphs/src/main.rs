@@ -84,13 +84,19 @@ fn backend() -> Backend {
     }
 }
 
-type Preset = (&'static str, Ramp<'static>);
-const PRESETS: [Preset; 5] = [
-    ("Classic", Ramp::CLASSIC),
-    ("Minimal", Ramp::MINIMAL),
-    ("Stars", Ramp::STARS),
-    ("Blocks", Ramp::BLOCKS),
-    ("Binary", Ramp::BINARY),
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Preset {
+    Ramp(&'static str, Ramp<'static>),
+    Braille,
+}
+
+const PRESETS: [Preset; 6] = [
+    Preset::Ramp("Classic", Ramp::CLASSIC),
+    Preset::Ramp("Minimal", Ramp::MINIMAL),
+    Preset::Ramp("Stars", Ramp::STARS),
+    Preset::Ramp("Blocks", Ramp::BLOCKS),
+    Preset::Ramp("Binary", Ramp::BINARY),
+    Preset::Braille,
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -190,8 +196,13 @@ impl State {
             Message::Playback(value) => self.playback = value,
             Message::Controls => self.expanded = !self.expanded,
             Message::Preset(preset) => {
-                self.characters = preset.1.as_str().to_owned();
-                self.draft.clone_from(&self.characters);
+                match &preset {
+                    Preset::Ramp(_, ramp) => {
+                        self.characters = ramp.as_str().to_owned();
+                        self.draft.clone_from(&self.characters);
+                    }
+                    Preset::Braille => self.draft.clear(),
+                }
                 self.preset = Some(preset);
                 self.error = None;
             }
@@ -228,6 +239,7 @@ impl State {
         let image = if self.mono { image.font(MONO) } else { image };
         let image = image
             .ramp(&self.characters)
+            .braille(self.preset == Some(Preset::Braille))
             .palette(palette)
             .filter(Filter {
                 exposure: self.exposure,
@@ -319,6 +331,7 @@ impl State {
             };
             let strip = glyphs(&self.gradient)
                 .ramp(&self.characters)
+                .braille(self.preset == Some(Preset::Braille))
                 .content_fit(ContentFit::Fill)
                 .width(240)
                 .height(10);
@@ -328,12 +341,15 @@ impl State {
                 .map(|error| text(error.to_string()).color(color!(0xffab70)).size(12));
             column![
                 row![
-                    pick_list(self.preset.clone(), PRESETS, |(name, _)| name.to_string())
-                        .placeholder("Custom")
-                        .on_select(Message::Preset)
-                        .text_size(13)
-                        .padding([5, 8])
-                        .width(100),
+                    pick_list(self.preset.clone(), PRESETS, |preset| match preset {
+                        Preset::Ramp(name, _) => name.to_string(),
+                        Preset::Braille => "Braille".to_owned(),
+                    })
+                    .placeholder("Custom")
+                    .on_select(Message::Preset)
+                    .text_size(13)
+                    .padding([5, 8])
+                    .width(100),
                     text_input("Characters", self.draft.as_str())
                         .font(MONO.into())
                         .size(13)
@@ -390,6 +406,19 @@ impl State {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn braille_preset_and_literal_patterns_are_distinct() {
+        let mut state = State::new();
+        state.update(Message::Preset(Preset::Braille));
+        assert!(state.draft.is_empty());
+        state.update(Message::Edit("☀".to_owned()));
+        assert_eq!(state.preset, Some(Preset::Braille));
+        state.update(Message::Edit(" ⠁⠟⣿".to_owned()));
+        assert!(state.error.is_none());
+        assert_eq!(state.preset, None);
+        assert_eq!(state.characters, " ⠁⠟⣿");
+    }
 
     #[test]
     fn invalid_edit_preserves_last_valid_selection() {
