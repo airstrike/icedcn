@@ -57,11 +57,6 @@ def main():
     runpy.run_path(str(ROOT / "examples/browser/web/render-og.py"))
     if not shutil.which("rsvg-convert"):
         raise SystemExit("Install librsvg (rsvg-convert) to generate web share images.")
-    # Use the application's own registry; no mirrored route list or Rust source scraping.
-    routes = json.loads(subprocess.check_output([
-        "cargo", "run", "--quiet", "--locked", "-p", "browser", "--bin", "browser",
-        "--", "--export-web-routes",
-    ]))
     metadata = json.loads(subprocess.check_output([
         "cargo", "metadata", "--format-version", "1", "--locked",
         "--filter-platform", TARGET,
@@ -123,6 +118,12 @@ def main():
     output.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=build) as tmp:
         tmp = Path(tmp)
+        # Generate the share images and metadata from the same native views.
+        previews = tmp / "previews"
+        routes = json.loads(subprocess.check_output([
+            "cargo", "run", "--quiet", "--locked", "-p", "browser", "--bin", "browser",
+            "--", "--export-web-routes", previews,
+        ]))
         subprocess.run([
             bindgen, "--target", "web", "--no-typescript", "--out-dir", tmp,
             build / TARGET / "release/browser.wasm",
@@ -141,7 +142,7 @@ def main():
                 .replace("BROWSER_BYTES", str(optimized.stat().st_size))
                 .replace("BROWSER_LOGO", (ROOT / "assets/logo.svg").read_text().strip()))
         webmetadata = runpy.run_path(str(ROOT / "examples/browser/web/webmetadata.py"))
-        webmetadata["build"](routes, output, html)
+        webmetadata["build"](routes, output, html, previews)
         (output / "font-licenses.txt").write_text("\n\n".join(
             (ROOT / path).read_text()
             for path in (

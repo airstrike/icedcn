@@ -78,6 +78,16 @@ impl Default for State {
 }
 
 impl State {
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn sample() -> Self {
+        let mut state = Self::default();
+        state.source = state.source.replace(
+            "How many of its days pass in one Earth week.",
+            "Days per Earth week.",
+        );
+        state
+    }
+
     pub fn title(&self) -> String {
         "Playground".to_owned()
     }

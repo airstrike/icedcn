@@ -23,11 +23,12 @@ def markdown_path(path):
     return "/index.md" if path == "/" else path + ".md"
 
 
-def metadata(route, image_path, missing=False):
+def metadata(route, image_path, missing=False, preview=False):
     title = "icedcn — Components for iced" if route["path"] == "/" else route["title"] + " — icedcn"
     description = route["description"]
     image = ORIGIN + image_path
-    alt = route["title"] + " — icedcn components for iced, with an illustrated interface."
+    alt = (route["title"] + " — " + description if preview else
+           route["title"] + " — icedcn components for iced, with an illustrated interface.")
     tags = [f"<title>{escape(title)}</title>"]
     def meta(key, value, attribute="name"):
         tags.append(f'<meta {attribute}="{key}" content="{escape(value, quote=True)}">')
@@ -101,7 +102,7 @@ def documentation(route):
     return prose_links("\n\n".join(parts)) + "\n"
 
 
-def build(routes, output, shell=None):
+def build(routes, output, shell=None, previews=None):
     output.mkdir(parents=True, exist_ok=True)
     renderer = runpy.run_path(str(WEB / "render-og.py"))
     renderer["icons"](output)
@@ -115,6 +116,16 @@ def build(routes, output, shell=None):
     expected = set()
     cards = output / "og"
     cards.mkdir(exist_ok=True)
+
+    def share_card(route, name):
+        card = cards / name
+        if previews is not None and (previews / name).is_file():
+            shutil.copyfile(previews / name, card)
+            return True
+        heading = previews / "titles" / name if previews is not None else None
+        renderer["render"](card, route["title"], route["description"], route["path"], heading)
+        return False
+
     for route in routes:
         path = route["path"]
         if not re.fullmatch(r"/|(?:/[a-z0-9]+(?:-[a-z0-9]+)*)+", path):
@@ -124,11 +135,12 @@ def build(routes, output, shell=None):
         target.parent.mkdir(parents=True, exist_ok=True)
         card_name = stem.replace("/", "-") + ".png"
         card = cards / card_name
-        renderer["render"](card, route["title"], route["description"], path)
+        preview = share_card(route, card_name)
         md = documentation(route)
         # A no-JavaScript reader gets the same public docs that agents can fetch as Markdown.
         readable = '<noscript><article class="documentation"><pre>' + escape(md) + '</pre></article></noscript>'
-        html = shell.replace("BROWSER_METADATA", "<!-- WEB_METADATA_START -->\n  " + metadata(route, "/og/" + card_name) + "\n  <!-- WEB_METADATA_END -->")
+        tags = metadata(route, "/og/" + card_name, preview=preview)
+        html = shell.replace("BROWSER_METADATA", "<!-- WEB_METADATA_START -->\n  " + tags + "\n  <!-- WEB_METADATA_END -->")
         html = html.replace("BROWSER_DOCUMENTATION", "<!-- WEB_DOCUMENTATION_START -->" + readable + "<!-- WEB_DOCUMENTATION_END -->")
         target.write_text(html)
         document = output / markdown_path(path).lstrip("/")
@@ -137,8 +149,8 @@ def build(routes, output, shell=None):
     shutil.copyfile(cards / "index.png", output / "og.png")
     expected.add(output / "og.png")
     missing = {"path": "/404", "title": "Page not found", "description": "This page could not be found. Explore icedcn components, documentation, and examples."}
-    renderer["render"](cards / "404.png", missing["title"], missing["description"], "/404")
-    (output / "404.html").write_text(shell.replace("BROWSER_METADATA", metadata(missing, "/og/404.png", missing=True)).replace("BROWSER_DOCUMENTATION", ""))
+    preview = share_card(missing, "404.png")
+    (output / "404.html").write_text(shell.replace("BROWSER_METADATA", metadata(missing, "/og/404.png", missing=True, preview=preview)).replace("BROWSER_DOCUMENTATION", ""))
     expected.update([output / "404.html", cards / "404.png"])
     # Remove only outputs recorded by this generator, including routes that were retired.
     manifest = output / ".webmetadata.json"
@@ -171,6 +183,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--routes", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--previews", type=Path)
     parser.add_argument("--shell", type=Path)
     args = parser.parse_args()
-    build(json.loads(args.routes.read_text()), args.output, args.shell.read_text() if args.shell else None)
+    build(json.loads(args.routes.read_text()), args.output, args.shell.read_text() if args.shell else None, args.previews)

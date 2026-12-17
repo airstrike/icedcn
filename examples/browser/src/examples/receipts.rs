@@ -40,6 +40,36 @@ pub struct State {
 }
 
 impl State {
+    /// A completed order for the static share card.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn sample() -> Self {
+        let items = [
+            ("Cappuccino", 2, 4.50),
+            ("Cold brew", 1, 5.00),
+            ("Almond croissant", 2, 4.75),
+            ("Blueberry muffin", 1, 3.50),
+        ]
+        .into_iter()
+        .map(|(name, quantity, price)| sale::SaleItem {
+            name: name.into(),
+            quantity: Some(quantity),
+            price: Some(price),
+            ..Default::default()
+        })
+        .collect();
+        let order = Sale {
+            name: "Morning coffee".into(),
+            items,
+            service_charge_percent: Some(0.),
+            gratuity_amount: Some(5.),
+        };
+        Self {
+            screen: Screen::Sale(sale::Mode::View, None),
+            draft: (None, order),
+            ..Self::default()
+        }
+    }
+
     pub fn title(&self) -> String {
         match self.screen {
             Screen::List => "iced Receipts".to_string(),

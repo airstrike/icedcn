@@ -20,8 +20,8 @@ pub enum Mode {
 pub struct SaleItem {
     pub id: usize,
     pub name: String,
-    price: Option<f32>,
-    quantity: Option<u32>,
+    pub(super) price: Option<f32>,
+    pub(super) quantity: Option<u32>,
     pub tax_group: TaxGroup,
 }
 

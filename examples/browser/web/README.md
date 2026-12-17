@@ -34,9 +34,19 @@ npx --yes wrangler@4.69.0 r2 object put icedcn-wasm/<browser-hash>.wasm --file t
 The build exports route titles, descriptions, and documentation blocks from the
 native application's registry using `--export-web-routes`; it does not open a
 window or run startup tasks. It then creates one HTML page and one 1200 × 630
-PNG share card per route, plus SVG/PNG/ICO favicons and an Apple touch icon. Cards
-use the existing logo, bundled Geist fonts, and deterministic interface motifs.
-There is no request-time image generation; the only Worker code serves the wasm. `uv` is optional if
+PNG share card per route, plus SVG/PNG/ICO favicons and an Apple touch icon.
+Component, guide and Create cards share the same title style and sizing
+rules in `src/app/web/preview.rs`. For Create and all guides, the native
+exporter writes just the title to `titles/` in the previews directory.
+`render-og.py` places it above the description at the lower left and
+draws a page-specific illustration on the right.
+
+Choose the demo, viewport and interactions in
+`src/app/web/preview/scene.rs`. The exporter sends pointer and keyboard events
+in a headless window to show open menus and selected values. The example cards
+show the app views with a sample order for Receipts and shorter copy for
+Playground. The illustrated template also works without a native export.
+The PNG files ship as static assets. `uv` is optional if
 Pillow is already installed in the Python environment used to run the build.
 
 The same registry produces full Markdown documentation (`/components/button.md`,
@@ -51,8 +61,9 @@ To refresh metadata and artwork around an existing WASM build, without rebuildin
 WASM, first export the current registry and then use the postprocessor:
 
 ```sh
-cargo run --quiet --locked -p browser --bin browser -- --export-web-routes > /tmp/icedcn-routes.json
-uv run --with pillow==12.0.0 python examples/browser/web/webmetadata.py --routes /tmp/icedcn-routes.json --output target/browser-web
+previews=$(mktemp -d)
+cargo run --quiet --locked -p browser --bin browser -- --export-web-routes "$previews" > /tmp/icedcn-routes.json
+uv run --with pillow==12.0.0 python examples/browser/web/webmetadata.py --routes /tmp/icedcn-routes.json --previews "$previews" --output target/browser-web
 ```
 
 The postprocessor expects a build made by the current template. The regular build
@@ -79,7 +90,7 @@ canvas use the application's context menu; surrounding HTML retains its native
 browser menu.
 
 Browser navigation uses `/` for Home, `/create` for the theme customizer,
-`/components/<slug>`, `/docs/<slug>`, `/examples`, `/examples/receipts`, and `/examples/playground`.
+`/components/<slug>`, `/docs/<slug>`, `/examples`, `/examples/glyphs`, `/examples/receipts`, and `/examples/playground`.
 Reload and browser Back/Forward restore the selected page; editing state inside
 examples and Create remains in memory. Create uses the palette example library
 and keeps its theme separate from the documentation theme. Unknown paths show a not-found page and retain the requested URL; trailing

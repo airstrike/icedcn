@@ -87,6 +87,7 @@ impl<'a> Component<'a, Message, Theme> for Activity {
                         })
                 }))
                 .spacing(5)
+                .width(Fill)
                 .height(120)
                 .align_y(Alignment::End);
                 let controls = row![
@@ -114,17 +115,20 @@ impl<'a> Component<'a, Message, Theme> for Activity {
                         .on_press(goal + 10),
                 ]
                 .spacing(8)
+                .width(Fill)
                 .align_y(Alignment::Center);
                 container(
                     column![
                         drawer::header("Move Goal", "Set your daily activity goal."),
-                        container(column![controls, bars].spacing(12)).padding([0, 16]),
+                        container(column![controls, bars].spacing(12).width(Fill))
+                            .width(Fill)
+                            .padding([0, 16]),
                         drawer::footer([
                             d.close(button("Submit").width(Fill)),
                             d.close(button("Cancel").style(button::Outline).width(Fill))
                         ]),
                     ]
-                    .width(Fill.max(384.)),
+                    .width(384),
                 )
                 .center_x(Fill)
             },

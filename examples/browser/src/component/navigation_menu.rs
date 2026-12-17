@@ -108,6 +108,7 @@ fn navigation(wide: bool) -> View<'static, Message> {
                     row::Row::with_children(pair.iter().map(|&(title, description, url)| {
                         container(doc_link(title, description, url)).width(Fill)
                     }))
+                    .width(Fill)
                     .spacing(8)
                 });
                 column::Column::with_children(pairs).spacing(8)

@@ -1,6 +1,9 @@
 //! Export the live route registry for static HTML and social previews.
 
+mod preview;
+
 use std::io;
+use std::path::Path;
 
 use serde::Serialize;
 
@@ -63,8 +66,11 @@ fn blocks(source: &[page::Block]) -> Vec<Block> {
 }
 
 /// Write page metadata to stdout without opening a window or running startup tasks.
-pub fn write_routes() -> serde_json::Result<()> {
-    let (app, _) = App::new(parse_code_map(CODE_LIGHT), parse_code_map(CODE_DARK));
+pub fn write_routes(previews: Option<&Path>) -> io::Result<()> {
+    let (mut app, _) = App::new(parse_code_map(CODE_LIGHT), parse_code_map(CODE_DARK));
+    if let Some(directory) = previews {
+        preview::write(&mut app, directory)?;
+    }
     let routes: Vec<_> = app
         .routes
         .routes()
@@ -102,5 +108,6 @@ pub fn write_routes() -> serde_json::Result<()> {
             }
         })
         .collect();
-    serde_json::to_writer(io::stdout().lock(), &routes)
+    serde_json::to_writer(io::stdout().lock(), &routes)?;
+    Ok(())
 }
