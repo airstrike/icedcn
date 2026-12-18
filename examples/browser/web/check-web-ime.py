@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile just the patched DOM input bridge and exercise it in Chromium/WebKit.
+"""Compile just iced_winit's DOM input bridge and exercise it in Chromium/WebKit.
 
 Requires the matching wasm-bindgen CLI, and Playwright with its browsers. Set
 WASM_BINDGEN and PLAYWRIGHT_MODULE to select existing installations. This builds
@@ -36,13 +36,10 @@ def main():
         raise SystemExit(f"Set WASM_BINDGEN to wasm-bindgen {expected} (found {installed}).")
     with tempfile.TemporaryDirectory(prefix="icedcn-web-ime-") as tmp:
         tmp = Path(tmp)
-        patched = tmp / "winit"
-        shutil.copytree(Path(packages["iced_winit"]["manifest_path"]).parent, patched)
-        for patch in ["ime.patch"]:
-            run(["patch", "-s", "-p1", "-i", str(WEB / patch)], cwd=patched)
+        winit = Path(packages["iced_winit"]["manifest_path"]).parent
         source = tmp / "src"
         source.mkdir()
-        shutil.copyfile(patched / "src/web_input.rs", source / "web_input.rs")
+        shutil.copyfile(winit / "src/web_input.rs", source / "web_input.rs")
         shutil.copyfile(WEB / "tests/ime.rs", source / "lib.rs")
         core = str(Path(packages["iced_core"]["manifest_path"]).parent)
         features = ["Document", "Window", "HtmlCanvasElement", "HtmlInputElement", "CssStyleDeclaration", "FocusEvent", "FocusOptions", "InputEvent", "CompositionEvent", "KeyboardEvent", "KeyboardEventInit", "DomRect"]

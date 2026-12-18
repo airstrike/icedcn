@@ -277,7 +277,7 @@ impl primitive::Pipeline for Pipeline {
         });
         Self {
             render,
-            srgb: format.is_srgb(),
+            srgb: format.has_srgb_suffix(),
             limit: device.limits().max_texture_dimension_2d,
             linear: device.create_sampler(&wgpu::SamplerDescriptor {
                 min_filter: wgpu::FilterMode::Linear,
@@ -324,6 +324,7 @@ fn upload(
             format,
             usage: wgpu::TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
+            texture_binding_view_dimension: None,
         },
         TextureDataOrder::default(),
         pixels,

@@ -122,8 +122,8 @@ The Markdown index follows the [llms.txt proposal](https://llmstxt.org/).
 
 ## Mobile keyboard and web input
 
-The locked winit web backend leaves its IME methods unimplemented. `ime.patch`
-adds a window-owned DOM input to iced_winit, driven by iced's existing
+winit's web backend leaves its IME methods unimplemented, so iced_winit keeps
+a window-owned DOM input on the web, driven by iced's existing
 `InputMethod` request. It forwards text/composition through IME events and
 navigation/selection shortcuts through the canvas keyboard handler. Secure fields
 use a password input; the DOM input is an ephemeral buffer, while iced retains
@@ -134,7 +134,7 @@ IME-collecting redraw before returning to the original DOM handler. This lets a
 newly opened command dialog request the keyboard within its opening tap. Ordinary
 animation frames cannot activate the DOM input. The bridge does not inspect
 application routes, labels, or pointer coordinates to decide whether to open.
-Native builds do not include this patch.
+Native builds don't compile it.
 
 This addresses the missing backend described in [winit's virtual keyboard issue](https://github.com/rust-windowing/winit/issues/3938)
 and the gesture requirement described by [WebKit](https://bugs.webkit.org/show_bug.cgi?id=195884).

@@ -3,7 +3,6 @@
 import hashlib
 import json
 import os
-import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -12,43 +11,6 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = "wasm32-unknown-unknown"
-
-
-def patched_source(build, package, crate, file, original=None, replacement="", patch=None):
-    manifest = Path(package["manifest_path"])
-    source = manifest.parent
-    revision = package["source"].partition("#")[2] or package["version"]
-    inputs = Path(__file__).read_bytes() + replacement.encode()
-    patches = [patch] if isinstance(patch, Path) else (patch or [])
-    for item in patches:
-        inputs += item.read_bytes()
-    patch_hash = hashlib.sha256(inputs).hexdigest()[:8]
-    patched = build / "web-dependencies" / f'{package["name"]}-{revision}-{patch_hash}'
-    if not patched.exists():
-        patched.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=build) as tmp:
-            staging = Path(tmp) / "checkout"
-            shutil.copytree(source, staging, ignore=shutil.ignore_patterns(".git", "target"))
-            for item in patches:
-                subprocess.run(["patch", "-s", "-p1", "-i", str(item)], cwd=staging, check=True)
-            if crate != ".":
-                # Lift just this member into its own workspace so Cargo resolves
-                # the other iced crates from the application's existing patches.
-                upstream = (source.parent / "Cargo.toml").read_text()
-                shared = []
-                for name in ("package", "dependencies", "lints.rust", "lints.clippy", "lints.rustdoc"):
-                    section = re.search(rf"(?ms)^\[workspace\.{name}\].*?(?=^\[|\Z)", upstream)
-                    shared.append(re.sub(r', path = "[^"]+"', "", section.group()))
-                with (staging / "Cargo.toml").open("a") as output:
-                    output.write("\n[workspace]\n" + "\n".join(shared))
-            if original is not None:
-                path = staging / file
-                code = path.read_text()
-                if code.count(original) != 1:
-                    raise SystemExit(f"Review the web build patch for {package['name']} in {file}")
-                path.write_text(code.replace(original, replacement))
-            staging.rename(patched)
-    return patched
 
 
 def main():
@@ -69,51 +31,9 @@ def main():
     if installed != expected:
         raise SystemExit(f"Install wasm-bindgen-cli {expected} or set WASM_BINDGEN to its executable.")
 
-    # Keep the locked native checkouts intact. The web build needs Sweeten's
-    # menu to use iced's portable clock. Winit can also report an initial
-    # 0x0 canvas until ResizeObserver runs, which the CPU compositor rejects.
-    sweeten = patched_source(
-        build, packages["sweeten"], ".", "src/widget/overlay/menu.rs",
-        "use std::time::{Duration, Instant};", "use crate::core::time::{Duration, Instant};",
-    )
-    configure = "compositor.configure_surface(&mut surface, surface_size.width, surface_size.height);"
-    winit = patched_source(
-        build, packages["iced_winit"], "winit", "src/window.rs",
-        configure,
-        f"if surface_size.width > 0 && surface_size.height > 0 {{\n            {configure}\n        }}",
-        patch=ROOT / "examples/browser/web/ime.patch",
-    )
-    # A failed GPU attempt must leave the application's canvas free for the
-    # CPU renderer's 2D context. WebGPU probes on a spare canvas; WebGL, whose
-    # adapter is bound to its canvas, is set up on a spare one first, then on
-    # the application's.
-    gpu = patched_source(build, packages["iced_wgpu"], "wgpu", "src/window/compositor.rs",
-                         patch=ROOT / "examples/browser/web/canvas-probe.patch")
-    # Safari rejects repeated copies from one mapped upload buffer at submit
-    # (gfx-rs/wgpu#10460). Recheck the workaround whenever the locked belt changes.
-    wgpu = packages["wgpu"]
-    belt = "src/util/belt.rs"
-    source = Path(wgpu["manifest_path"]).parent / belt
-    if (wgpu["version"] != "30.0.1"
-            or hashlib.sha256(source.read_bytes()).hexdigest()
-            != "6b5869754341042480cf43e65d83e3006d3b9a506165bd5f2394c8c26d3f0be0"):
-        raise SystemExit("Review the WebGPU staging-belt patch for this wgpu source.")
-    uploads = patched_source(build, wgpu, ".", belt,
-                             patch=ROOT / "examples/browser/web/staging-belt.patch")
-    overrides = [str(path) for path in (sweeten, winit, gpu, uploads)]
-    result = subprocess.run([
-        "cargo", "--config", "paths = " + json.dumps(overrides),
-        "build", "--locked", "--release", "--target", TARGET, "-p", "browser", "--bin", "browser",
-        "--message-format=json-render-diagnostics",
-    ], stdout=subprocess.PIPE, text=True, check=True)
-    # Cargo can ignore an unused paths override. Check the resolved artifact
-    # on fresh and incremental builds before creating any deployable files.
-    artifacts = [json.loads(line) for line in result.stdout.splitlines()]
-    for name, patched in [("wgpu", uploads), ("iced_winit", winit), ("iced_wgpu", gpu)]:
-        if not any(item.get("reason") == "compiler-artifact"
-                   and Path(item["manifest_path"]).resolve() == (patched / "Cargo.toml").resolve()
-                   for item in artifacts):
-            raise SystemExit(f"The browser build did not use the patched {name} crate.")
+    subprocess.run([
+        "cargo", "build", "--locked", "--release", "--target", TARGET, "-p", "browser", "--bin", "browser",
+    ], check=True)
     output = build / "browser-web"
     output.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=build) as tmp:
