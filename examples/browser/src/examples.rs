@@ -150,7 +150,7 @@ impl State {
             .height(Fill)
             .into();
         }
-        gallery::view(&self.glyphs.sample, width)
+        gallery::view(&self.glyphs.sample, width, self.platform)
     }
 }
 

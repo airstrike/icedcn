@@ -9,6 +9,7 @@ use icedcn::widget::{
 use icedcn::{Size, Theme, View, Weight, theme};
 
 use super::Event;
+use super::window::Platform;
 use crate::{Message, icon};
 
 pub(crate) const GLYPHS: &str =
@@ -18,14 +19,15 @@ pub(crate) const RECEIPTS: &str =
 pub(crate) const PLAYGROUND: &str =
     "Edit a Rust program and see its output or errors alongside the code as you type.";
 
-pub(super) fn view(image: &Source, width: f32) -> Element<'_, Message, Theme> {
+pub(super) fn view(image: &Source, width: f32, platform: Platform) -> Element<'_, Message, Theme> {
     let nebula = glyphs(image)
         .content_fit(ContentFit::Cover)
         .filter(Filter {
             exposure: 1.,
             ..Filter::default()
         })
-        .lens(true);
+        .lens(true)
+        .reduced_motion(platform == Platform::Mobile);
     let glyphs = tile(
         "Glyphs",
         GLYPHS,

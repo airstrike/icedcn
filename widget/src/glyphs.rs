@@ -315,6 +315,8 @@ impl<'a> Glyphs<'a> {
     }
 
     /// Freezes playback and disables lens and drift.
+    ///
+    /// For a single frame, cache the rendered grid so scrolling only moves an image.
     pub fn reduced_motion(mut self, reduced: bool) -> Self {
         self.motion.reduced = reduced;
         self
@@ -344,13 +346,15 @@ impl<Message, Theme> Widget<Message, Theme, Renderer> for Glyphs<'_> {
         });
         let state = tree.state.downcast_mut::<State>();
         let scale = renderer.scale().unwrap_or_default().total();
-        if renderer.hardware() {
+        // Rasterizing a clip would rewind a paused animation to the first frame.
+        let still = self.motion.reduced && self.motion.clip.is_none();
+        if !renderer.hardware() || still {
+            state.motion = motion::State::default();
+            state.rasterize(self, tree.size, scale);
+        } else {
             state.prepare(self, scale);
             state.motion.select(self.motion);
             state.still = None;
-        } else {
-            state.motion = motion::State::default();
-            state.rasterize(self, tree.size, scale);
         }
     }
 
@@ -364,8 +368,8 @@ impl<Message, Theme> Widget<Message, Theme, Renderer> for Glyphs<'_> {
         shell: &mut Shell<'_, Message>,
         viewport: &Rectangle,
     ) {
-        if renderer.hardware() {
-            let state = tree.state.downcast_mut::<State>();
+        let state = tree.state.downcast_mut::<State>();
+        if renderer.hardware() && state.still.is_none() {
             let request =
                 state
                     .motion
