@@ -12,8 +12,9 @@
 //!
 //! # #[derive(Debug, Clone)]
 //! # enum Message { Found(find::Found) }
-//! # fn update(article: Id) -> iced_runtime::Task<Message> {
-//! find::search(article, find::Query::new("style"), find::Active::Visible).map(Message::Found)
+//! # fn update(bar: Id) -> iced_runtime::Task<Message> {
+//! let scope = find::Scope::window().except(bar);
+//! find::search(scope, find::Query::new("style"), find::Active::Visible).map(Message::Found)
 //! # }
 //! ```
 use std::ops::Range;
@@ -173,8 +174,8 @@ fn fold(c: char, mut push: impl FnMut(char)) {
 /// Which match a [`search`] makes active.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Active {
-    /// The first match at or below the top of the searched widget's
-    /// viewport, or the first match if none is.
+    /// The first match in view, in reading order, or the first match if
+    /// none is. A match is in view inside every scrollable around it.
     Visible,
     /// The match at this index, wrapping around the number of matches.
     Index(usize),
@@ -189,82 +190,137 @@ pub struct Found {
     pub active: Option<usize>,
 }
 
-/// Marks every match of the [`Query`] in the text inside the widget with the
-/// given [`Id`] and scrolls the active one into view.
+/// Where a [`search`] looks: the whole window or one widget, less one.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Scope {
+    within: Option<Id>,
+    except: Option<Id>,
+}
+
+impl Scope {
+    /// All the text in the window.
+    pub fn window() -> Self {
+        Self::default()
+    }
+
+    /// The text inside the widget with the given [`Id`].
+    pub fn widget(id: impl Into<Id>) -> Self {
+        Self {
+            within: Some(id.into()),
+            except: None,
+        }
+    }
+
+    /// Leaves out the text inside the widget with the given [`Id`], such as
+    /// the find bar itself.
+    pub fn except(mut self, id: impl Into<Id>) -> Self {
+        self.except = Some(id.into());
+        self
+    }
+}
+
+/// Marks every match of the [`Query`] in the [`Scope`] and scrolls the
+/// active one into view.
 ///
-/// The widget is usually the scrollable of a page. Searching again with the
-/// same [`Query`] only redraws the text whose marks changed.
-pub fn search(target: impl Into<Id>, query: Query, active: Active) -> Task<Found> {
-    scan(target.into(), query, active, true)
+/// Searching again with the same [`Query`] only redraws the text whose
+/// marks changed.
+pub fn search(scope: Scope, query: Query, active: Active) -> Task<Found> {
+    scan(scope, query, active, true)
 }
 
 /// Marks the matches of the [`Query`] again, after the text may have
 /// changed, without scrolling anything.
-pub fn refresh(target: impl Into<Id>, query: Query, active: Active) -> Task<Found> {
-    scan(target.into(), query, active, false)
+pub fn refresh(scope: Scope, query: Query, active: Active) -> Task<Found> {
+    scan(scope, query, active, false)
 }
 
-fn scan(target: Id, query: Query, active: Active, reveal: bool) -> Task<Found> {
+fn scan(scope: Scope, query: Query, active: Active, reveal: bool) -> Task<Found> {
     task::widget(Scan {
-        scope: Scope::new(target),
+        walker: Walker::new(scope),
         query,
         active,
         reveal,
         visits: 0,
         count: 0,
         first_visible: None,
-        viewport: None,
         found: Vec::new(),
     })
 }
 
-/// Clears the marks inside the widget with the given [`Id`] and selects the
-/// match of the [`Query`] at index `active`, if it can be selected.
-pub fn close<T>(target: impl Into<Id>, query: Query, active: Option<usize>) -> Task<T> {
+/// Clears the marks in the [`Scope`] and selects the match of the [`Query`]
+/// at index `active`, if it can be selected.
+pub fn close<T>(scope: Scope, query: Query, active: Option<usize>) -> Task<T> {
     task::effect(Action::widget(Close {
-        scope: Scope::new(target.into()),
+        walker: Walker::new(scope),
         query,
         active,
         count: 0,
     }))
 }
 
-/// Visits only the text inside the widget with the target [`Id`].
+/// Visits the text in a [`Scope`], knowing which part of it shows.
 #[derive(Debug, Clone)]
-struct Scope {
-    target: Id,
+struct Walker {
+    scope: Scope,
     current: Option<Id>,
     inside: bool,
+    /// What shows of the widget being visited, in layout coordinates.
+    clip: Rectangle,
+    /// The viewport of the scrollable whose content is visited next.
+    viewport: Option<Rectangle>,
 }
 
-impl Scope {
-    fn new(target: Id) -> Self {
+impl Walker {
+    fn new(scope: Scope) -> Self {
         Self {
-            target,
+            inside: scope.within.is_none(),
+            scope,
             current: None,
-            inside: false,
+            clip: Rectangle::INFINITE,
+            viewport: None,
         }
     }
 
     fn traverse<T>(
         operation: &mut T,
-        scope: impl Fn(&mut T) -> &mut Self,
+        walker: impl Fn(&mut T) -> &mut Self,
         operate: &mut dyn FnMut(&mut T),
     ) {
-        let this = scope(operation);
-        let entering = this.current.as_ref() == Some(&this.target);
-        let inside = this.inside;
-        this.inside |= entering;
+        let this = walker(operation);
+        let current = this.current.take();
+        let viewport = this.viewport.take();
+
+        if current.is_some() && current == this.scope.except {
+            return;
+        }
+
+        let (inside, clip) = (this.inside, this.clip);
+        this.inside |= current.is_some() && current == this.scope.within;
+
+        if let Some(viewport) = viewport {
+            this.clip = this
+                .clip
+                .intersection(&viewport)
+                .unwrap_or(Rectangle::new(viewport.position(), Size::ZERO));
+        }
 
         operate(operation);
 
-        let this = scope(operation);
+        let this = walker(operation);
         this.inside = inside;
-        this.current = None;
+        this.clip = clip;
     }
 
     fn container(&mut self, id: Option<&Id>) {
         self.current = id.cloned();
+    }
+
+    fn scrollable(&mut self, bounds: Rectangle, translation: Vector) {
+        self.viewport = Some(bounds + translation);
+    }
+
+    fn shows(&self, bounds: Rectangle) -> bool {
+        self.clip.intersects(&bounds)
     }
 }
 
@@ -276,41 +332,38 @@ struct Paragraph {
 }
 
 struct Scan {
-    scope: Scope,
+    walker: Walker,
     query: Query,
     active: Active,
     reveal: bool,
     visits: usize,
     count: usize,
     first_visible: Option<usize>,
-    viewport: Option<Rectangle>,
     found: Vec<Paragraph>,
 }
 
 impl Operation<Found> for Scan {
     fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation<Found>)) {
-        Scope::traverse(self, |scan| &mut scan.scope, &mut |scan| operate(scan));
+        Walker::traverse(self, |scan| &mut scan.walker, &mut |scan| operate(scan));
     }
 
     fn container(&mut self, id: Option<&Id>, _bounds: Rectangle, _viewport: &Rectangle) {
-        self.scope.container(id);
+        self.walker.container(id);
     }
 
     fn scrollable(
         &mut self,
-        id: Option<&Id>,
+        _id: Option<&Id>,
         bounds: Rectangle,
         _content: Size,
         translation: Vector,
         _state: &mut dyn Scrollable,
     ) {
-        if id == Some(&self.scope.target) {
-            self.viewport = Some(bounds + translation);
-        }
+        self.walker.scrollable(bounds, translation);
     }
 
     fn text(&mut self, _id: Option<&Id>, bounds: Rectangle, state: &mut dyn Text) {
-        if !self.scope.inside {
+        if !self.walker.inside {
             return;
         }
 
@@ -324,11 +377,7 @@ impl Operation<Found> for Scan {
             return;
         }
 
-        if self.first_visible.is_none()
-            && self
-                .viewport
-                .is_some_and(|viewport| bounds.y + bounds.height > viewport.y)
-        {
+        if self.first_visible.is_none() && self.walker.shows(bounds) {
             self.first_visible = Some(self.count);
         }
 
@@ -359,7 +408,7 @@ impl Operation<Found> for Scan {
         };
 
         Outcome::Chain(Box::new(Activate {
-            scope: Scope::new(self.scope.target.clone()),
+            walker: Walker::new(self.walker.scope.clone()),
             visits: 0,
             visit: paragraph.visit,
             ranges: paragraph.ranges.clone(),
@@ -376,7 +425,7 @@ impl Operation<Found> for Scan {
 
 /// Tells the active match apart in the one paragraph that holds it.
 struct Activate {
-    scope: Scope,
+    walker: Walker,
     visits: usize,
     visit: usize,
     ranges: Vec<Range<usize>>,
@@ -388,17 +437,17 @@ struct Activate {
 
 impl Operation<Found> for Activate {
     fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation<Found>)) {
-        Scope::traverse(self, |activate| &mut activate.scope, &mut |activate| {
+        Walker::traverse(self, |activate| &mut activate.walker, &mut |activate| {
             operate(activate);
         });
     }
 
     fn container(&mut self, id: Option<&Id>, _bounds: Rectangle, _viewport: &Rectangle) {
-        self.scope.container(id);
+        self.walker.container(id);
     }
 
     fn text(&mut self, _id: Option<&Id>, _bounds: Rectangle, state: &mut dyn Text) {
-        if !self.scope.inside {
+        if !self.walker.inside {
             return;
         }
 
@@ -478,7 +527,7 @@ impl Operation<Found> for Reveal {
 }
 
 struct Close {
-    scope: Scope,
+    walker: Walker,
     query: Query,
     active: Option<usize>,
     count: usize,
@@ -486,15 +535,15 @@ struct Close {
 
 impl<T> Operation<T> for Close {
     fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation<T>)) {
-        Scope::traverse(self, |close| &mut close.scope, &mut |close| operate(close));
+        Walker::traverse(self, |close| &mut close.walker, &mut |close| operate(close));
     }
 
     fn container(&mut self, id: Option<&Id>, _bounds: Rectangle, _viewport: &Rectangle) {
-        self.scope.container(id);
+        self.walker.container(id);
     }
 
     fn text(&mut self, _id: Option<&Id>, _bounds: Rectangle, state: &mut dyn Text) {
-        if !self.scope.inside {
+        if !self.walker.inside {
             return;
         }
 

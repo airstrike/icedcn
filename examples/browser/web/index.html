@@ -46,6 +46,20 @@
       }
     }, { capture: true });
 
+    // The page's text is drawn on the canvas, where the browser's own find
+    // can't see it. Cmd/Ctrl+F and +G go to the app's find bar instead, also
+    // before anything has focus. The app's hidden text field forwards its
+    // own keys to the canvas.
+    window.addEventListener("keydown", event => {
+      const key = event.key.toLowerCase();
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || (key !== "f" && key !== "g")) return;
+      event.preventDefault();
+      const canvas = document.querySelector("canvas");
+      if (!canvas || event.target === canvas || event.target instanceof HTMLInputElement) return;
+      canvas.focus();
+      canvas.dispatchEvent(new KeyboardEvent("keydown", event));
+    }, { capture: true });
+
     // The canvas renders icedcn's own context menus; surrounding HTML keeps
     // the browser's normal context menu.
     window.addEventListener("contextmenu", event => {

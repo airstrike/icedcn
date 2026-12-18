@@ -180,18 +180,20 @@ fn find_marks_steps_and_selects_the_active_match() {
             snapshot(ui, renderer, &theme, &format!("find-{mode}-none"));
         });
 
+        // Only the article says this, so the active match is selectable text.
         let cache = send(
             &mut app,
             cache,
             &mut renderer,
-            find(find::Event::Input("button".into())),
+            find(find::Event::Input("looks like a button".into())),
         );
+        assert_eq!(app.found().count, 1);
         let cache = send(&mut app, cache, &mut renderer, Message::Escape);
         assert!(!app.finding(), "Esc closes the bar");
         let (_, copied) = with(&app, cache, &mut renderer, |ui, renderer| {
             snapshot(ui, renderer, &theme, &format!("find-{mode}-closed"));
             copy(ui, renderer)
         });
-        assert_eq!(copied.to_lowercase(), "button");
+        assert_eq!(copied, "looks like a button");
     }
 }

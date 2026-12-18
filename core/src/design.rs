@@ -74,6 +74,33 @@ pub struct Controls {
     pub edge: f32,
 }
 
+/// The colors behind text a find bar marks.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Marks {
+    /// Behind every match.
+    pub color: Color,
+    /// Behind the active match.
+    pub active: Color,
+}
+
+impl Marks {
+    /// A neutral wash behind every match and yellow behind the active one,
+    /// translucent on a dark background so light text stays readable.
+    pub fn new(is_dark: bool) -> Self {
+        if is_dark {
+            Self {
+                color: oklch_alpha(1.0, 0.0, 0.0, 0.16),
+                active: oklch_alpha(0.852, 0.199, 91.936, 0.55),
+            }
+        } else {
+            Self {
+                color: oklch_alpha(0.145, 0.0, 0.0, 0.1),
+                active: oklch(0.905, 0.182, 98.111),
+            }
+        }
+    }
+}
+
 /// Complete design configuration — per-role palettes, surfaces, sidebar,
 /// fonts, and the derived iced Theme.
 #[derive(Debug, Clone, PartialEq)]
@@ -107,6 +134,9 @@ pub struct Design {
 
     /// Chart-1 through chart-5 tokens, independent of control intent colors.
     pub chart: [Color; 5],
+
+    /// The marks a find bar puts behind its matches.
+    pub marks: Marks,
 
     pub seed: Seed,
     pub theme: iced_core::Theme,
@@ -418,6 +448,7 @@ fn build(
         sidebar,
         input,
         chart: Accent::Blue.chart(),
+        marks: Marks::new(neutral.is_dark),
         seed,
         theme,
         font_sans: FontFamily::default(),

@@ -2,18 +2,18 @@
 use super::route::Route;
 use super::{App, Message};
 use crate::icon;
-use iced::widget::Id;
 use iced::widget::operation::text_input;
 use iced::{Center, Element, Fill, Length, Right, Subscription, Task, Vector, time};
 use icedcn::core::{Border, Shadow};
 use icedcn::theme::container::Style;
-use icedcn::widget::operation::find::{self, Active, Found, Query};
+use icedcn::widget::operation::find::{self, Active, Found, Query, Scope};
 use icedcn::widget::operation::{Source, focus_with};
 use icedcn::widget::{container, input, input_group, row, rule};
 use icedcn::{Color, Theme, radius, theme};
 use std::time::Duration;
 
 const INPUT: &str = "find";
+const BAR: &str = "find-bar";
 
 /// The find bar's state. The query outlives the bar, like a browser's.
 #[derive(Debug, Default)]
@@ -121,8 +121,9 @@ impl App {
         }
     }
 
-    fn scope(&self) -> Id {
-        self.pages[self.current_page].scrollable_id()
+    /// The whole window, less the find bar.
+    fn scope(&self) -> Scope {
+        Scope::window().except(BAR)
     }
 
     fn search(&self, active: Active) -> Task<Message> {
@@ -204,6 +205,7 @@ impl App {
         }
 
         let bar = container(group)
+            .id(BAR)
             .width(if phone {
                 Length::Fill
             } else {
