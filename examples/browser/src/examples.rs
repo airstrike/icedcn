@@ -1,4 +1,5 @@
 //! Runnable applications assembled from icedcn components.
+pub(crate) mod gallery;
 pub mod glyphs;
 pub mod playground;
 pub mod receipts;
@@ -7,14 +8,14 @@ mod window;
 use iced::keyboard::Modifiers;
 use iced::widget::operation;
 use iced::{Element, Fill, Task, Widget};
-use icedcn::widget::{button, column, container, row, scrollable, text};
-use icedcn::{Theme, card};
+use icedcn::Theme;
+use icedcn::widget::{button, column, container};
 
 use crate::Message;
 
 #[derive(Default)]
 pub struct State {
-    glyphs: Option<glyphs::State>,
+    glyphs: glyphs::State,
     receipts: receipts::State,
     playground: playground::State,
     open: Option<Open>,
@@ -53,15 +54,14 @@ impl State {
         match event {
             Event::Gallery => self.open = None,
             Event::OpenGlyphs => {
-                self.glyphs.get_or_insert_default().hovering = false;
+                self.glyphs.hovering = false;
                 self.open = Some(Open::Glyphs);
             }
             Event::Glyphs(message) => {
-                if let Some(glyphs) = &mut self.glyphs {
-                    return glyphs
-                        .update(message)
-                        .map(|m| Message::Example(Event::Glyphs(m)));
-                }
+                return self
+                    .glyphs
+                    .update(message)
+                    .map(|m| Message::Example(Event::Glyphs(m)));
             }
             Event::OpenReceipts => self.open = Some(Open::Receipts),
             Event::Receipts(message) => {
@@ -115,8 +115,6 @@ impl State {
                     "Glyphs".to_owned(),
                     1480.,
                     self.glyphs
-                        .as_ref()
-                        .expect("opened Glyphs")
                         .view(width)
                         .map(|message| Message::Example(Event::Glyphs(message)))
                         .boxed(),
@@ -152,41 +150,7 @@ impl State {
             .height(Fill)
             .into();
         }
-        let content = column![
-            text::h1("Examples"),
-            card(column![
-                card::header("Glyphs").description("Turn a photo into a grid of characters."),
-                card::footer(row![
-                    button("Open Glyphs").anchor().on_press(Message::Example(Event::OpenGlyphs)),
-                    button("View source").anchor().style(button::Outline)
-                        .on_press(Message::OpenUrl("https://github.com/airstrike/icedcn/blob/master/examples/browser/src/examples/glyphs.rs")),
-                ].spacing(8).width(Fill)),
-            ].width(Fill)).width(Fill),
-            card(column![
-                card::header("Receipts").description("A sales notebook."),
-                card::footer(row![
-                    button("Open Receipts").anchor().on_press(Message::Example(Event::OpenReceipts)),
-                    button("View source").anchor().style(button::Outline)
-                        .on_press(Message::OpenUrl("https://github.com/airstrike/icedcn/tree/HEAD/examples/browser/src/examples")),
-                ].spacing(8).width(Fill)),
-            ].width(Fill)).width(Fill),
-            card(column![
-                card::header("Playground").description("A Rust scratchpad."),
-                card::footer(row![
-                    button("Open Playground").anchor().on_press(Message::Example(Event::OpenPlayground)),
-                    button("View source").anchor().style(button::Outline)
-                        .on_press(Message::OpenUrl("https://github.com/airstrike/icedcn/tree/HEAD/examples/browser/src/examples")),
-                ].spacing(8).width(Fill)),
-            ].width(Fill)).width(Fill),
-        ].spacing(24).width(Fill).max_width(1100.);
-        scrollable::scrollable(
-            container(content)
-                .padding(if width < 600. { 16 } else { 32 })
-                .center_x(Fill),
-        )
-        .height(Fill)
-        .width(Fill)
-        .into()
+        gallery::view(&self.glyphs.sample, width)
     }
 }
 
@@ -197,36 +161,128 @@ mod tests {
     use iced_test::core::Settings;
     use iced_test::core::widget::Operation;
     use iced_test::core::widget::operation::{Scrollable, TextInput};
-    use iced_test::selector::Candidate;
+    use iced_test::simulator;
     use iced_test::simulator::Simulator;
 
     #[test]
-    fn gallery_centers_its_capped_content_and_fills_the_card_footer() {
+    fn gallery_centers_the_previews_and_stacks_them_on_narrow_screens() {
         let state = State::default();
-        for width in [375., 1440.] {
+        for width in [320., 390., 760., 1024., 1440.] {
             let mut ui = Simulator::with_size(
                 Settings::default(),
-                iced::Size::new(width, 1200.),
+                iced::Size::new(width, 1500.),
                 state.view(width),
             );
-            let expected = (width - if width < 600. { 32. } else { 64. }).min(1100.);
             let heading = ui.find("Examples").unwrap().bounds();
-            assert!(
-                (heading.x - (width - expected) / 2.).abs() < 1.,
-                "heading at {heading:?}"
-            );
-            let open = ui.find("Open Receipts").unwrap().bounds();
-            let mut footer = false;
-            let _ = ui.find(|candidate: Candidate<'_>| {
-                if let Candidate::Container { bounds, .. } = candidate {
-                    footer |= bounds.contains(open.center())
-                        && bounds.height < 100.
-                        && (bounds.width - expected).abs() < 1.;
-                }
-                None::<()>
-            });
-            assert!(footer, "the footer surface must span the {expected}px card");
+            let first = ui.find("Glyphs").unwrap().bounds();
+            let second = ui.find("Receipts").unwrap().bounds();
+            let third = ui.find("Playground").unwrap().bounds();
+            let margin = ((width - 1100.) / 2.).max(if width < 680. { 16. } else { 32. });
+            assert!((heading.x - margin).abs() < 1.);
+            assert!((first.x - heading.x).abs() <= 2.);
+            assert!(third.x + third.width <= width - margin);
+            if width < 680. {
+                assert!(first.y < second.y && second.y < third.y);
+                assert_eq!(first.x, third.x);
+            } else {
+                assert!(second.x < third.x);
+                assert_eq!(second.y, third.y);
+                assert_eq!(first.y == second.y, width >= 1000.);
+            }
         }
+    }
+
+    #[test]
+    fn clicking_preview_content_opens_the_example() {
+        for (label, expected) in [
+            ("Glyphs", Open::Glyphs),
+            ("Receipts", Open::Receipts),
+            ("Playground", Open::Playground),
+        ] {
+            let mut state = State::default();
+            let mut ui = Simulator::with_size(
+                Settings::default(),
+                iced::Size::new(1200., 800.),
+                state.view(1200.),
+            );
+            let title = ui.find(label).unwrap().bounds();
+            ui.point_at([title.x + 145., title.y - 130.]);
+            ui.simulate(simulator::click());
+            let Some(Message::Example(event)) = ui.into_messages().next() else {
+                panic!("clicking the preview should open {label}");
+            };
+            let _ = state.update(event);
+            assert_eq!(state.open(), Some(expected));
+        }
+    }
+
+    #[test]
+    fn topics_are_part_of_the_example_link() {
+        let state = State::default();
+        let mut ui = Simulator::with_size(
+            Settings::default(),
+            iced::Size::new(1200., 800.),
+            state.view(1200.),
+        );
+        ui.click("Shaders").unwrap();
+        ui.click("Navigation").unwrap();
+        ui.click("Code editor").unwrap();
+        let events = ui.into_messages().collect::<Vec<_>>();
+        assert!(matches!(
+            events.as_slice(),
+            [
+                Message::Example(Event::OpenGlyphs),
+                Message::Example(Event::OpenReceipts),
+                Message::Example(Event::OpenPlayground),
+            ]
+        ));
+    }
+
+    #[test]
+    fn the_source_link_does_not_open_the_example() {
+        let state = State::default();
+        let mut ui = Simulator::with_size(
+            Settings::default(),
+            iced::Size::new(1200., 800.),
+            state.view(1200.),
+        );
+        ui.click("View source").unwrap();
+        let mut messages = ui.into_messages();
+        assert!(
+            matches!(messages.next(), Some(Message::OpenUrl(url)) if url.ends_with("/examples/glyphs.rs"))
+        );
+        assert!(messages.next().is_none());
+    }
+
+    #[test]
+    fn keyboard_navigation_pairs_each_example_with_its_source() {
+        use iced::keyboard::key::Named;
+        use iced_test::core::widget::operation::{Outcome, focusable};
+
+        let state = State::default();
+        let mut ui = Simulator::with_size(
+            Settings::default(),
+            iced::Size::new(1200., 800.),
+            state.view(1200.),
+        );
+        for _ in 0..6 {
+            let mut next = focusable::focus_next::<()>();
+            ui.operate(&mut next);
+            if let Outcome::Chain(mut select) = next.finish() {
+                ui.operate(select.as_mut());
+            }
+            ui.tap_key(Named::Enter);
+        }
+        let messages = ui.into_messages().collect::<Vec<_>>();
+        assert!(matches!(
+            messages.as_slice(),
+            [
+                Message::Example(Event::OpenGlyphs), Message::OpenUrl(glyphs),
+                Message::Example(Event::OpenReceipts), Message::OpenUrl(receipts),
+                Message::Example(Event::OpenPlayground), Message::OpenUrl(playground),
+            ] if glyphs.ends_with("/glyphs.rs") && receipts.ends_with("/receipts.rs")
+                && playground.ends_with("/playground.rs")
+        ));
     }
 
     #[test]
@@ -235,7 +291,7 @@ mod tests {
             let mut state = State::default();
             let size = iced::Size::new(width, 900.);
             let mut ui = Simulator::with_size(Settings::default(), size, state.view(width));
-            ui.click("Open Glyphs").unwrap();
+            ui.click("Glyphs").unwrap();
             let Some(Message::Example(event)) = ui.into_messages().next() else {
                 panic!("the card should open Glyphs");
             };
@@ -258,7 +314,7 @@ mod tests {
             iced::Size::new(1440., 1200.),
             state.view(1440.),
         );
-        ui.click("Open Playground").unwrap();
+        ui.click("Playground").unwrap();
         let Some(Message::Example(event)) = ui.into_messages().next() else {
             panic!("the playground card must publish its open event");
         };

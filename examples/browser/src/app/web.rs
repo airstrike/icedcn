@@ -8,6 +8,7 @@ use std::path::Path;
 use serde::Serialize;
 
 use super::{App, route};
+use crate::examples::gallery;
 use crate::{CODE_DARK, CODE_LIGHT, page, parse_code_map};
 
 #[derive(Serialize)]
@@ -86,15 +87,9 @@ pub fn write_routes(previews: Option<&Path>) -> io::Result<()> {
                 route::Route::Examples => {
                     "Explore complete interfaces built with icedcn components and Rust."
                 }
-                route::Route::Receipts => {
-                    "A sales notebook built with icedcn, bringing a complete Rust application into the component browser."
-                }
-                route::Route::Playground => {
-                    "A Rust scratchpad built with icedcn."
-                }
-                route::Route::Glyphs => {
-                    "Drop an image into Glyphs and experiment with character sets, colors, and light."
-                }
+                route::Route::Receipts => gallery::RECEIPTS,
+                route::Route::Playground => gallery::PLAYGROUND,
+                route::Route::Glyphs => gallery::GLYPHS,
                 route::Route::NotFound(_) => "This page could not be found.",
             };
             Route {

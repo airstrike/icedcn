@@ -1,8 +1,8 @@
-## A sales notebook
+## Sharing state across screens
 
-Receipts is a complete example application adapted from [iced_receipts](https://github.com/airstrike/iced_receipts). It uses icedcn widgets while retaining the original screens, layout, messages, calculations, and action/task flow.
+In [Receipts](https://icedcn.airstrike.fyi/examples/receipts), create a sale, save it, then select **Edit**. The form opens with the first field focused.
 
-Open [the interactive example](https://icedcn.airstrike.fyi/examples/receipts) to explore its sales notebook. Use the surrounding Examples navigation to return to the gallery. This is a demonstration inside the component browser.
+Follow `Message::StartEdit` in [sale.rs](https://github.com/airstrike/icedcn/blob/master/examples/browser/src/examples/receipts/sale.rs). A single `Action` pairs the instruction to switch screens with an iced task to move keyboard focus. This pattern comes from [iced_receipts](https://github.com/airstrike/iced_receipts).
 
 ## Run locally
 

@@ -437,7 +437,7 @@ mod tests {
             iced::Size::new(1200., 900.),
             app.view(),
         );
-        ui.click("Open Receipts").unwrap();
+        ui.click("Receipts").unwrap();
         let open = ui
             .into_messages()
             .find(|m| matches!(m, Message::Example(_)))

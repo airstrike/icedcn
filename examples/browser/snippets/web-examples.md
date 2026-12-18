@@ -8,7 +8,7 @@ Drop a photo into [Glyphs](icedcn://examples/glyphs) and adjust the characters, 
 
 ### Receipts
 
-[Receipts](https://icedcn.airstrike.fyi/examples/receipts) is a sales notebook adapted from [iced_receipts](https://github.com/airstrike/iced_receipts). It preserves the original application screens, layout, messages, calculations, and action/task flow while using icedcn widgets.
+In [Receipts](https://icedcn.airstrike.fyi/examples/receipts), follow a sale from the list to the detail view and edit form. See how the screens share state and how to move keyboard focus when switching screens.
 
 ### Playground
 

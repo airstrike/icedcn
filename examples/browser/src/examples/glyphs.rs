@@ -19,7 +19,7 @@ use crate::component::glyphs::carina;
 use crate::{font, icon};
 
 pub struct State {
-    sample: Source,
+    pub(super) sample: Source,
     image: Option<file::Image>,
     settings: Settings,
     error: Option<&'static str>,
