@@ -16,6 +16,7 @@ use crate::Color;
 use crate::palette::Palette;
 use crate::style;
 use crate::style::status;
+use iced_core::text::mark;
 
 /// OKLCH-native text style. Mirrors `iced_widget::text::Style` field-for-field
 /// using our `Color`.
@@ -58,6 +59,10 @@ impl iced_widget::text::Catalog for Theme {
 
     fn selection(&self) -> iced_core::Color {
         self.selection()
+    }
+
+    fn marks(&self) -> mark::Style {
+        self.marks()
     }
 }
 

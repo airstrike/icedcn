@@ -11,6 +11,7 @@ use crate::palette::Palette;
 use crate::style;
 use crate::style::status;
 use crate::{Background, Border, Color, radius};
+use iced_core::text::mark;
 
 /// OKLCH-native checkbox style. Mirrors `iced_widget::checkbox::Style`
 /// field-for-field, plus a `ring` field with no iced equivalent — rendered
@@ -104,6 +105,10 @@ impl iced_widget::checkbox::Catalog for Theme {
 
     fn selection(&self) -> iced_core::Color {
         self.selection()
+    }
+
+    fn marks(&self) -> mark::Style {
+        self.marks()
     }
 }
 

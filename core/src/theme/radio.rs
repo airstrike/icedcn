@@ -4,6 +4,7 @@ pub use iced_widget::radio::{Status, Style};
 
 use super::Theme;
 use crate::Color;
+use iced_core::text::mark;
 
 impl iced_widget::radio::Catalog for Theme {
     type Class<'a> = iced_widget::radio::StyleFn<'a, Self>;
@@ -18,6 +19,10 @@ impl iced_widget::radio::Catalog for Theme {
 
     fn selection(&self) -> iced_core::Color {
         self.selection()
+    }
+
+    fn marks(&self) -> mark::Style {
+        self.marks()
     }
 }
 

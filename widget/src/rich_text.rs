@@ -36,7 +36,7 @@ pub use prose::markdown;
 
 use crate::text::leading;
 use std::cell::RefCell;
-use std::ops::Add;
+use std::ops::{Add, Range};
 
 use crate::core::alignment;
 use crate::core::font;
@@ -44,6 +44,7 @@ use crate::core::layout;
 use crate::core::mouse::{self, Button};
 use crate::core::renderer;
 use crate::core::text;
+use crate::core::text::mark;
 use crate::core::text::paragraph::Paragraph as _;
 use crate::core::widget::text::{Alignment, Catalog, Shaping, Wrapping};
 use crate::core::widget::tree::{self, Tree};
@@ -519,6 +520,19 @@ impl<P: text::Paragraph> operation::Text for Operand<'_, P> {
             None
         }
     }
+
+    fn mark(&mut self, ranges: &[Range<usize>], active: Option<usize>) -> Option<Rectangle> {
+        self.state.paragraph.mark(ranges, active);
+
+        mark::active(self.state.paragraph.marks())
+            .map(|bounds| bounds + (self.anchor - Point::ORIGIN))
+    }
+
+    fn select_range(&mut self, range: Range<usize>) {
+        if self.selectable {
+            self.state.paragraph.select_range(range);
+        }
+    }
 }
 
 impl<S> Meta for RichText<'_, S> {}
@@ -615,6 +629,20 @@ impl<'a, Message: 'a, R: text::Renderer, S: Content<Message>> Widget<Message, Th
         state
             .decorations
             .draw(renderer, theme, offset, color, hovered, &state.runs);
+        let marks = theme.marks();
+        for mark in paragraph.marks() {
+            renderer.fill_quad(
+                renderer::Quad {
+                    bounds: mark.bounds + offset,
+                    ..Default::default()
+                },
+                if mark.active {
+                    marks.active
+                } else {
+                    marks.color
+                },
+            );
+        }
         renderer.fill_paragraph(ink, anchor, color, *viewport);
         for region in paragraph.selection() {
             renderer.fill_quad(

@@ -1,4 +1,5 @@
 mod fade;
+pub mod find;
 mod header;
 mod home;
 mod menu;
@@ -50,6 +51,9 @@ pub struct App {
     examples: examples::State,
     width: f32,
     search: bool,
+    find: find::Find,
+    /// Whether Shift is held, so Shift+Enter in the find bar steps back.
+    shift: bool,
     fonts_open: bool,
     stars: Option<u64>,
     current_page: usize,
@@ -93,6 +97,8 @@ pub enum Message {
     Font(fonts::Message),
     Search(bool),
     SearchShortcut,
+    Find(find::Event),
+    Shift(bool),
     FocusNext,
     FocusPrevious,
     SelectArticle,
@@ -295,6 +301,8 @@ impl App {
             examples: examples::State::default(),
             width,
             search: false,
+            find: find::Find::default(),
+            shift: false,
             fonts_open: false,
             stars: None,
             current_page: 0,
@@ -352,6 +360,7 @@ impl App {
                 Subscription::none()
             },
             header::shortcuts(),
+            self.find_subscription(),
             system::theme_changes().map(Message::SystemMode),
             browser_routing::subscription().map(Message::History),
             window::resize_events().map(|(_, size)| Message::Width(size.width)),
@@ -455,6 +464,9 @@ impl App {
                     None => Route::Examples,
                 };
                 task
+            }
+            Message::Escape if self.finding() && !self.search && !self.fonts_open => {
+                self.find(find::Event::Close)
             }
             Message::Escape if self.showing_examples() && !self.search && !self.fonts_open => {
                 let task = self.examples.escape();
@@ -591,12 +603,15 @@ impl App {
                 }
                 self.destination = Route::Page(page);
                 self.current_page = page;
+                // The bar stays open across pages and finds from the top of
+                // the new one once it is laid out.
+                let refind = self.refind();
                 let page = &mut self.pages[page];
                 let visible = page.on_visible();
                 if page.state().unvisited() {
-                    Task::batch([page.init(), visible])
+                    Task::batch([page.init(), visible, refind])
                 } else {
-                    visible
+                    Task::batch([visible, refind])
                 }
             }
             Message::FontSelected(name) => {
@@ -642,6 +657,11 @@ impl App {
             Message::FocusNext => operation::focus_next(),
             Message::FocusPrevious => operation::focus_previous(),
             Message::SearchShortcut => self.update_inner(Message::Search(!self.search)),
+            Message::Find(event) => self.find(event),
+            Message::Shift(shift) => {
+                self.shift = shift;
+                Task::none()
+            }
             Message::Fonts(open) => {
                 self.fonts_open = open;
                 self.search = false;
@@ -942,6 +962,9 @@ impl App {
         let mut docs = stack![Element::from(main)].width(Fill).height(Fill);
         if wide && page::has_toc(current) {
             docs = docs.push(responsive(move |area| toc(current, area)).boxed());
+        }
+        if let Some(bar) = self.find_bar(width) {
+            docs = docs.push(bar);
         }
         let mut body = row![].width(Fill).height(Fill);
         if desktop {

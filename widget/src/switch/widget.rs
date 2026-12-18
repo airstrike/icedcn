@@ -21,6 +21,7 @@ use crate::core::layout;
 use crate::core::mouse;
 use crate::core::renderer;
 use crate::core::text;
+use crate::core::text::mark;
 use crate::core::text::paragraph;
 use crate::core::time::Instant;
 use crate::core::touch;
@@ -44,7 +45,7 @@ use std::marker::PhantomData;
 // calls shallow `text_helpers::*` paths that satisfy the pre-commit deep-path
 // / aliased-import checks. Mirrors `widget/src/checkbox/widget.rs`.
 mod text_helpers {
-    pub use iced_widget::text::{Format, Style, draw, layout};
+    pub use iced_widget::text::{Format, Style, draw, draw_marks, layout};
 }
 
 /// A toggler (switch) widget.
@@ -700,6 +701,13 @@ where
         if self.label.is_some() {
             let (label_layout, _) = children.next().unwrap();
 
+            text_helpers::draw_marks(
+                renderer,
+                label_layout.bounds(),
+                state.paragraph.raw(),
+                theme.marks(),
+            );
+
             text_helpers::draw(
                 renderer,
                 defaults,
@@ -928,6 +936,11 @@ pub trait Catalog: Sized {
     }
 
     fn selection(&self) -> Color;
+
+    /// The colors of marked text, as a find bar marks its matches.
+    fn marks(&self) -> mark::Style {
+        mark::Style::default()
+    }
 }
 
 /// A styling function for a [`Toggler`].
@@ -973,6 +986,10 @@ impl Catalog for Theme {
 
     fn selection(&self) -> Color {
         <Theme as iced_widget::toggler::Catalog>::selection(self)
+    }
+
+    fn marks(&self) -> mark::Style {
+        <Theme as iced_widget::toggler::Catalog>::marks(self)
     }
 }
 

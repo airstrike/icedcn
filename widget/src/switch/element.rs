@@ -18,6 +18,7 @@
 //! crates (the vendored module re-exports core's), so no Status conversion is
 //! needed.
 
+use iced_core::text::mark;
 use icedcn_core::Theme;
 use icedcn_core::theme::switch;
 
@@ -95,5 +96,9 @@ impl widget::Catalog for Theme {
 
     fn selection(&self) -> iced_core::Color {
         Theme::selection(self)
+    }
+
+    fn marks(&self) -> mark::Style {
+        Theme::marks(self)
     }
 }

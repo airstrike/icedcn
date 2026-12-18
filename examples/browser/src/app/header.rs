@@ -1,5 +1,5 @@
 use super::route::Route;
-use super::{App, Message};
+use super::{App, Message, find};
 mod search;
 use crate::{icon, page};
 use iced::Widget;
@@ -74,6 +74,9 @@ pub(super) async fn stars() -> Option<u64> {
 
 pub(super) fn shortcuts() -> Subscription<Message> {
     event::listen_with(|event, status, _| {
+        if let Event::Keyboard(keyboard::Event::ModifiersChanged(modifiers)) = event {
+            return Some(Message::Shift(modifiers.shift()));
+        }
         let Event::Keyboard(keyboard::Event::KeyPressed {
             key,
             modifiers,
@@ -100,6 +103,13 @@ pub(super) fn shortcuts() -> Subscription<Message> {
                 Some(Message::SearchShortcut)
             }
             Key::Character("/") if modifiers.is_empty() => Some(Message::SearchShortcut),
+            Key::Character("f") if modifiers.command() && !modifiers.shift() => {
+                Some(Message::Find(find::Event::Open))
+            }
+            Key::Character("g") if modifiers.command() && modifiers.shift() => {
+                Some(Message::Find(find::Event::Previous))
+            }
+            Key::Character("g") if modifiers.command() => Some(Message::Find(find::Event::Next)),
             _ => None,
         }
     })

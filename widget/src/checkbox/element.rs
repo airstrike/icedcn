@@ -21,6 +21,7 @@
 use std::sync::LazyLock;
 
 use iced_core::svg::{Handle, Renderer as _, Svg};
+use iced_core::text::mark;
 use iced_core::{Color, Rectangle};
 use iced_widget::Renderer;
 use icedcn_core::Theme;
@@ -99,5 +100,9 @@ impl widget::Catalog for Theme {
 
     fn selection(&self) -> iced_core::Color {
         Theme::selection(self)
+    }
+
+    fn marks(&self) -> mark::Style {
+        Theme::marks(self)
     }
 }

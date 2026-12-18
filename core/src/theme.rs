@@ -62,6 +62,8 @@ pub use variant::{Destructive, Ghost, Invalid, Link, Muted, Outline, Secondary, 
 
 use std::ops::Deref;
 
+use iced_core::text::mark;
+
 use crate::Design;
 use crate::palette::Palette;
 use crate::style::Tint;
@@ -181,6 +183,27 @@ impl Theme {
         let primary = &self.design.primary;
         let alpha = if primary.is_dark { 0.15 } else { 0.3 };
         primary.base.alpha(alpha).into()
+    }
+
+    /// The colors behind text a find bar marks: amber behind every match,
+    /// thinner on a dark background, and a primary wash behind the active
+    /// one. The dark selection wash is too faint to find on a page.
+    pub fn marks(&self) -> mark::Style {
+        let dark = self.neutral.base.l < 0.5;
+        let color = if dark {
+            crate::oklch_alpha(0.769, 0.188, 70.08, 0.32)
+        } else {
+            crate::oklch_alpha(0.905, 0.15, 95.0, 0.75)
+        };
+
+        mark::Style {
+            color: color.into(),
+            active: if dark {
+                self.design.primary.base.alpha(0.3).into()
+            } else {
+                self.selection()
+            },
+        }
     }
 }
 
