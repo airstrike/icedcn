@@ -1,10 +1,8 @@
 use super::{h1, h2_with_border, h3, paragraph, table_card};
 use crate::{Message, page};
-use iced::font::{Tag, Variation};
-use iced::widget::{rich_text, span};
-use iced::{Element, Fill, Pixels, Widget};
-use icedcn::Theme;
-use icedcn::widget::{column, container, text};
+use icedcn::font::{Tag, Variation};
+use icedcn::widget::{Widget, column, container, rich_text, span, text};
+use icedcn::{Element, Fill, Pixels, Theme};
 
 pub(super) fn view<'a>(index: usize) -> Element<'a, Message, Theme> {
     let blocks = [
@@ -60,7 +58,7 @@ fn plan_link<'a>(index: usize) -> Element<'a, Message, Theme> {
         span("The king thought long and hard, and finally came up with "),
         span("a brilliant plan")
             .font_variation(Variation::new(Tag::new(b"wght"), 500.))
-            .link(())
+            .link(Message::Page(index, page::Message::ScrollTo(0)))
             .underline(true),
         span(": he would tax the jokes in the kingdom."),
     ])
@@ -68,6 +66,5 @@ fn plan_link<'a>(index: usize) -> Element<'a, Message, Theme> {
     .line_height(Pixels(28.))
     .width(Fill)
     .selectable(true)
-    .on_link_click(move |()| Message::Page(index, page::Message::ScrollTo(0)))
     .boxed()
 }

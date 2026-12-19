@@ -3,19 +3,19 @@ use browser::app::{App, Message};
 use browser::component::scroller;
 use browser::page::{self, SnippetViewer};
 use iced::keyboard::{self, Key, Modifiers};
-use iced::{Element, Event, Point, Rectangle, Renderer, Size, clipboard, event, mouse, window};
+use iced::{Event, Size, clipboard, event, mouse, window};
 use iced_test::core::renderer::{Headless, Style};
 use iced_test::core::shell::{Bus, Waker};
 use iced_test::core::widget::{Operation, operation};
 use iced_test::futures::futures::{StreamExt, executor::block_on};
 use iced_test::runtime::{Action, UserInterface, task, user_interface};
 use iced_test::{Selector, simulator};
-use icedcn::Theme;
 use icedcn::theme::Token;
 use icedcn::widget::markdown::highlighter::Map;
 use icedcn::widget::{
     bubble, button, column, input, markdown, message, rich_text, row, span, text,
 };
+use icedcn::{Element, Point, Rectangle, Renderer, Theme, color};
 
 type Ui<'a> = UserInterface<'a, Message, Theme, Renderer>;
 
@@ -68,7 +68,7 @@ fn colored_pixels(
         mouse::Cursor::Unavailable,
     );
     let size = Size::new(440, 680);
-    let image = renderer.screenshot(size, 1., iced::color!(0xffffff));
+    let image = renderer.screenshot(size, 1., color!(0xffffff));
     let mut pixels = Vec::new();
     for y in bounds.y.ceil() as usize..(bounds.y + bounds.height).floor() as usize {
         let row = y * size.width as usize;
@@ -409,4 +409,28 @@ fn skip_ink_is_independent_of_links_and_can_be_disabled_per_span() {
             .all(|i| i / 96 == changed[0] / 96 && (6..22).contains(&(i % 96)))
     );
     assert_eq!(render(true), skipped);
+}
+
+#[test]
+fn a_typed_link_in_borrowed_spans_publishes_its_message() {
+    let mut renderer = renderer();
+    let theme = Theme::light();
+    let spans = vec![
+        span("settings").link(Message::Page(0, page::Message::ScrollTo(0))),
+        span(" stay plain text"),
+    ];
+    let view: Element<'_, Message, Theme> = rich_text(&spans).size(14).into();
+    let mut ui = Ui::build(view, Size::new(320., 40.), Default::default(), &mut renderer);
+    ui.draw(&mut renderer, &theme, &Style::default(), mouse::Cursor::Unavailable);
+    let mut click = |x| {
+        simulator::click()
+            .flat_map(|event| send(&mut ui, &mut renderer, Point::new(x, 9.), event).2)
+            .collect::<Vec<_>>()
+    };
+
+    assert!(matches!(
+        click(10.).as_slice(),
+        [Message::Page(0, page::Message::ScrollTo(0))]
+    ));
+    assert!(click(100.).is_empty());
 }

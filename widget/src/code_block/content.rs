@@ -178,7 +178,7 @@ impl<'a, Message: 'a, W> Content<'a, Message, W> {
     /// text. Syntax colors need the `highlighter` or `markdown` feature.
     pub fn language(mut self, language: impl Into<Cow<'a, str>>) -> Self
     where
-        Message: 'static,
+        Message: Clone + 'static,
     {
         self.listing = Some(Options::view);
         self.options.language = Some(language.into());
@@ -188,7 +188,7 @@ impl<'a, Message: 'a, W> Content<'a, Message, W> {
     /// Set the state of one-based source lines, such as `6..=10`.
     pub fn line_style(mut self, lines: impl Into<LineRange>, style: LineStyle) -> Self
     where
-        Message: 'static,
+        Message: Clone + 'static,
     {
         self.listing = Some(Options::view);
         for line in lines.into().0 {

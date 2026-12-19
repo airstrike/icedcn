@@ -1,6 +1,6 @@
 //! Markdown paragraphs styled as icedcn spans during layout.
-use super::{Content, RichText, Runs, Span};
-use crate::core::{Font, Length, Widget, font, text};
+use super::{Cascade, Content, RichText, Runs, Span};
+use crate::core::{Length, Widget, font, text};
 use crate::markdown::{Settings, Style, Text, Uri};
 use iced_widget::Renderer;
 use icedcn_core::Theme;
@@ -42,7 +42,7 @@ pub(super) struct Source {
 }
 
 impl<Message> Content<Message> for Paragraph<'_, Message> {
-    fn prepare(&self, font: Font, runs: &mut Runs) -> bool {
+    fn prepare(&self, cascade: Cascade, runs: &mut Runs) -> bool {
         let spans = self.text.spans(self.style.clone(), None);
         if runs.source.as_ref().is_some_and(|old| {
             Arc::ptr_eq(&spans, &old.spans) && std::ptr::fn_addr_eq(old.style_link, self.style_link)
@@ -50,8 +50,9 @@ impl<Message> Content<Message> for Paragraph<'_, Message> {
             return false;
         }
         let styled = spans.iter().cloned().map(|run| {
-            let mut span = Span::new(run);
-            if span.run.link.is_some() {
+            let linked = run.link.is_some();
+            let mut span = Span::new(unlink(run));
+            if linked {
                 // Inherit prose color. Keep explicit emphasis and code fonts.
                 span.run.color = None;
                 let keep_weight = span.run.highlight.is_some()
@@ -66,7 +67,19 @@ impl<Message> Content<Message> for Paragraph<'_, Message> {
             }
             span
         });
-        *runs = Runs::collect(styled, font);
+        let styled: Vec<Span<'static>> = styled.collect();
+        // Consecutive spans of one link (emphasis inside it) share its id.
+        let mut links: Vec<Option<usize>> = Vec::with_capacity(spans.len());
+        for (index, span) in spans.iter().enumerate() {
+            let id = span.link.as_ref().map(|uri| match index.checked_sub(1) {
+                Some(previous) if spans[previous].link.as_ref() == Some(uri) => {
+                    links[previous].unwrap_or(index)
+                }
+                _ => index,
+            });
+            links.push(id);
+        }
+        *runs = Runs::collect(styled.iter().zip(links), cascade);
         runs.source = Some(Source {
             spans,
             style_link: self.style_link,
@@ -74,7 +87,27 @@ impl<Message> Content<Message> for Paragraph<'_, Message> {
         true
     }
 
-    fn click(&self, uri: &str) -> Option<Message> {
-        Some((self.on_link_click)(uri.to_owned()))
+    fn click(&self, index: usize) -> Option<Message> {
+        let spans = self.text.spans(self.style.clone(), None);
+        let uri = spans.get(index)?.link.clone()?;
+        Some((self.on_link_click)(uri))
+    }
+}
+
+fn unlink<'a, Link>(span: text::Span<'a, Link>) -> text::Span<'a> {
+    text::Span {
+        text: span.text,
+        size: span.size,
+        line_height: span.line_height,
+        font: span.font,
+        color: span.color,
+        link: None,
+        highlight: span.highlight,
+        padding: span.padding,
+        underline: span.underline,
+        strikethrough: span.strikethrough,
+        letter_spacing: span.letter_spacing,
+        font_features: span.font_features,
+        font_variations: span.font_variations,
     }
 }

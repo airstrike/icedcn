@@ -140,7 +140,7 @@ impl Output {
         &self.0.plain
     }
 
-    pub(super) fn lines<'a, M: 'a>(
+    pub(super) fn lines<'a, M: Clone + 'a>(
         &self,
         font: Font,
         wrapping: Wrapping,
@@ -158,6 +158,7 @@ impl Output {
                     let (light, dark) = run.ink.colors();
                     span(text.to_owned()).color_pair(light, dark)
                 });
+                let spans: Vec<_> = spans.collect();
                 let line = rich_text(spans)
                     .font(font)
                     .size(size)

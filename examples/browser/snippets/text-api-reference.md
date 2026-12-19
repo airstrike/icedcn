@@ -42,7 +42,7 @@ The Typography examples use a larger article scale than the control-oriented hea
 | --- | --- | --- |
 | `.size(size)` | `impl Into<Size>` | Override the font size. A `text::size` step or `Size::Xs`/`Default`/`Lg` also sets its line height. A number (`f32` px, `Size::Custom(v)`) sets only the size and keeps the inherited line height. |
 | `.weight(weight)` | `impl Into<Weight>` | Override the font weight. Accepts `Weight::Medium`/`Semibold`/`Bold`/etc. or a numeric `u16`. |
-| `.font(font)` | `iced::Font` | Select a font family. |
+| `.font(font)` | `Font` | Select a font family. |
 | `.line_height(height)` | `impl Into<text::LineHeight>` | Pass `Pixels(28.)` for an absolute line box, or a `text::leading` ratio (`SNUG`, `1.5`) that scales with the size. Wins over the size's line height. |
 | `.wrapping(strategy)` | `text::Wrapping` | Choose a line-breaking strategy, including balanced headlines. |
 | `.medium()` | — | Shorthand for `.weight(Weight::Medium)`. |
@@ -118,7 +118,7 @@ Call `.text_size()` for the pixel size alone.
 `ExtraBold`, `Black`, `Custom(u16)`. The numeric variant clamps to the
 nearest supported font weight (100–900).
 
-### Rich text — `rich_text!` + `Span<'a>`
+### Rich text — `rich_text!` + `Span<'a, Message>`
 
 Build inline runs of differently-styled text without resorting to a
 `row![text, text]` hack. Each `Span` carries an optional theme-aware
@@ -146,25 +146,39 @@ let you write `rich_text!["plain ", span("bold").bold()]`. The
 `+ Token` operator overload (`span("hi") + Token::Destructive`) is
 shorthand for `.color(...)`.
 
+A span with `.link(message)` publishes its message when clicked, like a
+button's `on_press`. Spans can also be borrowed from your state, which
+spares a copy on every view: `rich_text(&self.spans)`.
+
 #### `Span<'a>` builder methods
 
 | Builder | Type | Description |
 | --- | --- | --- |
 | `.size(size)` | `impl Into<Size>` | Override the span's font size. |
 | `.weight(weight)` | `impl Into<Weight>` | Override the span's font weight. |
-| `.font(font)` | `iced::Font` | Select a font family. |
+| `.font(font)` | `Font` | Select a font family. |
 | `.medium()` | — | Shorthand for `.weight(Weight::Medium)`. |
 | `.semibold()` | — | Shorthand for `.weight(Weight::Semibold)`. |
 | `.bold()` | — | Shorthand for `.weight(Weight::Bold)`. |
 | `.italic()` | — | Render the span in italic. |
 | `.line_height(line_height)` | `impl Into<text::LineHeight>` | Override the line height. |
 | `.letter_spacing(letter_spacing)` | `impl Into<iced_core::Em>` | Adjust letter spacing. |
-| `.color(token)` | `impl Into<Token>` | Theme-aware color — resolves against the palette at draw time. |
-| `.padding(padding)` | `impl Into<iced::Padding>` | Native horizontal padding participates in text layout; vertical padding extends the highlight. |
-| `.background(token)` | `impl Into<Token>` | Theme-aware highlight behind each wrapped span region. |
-| `.border(border)` | `impl Into<iced::Border>` | Native highlight border and corner radius. |
+| `.color(color)` | `impl Into<Token>` | A theme `Token`, resolved against the palette at draw time, or a fixed `Color`. |
+| `.padding(padding)` | `impl Into<Padding>` | Native horizontal padding participates in text layout; vertical padding extends the highlight. |
+| `.background(background)` | `impl Into<Highlight>` | Highlight behind each wrapped span region: a `Token`, a `Color` or any `Background`, such as a gradient. |
+| `.border(border)` | `impl Into<Border>` | Native highlight border and corner radius. |
+| `.link(message)` | `Message` | Publish `message` when the span is clicked. |
+| `.underline(enabled)` | `bool` | Underline in the span's text color. |
+| `.strikethrough(enabled)` | `bool` | Strike through in the span's text color. |
+| `.font_feature(feature)` | `impl Into<font::Feature>` | Add an OpenType feature. |
+| `.font_variation(variation)` | `font::Variation` | Add a font variation, such as an exact `wght`. |
+| `.font_features(features)` | `Vec<font::Feature>` | Replace all OpenType features. |
+| `.font_variations(variations)` | `Vec<font::Variation>` | Replace all font variations. |
 
-#### `RichText<'a>` builder methods
+`.font`, `.color`, `.background`, `.border` and `.link` each have a
+`_maybe` twin that takes an `Option`.
+
+#### `RichText<'a, Message>` builder methods
 
 | Builder | Type | Description |
 | --- | --- | --- |
@@ -174,8 +188,13 @@ shorthand for `.color(...)`.
 | `.height(height)` | `impl Into<Length>` | Layout height. Defaults to `Length::Shrink`. |
 | `.align_x(alignment)` | `impl Into<text::Alignment>` | Horizontal alignment. |
 | `.align_y(alignment)` | `impl Into<alignment::Vertical>` | Vertical alignment. |
+| `.center()` | — | Center both ways. |
 | `.wrapping(wrapping)` | `text::Wrapping` | Wrapping strategy. |
+| `.ellipsis(ellipsis)` | `text::Ellipsis` | How overflowing text is cut off. |
 | `.letter_spacing(letter_spacing)` | `impl Into<iced_core::Em>` | Letter spacing for the whole rich text. |
+| `.font_feature(feature)` | `impl Into<font::Feature>` | Add an OpenType feature to the whole text; `.font_features` replaces them all. |
+| `.font_variation(variation)` | `font::Variation` | Add a font variation to the whole text; `.font_variations` replaces them all. |
+| `.color(color)` | `impl Into<Token>` | Color for spans without their own; `.color_maybe` takes an `Option`. |
 | `.style(style)` | `impl Into<text::StyleFn>` | Default catalog class for spans without their own `color`. |
 
 ### Style variants

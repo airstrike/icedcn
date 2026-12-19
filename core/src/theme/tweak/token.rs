@@ -137,6 +137,12 @@ impl From<Color> for Token {
     }
 }
 
+impl From<iced_core::Color> for Token {
+    fn from(c: iced_core::Color) -> Self {
+        Token::Custom(c.into())
+    }
+}
+
 impl Token {
     /// Use one color in light mode and another in dark mode.
     pub fn themed(light: impl Into<Color>, dark: impl Into<Color>) -> Self {

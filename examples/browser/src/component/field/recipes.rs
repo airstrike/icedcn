@@ -1,12 +1,10 @@
-use iced::widget::{rich_text, span};
-use iced::{Fill, Widget};
-use icedcn::theme::text::muted;
-use icedcn::widget::{Field, Input};
+use icedcn::theme::text::Muted;
+use icedcn::widget::{Field, Input, Widget, rich_text, span};
 use icedcn::widget::{
     button, checkbox, column, field, input, radio_group, row, select, separator, switch, text,
     textarea,
 };
-use icedcn::{Horizontal, View};
+use icedcn::{Fill, Horizontal, View};
 
 pub(super) fn credentials<'a, Message: Clone + 'a>(text_size: f32) -> View<'a, Message> {
     field::group![
@@ -104,7 +102,7 @@ pub(super) fn environment<'a, Message: Clone + 'static>() -> View<'a, Message> {
         radio_group(move |g| {
             field::group(environments.map(|(id, name, detail)| {
                 field(g.item(id))
-                    .width(iced::Fill)
+                    .width(Fill)
                     .orientation(Horizontal)
                     .control_last()
                     .label(name)
@@ -168,13 +166,12 @@ pub(super) fn plans<'a, Message: Clone + 'static>() -> View<'a, Message> {
 pub(super) fn notifications<'a, Message: Clone + 'a>(manage: Message) -> View<'a, Message> {
     let description = rich_text([
         span("Get notified when tasks you've created have updates. "),
-        span("Manage tasks").link(()).underline(true),
+        span("Manage tasks").link(manage).underline(true),
     ])
     .size(14)
     .line_height(1.5)
     .width(Fill)
-    .style(|theme| muted(theme).into())
-    .on_link_click(move |()| manage.clone())
+    .style(Muted)
     .boxed();
     let notifications = field::group(["Push notifications", "Email notifications"].map(|name| {
         field(checkbox())

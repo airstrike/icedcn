@@ -2,13 +2,12 @@ use crate::icon;
 use icedcn::theme::text::destructive;
 // The RTL example is outside the project’s scope.
 
-use iced::widget::text::LineHeight;
-use iced::widget::{rich_text, span};
-use iced::{Fill, Task, Widget};
-use icedcn::theme::text::muted;
+use iced::Task;
+use icedcn::theme::text::Muted;
+use icedcn::widget::text::LineHeight;
 
-use icedcn::widget::{alert_dialog, button, column};
-use icedcn::{Size, Theme, View};
+use icedcn::widget::{Id, Widget, alert_dialog, button, column, rich_text, span};
+use icedcn::{Center, Element, Fill, Size, Theme, View};
 
 use crate::Message;
 use crate::page;
@@ -104,7 +103,7 @@ impl page::Page for AlertDialogPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -127,7 +126,7 @@ impl page::Page for AlertDialogPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         let page_index = self.page_index();
         match id {
             "demo" | "basic" => {
@@ -206,15 +205,16 @@ impl page::Page for AlertDialogPage {
                 move |a| {
                     let description = rich_text([
                         span("This will permanently delete this chat conversation. View "),
-                        span("Settings").link(()).underline(true),
+                        span("Settings")
+                            .link(Message::Page(page_index, page::Message::ScrollTo(0)))
+                            .underline(true),
                         span(" delete any memories saved during this chat."),
                     ])
                     .selectable(true)
                     .size(14)
                     .line_height(LineHeight::Absolute(20.0.into()))
-                    .align_x(iced::Center)
-                    .style(|theme| muted(theme).into())
-                    .on_link_click(move |()| Message::Page(page_index, page::Message::ScrollTo(0)))
+                    .align_x(Center)
+                    .style(Muted)
                     .boxed();
                     column![
                         a.header_content("Delete chat?", description,)

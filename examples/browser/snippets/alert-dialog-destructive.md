@@ -1,11 +1,10 @@
 ```rust
 use crate::icon;
-use iced::widget::{rich_text, span, text::LineHeight};
-use iced::{Fill, Widget};
-use icedcn::Size;
+use icedcn::theme::text::Muted;
 use icedcn::theme::text::destructive;
-use icedcn::theme::text::muted;
-use icedcn::widget::{alert_dialog, button, column};
+use icedcn::widget::text::LineHeight;
+use icedcn::widget::{alert_dialog, button, column, rich_text, span};
+use icedcn::{Center, Fill, Size};
 
 alert_dialog(
     |a| a.trigger(button("Delete Chat").style(button::Destructive)),
@@ -18,16 +17,16 @@ alert_dialog(
                         "This will permanently delete this chat \
                           conversation. View "
                     ),
-                    span("Settings").link(()).underline(true),
+                    span("Settings")
+                        .link(Message::ScrollToTop)
+                        .underline(true),
                     span(" delete any memories saved during this chat."),
                 ])
                 .selectable(true)
                 .size(14)
                 .line_height(LineHeight::Absolute(20.0.into()))
-                .align_x(iced::Center)
-                .style(|theme| muted(theme).into())
-                .on_link_click(|()| Message::ScrollToTop)
-                .boxed(),
+                .align_x(Center)
+                .style(Muted),
             )
             .media(
                 icon::trash_2()
