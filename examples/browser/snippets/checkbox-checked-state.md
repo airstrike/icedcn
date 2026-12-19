@@ -1,5 +1,5 @@
 ```rust
-use iced::Pixels;
+use icedcn::Pixels;
 use icedcn::widget::{checkbox, field, text};
 
 field(checkbox().default_checked(true))
@@ -13,9 +13,8 @@ field(checkbox().default_checked(true))
 The preview uses `.default_checked(true)` for local state. For controlled state, store the value in your model and apply the complete value from `.on_checked_change` in `update`:
 
 ```rust
-use iced::Element;
-use icedcn::Theme;
 use icedcn::widget::checkbox;
+use icedcn::{Element, Theme};
 
 #[derive(Default)]
 struct Example {

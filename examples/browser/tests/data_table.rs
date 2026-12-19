@@ -1,10 +1,10 @@
 //! Exercise the public component with an inventory unrelated to the payments demo.
 use data_table::{Order, Value};
-use iced::{Element, Point, Size};
+use iced::Size;
 use iced_test::core::Settings;
 use iced_test::{Simulator, simulator};
-use icedcn::Theme;
 use icedcn::widget::{data_table, menu, text};
+use icedcn::{Element, Point, Theme};
 
 type Inventory = (u8, &'static str);
 const STOCK: &[Inventory] = &[(7, "Pear"), (4, "Plum"), (8, "Peach"), (2, "Apple")];

@@ -1,8 +1,8 @@
 ```rust
-use iced::widget::component::Component;
-use iced::{Element, Widget};
-use icedcn::widget::{column, field, row, text, toggle_group};
-use icedcn::{Size, Theme, View, Weight};
+use icedcn::widget::{
+    Component, Widget, column, field, row, text, toggle_group,
+};
+use icedcn::{Center, Element, Renderer, Shrink, Size, Theme, View, Weight};
 
 struct FontWeight;
 impl<'a> Component<'a, Message, Theme> for FontWeight {
@@ -13,7 +13,7 @@ impl<'a> Component<'a, Message, Theme> for FontWeight {
         &self,
         state: &mut Self::State,
         selection: Self::Event,
-        _: &iced::Renderer,
+        _: &Renderer,
     ) -> Option<Message> {
         *state = Some(selection.into_iter().next().unwrap_or_default());
         None
@@ -41,7 +41,7 @@ impl<'a> Component<'a, Message, Theme> for FontWeight {
                             .weight(weight),
                         text::muted(name).size(12.0)
                     ]
-                    .align_x(iced::Center),
+                    .align_x(Center),
                 )
                 .square(64)
             })
@@ -61,7 +61,7 @@ impl<'a> Component<'a, Message, Theme> for FontWeight {
             field(group)
                 .label("Font Weight")
                 .description(View::from(description))
-                .width(iced::Shrink),
+                .width(Shrink),
         )
     }
 }

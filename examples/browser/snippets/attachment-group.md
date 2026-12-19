@@ -1,12 +1,10 @@
 ```rust
 use crate::icon;
-use iced::widget::image;
-use iced::{ContentFit, Widget};
-use icedcn::View;
-use icedcn::core::oklch;
-use icedcn::widget::container;
+use icedcn::oklch;
+use icedcn::widget::{Widget, container, image};
 use icedcn::widget::{attachment, tooltip};
 use icedcn::{Color, Theme};
+use icedcn::{ContentFit, Fill, View};
 
 fn canvas(theme: &Theme) -> Color {
     if theme.neutral.is_dark {
@@ -30,11 +28,7 @@ let files: [(_, _, View<'_, Message>); 4] = [
             .selectable(false)
             .into(),
     ),
-    (
-        "workspace.png",
-        "PNG · 820 KB",
-        preview.boxed().into(),
-    ),
+    ("workspace.png", "PNG · 820 KB", preview.into()),
     (
         "customers.csv",
         "CSV · 18 KB",
@@ -70,7 +64,7 @@ container(
     )
     .fade_to(canvas),
 )
-.width(iced::Fill)
+.width(Fill)
 .max_width(384)
 .padding([48, 0])
 ```

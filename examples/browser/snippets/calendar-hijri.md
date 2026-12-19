@@ -1,8 +1,7 @@
 ```rust
-use iced::Element;
-use icedcn::Theme;
 use icedcn::widget::calendar;
 use icedcn::widget::calendar::{Date, Selection, System, persian};
+use icedcn::{Element, Theme};
 
 pub fn hijri<'a, Message: 'static>() -> Element<'a, Message, Theme> {
     calendar()

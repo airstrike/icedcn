@@ -13,8 +13,8 @@ mod with_icon;
 
 use iced::Task;
 
-use icedcn::widget::{button, row};
-use icedcn::{Theme, View};
+use icedcn::widget::{Id, button, row};
+use icedcn::{Element, Theme, View};
 
 use crate::page;
 
@@ -188,7 +188,7 @@ impl page::Page for ButtonPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -208,7 +208,7 @@ impl page::Page for ButtonPage {
         self.wide = width >= 640.0;
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, crate::Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, crate::Message, Theme> {
         if id == "demo" {
             return demo().into();
         }

@@ -1,8 +1,8 @@
 ```rust
 use crate::icon;
-use iced::{Fill, widget::Text};
+use iced::widget::Text;
 use icedcn::widget::{button, column, dropdown_menu, menu, row};
-use icedcn::{Theme, View};
+use icedcn::{Fill, Theme, View};
 
 #[derive(Clone, Debug)]
 pub enum Message {

@@ -1,9 +1,7 @@
 use super::recipes;
-use iced::widget::component::Component;
-use iced::{Element, Fill, Length, Widget};
-use icedcn::Theme;
 use icedcn::theme::text_input::Invalid;
-use icedcn::widget::{column, field, input, text};
+use icedcn::widget::{Component, Widget, column, field, input, text};
+use icedcn::{Element, Fill, Length, Renderer, Theme};
 use std::collections::BTreeMap;
 
 /// Each preview owns its edits. A submission only checks the required fields.
@@ -29,7 +27,7 @@ impl<'a, Message: 'a> Component<'a, Message, Theme> for Form {
     type State = State;
     type Event = Event;
 
-    fn update(&self, state: &mut State, event: Event, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut State, event: Event, _: &Renderer) -> Option<Message> {
         match event {
             Event::Edit(name, value) => {
                 state.values.insert(name, value);

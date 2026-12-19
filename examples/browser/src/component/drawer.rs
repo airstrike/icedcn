@@ -1,11 +1,13 @@
 use crate::{Message, icon, page};
 use drawer::Side;
-use iced::widget::component::{Component, component};
-use iced::widget::{Space, scrollable};
-use iced::{Alignment, Element, Fill, Task, Widget};
+use iced::Task;
+use iced::widget::scrollable;
 use icedcn::theme::container::Style;
-use icedcn::widget::{button, column, container, dialog, drawer, field, input, row, text};
-use icedcn::{Theme, View};
+use icedcn::widget::{
+    Component, Id, Widget, button, column, component, container, dialog, drawer, field, input, row,
+    space, text,
+};
+use icedcn::{Alignment, Element, Fill, Renderer, Theme, View};
 pub static META: page::Meta = page::Meta {
     title: "Drawer",
     description: "A drawer component.",
@@ -62,7 +64,7 @@ struct Activity;
 impl<'a> Component<'a, Message, Theme> for Activity {
     type State = Goal;
     type Event = i32;
-    fn update(&self, state: &mut Goal, next: i32, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut Goal, next: i32, _: &Renderer) -> Option<Message> {
         state.0 = Some(next.clamp(200, 400));
         None
     }
@@ -75,7 +77,7 @@ impl<'a> Component<'a, Message, Theme> for Activity {
             |d| d.trigger(button("Open Drawer").style(button::Outline)),
             move |d| {
                 let bars = row(chart.into_iter().map(|v| {
-                    container(Space::new())
+                    container(space())
                         .width(Fill)
                         .height(v as f32 * 0.3)
                         .style(|t: &Theme| {
@@ -196,7 +198,7 @@ impl page::Page for DrawerPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -212,7 +214,7 @@ impl page::Page for DrawerPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => component(Activity).boxed(),
             "scrollable-content" => panel("Scrollable Content", Side::Right, 0.8).compose(),

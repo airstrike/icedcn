@@ -1,9 +1,8 @@
 ```rust
-use iced::Fill;
-use icedcn::Size;
 use icedcn::View;
 use icedcn::widget::input_group::{Align, addon};
 use icedcn::widget::{button, container, input_group, row, space, textarea};
+use icedcn::{Fill, Size};
 
 fn custom<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
     container(

@@ -1,6 +1,7 @@
 use crate::{Message, page};
 use iced::Task;
-use icedcn::Theme;
+use icedcn::widget::Id;
+use icedcn::{Element, Theme};
 mod items;
 mod preview;
 use preview::preview;
@@ -145,7 +146,7 @@ impl page::Page for QuestionnairePage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -161,7 +162,7 @@ impl page::Page for QuestionnairePage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => preview("demo", self.page_index()),
             "multiple" => preview("multiple", self.page_index()),

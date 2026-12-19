@@ -1,17 +1,16 @@
 // Intentional skip per AGENTS.md: button-group-rtl (RTL).
 
-use iced::widget::component::{Component, component};
-use iced::{Fill, Shrink, Task, Widget};
+use iced::Task;
+use iced::widget::Text;
 
-use iced::widget::{Text, responsive};
 use icedcn::theme::{Fg, Token, bg, fg, hover, text_input};
 use icedcn::widget::button::group;
 use icedcn::widget::input_group::Align;
 use icedcn::widget::{
-    button, column, container, dropdown_menu, field, input, input_group, menu, popover, row,
-    select, text, textarea, tooltip,
+    Component, Id, Widget, button, column, component, container, dropdown_menu, field, input,
+    input_group, menu, popover, responsive, row, select, text, textarea, tooltip,
 };
-use icedcn::{Theme, View};
+use icedcn::{Center, Element, Fill, Font, Left, Padding, Renderer, Shrink, Theme, View, color};
 
 use crate::page;
 use crate::{Message, icon};
@@ -131,7 +130,7 @@ impl page::Page for ButtonGroupPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -147,7 +146,7 @@ impl page::Page for ButtonGroupPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         view(id).compose()
     }
 }
@@ -156,12 +155,7 @@ struct MailActions;
 impl<'a> Component<'a, Message, Theme> for MailActions {
     type State = Option<&'static str>;
     type Event = &'static str;
-    fn update(
-        &self,
-        label: &mut Self::State,
-        value: Self::Event,
-        _: &iced::Renderer,
-    ) -> Option<Message> {
+    fn update(&self, label: &mut Self::State, value: Self::Event, _: &Renderer) -> Option<Message> {
         *label = Some(value);
         None
     }
@@ -176,7 +170,7 @@ impl<'a> Component<'a, Message, Theme> for MailActions {
 }
 
 fn mail_actions<'a>(wide: bool, selected: &'static str) -> View<'a, &'static str> {
-    let mut actions = row![].spacing(8).align_y(iced::Center);
+    let mut actions = row![].spacing(8).align_y(Center);
     if wide {
         actions = actions.push(
             button::group![
@@ -240,7 +234,7 @@ struct Voice;
 impl<'a> Component<'a, Message, Theme> for Voice {
     type State = bool;
     type Event = bool;
-    fn update(&self, state: &mut bool, enabled: bool, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut bool, enabled: bool, _: &Renderer) -> Option<Message> {
         *state = enabled;
         None
     }
@@ -254,8 +248,8 @@ fn voice_input<'a>(enabled: bool) -> View<'a, bool> {
         .square()
         .on_press(!enabled);
     let toggle = if enabled {
-        let background = Token::themed(iced::color!(0xffedd5), iced::color!(0x9a3412));
-        let foreground = Token::themed(iced::color!(0xc2410c), iced::color!(0xffedd5));
+        let background = Token::themed(color!(0xffedd5), color!(0x9a3412));
+        let foreground = Token::themed(color!(0xc2410c), color!(0xffedd5));
         toggle.style(button::Ghost + bg(background) + fg(foreground))
     } else {
         toggle.style(button::Ghost + Fg::MutedForeground + hover(Fg::Foreground))
@@ -312,7 +306,7 @@ pub(super) fn view<'a>(id: &str) -> View<'a, Message> {
             },
         ))
         .spacing(32)
-        .align_x(iced::Left)
+        .align_x(Left)
         .into(),
 
         "nested" => button::group![
@@ -367,7 +361,7 @@ pub(super) fn view<'a>(id: &str) -> View<'a, Message> {
                     m.trigger(
                         button(icon::chevron_down().size(16).line_height(1.0))
                             .style(button::Outline)
-                            .padding(iced::Padding::ZERO.left(8).right(10))
+                            .padding(Padding::ZERO.left(8).right(10))
                             .has_popup(true)
                     )
                 ]
@@ -400,7 +394,7 @@ pub(super) fn view<'a>(id: &str) -> View<'a, Message> {
                 )
                 .default_value("$")
                 .format_value(|value, _| value.to_owned())
-                .font(iced::Font::MONOSPACE)
+                .font(Font::MONOSPACE)
                 .format_item(|value, label| row![
                     text::small(value.to_owned()),
                     text::muted(label.to_owned())

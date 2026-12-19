@@ -1,7 +1,7 @@
 use iced::Task;
 
-use icedcn::widget::{button, kbd, row, tooltip};
-use icedcn::{Size, Theme, View};
+use icedcn::widget::{Id, button, kbd, row, tooltip};
+use icedcn::{Center, Element, Size, Theme, View};
 
 use crate::Message;
 use crate::icon;
@@ -76,7 +76,7 @@ impl page::Page for TooltipPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -92,7 +92,7 @@ impl page::Page for TooltipPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => tooltip(button("Hover").style(button::Outline), "Add to library").into(),
 
@@ -113,7 +113,7 @@ impl page::Page for TooltipPage {
                     .style(button::Outline),
                 row!["Save Changes", kbd("S").style(kbd::Tooltip)]
                     .spacing(6)
-                    .align_y(iced::Center),
+                    .align_y(Center),
             )
             .padding([6, 6, 6, 12])
             .into(),

@@ -1,8 +1,7 @@
 ```rust
 use crate::icon;
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::{button, input};
+use icedcn::{Fill, View};
 
 pub fn view<'a>() -> View<'a> {
     button::group![

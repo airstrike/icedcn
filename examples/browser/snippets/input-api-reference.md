@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | `.size(size)` | `impl Into<Size>` | `Size::Default` | Set the control height and text size. |
 | `.text_size(px)` | `f32` | size-dependent | Set text size independently of control height. |
-| `.width(width)` | `impl Into<Length>` | `Length::Shrink` | Input width. Set `iced::Fill` to fill the parent. |
+| `.width(width)` | `impl Into<Length>` | `Length::Shrink` | Input width. Set `Fill` to fill the parent. |
 | `.default_value(value)` | `impl IntoFragment` | `""` | Initial text of an uncontrolled input. |
 | `.value(value)` | `impl IntoFragment` | uncontrolled | Display text from application state. Handle edits in `update` to change the value. Without `.on_input(...)`, the controlled input is read-only. |
 | `.on_input(f)` | `Fn(String) -> Message` | `None` | Publish a message with the full text after each edit, in either mode. |

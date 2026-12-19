@@ -1,9 +1,9 @@
-use iced::{Fill, Task};
+use iced::Task;
 
-use icedcn::theme;
 use icedcn::theme::alpha;
-use icedcn::widget::text;
+use icedcn::widget::{Id, text};
 use icedcn::widget::{button, column, container, field, textarea};
+use icedcn::{Element, Fill, theme};
 use icedcn::{Theme, View};
 
 use crate::Message;
@@ -63,7 +63,7 @@ impl TextareaPage {
 }
 
 /// The preview's `w-full` column, capped like the docs' preview.
-fn full<'a>(content: impl Into<View<'a, Message>>) -> iced::Element<'a, Message, Theme> {
+fn full<'a>(content: impl Into<View<'a, Message>>) -> Element<'a, Message, Theme> {
     container(content).width(Fill).max_width(320).into()
 }
 
@@ -80,7 +80,7 @@ impl page::Page for TextareaPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -107,7 +107,7 @@ impl page::Page for TextareaPage {
         }
     }
 
-    fn docs_preview(&self, id: &str, theme: &Theme) -> iced::Element<'_, Message, Theme> {
+    fn docs_preview(&self, id: &str, theme: &Theme) -> Element<'_, Message, Theme> {
         container(self.themed_preview(id, theme))
             .center_x(Fill)
             .center_y(288)
@@ -115,7 +115,7 @@ impl page::Page for TextareaPage {
             .into()
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         let area = || textarea("Type your message here.").text_size(self.text_size);
         match id {
             "demo" => full(area()),

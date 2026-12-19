@@ -1,7 +1,5 @@
-use iced::Fill;
-use iced::alignment::Horizontal::Right;
-use icedcn::View;
 use icedcn::widget::{column, data_table, menu, text};
+use icedcn::{Fill, Right, View};
 
 pub struct Payment<'a> {
     pub id: &'a str,

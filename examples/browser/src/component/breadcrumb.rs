@@ -4,11 +4,11 @@
 use crate::icon;
 use crate::page;
 use crate::page::Message;
-use iced::{Element, Fill, Task};
+use iced::Task;
 use icedcn::theme::text::muted;
 use icedcn::theme::{Fg, bg, hover};
-use icedcn::widget::{breadcrumb, button, container, dropdown_menu, menu, row};
-use icedcn::{Size, Theme, View, Weight};
+use icedcn::widget::{Id, breadcrumb, button, container, dropdown_menu, menu, row};
+use icedcn::{Element, Fill, Padding, Size, Theme, View, Weight};
 
 pub static META: page::Meta = page::Meta {
     title: "Breadcrumb",
@@ -230,7 +230,7 @@ impl page::Page for BreadcrumbPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -248,7 +248,7 @@ impl page::Page for BreadcrumbPage {
 
     fn backdrop(&self) -> page::Backdrop {
         page::Backdrop {
-            padding: iced::Padding::ZERO,
+            padding: Padding::ZERO,
             ..page::Backdrop::default()
         }
     }
@@ -273,7 +273,7 @@ impl page::Page for BreadcrumbPage {
             .into()
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, crate::Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, crate::Message, Theme> {
         let pi = self.state.page_index;
         view(id)
             .map(move |message| crate::Message::Page(pi, message))

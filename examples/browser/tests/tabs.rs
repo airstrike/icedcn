@@ -1,10 +1,10 @@
 use browser::component::tabs::TabsPage;
+use iced::Size;
 use iced::keyboard::key::Named;
-use iced::{Element, Point, Size};
 use iced_test::core::widget::operation::{Operation, Outcome, focusable};
 use iced_test::{Simulator, simulator};
-use icedcn::Theme;
 use icedcn::widget::{button, column, tabs};
+use icedcn::{Element, Point, Theme};
 
 type Ui<'a> = Simulator<'a, String, Theme>;
 

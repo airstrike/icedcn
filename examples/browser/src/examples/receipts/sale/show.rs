@@ -1,10 +1,9 @@
 //! A read-only view of a sale.
-use iced::alignment::Horizontal::{Center, Right};
-use iced::{Alignment, Element, Fill};
+use icedcn::alignment::Horizontal::Center;
 use icedcn::widget::scrollable::scrollable;
 use icedcn::widget::table::Track::Auto;
 use icedcn::widget::{button, column, container, row, space, table, text, tooltip};
-use icedcn::{Theme, card, separator};
+use icedcn::{Alignment, Element, Fill, Right, Theme, card, separator};
 
 use super::super::{Action, Hotkey};
 use super::{Instruction, Sale};

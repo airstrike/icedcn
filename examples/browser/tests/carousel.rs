@@ -5,12 +5,12 @@ use std::time::Duration;
 use browser::component::carousel::{self, CarouselPage};
 use browser::{Message, font};
 use iced::time::Instant;
-use iced::{Event, Rectangle, Size, window};
+use iced::{Event, Size, window};
 use iced_test::core::Settings;
 use iced_test::core::widget::operation::Focusable;
 use iced_test::core::widget::{Id, Operation};
 use iced_test::simulator::{self, Simulator};
-use icedcn::Theme;
+use icedcn::{Rectangle, Theme};
 
 #[derive(Default, Debug)]
 struct Bounds {

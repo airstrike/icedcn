@@ -1,14 +1,12 @@
 ```rust
 use crate::icon;
-use iced::Fill;
-use iced::alignment::Horizontal::Right;
-use icedcn::View;
 use icedcn::theme::Fg;
 use icedcn::theme::text::muted;
 use icedcn::widget::bubble::Muted;
 use icedcn::widget::{
     bubble, button, collapsible, column, container, row, text,
 };
+use icedcn::{Fill, Right, View};
 
 fn example<'a>() -> View<'a> {
     frame(

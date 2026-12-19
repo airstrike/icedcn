@@ -1,8 +1,7 @@
 //! Browser actions available from any unclaimed right click.
 
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::{column, menu, row, text};
+use icedcn::{Fill, View};
 
 use crate::{icon, page};
 
@@ -113,9 +112,10 @@ fn first_source(blocks: &[page::Block]) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::{App, Message};
-    use iced::{Event, Point, Size, mouse};
+    use iced::{Event, Size, mouse};
     use iced_test::core::Settings;
     use iced_test::simulator::Simulator;
+    use icedcn::Point;
     use icedcn::Theme;
     use icedcn::widget::markdown::highlighter::Map;
 

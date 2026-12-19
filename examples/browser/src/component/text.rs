@@ -1,8 +1,8 @@
 mod article;
 
-use iced::{Fill, Pixels, Task, Widget};
-use icedcn::widget::{column, container, rule, text};
-use icedcn::{Theme, View, Weight};
+use iced::Task;
+use icedcn::widget::{Id, Widget, column, container, rule, text};
+use icedcn::{Center, Element, Fill, Pixels, Theme, View, Weight};
 
 use crate::Message;
 use crate::page;
@@ -132,7 +132,7 @@ impl page::Page for TextPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -148,12 +148,12 @@ impl page::Page for TextPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => article::view(self.page_index()),
             "h1" => h1("Taxing Laughter: The Joke Tax Chronicles")
                 .width(Fill)
-                .align_x(iced::Center)
+                .align_x(Center)
                 .into(),
 
             "h2" => h2_with_border("The People of the Kingdom").into(),

@@ -1,9 +1,7 @@
 ```rust
-use iced::widget::Space;
-use iced::{Fill, Shrink};
-use icedcn::View;
 use icedcn::widget::sidebar::Handle;
-use icedcn::widget::{column, container, row, scrollable, sidebar};
+use icedcn::widget::{column, container, row, scrollable, sidebar, space};
+use icedcn::{Fill, Shrink, View};
 
 pub fn workspace<'a, Message: Clone + 'static>(
     teams: impl Fn(&Handle<'_, 'a, Message>) -> View<'a, Message> + 'a,
@@ -23,7 +21,7 @@ pub fn workspace<'a, Message: Clone + 'static>(
             .width(Fill),
         );
         let rail = if s.is_mobile() {
-            Space::new().into()
+            space().into()
         } else {
             sidebar::rail_trigger()
         };

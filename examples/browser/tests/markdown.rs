@@ -1,11 +1,11 @@
 //! Markdown cells keep the surrounding paragraph's line box for inline code.
 use std::borrow::Cow;
 
-use iced::{Pixels, Size};
+use iced::Size;
 use iced_test::Simulator;
 use iced_test::core::Settings;
-use icedcn::Theme;
 use icedcn::widget::markdown::{self, LineHeight};
+use icedcn::{Pixels, Theme};
 
 #[test]
 fn code_only_and_mixed_table_cells_share_the_computed_line_height() {

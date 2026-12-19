@@ -1,9 +1,9 @@
 use iced::Task;
 
 use crate::icon;
-use icedcn::Theme;
 use icedcn::widget::input_group::Align;
-use icedcn::widget::{button, column, container, input, input_group, kbd, row, text, tooltip};
+use icedcn::widget::{Id, button, column, container, input, input_group, kbd, row, text, tooltip};
+use icedcn::{Center, Element, Fill, Theme};
 
 use crate::Message;
 use crate::page;
@@ -78,7 +78,7 @@ impl page::Page for KbdPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -94,14 +94,14 @@ impl page::Page for KbdPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => column![
                 kbd::group![kbd("⌘"), kbd("⇧"), kbd("⌥"), kbd("⌃")],
                 kbd::group![kbd("Ctrl"), text::small("+"), kbd("B")],
             ]
             .spacing(16)
-            .align_x(iced::Center)
+            .align_x(Center)
             .into(),
 
             "group" => row![
@@ -110,7 +110,7 @@ impl page::Page for KbdPage {
                 text::muted("to open the command palette"),
             ]
             .spacing(4)
-            .align_y(iced::Center)
+            .align_y(Center)
             .into(),
 
             "button" => button!["Accept", kbd("⏎")].style(button::Outline).into(),
@@ -142,7 +142,7 @@ impl page::Page for KbdPage {
                     ),
             )
             .max_width(320)
-            .width(iced::Fill)
+            .width(Fill)
             .into(),
 
             _ => unreachable!("unknown kbd preview id: {id}"),

@@ -1,9 +1,9 @@
 ```rust
-use iced::Alignment::{Center, End, Start};
-use iced::widget::responsive;
-use iced::{Element, Fill, Shrink, Widget};
-use icedcn::widget::{button, column, container, field, input, row, text};
-use icedcn::{View, card};
+use icedcn::Alignment::{End, Start};
+use icedcn::widget::{
+    Widget, button, column, container, field, input, responsive, row, text,
+};
+use icedcn::{Center, Element, Fill, Shrink, View, card};
 
 fn login_card<'a, Message: Clone + 'a>(
     input_size: f32,

@@ -3,11 +3,10 @@ use super::{command_output, line};
 use crate::{Message, icon};
 use iced::time::{Duration, Instant};
 use iced::widget::Action;
-use iced::widget::component::Component;
-use iced::{Element, Event, Fill, Rectangle, Widget, mouse, window};
+use iced::{Event, mouse, window};
 use icedcn::theme::container::Style;
-use icedcn::widget::{button, column, container, spinner, text, trace};
-use icedcn::{Theme, View};
+use icedcn::widget::{Component, Widget, button, column, container, spinner, text, trace};
+use icedcn::{Element, Fill, Rectangle, Renderer, Right, Theme, View};
 use trace::Status;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -160,7 +159,7 @@ fn references() -> View<'static, Input> {
 impl<'a> Component<'a, Message, Theme> for Replay {
     type State = State;
     type Event = Input;
-    fn update(&self, state: &mut State, event: Input, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut State, event: Input, _: &Renderer) -> Option<Message> {
         match event {
             Input::Link(url) => return Some(Message::OpenUrl(url)),
             Input::Reset => *state = State::default(),
@@ -214,7 +213,7 @@ impl<'a> Component<'a, Message, Theme> for Replay {
                     s.border.radius = 12.into();
                     s
                 });
-            layout = layout.push(container(bubble).width(Fill).align_x(iced::Right).into());
+            layout = layout.push(container(bubble).width(Fill).align_x(Right).into());
             let mut items = vec![];
             if kind != Replay::Tool {
                 items.push(thought(kind, step == 0));

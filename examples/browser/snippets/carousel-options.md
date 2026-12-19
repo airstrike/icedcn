@@ -3,9 +3,8 @@
 Use `.align(...)` to position the selected slide and `.looping(true)` to wrap navigation at the ends of the track.
 
 ```rust
-use iced::Alignment;
-use icedcn::View;
 use icedcn::widget::{carousel, container, text};
+use icedcn::{Alignment, View};
 
 pub fn view<'a, Message: Clone + 'static>() -> View<'a, Message> {
     carousel(5, |index| {

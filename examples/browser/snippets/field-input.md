@@ -1,7 +1,6 @@
 ```rust
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::{field, input};
+use icedcn::{Fill, View};
 
 fn credentials<'a, Message: Clone + 'a>(text_size: f32) -> View<'a, Message> {
     field::group![

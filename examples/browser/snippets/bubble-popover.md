@@ -1,13 +1,10 @@
 ```rust
 use crate::icon;
-use iced::Fill;
-use iced::alignment::Horizontal::Right;
-use iced::alignment::Vertical::Bottom;
-use icedcn::Size;
 use icedcn::View;
 use icedcn::theme::{Token, fg};
 use icedcn::widget::bubble::Destructive;
 use icedcn::widget::{bubble, button, column, container, popover};
+use icedcn::{Bottom, Fill, Right, Size};
 
 fn example<'a>() -> View<'a> {
     frame(

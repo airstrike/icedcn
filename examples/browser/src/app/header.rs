@@ -2,20 +2,19 @@ use super::route::Route;
 use super::{App, Message, find};
 mod search;
 use crate::{icon, page};
-use iced::Widget;
 use iced::keyboard::key::Named;
 use iced::keyboard::{self, Key};
 use iced::widget::button::{Status, StyleFn};
-use iced::widget::{Space, stack, svg};
-use iced::{Center, Element, Event, Fill, Subscription, event};
+use iced::widget::{stack, svg};
+use iced::{Event, Subscription, event};
 use icedcn::theme::button::ghost;
 use icedcn::theme::{Bg, hover};
-use icedcn::widget::Row;
+use icedcn::widget::{Row, Widget};
 use icedcn::widget::{
     button, column, command, container, dialog, dropdown_menu, menu, row, rule, space, text,
     tooltip,
 };
-use icedcn::{Theme, View, radius};
+use icedcn::{Center, Element, Fill, Theme, View, radius};
 use serde::Deserialize;
 use std::time::Duration;
 
@@ -177,7 +176,7 @@ impl App {
         let search = dialog(
             move |d| -> View<'_, Message> {
                 if mobile {
-                    return Space::new().into();
+                    return space().into();
                 }
                 let label = if full {
                     "Search documentation..."
@@ -252,7 +251,7 @@ impl App {
             "Toggle theme",
         );
         let fonts = command::dialog(
-            |_| Space::new(),
+            |_| space(),
             || {
                 command(self.font_list.iter().map(|name| {
                     let item =

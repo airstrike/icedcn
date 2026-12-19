@@ -1,6 +1,7 @@
 //! State regressions that do not need a window or clipboard access.
 use super::super::Event;
 use super::*;
+use icedcn::Rectangle;
 
 #[test]
 fn wrap_is_independent_across_examples_and_repeatable() {
@@ -124,7 +125,7 @@ fn local_timer_requests_the_next_frame_after_a_published_tick() {
     let action = component.listen(
         &state,
         &iced::Event::Window(window::Event::RedrawRequested(now)),
-        iced::Rectangle::default(),
+        Rectangle::default(),
         mouse::Cursor::Unavailable,
     );
     let (event, redraw, _) = action.into_inner();

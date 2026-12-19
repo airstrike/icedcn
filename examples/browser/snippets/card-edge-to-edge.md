@@ -1,11 +1,11 @@
 ```rust
-use iced::Fill;
+use icedcn::Padding;
 use icedcn::theme::container::Transparent;
 use icedcn::theme::{Bg, alpha};
 use icedcn::widget::{
     button, column, container, row, scroll_area, separator, space, text,
 };
-use icedcn::{View, card};
+use icedcn::{Fill, View, card};
 
 fn terms() -> View<'static> {
     const TERMS: [&str; 4] = [
@@ -31,7 +31,7 @@ fn terms() -> View<'static> {
             container(card::header("Terms of Service").description(
                 "Review the terms before accepting the agreement."
             ))
-            .padding(iced::Padding::ZERO.bottom(16)),
+            .padding(Padding::ZERO.bottom(16)),
             separator(),
             terms,
             card::footer(

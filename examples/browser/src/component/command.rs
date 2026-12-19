@@ -1,8 +1,8 @@
 // RTL is not applicable; the legacy command-dialog recipe is not exposed by the live docs.
 use crate::{Message, icon, page};
 use iced::Task;
-use icedcn::widget::{button, command};
-use icedcn::{Theme, View};
+use icedcn::widget::{Id, button, command};
+use icedcn::{Element, Fill, Theme, View};
 
 pub static META: page::Meta = page::Meta {
     title: "Command",
@@ -81,7 +81,7 @@ fn preview_demo() -> View<'static, Message> {
             .icon(icon::settings)
             .shortcut("⌘S"),
     ])
-    .width(iced::Fill.max(384.0))
+    .width(Fill.max(384.0))
     .into()
 }
 fn preview_basic() -> View<'static, Message> {
@@ -253,7 +253,7 @@ impl page::Page for CommandPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -269,7 +269,7 @@ impl page::Page for CommandPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => preview_demo().compose(),
             "basic" => preview_basic().compose(),

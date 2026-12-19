@@ -1,8 +1,7 @@
 ## Usage
 
 ```rust
-use iced::widget::image;
-use icedcn::widget::{Avatar, avatar};
+use icedcn::widget::{Avatar, avatar, image};
 
 fn view(image: image::Handle) -> Avatar<'static> {
     avatar(image).fallback("AT")

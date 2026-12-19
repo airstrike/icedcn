@@ -1,9 +1,8 @@
 ```rust
 use crate::icon;
-use iced::Element;
 use icedcn::widget::chart::{self, tooltip};
 use icedcn::widget::{column, container, row, text};
-use icedcn::{Theme, View, theme};
+use icedcn::{Center, Element, Theme, View, theme};
 
 type Message = ();
 
@@ -26,7 +25,7 @@ fn view<'a>(window_width: f32) -> Element<'a, Message, Theme> {
                 .width(128),
         ]
         .spacing(8)
-        .align_y(iced::Center)
+        .align_y(Center)
         .into(),
     );
     let name = panel(

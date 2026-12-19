@@ -1,7 +1,5 @@
-use iced::widget::component::{Component, component};
-use iced::{Element, Fill, Widget};
-use icedcn::widget::{carousel, column, container, text};
-use icedcn::{Theme, View};
+use icedcn::widget::{Component, Widget, carousel, column, component, container, text};
+use icedcn::{Element, Fill, Pixels, Renderer, Theme, View};
 
 use super::slide;
 
@@ -13,7 +11,7 @@ impl<'a, Message: Clone + 'a> Component<'a, Message, Theme> for Example {
     type State = usize;
     type Event = usize;
 
-    fn update(&self, current: &mut usize, selected: usize, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, current: &mut usize, selected: usize, _: &Renderer) -> Option<Message> {
         *current = selected;
         None
     }
@@ -30,7 +28,7 @@ impl<'a, Message: Clone + 'a> Component<'a, Message, Theme> for Example {
                 container(
                     text::muted(format!("Slide {} of {count}", current + 1))
                         .size(14.0)
-                        .line_height(iced::Pixels(20.0))
+                        .line_height(Pixels(20.0))
                         .height(20.0)
                 )
                 .center_x(Fill)

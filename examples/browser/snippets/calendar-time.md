@@ -1,12 +1,11 @@
 ```rust
 use crate::icon;
-use iced::{Element, Fill, Pixels, Widget};
 use icedcn::theme::text::muted;
 use icedcn::widget::calendar::{Datelike, Selection, today};
 use icedcn::widget::{
-    calendar, column, container, field, input, input_group, rule, text,
+    Widget, calendar, column, container, field, input, input_group, rule, text,
 };
-use icedcn::{Theme, card};
+use icedcn::{Element, Fill, Pixels, Theme, card};
 
 #[derive(Clone, Debug)]
 pub enum Edit {

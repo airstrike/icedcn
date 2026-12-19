@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use browser::app::{App, Message};
 use iced::time::Instant;
-use iced::{Color, Event, Point, Rectangle, Renderer, Size, Vector, mouse, window};
+use iced::{Color, Event, Size, mouse, window};
 use iced_test::core::Settings;
 use iced_test::core::renderer::{Headless, Style};
 use iced_test::core::shell::{Bus, Waker};
@@ -11,8 +11,8 @@ use iced_test::futures::futures::executor::block_on;
 use iced_test::runtime::UserInterface;
 use iced_test::simulator::{self, Simulator};
 use iced_widget::core::widget::{Id, Operation, operation};
-use icedcn::Theme;
 use icedcn::widget::markdown::highlighter::Map;
+use icedcn::{Point, Rectangle, Renderer, Theme, Vector};
 
 #[derive(Default)]
 struct Bounds {

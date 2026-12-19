@@ -1,11 +1,12 @@
 //! Regression coverage for the installed Badge recipes after state painting changes.
 use browser::component::badge::BadgePage;
 use browser::{Message, docs, page};
+use iced::Size;
 use iced::keyboard::key::Named;
-use iced::{Point, Size};
 use iced_test::Simulator;
 use iced_test::core::Settings;
 use iced_test::core::widget::operation::{Operation, Outcome, focusable};
+use icedcn::Point;
 
 #[test]
 fn all_badge_labels_fit_both_documentation_frame_widths() {

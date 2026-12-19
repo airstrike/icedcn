@@ -1,7 +1,7 @@
-use iced::{Fill, FillPortion, Task};
+use iced::Task;
 
-use icedcn::card;
-use icedcn::widget::{aspect_ratio, column, row, skeleton, space};
+use icedcn::widget::{Id, aspect_ratio, column, row, skeleton, space};
+use icedcn::{Center, Element, Fill, FillPortion, Padding, card};
 use icedcn::{Gap, Theme, View};
 
 use crate::Message;
@@ -96,7 +96,7 @@ impl page::Page for SkeletonPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -112,7 +112,7 @@ impl page::Page for SkeletonPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => row![
                 skeleton().width(48).height(48).radius(FULL),
@@ -123,7 +123,7 @@ impl page::Page for SkeletonPage {
                 .spacing(8),
             ]
             .spacing(16)
-            .align_y(iced::Center)
+            .align_y(Center)
             .into(),
 
             "avatar" => row![
@@ -135,7 +135,7 @@ impl page::Page for SkeletonPage {
                 .spacing(8),
             ]
             .spacing(16)
-            .align_y(iced::Center)
+            .align_y(Center)
             .into(),
 
             "card" => card(
@@ -147,7 +147,7 @@ impl page::Page for SkeletonPage {
                     )),
                 ]
                 .spacing(Gap::G4)
-                .padding(iced::Padding::ZERO.top(Gap::G4).bottom(Gap::G4))
+                .padding(Padding::ZERO.top(Gap::G4).bottom(Gap::G4))
                 .width(Fill),
             )
             .gap(0)

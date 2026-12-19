@@ -1,6 +1,6 @@
 ```rust
-use iced::{Pixels, Shrink};
 use icedcn::widget::{checkbox, column, field, text};
+use icedcn::{Pixels, Shrink};
 
 let choices = [
     "Hard disks",

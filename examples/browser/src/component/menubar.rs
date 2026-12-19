@@ -1,8 +1,7 @@
 use crate::{Message, icon, page};
-use iced::widget::component::{Component, component};
-use iced::{Element, Task, Widget};
-use icedcn::widget::{menu, menubar, row, text};
-use icedcn::{Theme, View};
+use iced::Task;
+use icedcn::widget::{Component, Id, Widget, component, menu, menubar, row, text};
+use icedcn::{Center, Element, Renderer, Theme, View};
 use std::collections::BTreeSet;
 pub static META: page::Meta = page::Meta {
     title: "Menubar",
@@ -90,12 +89,7 @@ enum Demo {
 impl<'a> Component<'a, Message, Theme> for Demo {
     type State = Preferences;
     type Event = Choice;
-    fn update(
-        &self,
-        state: &mut Preferences,
-        choice: Choice,
-        _: &iced::Renderer,
-    ) -> Option<Message> {
+    fn update(&self, state: &mut Preferences, choice: Choice, _: &Renderer) -> Option<Message> {
         match choice {
             Choice::Check(label, true) => {
                 state.checked.insert(label);
@@ -124,7 +118,7 @@ fn with_icon(
 ) -> View<'static, Choice> {
     row![glyph.size(16), text(label)]
         .spacing(6)
-        .align_y(iced::Center)
+        .align_y(Center)
         .into()
 }
 fn demo(state: &Preferences) -> Element<'static, Choice, Theme> {
@@ -365,7 +359,7 @@ impl page::Page for MenubarPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -381,7 +375,7 @@ impl page::Page for MenubarPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => component(Demo::Demo).boxed(),
             "checkbox" => component(Demo::Checkbox).boxed(),

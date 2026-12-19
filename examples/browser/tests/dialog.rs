@@ -3,10 +3,10 @@ use browser::Message;
 use browser::component::dialog::DialogPage;
 use iced::keyboard::key::Named;
 use iced::time::{Duration, Instant};
-use iced::{Event, Rectangle, Size, Vector, mouse, window};
+use iced::{Event, Size, mouse, window};
 use iced_test::{Simulator, selector};
 use iced_widget::core::widget::{Id, Operation, operation};
-use icedcn::Theme;
+use icedcn::{Rectangle, Theme, Vector};
 
 #[derive(Default)]
 struct Contents {

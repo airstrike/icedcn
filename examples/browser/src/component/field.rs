@@ -2,10 +2,9 @@ mod forms;
 mod recipes;
 
 use crate::{Message, page};
-use iced::widget::component::{Component, component};
-use iced::{Element, Fill, Task, Widget};
-use icedcn::widget::{container, field, slider};
-use icedcn::{Theme, View};
+use iced::Task;
+use icedcn::widget::{Component, Id, Widget, component, container, field, slider};
+use icedcn::{Element, Fill, Renderer, Theme, View};
 
 pub static META: page::Meta = page::Meta {
     title: "Field",
@@ -142,7 +141,7 @@ impl page::Page for FieldPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -238,12 +237,7 @@ impl<'a> Component<'a, Message, Theme> for Budget {
     type State = Option<[f32; 2]>;
     type Event = [f32; 2];
 
-    fn update(
-        &self,
-        state: &mut Self::State,
-        next: Self::Event,
-        _: &iced::Renderer,
-    ) -> Option<Message> {
+    fn update(&self, state: &mut Self::State, next: Self::Event, _: &Renderer) -> Option<Message> {
         *state = Some(next);
         None
     }

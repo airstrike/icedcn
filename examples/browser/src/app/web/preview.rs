@@ -13,9 +13,9 @@ use iced::advanced::widget::Tree;
 use iced::advanced::{Layout, Widget};
 use iced::futures::executor::block_on;
 use iced::widget::svg;
-use iced::{Bottom, Center, Degrees, Element, Fill, Rectangle, Renderer, Size, gradient, mouse};
-use icedcn::Theme;
+use iced::{Size, mouse};
 use icedcn::widget::{column, container, row, text};
+use icedcn::{Bottom, Center, Degrees, Element, Fill, Rectangle, Renderer, Theme, color, gradient};
 
 use super::App;
 use crate::app::route::Route;
@@ -248,9 +248,9 @@ fn poster(
     renderer.start_layer(bounds);
     if slug == "glyphs" {
         let shade = gradient::Linear::new(Degrees(15.))
-            .add_stop(0.09, iced::color!(0x090909))
-            .add_stop(0.22, iced::color!(0x090909, 0.9))
-            .add_stop(0.51, iced::color!(0x090909, 0.));
+            .add_stop(0.09, color!(0x090909))
+            .add_stop(0.22, color!(0x090909, 0.9))
+            .add_stop(0.51, color!(0x090909, 0.));
         renderer.fill_quad(
             renderer::Quad {
                 bounds,
@@ -271,7 +271,7 @@ fn guide_title(renderer: &mut Renderer, title: &str, pixels: Size<u32>) -> Vec<u
     let font_size = title_size(renderer, title, 650.);
     let label = container(headline(title, font_size)).center_y(Fill);
     let _title = draw::<Message>(renderer, &Theme::light(), label.into(), size);
-    renderer.screenshot(pixels, 1., iced::color!(0xfafafa))
+    renderer.screenshot(pixels, 1., color!(0xfafafa))
 }
 
 fn title_size(renderer: &Renderer, title: &str, span: f32) -> f32 {

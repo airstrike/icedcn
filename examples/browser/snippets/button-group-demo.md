@@ -1,9 +1,10 @@
 ```rust
 use crate::icon;
-use iced::widget::{Text, responsive};
-use iced::{Fill, Shrink, Widget};
-use icedcn::widget::{button, container, dropdown_menu, menu, row};
-use icedcn::{Theme, View};
+use iced::widget::Text;
+use icedcn::widget::{
+    Widget, button, container, dropdown_menu, menu, responsive, row,
+};
+use icedcn::{Center, Fill, Shrink, Theme, View};
 
 pub fn view(selected: &str) -> View<'_, &'static str> {
     responsive(move |area| {
@@ -13,7 +14,7 @@ pub fn view(selected: &str) -> View<'_, &'static str> {
                 .square()
                 .style(button::Outline)
         };
-        let mut groups = row![].spacing(8).align_y(iced::Center);
+        let mut groups = row![].spacing(8).align_y(Center);
         if area.width >= 320. {
             groups =
                 groups.push(button::group![square(icon::arrow_left())].into());

@@ -1,8 +1,7 @@
 ```rust
 use crate::icon;
-use iced::widget::image;
 use icedcn::View;
-use icedcn::widget::avatar;
+use icedcn::widget::{avatar, image};
 
 fn view(iced_logo: image::Handle) -> View<'static> {
     avatar::badge(

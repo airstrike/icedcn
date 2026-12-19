@@ -1,8 +1,7 @@
 ```rust
-use iced::widget::image;
-use icedcn::View;
 use icedcn::widget::avatar::badge;
-use icedcn::widget::{avatar, row};
+use icedcn::widget::{avatar, image, row};
+use icedcn::{Center, View};
 
 fn view(
     portrait: image::Handle,
@@ -23,7 +22,7 @@ fn view(
     ]
     .spacing(if window_width >= 768.0 { 48 } else { 24 })
     .wrap()
-    .align_y(iced::Center)
+    .align_y(Center)
     .into()
 }
 ```

@@ -1,8 +1,7 @@
 ```rust
-use iced::widget::image;
-use icedcn::View;
-use icedcn::widget::avatar;
 use icedcn::widget::row;
+use icedcn::widget::{avatar, image};
+use icedcn::{Center, View};
 
 fn view(portrait: image::Handle) -> View<'static> {
     row![
@@ -12,7 +11,7 @@ fn view(portrait: image::Handle) -> View<'static> {
     ]
     .spacing(8)
     .wrap()
-    .align_y(iced::Center)
+    .align_y(Center)
     .into()
 }
 ```

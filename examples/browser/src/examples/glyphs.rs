@@ -5,7 +5,7 @@ mod web;
 
 use std::ops::RangeInclusive;
 
-use iced::{Element, Subscription, Task};
+use iced::{Subscription, Task};
 use icedcn::core::border;
 use icedcn::theme::container::Style;
 use icedcn::widget::glyphs::{Filter, Palette, Ramp, Source, ramp};
@@ -13,7 +13,7 @@ use icedcn::widget::{
     button, column, container, glyphs, input, row, rule, scrollable, select, slider, space, switch,
     text,
 };
-use icedcn::{Center, ContentFit, Fill, FillPortion, Size, Theme, View, color, theme};
+use icedcn::{Center, ContentFit, Element, Fill, FillPortion, Size, Theme, View, color, theme};
 
 use crate::component::glyphs::carina;
 use crate::{font, icon};

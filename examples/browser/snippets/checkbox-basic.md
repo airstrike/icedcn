@@ -1,5 +1,5 @@
 ```rust
-use iced::Pixels;
+use icedcn::Pixels;
 use icedcn::widget::{checkbox, field, text};
 
 field(checkbox())

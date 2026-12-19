@@ -1,12 +1,11 @@
 ```rust
 use crate::icon;
-use iced::widget::text::LineHeight;
-use iced::{Center, Fill, Padding};
-use icedcn::theme;
 use icedcn::theme::{Token, border};
+use icedcn::widget::text::LineHeight;
 use icedcn::widget::{
     button, collapsible, column, container, row, space, text,
 };
+use icedcn::{Center, Fill, Padding, theme};
 use icedcn::{View, radius};
 
 fn bordered<'a, Message: 'a>(

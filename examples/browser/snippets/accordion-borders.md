@@ -1,9 +1,8 @@
 ```rust
-use iced::Fill;
-use icedcn::radius;
 use icedcn::theme::container::Transparent;
 use icedcn::theme::{Token, border};
 use icedcn::widget::{accordion, container};
+use icedcn::{Fill, radius};
 
 let items = [
     (

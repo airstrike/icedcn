@@ -1,6 +1,6 @@
 ```rust
-use iced::Fill;
-use icedcn::widget::{View, badge, field, input, row, space};
+use icedcn::widget::{badge, field, input, row, space};
+use icedcn::{Center, Fill, View};
 
 field(input("https://api.example.com/webhook").width(Fill))
     .label(View::from(
@@ -9,7 +9,7 @@ field(input("https://api.example.com/webhook").width(Fill))
             space::horizontal(),
             badge("Beta").style(badge::Secondary),
         ]
-        .align_y(iced::Center)
+        .align_y(Center)
         .width(Fill),
     ))
     .width(320)

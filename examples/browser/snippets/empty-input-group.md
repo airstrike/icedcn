@@ -1,5 +1,6 @@
 ```rust
 use crate::icon;
+use icedcn::Center;
 use icedcn::widget::input_group::Align;
 use icedcn::widget::{button, column, empty, input, input_group, kbd, row};
 
@@ -20,10 +21,10 @@ empty::empty()
                     .style(button::Link)
                     .on_press(Message::ContactSupport)
             ]
-            .align_y(iced::Center)
+            .align_y(Center)
         ]
         .spacing(16)
-        .align_x(iced::Center)
+        .align_x(Center)
         .max_width(288.0),
     )
 ```

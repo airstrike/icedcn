@@ -1,8 +1,7 @@
 use crate::{Message, page};
-use iced::widget::responsive;
-use iced::{Fill, Task, Widget};
-use icedcn::widget::{column, container, menu, navigation_menu, row, text};
-use icedcn::{Theme, View};
+use iced::Task;
+use icedcn::widget::{Id, Widget, column, container, menu, navigation_menu, responsive, row, text};
+use icedcn::{Element, Fill, Theme, View};
 pub static META: page::Meta = page::Meta {
     title: "Navigation Menu",
     description: "A collection of links for navigating an application.",
@@ -135,7 +134,7 @@ impl page::Page for NavigationMenuPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -151,7 +150,7 @@ impl page::Page for NavigationMenuPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => responsive(|size| navigation(size.width >= 400.).compose())
                 .width(Fill)

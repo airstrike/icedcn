@@ -1,9 +1,8 @@
 ```rust
-use iced::alignment::Horizontal::Right;
-use iced::alignment::Vertical::Bottom;
 use icedcn::widget::bubble::Muted;
 use icedcn::widget::marker::shimmer;
 use icedcn::widget::{bubble, column, marker, message};
+use icedcn::{Bottom, Right};
 
 frame(
     column![

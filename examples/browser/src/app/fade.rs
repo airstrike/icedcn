@@ -1,13 +1,12 @@
 //! The upstream `scroll-fade` utility: a scroll region's edges fade into the page as content
 //! scrolls past them.
-use iced::Widget as _;
-use iced::{Color, Element, Event, Length, Rectangle, Renderer, Size, Vector, mouse};
+use iced::{Color, Event, Size, Widget as _, mouse};
 use iced_widget::core::gradient::Linear;
 use iced_widget::core::widget::operation::Scrollable;
 use iced_widget::core::widget::{Id, Meta, Operation, Tree, tree};
 use iced_widget::core::{Layout, Renderer as _, Shell, Widget, layout, overlay, renderer};
-use icedcn::Theme;
 use icedcn::widget::animation::cubic_bezier;
+use icedcn::{Element, Length, Rectangle, Renderer, Theme, Vector};
 use std::f32::consts::PI;
 
 /// `--scroll-fade-reveal`: the scroll distance over which an edge's fade grows to full size.

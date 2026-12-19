@@ -1,11 +1,12 @@
 use crate::icon;
 use crate::{Message, page};
-use iced::widget::component::{Component, component};
-use iced::{Color, Element, Fill, Pixels, Task, Widget, color};
+use iced::{Color, Task};
 use icedcn::theme::{Bg, Token, alpha, bg};
 use icedcn::widget::chart::{Data, axis, bar, bars, data, hover, hyozu, legend, tooltip};
-use icedcn::widget::{button, chart, column, container, row, separator, text};
-use icedcn::{Theme, Vertical, View, theme};
+use icedcn::widget::{
+    Component, Id, Widget, button, chart, column, component, container, row, separator, text,
+};
+use icedcn::{Center, Element, Fill, Pixels, Renderer, Theme, Vertical, View, color, theme};
 use icedcn::{card, radius};
 use std::borrow::Cow;
 
@@ -114,7 +115,7 @@ struct Visitors<'a> {
 impl<'a> Component<'a, Message, Theme> for Visitors<'a> {
     type State = bool;
     type Event = bool;
-    fn update(&self, state: &mut bool, mobile: bool, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut bool, mobile: bool, _: &Renderer) -> Option<Message> {
         *state = mobile;
         None
     }
@@ -151,7 +152,7 @@ impl<'a> Component<'a, Message, Theme> for Visitors<'a> {
             .spacing(4),
         )
         .height(Fill)
-        .align_y(iced::Center)
+        .align_y(Center)
         .padding([0, 24])
         .width(Fill);
         let metrics = row![
@@ -252,7 +253,7 @@ fn anatomy<'a>(compact: bool) -> Element<'a, Message, Theme> {
                 .width(128),
         ]
         .spacing(8)
-        .align_y(iced::Center)
+        .align_y(Center)
         .into(),
     );
     let name = panel(
@@ -358,7 +359,7 @@ impl page::Page for ChartPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -428,10 +429,10 @@ impl page::Page for ChartPage {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use iced::Rectangle;
     use iced::advanced::widget::{Id, Operation};
     use iced_test::core::Settings;
     use iced_test::simulator::Simulator;
+    use icedcn::Rectangle;
 
     fn settings() -> Settings {
         Settings {

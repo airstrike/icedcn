@@ -1,11 +1,11 @@
 use browser::component::switch::SwitchPage;
 use iced::keyboard::key::Named;
-use iced::{Element, Event, Point, Rectangle, mouse};
+use iced::{Event, mouse};
 use iced_test::core::widget::{Id, Operation, operation::Focusable};
 use iced_test::{Simulator, simulator};
-use icedcn::Theme;
 use icedcn::widget::operation::control;
 use icedcn::widget::{container, switch};
+use icedcn::{Element, Point, Rectangle, Theme};
 use std::any::Any;
 
 #[derive(Default)]

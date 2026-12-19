@@ -3,10 +3,9 @@
 Share the same column tracks across the header and body. Text cells inherit the table’s 14px type and 20px line height.
 
 ```rust
-use iced::alignment::Horizontal::Right;
-use icedcn::View;
 use icedcn::widget::table::Track::Auto;
 use icedcn::widget::{table, text};
+use icedcn::{Right, View};
 
 pub fn view() -> View<'static> {
     let header = table::header([table::row![

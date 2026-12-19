@@ -1,6 +1,6 @@
 ```rust
-use iced::{Fill, Pixels, Widget};
-use icedcn::widget::{column, rule, text};
+use icedcn::widget::{Widget, column, rule, text};
+use icedcn::{Fill, Pixels};
 
 column![
     text::h2("The People of the Kingdom")

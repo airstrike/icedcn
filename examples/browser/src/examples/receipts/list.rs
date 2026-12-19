@@ -1,12 +1,10 @@
 //! List sales and navigate to sale details or editing.
 use std::collections::HashMap;
 
-use iced::alignment::Horizontal::Right;
-use iced::{Center, Element, Fill, Shrink};
 use icedcn::widget::scrollable::scrollable;
 use icedcn::widget::table::Track::Auto;
 use icedcn::widget::{button, column, container, empty, row, space, table, text};
-use icedcn::{Theme, card};
+use icedcn::{Center, Element, Fill, Right, Shrink, Theme, card};
 
 use super::sale::Sale;
 use crate::icon;

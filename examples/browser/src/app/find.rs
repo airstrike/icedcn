@@ -3,13 +3,13 @@ use super::route::Route;
 use super::{App, Message};
 use crate::icon;
 use iced::widget::operation::text_input;
-use iced::{Center, Element, Fill, Length, Right, Subscription, Task, Vector, time};
+use iced::{Subscription, Task, time};
 use icedcn::core::{Border, Shadow};
 use icedcn::theme::container::Style;
 use icedcn::widget::operation::find::{self, Active, Found, Query, Scope};
 use icedcn::widget::operation::{Source, focus_with};
 use icedcn::widget::{container, input, input_group, row, rule};
-use icedcn::{Color, Theme, radius, theme};
+use icedcn::{Center, Color, Element, Fill, Length, Padding, Right, Theme, Vector, radius, theme};
 use std::time::Duration;
 
 const INPUT: &str = "find";
@@ -236,7 +236,7 @@ impl App {
             container(placed)
                 .center_x(Fill)
                 .padding(
-                    iced::Padding::ZERO
+                    Padding::ZERO
                         .top(12.0)
                         .right(if wide { 296.0 } else { 8.0 } + gutter)
                         .left(if desktop { 0.0 } else { 8.0 } + gutter),

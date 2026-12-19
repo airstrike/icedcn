@@ -1,7 +1,6 @@
 ```rust
-use iced::Fill;
 use icedcn::widget::{button, column, text};
-use icedcn::{Size, View, card};
+use icedcn::{Fill, Pixels, Size, View, card};
 
 fn small() -> View<'static> {
     card(
@@ -15,7 +14,7 @@ fn small() -> View<'static> {
                     "The card component supports a size that can be set to \
                      Size::Sm for a more compact appearance."
                 )
-                .line_height(iced::Pixels(20.0))
+                .line_height(Pixels(20.0))
             ),
             card::footer(
                 button("Action")

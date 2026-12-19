@@ -1,6 +1,6 @@
 ```rust
-use icedcn::View;
 use icedcn::widget::{collapsible, sidebar};
+use icedcn::{Fill, View};
 
 pub fn help<'a>() -> View<'a> {
     let group = collapsible(|c| {
@@ -11,12 +11,12 @@ pub fn help<'a>() -> View<'a> {
             c.content(sidebar::menu(links)),
         ])
     })
-    .width(iced::Fill)
+    .width(Fill)
     .default_open(true);
 
     sidebar::floating(group)
         .width(sidebar::WIDTH)
-        .height(iced::Fill)
+        .height(Fill)
         .into()
 }
 ```

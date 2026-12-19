@@ -1,8 +1,8 @@
 ```rust
 use crate::icon;
-use icedcn::View;
 use icedcn::widget::attachment::State;
 use icedcn::widget::{attachment, column, container, spinner, tooltip};
+use icedcn::{Fill, View};
 
 let files: [(_, _, _, View<'_, Message>); 5] = [
     (
@@ -74,9 +74,9 @@ container(
             }),
     )
     .spacing(8)
-    .width(iced::Fill),
+    .width(Fill),
 )
-.width(iced::Fill)
+.width(Fill)
 .max_width(384)
 .padding([48, 0])
 ```

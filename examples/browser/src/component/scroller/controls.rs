@@ -1,10 +1,7 @@
 use super::demo::{Demo, Event, Model};
 use super::fixtures::Role;
 use crate::icon;
-use iced::Alignment::Center;
-use iced::Fill;
 use iced::widget::button::{Status, StyleFn};
-use iced::widget::text::LineHeight;
 use icedcn::core::Border;
 use icedcn::theme::button::{outline, secondary};
 use icedcn::theme::container::Style;
@@ -13,12 +10,12 @@ use icedcn::theme::{alpha, hover};
 use icedcn::widget::button::widget;
 use icedcn::widget::scroller::{Position, Target};
 use icedcn::widget::slider::Catalog;
-use icedcn::widget::text::Ellipsis;
+use icedcn::widget::text::{Ellipsis, LineHeight};
 use icedcn::widget::{
     button, column, container, dropdown_menu, menu, motion, row, select, slider, space, tabs, text,
     toggle_group,
 };
-use icedcn::{Padding, Theme, View, radius};
+use icedcn::{Center, Fill, Padding, Theme, View, color, radius};
 
 impl Demo {
     pub(super) fn controls(self, state: &Model) -> View<'static, Event> {
@@ -241,7 +238,7 @@ fn peek(theme: &Theme, status: slider::Status) -> slider::Style {
         1.0
     };
     style.rail.backgrounds.1 = theme.input.scale_alpha(0.9 * opacity).into();
-    style.handle.border_color = iced::color!(0x000000).scale_alpha(0.1 * opacity);
+    style.handle.border_color = color!(0x000000).scale_alpha(0.1 * opacity);
     if let Some(ring) = &mut style.ring {
         ring.width = 4.;
         ring.color = theme.neutral.ring.scale_alpha(0.3).into();

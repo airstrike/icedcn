@@ -1,7 +1,6 @@
 ```rust
-use iced::Center;
 use icedcn::widget::{button, kbd, row, tooltip};
-use icedcn::{Size, View};
+use icedcn::{Center, Size, View};
 
 pub fn save_hint<'a>(save_icon: impl Into<View<'a>> + 'a) -> View<'a> {
     tooltip(

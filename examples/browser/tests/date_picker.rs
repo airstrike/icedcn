@@ -3,11 +3,11 @@ use browser::Message;
 use browser::component::date_picker::DatePickerPage;
 use iced::keyboard::key::Named;
 use iced::time::Instant;
-use iced::{Event, Rectangle, Size, window};
+use iced::{Event, Size, window};
 use iced_test::Simulator;
 use iced_widget::core::widget::{Id, Operation, operation::TextInput};
-use icedcn::Theme;
 use icedcn::widget::calendar::Date;
+use icedcn::{Rectangle, Theme};
 
 type Ui<'a> = Simulator<'a, Message, Theme>;
 fn frame(ui: &mut Ui<'_>) {

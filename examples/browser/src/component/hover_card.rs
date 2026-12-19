@@ -8,8 +8,8 @@ use std::time::Duration;
 
 use iced::Task;
 
-use icedcn::widget::{button, column, container, hover_card, row, text};
-use icedcn::{Theme, View};
+use icedcn::widget::{Id, button, column, container, hover_card, row, text};
+use icedcn::{Element, Theme, View};
 
 use crate::Message;
 use crate::page;
@@ -87,7 +87,7 @@ impl page::Page for HoverCardPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -103,7 +103,7 @@ impl page::Page for HoverCardPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => hover_card(
                 button("Hover Here").style(button::Link),

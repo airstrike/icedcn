@@ -9,8 +9,10 @@ mod sections;
 mod tests;
 pub(crate) mod theme_blue;
 
-use iced::Element;
-use iced::Widget;
+use iced::mouse::Interaction;
+use iced::widget::{column, lazy, stack, themer};
+use iced::{Subscription, Task};
+use icedcn::Alignment::*;
 use std::cell::{Cell, OnceCell};
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
@@ -23,25 +25,21 @@ mod bundled {
     include!(concat!(env!("OUT_DIR"), "/snippets.rs"));
 }
 
-use iced::Alignment::*;
-use iced::border;
-use iced::mouse::Interaction;
-use iced::widget::{Id, column, lazy, stack, themer};
-use iced::{Background, Fill, Font, Pixels, Shrink, Subscription, Task};
-
-use icedcn::FontFamily;
 use icedcn::Size::{Lg, Sm};
 use icedcn::core::{Border, Radius};
 use icedcn::theme::container::{
     Style, code_block, code_block_panel, code_fade_overlay, transparent,
 };
 use icedcn::theme::opaque;
-use icedcn::widget::markdown;
 use icedcn::widget::markdown::widget::{Column, Highlight, Row};
 use icedcn::widget::markdown::{HeadingLevel, LineHeight};
 use icedcn::widget::sidebar::MenuButtonSize;
+use icedcn::widget::{Id, Widget, markdown};
 use icedcn::widget::{Text, button, rule, text};
 use icedcn::widget::{container, toast};
+use icedcn::{
+    Background, Center, Element, Fill, Font, FontFamily, Padding, Pixels, Shrink, border,
+};
 use icedcn::{Theme, View, Weight, radius, theme};
 
 use crate::component::code_block;
@@ -246,7 +244,7 @@ pub enum Message {
 pub struct Backdrop {
     /// Minimum preview height in logical pixels, before the code panel.
     pub min_height: f32,
-    pub padding: iced::Padding,
+    pub padding: Padding,
     pub surface: fn(&Theme) -> theme::container::Style,
     pub border: fn(&Theme) -> theme::container::Style,
 }
@@ -280,7 +278,7 @@ pub trait Page: Send {
 
     fn init(&self) -> Task<super::Message>;
     fn update(&mut self, message: Message) -> Task<super::Message>;
-    fn preview(&self, id: &str) -> iced::Element<'_, super::Message, Theme>;
+    fn preview(&self, id: &str) -> Element<'_, super::Message, Theme>;
 
     /// Update the window width used by viewport-dependent example recipes.
     fn window_width(&mut self, _width: f32) {}
@@ -304,7 +302,7 @@ pub trait Page: Send {
         None
     }
 
-    fn themed_preview(&self, id: &str, outer: &Theme) -> iced::Element<'_, super::Message, Theme> {
+    fn themed_preview(&self, id: &str, outer: &Theme) -> Element<'_, super::Message, Theme> {
         let content = self.preview(id);
         match self.preview_theme(outer) {
             Some(theme) => themer(Some(theme), content)
@@ -316,7 +314,7 @@ pub trait Page: Send {
 
     /// The installed documentation may constrain a recipe's width, height
     /// and alignment independently of the standalone component example.
-    fn docs_preview(&self, id: &str, outer: &Theme) -> iced::Element<'_, super::Message, Theme> {
+    fn docs_preview(&self, id: &str, outer: &Theme) -> Element<'_, super::Message, Theme> {
         self.themed_preview(id, outer)
     }
 
@@ -379,11 +377,7 @@ fn heading_metrics(body: f32, level: HeadingLevel) -> (f32, f32) {
     }
 }
 
-fn heading_for<'a>(
-    body: f32,
-    depth: u8,
-    title: &'a str,
-) -> iced::Element<'a, super::Message, Theme> {
+fn heading_for<'a>(body: f32, depth: u8, title: &'a str) -> Element<'a, super::Message, Theme> {
     let level = if depth == 0 {
         HeadingLevel::H2
     } else {
@@ -404,7 +398,7 @@ fn render_blocks<'a>(
 ) -> View<'a, super::Message> {
     let pi = page.page_index();
     let st = page.state();
-    let mut items: Vec<iced::Element<'_, super::Message, Theme>> = Vec::new();
+    let mut items: Vec<Element<'_, super::Message, Theme>> = Vec::new();
     let mut flat_idx: usize = 0;
     walk_blocks(
         page.blocks(),
@@ -428,14 +422,14 @@ fn walk_blocks<'a>(
     st: &'a State,
     pi: usize,
     flat_idx: &mut usize,
-    items: &mut Vec<iced::Element<'a, super::Message, Theme>>,
+    items: &mut Vec<Element<'a, super::Message, Theme>>,
 ) {
     for block in blocks {
         let i = *flat_idx;
         *flat_idx += 1;
         let block_id = st.block_ids[i].clone();
 
-        let body: iced::Element<'_, super::Message, Theme> = match block {
+        let body: Element<'_, super::Message, Theme> = match block {
             Block::Md(path) => render_md(pi, depth, path, st, viewer),
             Block::Example {
                 id,
@@ -478,7 +472,7 @@ fn render_md<'a>(
     path: &'static str,
     st: &'a State,
     viewer: &'a SnippetViewer,
-) -> iced::Element<'a, super::Message, Theme> {
+) -> Element<'a, super::Message, Theme> {
     let size = viewer.settings.text_size.0;
     let mut col = column![].spacing(size).width(Fill);
     if let Some(t) = st.title(path) {
@@ -492,7 +486,7 @@ fn render_md<'a>(
             // Body is empty (heading-only file) — nothing to render below.
         }
         _ => {
-            let loading: iced::Element<'_, super::Message, Theme> = text("Loading...").into();
+            let loading: Element<'_, super::Message, Theme> = text("Loading...").into();
             col = col.push(loading);
         }
     };
@@ -512,24 +506,23 @@ fn render_example<'a>(
     st: &'a State,
     viewer: &'a SnippetViewer,
     page: &'a dyn Page,
-) -> iced::Element<'a, super::Message, Theme> {
+) -> Element<'a, super::Message, Theme> {
     let backdrop = page.example_backdrop(id);
-    let code: Option<iced::Element<'_, super::Message, Theme>> =
-        (!snippet_path.is_empty()).then(|| {
-            let body = st
-                .md_items
-                .get(snippet_path)
-                .and_then(|opt| opt.as_ref())
-                .map(|items| panel_snippet(page_index, items, viewer, !expanded))
-                .unwrap_or_else(|| text("Missing snippet!").into());
-            code_panel_with_border(
-                page_index,
-                block_pos,
-                body,
-                expanded,
-                (backdrop.border)(&viewer.theme).border,
-            )
-        });
+    let code: Option<Element<'_, super::Message, Theme>> = (!snippet_path.is_empty()).then(|| {
+        let body = st
+            .md_items
+            .get(snippet_path)
+            .and_then(|opt| opt.as_ref())
+            .map(|items| panel_snippet(page_index, items, viewer, !expanded))
+            .unwrap_or_else(|| text("Missing snippet!").into());
+        code_panel_with_border(
+            page_index,
+            block_pos,
+            body,
+            expanded,
+            (backdrop.border)(&viewer.theme).border,
+        )
+    });
 
     let description = description
         .and_then(|copy| st.descriptions().get(copy))
@@ -562,9 +555,9 @@ pub fn example_card<'a>(
     depth: u8,
     title: &'a str,
     description: Option<&'a str>,
-    preview: iced::Element<'a, super::Message, Theme>,
-    code: Option<iced::Element<'a, super::Message, Theme>>,
-) -> iced::Element<'a, super::Message, Theme> {
+    preview: Element<'a, super::Message, Theme>,
+    code: Option<Element<'a, super::Message, Theme>>,
+) -> Element<'a, super::Message, Theme> {
     let description = description.map(|d| {
         text(d)
             .size(BODY)
@@ -587,29 +580,28 @@ fn framed_example<'a>(
     size: f32,
     depth: u8,
     title: &'a str,
-    description: Option<iced::Element<'a, super::Message, Theme>>,
-    preview: iced::Element<'a, super::Message, Theme>,
-    code: Option<iced::Element<'a, super::Message, Theme>>,
+    description: Option<Element<'a, super::Message, Theme>>,
+    preview: Element<'a, super::Message, Theme>,
+    code: Option<Element<'a, super::Message, Theme>>,
     backdrop: Backdrop,
-) -> iced::Element<'a, super::Message, Theme> {
-    let preview_el: iced::Element<'_, super::Message, Theme> = container(preview)
+) -> Element<'a, super::Message, Theme> {
+    let preview_el: Element<'_, super::Message, Theme> = container(preview)
         .center_x(Fill)
-        .align_y(iced::Center)
+        .align_y(Center)
         .min_height(backdrop.min_height)
         .padding(backdrop.padding)
         .style(backdrop.surface)
         .into();
 
-    let divider: Option<iced::Element<'_, super::Message, Theme>> =
+    let divider: Option<Element<'_, super::Message, Theme>> =
         code.as_ref().map(|_| rule::horizontal(1).into());
 
-    let card_el: iced::Element<'_, super::Message, Theme> =
-        container(column![preview_el, divider, code])
-            .style(backdrop.border)
-            .padding(1)
-            .clip(true)
-            .width(Fill)
-            .into();
+    let card_el: Element<'_, super::Message, Theme> = container(column![preview_el, divider, code])
+        .style(backdrop.border)
+        .padding(1)
+        .clip(true)
+        .width(Fill)
+        .into();
 
     // Hero: no h3, no description, just the card.
     if title.is_empty() {
@@ -634,7 +626,7 @@ pub fn code_panel<'a>(
     block_pos: usize,
     body: View<'a, super::Message>,
     expanded: bool,
-) -> iced::Element<'a, super::Message, Theme> {
+) -> Element<'a, super::Message, Theme> {
     code_panel_with_border(
         page_index,
         block_pos,
@@ -650,7 +642,7 @@ fn code_panel_with_border<'a>(
     body: View<'a, super::Message>,
     expanded: bool,
     border: Border,
-) -> iced::Element<'a, super::Message, Theme> {
+) -> Element<'a, super::Message, Theme> {
     // The container clips to a rectangle. Fit the code surface and fade to the
     // frame's inner arc so neither paints over the border.
     let inner_radius = Radius {
@@ -667,7 +659,7 @@ fn code_panel_with_border<'a>(
         }
     };
     let inner = container(body)
-        .padding(iced::Padding::default().top(12).bottom(12).left(16))
+        .padding(Padding::default().top(12).bottom(12).left(16))
         .width(Fill)
         .style(style(code_block_panel));
 
@@ -687,7 +679,7 @@ fn code_panel_with_border<'a>(
 
         let overlay = container(view_code_btn)
             .center(Fill)
-            .padding(iced::Padding::default().bottom(16))
+            .padding(Padding::default().bottom(16))
             .style(style(code_fade_overlay));
         with_copy(
             stack![Element::from(truncated), Element::from(overlay)].boxed(),
@@ -795,9 +787,9 @@ pub fn toc<'a>(page: &'a dyn Page) -> View<'a, super::Message> {
             .interaction(Interaction::Pointer)
             .on_press(super::Message::Page(pi, Message::ScrollTo(i)))
             .into();
-        let row: iced::Element<'_, super::Message, Theme> = container(entry)
+        let row: Element<'_, super::Message, Theme> = container(entry)
             .width(Fill)
-            .padding(iced::Padding::ZERO.left(indent))
+            .padding(Padding::ZERO.left(indent))
             .into();
         row
     });
@@ -813,7 +805,7 @@ pub fn toc<'a>(page: &'a dyn Page) -> View<'a, super::Message> {
     column![Element::from(header)]
         .extend(nav_items)
         .spacing(8)
-        .padding(iced::Padding::ZERO.right(16).bottom(16).left(16))
+        .padding(Padding::ZERO.right(16).bottom(16).left(16))
         .width(Fill)
         .into()
 }
@@ -866,7 +858,7 @@ fn columns(items: &[markdown::Item]) -> usize {
 fn fit<'a>(
     content: impl Into<View<'a, super::Message>>,
     width: f32,
-) -> iced::Element<'a, super::Message, Theme> {
+) -> Element<'a, super::Message, Theme> {
     container(
         container(content)
             .width(Fill)
@@ -879,7 +871,7 @@ fn fit<'a>(
 /// Centres `content` at most [`PROSE`] wide in the docs column.
 pub fn prose<'a>(
     content: impl Into<View<'a, super::Message>>,
-) -> iced::Element<'a, super::Message, Theme> {
+) -> Element<'a, super::Message, Theme> {
     container(container(content).width(Fill).max_width(PROSE))
         .center_x(Fill)
         .into()
@@ -891,7 +883,7 @@ fn article<'a>(
     page_index: usize,
     items: &'a [markdown::Item],
     viewer: &'a SnippetViewer,
-) -> iced::Element<'a, super::Message, Theme> {
+) -> Element<'a, super::Message, Theme> {
     let settings = &viewer.settings;
     let blocks = items.iter().enumerate().map(|(index, item)| {
         let block = markdown::item(viewer, settings.clone(), item, index)
@@ -928,9 +920,9 @@ impl Snippet {
 
 /// A ghost copy button inset in the top-right corner, layered over `body`.
 fn with_copy<'a, Message: Clone + 'a>(
-    body: impl Into<iced::Element<'a, Message, Theme>>,
+    body: impl Into<Element<'a, Message, Theme>>,
     on_copy: Message,
-) -> iced::Element<'a, Message, Theme> {
+) -> Element<'a, Message, Theme> {
     let copy: View<'a, Message> = button(icon::copy().size(14))
         .style(button::Ghost)
         .size(Sm)
@@ -1106,9 +1098,9 @@ impl SnippetViewer {
         language: Option<&'a str>,
         code: &'a str,
         lines: &'a [markdown::Text],
-    ) -> iced::Element<'a, Snippet, Theme> {
-        use iced::alignment::Horizontal;
+    ) -> Element<'a, Snippet, Theme> {
         use iced::widget::{row, text};
+        use icedcn::alignment::Horizontal;
         use icedcn::core::oklch;
         use icedcn::widget::scrollable;
 
@@ -1126,7 +1118,7 @@ impl SnippetViewer {
             markdown::code(settings.clone(), lines, Some(&self.map)).on_link_click(Snippet::Link)
         })
         .boxed();
-        let source: iced::Element<'a, Snippet, Theme> =
+        let source: Element<'a, Snippet, Theme> =
             scrollable::scrollable(body).horizontal().spacing(2).into();
 
         let numbers = (1..=lines.len())
@@ -1206,7 +1198,7 @@ impl<'a> markdown::Viewer<'a, Snippet, Theme> for SnippetViewer {
         language: Option<&'a str>,
         code: &'a str,
         lines: &'a [markdown::Text],
-    ) -> iced::Element<'a, Snippet, Theme> {
+    ) -> Element<'a, Snippet, Theme> {
         use icedcn::widget::scrollable;
 
         // Span construction clones every highlighted token. Reuse the selectable

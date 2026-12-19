@@ -1,8 +1,7 @@
-use iced::widget::component::{Component, component};
-use iced::{Element, Task, Widget};
+use iced::Task;
 
-use icedcn::widget::{column, field, row, text, toggle_group};
-use icedcn::{Size, Theme, Vertical};
+use icedcn::widget::{Component, Id, Widget, column, component, field, row, text, toggle_group};
+use icedcn::{Center, Element, Renderer, Shrink, Size, Theme, Vertical};
 use icedcn::{View, Weight};
 
 use crate::page;
@@ -102,7 +101,7 @@ impl<'a> Component<'a, Message, Theme> for FontWeight {
         &self,
         state: &mut Self::State,
         selection: Self::Event,
-        _: &iced::Renderer,
+        _: &Renderer,
     ) -> Option<Message> {
         *state = Some(selection.into_iter().next().unwrap_or_default());
         None
@@ -127,7 +126,7 @@ impl<'a> Component<'a, Message, Theme> for FontWeight {
                             .weight(weight),
                         text::muted(name).size(12.0)
                     ]
-                    .align_x(iced::Center),
+                    .align_x(Center),
                 )
                 .square(64)
             })
@@ -147,7 +146,7 @@ impl<'a> Component<'a, Message, Theme> for FontWeight {
             field(group)
                 .label("Font Weight")
                 .description(View::from(description))
-                .width(iced::Shrink),
+                .width(Shrink),
         )
     }
 }
@@ -165,7 +164,7 @@ impl page::Page for ToggleGroupPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -181,7 +180,7 @@ impl page::Page for ToggleGroupPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => toggle_group(formatting)
                 .mode(toggle_group::Mode::Multiple)

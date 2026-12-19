@@ -1,5 +1,5 @@
 ```rust
-use iced::Fill;
+use icedcn::Fill;
 use icedcn::widget::{button, input, row};
 
 row![input("Search...").width(Fill), button("Search"),]

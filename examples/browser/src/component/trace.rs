@@ -1,15 +1,13 @@
 //! Trace rows and their step, source, and transcript compositions.
 mod replay;
 use crate::{Message, icon, page};
-use iced::widget::{
-    Text,
-    component::{Component, component},
-};
-use iced::{Fill, Task, Widget};
+use iced::Task;
+use iced::widget::Text;
 use icedcn::widget::{
-    badge, button, code_block, column, container, dialog, row, sheet, spinner, text, trace,
+    Component, Id, Widget, badge, button, code_block, column, component, container, dialog, row,
+    sheet, spinner, text, trace,
 };
-use icedcn::{Destructive, Size, Theme, View};
+use icedcn::{Destructive, Element, Fill, Renderer, Size, Theme, View};
 use trace::{Line, Status};
 
 type Glyph = fn() -> Text<'static, Theme>;
@@ -103,7 +101,7 @@ struct OpenState;
 impl<'a> Component<'a, Message, Theme> for OpenState {
     type State = bool;
     type Event = bool;
-    fn update(&self, state: &mut bool, next: bool, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut bool, next: bool, _: &Renderer) -> Option<Message> {
         *state = next;
         None
     }
@@ -534,7 +532,7 @@ impl page::Page for TracePage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -550,7 +548,7 @@ impl page::Page for TracePage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         let index = self.state.page_index;
         let content = match id {
             "demo" => component(replay::Replay::Demo).boxed(),

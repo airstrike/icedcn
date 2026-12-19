@@ -1,12 +1,13 @@
 //! Editable Popover recipes keep their label layout and keyboard focus inside the panel.
 use browser::Message;
 use browser::component::popover::PopoverPage;
-use iced::keyboard::{self, Modifiers, key::Named};
+use iced::keyboard::key::Named;
+use iced::keyboard::{self, Modifiers};
 use iced::time::Instant;
-use iced::{Event, Rectangle, Size, window};
+use iced::{Event, Size, window};
 use iced_test::{Simulator, selector, simulator};
 use iced_widget::core::widget::{Id, Operation, operation};
-use icedcn::Theme;
+use icedcn::{Rectangle, Theme};
 
 #[derive(Default)]
 struct Inputs(Vec<(String, Rectangle)>);

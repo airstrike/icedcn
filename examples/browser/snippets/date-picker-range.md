@@ -1,10 +1,9 @@
 ```rust
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::calendar::{
     Date, Datelike, Duration, Mode, Selection, today,
 };
 use icedcn::widget::{date_picker, field, text};
+use icedcn::{Fill, View};
 
 pub fn view<'a, Message: Clone + 'static>(
     window_width: f32,

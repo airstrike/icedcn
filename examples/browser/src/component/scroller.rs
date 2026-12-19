@@ -8,9 +8,9 @@ mod turn;
 use self::demo::Demo;
 use crate::page::theme_blue;
 use crate::{Message, page};
-use iced::widget::component::component;
-use iced::{Task, Widget};
-use icedcn::Theme;
+use iced::Task;
+use icedcn::widget::{Id, Widget, component};
+use icedcn::{Element, Theme};
 
 pub static META: page::Meta = page::Meta {
     title: "Message Scroller",
@@ -146,7 +146,7 @@ impl page::Page for Page {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -181,7 +181,7 @@ impl page::Page for Page {
         Some(theme_blue::theme(outer))
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         let mode = match id {
             "demo" => Demo::Chat,
             "anchoring" => Demo::Anchoring,

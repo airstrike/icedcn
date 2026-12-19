@@ -4,12 +4,12 @@ use browser::component::collapsible::CollapsiblePage;
 use browser::page::Page;
 use iced::keyboard::key::Named;
 use iced::time::Instant;
-use iced::{Event, Point, Rectangle, Size, window};
+use iced::{Event, Size, window};
 use iced_test::core::Settings;
 use iced_test::core::widget::Id;
 use iced_test::core::widget::operation::{Operation, Outcome, focusable};
 use iced_test::{Simulator, selector, simulator};
-use icedcn::Theme;
+use icedcn::{Point, Rectangle, Theme};
 
 type Ui<'a> = Simulator<'a, Message, Theme>;
 fn preview<'a>(page: &'a dyn Page, id: &str, width: f32) -> Ui<'a> {

@@ -1,7 +1,7 @@
-use iced::{Fill, Task};
-use icedcn::theme;
+use iced::Task;
+use icedcn::{Element, Fill, theme};
 
-use icedcn::widget::{button, column, field, input, row, scrollable, sheet, text};
+use icedcn::widget::{Id, button, column, field, input, row, scrollable, sheet, text};
 use icedcn::{Theme, View};
 
 use crate::Message;
@@ -126,7 +126,7 @@ impl page::Page for SheetPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -146,7 +146,7 @@ impl page::Page for SheetPage {
         self.input_size = if width < 768. { 16. } else { 14. };
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => profile(self.input_size).into(),
             "side" => row![

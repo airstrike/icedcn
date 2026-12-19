@@ -1,7 +1,6 @@
-use iced::widget::image;
-use iced::{ContentFit, Fill, Task};
-use icedcn::widget::{aspect_ratio, container};
-use icedcn::{Theme, radius};
+use iced::Task;
+use icedcn::widget::{Id, aspect_ratio, container, image};
+use icedcn::{ContentFit, Element, Fill, Theme, radius};
 use std::sync::LazyLock;
 
 use crate::Message;
@@ -82,7 +81,7 @@ impl page::Page for AspectRatioPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -105,11 +104,11 @@ impl page::Page for AspectRatioPage {
         }
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         self.themed_preview(id, &Theme::default())
     }
 
-    fn themed_preview(&self, id: &str, theme: &Theme) -> iced::Element<'_, Message, Theme> {
+    fn themed_preview(&self, id: &str, theme: &Theme) -> Element<'_, Message, Theme> {
         let photo = if theme.neutral.is_dark {
             dark_cover()
         } else {

@@ -1,10 +1,9 @@
 // Intentional skip per AGENTS.md: separator-rtl (RTL).
 
-use iced::widget::responsive;
-use iced::{Center, Fill, Length, Pixels, Shrink, Task, Widget};
+use iced::Task;
 
-use icedcn::widget::{column, container, row, separator, space, text};
-use icedcn::{Theme, Vertical, View, theme};
+use icedcn::widget::{Id, Widget, column, container, responsive, row, separator, space, text};
+use icedcn::{Center, Element, Fill, Length, Pixels, Shrink, Theme, Vertical, View, theme};
 
 use crate::Message;
 use crate::page;
@@ -81,7 +80,7 @@ impl page::Page for SeparatorPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -101,7 +100,7 @@ impl page::Page for SeparatorPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => column![
                 column![
@@ -166,7 +165,7 @@ impl page::Page for SeparatorPage {
                             .push(separator().orientation(Vertical).into())
                             .push(menu_item("Help", "Support & docs", 4).into());
                     }
-                    iced::Element::from(container(items).center_x(Fill))
+                    Element::from(container(items).center_x(Fill))
                 })
                 .height(Shrink)
                 .boxed()

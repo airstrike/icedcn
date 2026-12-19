@@ -1,7 +1,5 @@
-use iced::widget::component::{Component, component};
-use iced::{Element, Fill, Widget};
-use icedcn::widget::{button, field, input, row, select};
-use icedcn::{Theme, View};
+use icedcn::widget::{Component, Widget, button, component, field, input, row, select};
+use icedcn::{Element, Fill, Renderer, Theme, View};
 
 use crate::Message;
 
@@ -148,7 +146,7 @@ impl<'a> Component<'a, Message, Theme> for Example {
     type State = Values;
     type Event = Edit;
 
-    fn update(&self, values: &mut Values, edit: Edit, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, values: &mut Values, edit: Edit, _: &Renderer) -> Option<Message> {
         values.update(edit);
         None
     }

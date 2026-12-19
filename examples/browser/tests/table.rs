@@ -1,14 +1,14 @@
 //! The Table recipes expose real horizontally scrollable columns on narrow screens.
 use browser::Message;
 use browser::component::table::TablePage;
+use iced::Size;
 use iced::keyboard::key::Named;
 use iced::mouse::ScrollDelta;
-use iced::{Point, Size};
 use iced_test::core::Settings;
 use iced_test::core::widget::operation::{Operation, Outcome, focusable};
 use iced_test::{Simulator, simulator};
 use iced_widget::graphics::text::font_system;
-use icedcn::Theme;
+use icedcn::{Point, Theme};
 use std::{borrow::Cow, sync::Once};
 
 fn settings() -> Settings {

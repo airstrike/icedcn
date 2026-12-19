@@ -1,11 +1,11 @@
-use iced::widget::image;
-// RTL is outside the supported examples.
+use iced::Task;
 use iced::widget::Text;
-use iced::widget::component::{Component, component};
-use iced::{Element, Task, Widget};
+// RTL is outside the supported examples.
 
-use icedcn::widget::{avatar, button, dropdown_menu, menu};
-use icedcn::{Theme, View};
+use icedcn::widget::{
+    Component, Id, Widget, avatar, button, component, dropdown_menu, image, menu,
+};
+use icedcn::{Element, Renderer, Theme, View};
 
 use crate::Message;
 use crate::component::avatar::alex_handle;
@@ -123,7 +123,7 @@ fn local<T: Copy + 'static>(
 impl<T: Copy + 'static> Component<'static, Message, Theme> for Local<T> {
     type State = Option<T>;
     type Event = T;
-    fn update(&self, state: &mut Option<T>, value: T, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut Option<T>, value: T, _: &Renderer) -> Option<Message> {
         *state = Some(value);
         None
     }
@@ -518,7 +518,7 @@ impl page::Page for DropdownMenuPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -534,7 +534,7 @@ impl page::Page for DropdownMenuPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => demo().compose(),
             "basic" => basic().compose(),

@@ -1,17 +1,16 @@
 use super::items;
 use crate::{Message, page};
-use iced::widget::component::{self, Component};
-use iced::{Element, Fill, Widget};
 use icedcn::core::Border;
 use icedcn::theme::container::Style;
 use icedcn::widget::questionnaire::{Answers, Invalid, Progress, Shortcuts};
 use icedcn::widget::{
-    Row, button, column, container, dialog, native_select, questionnaire, row, space, text,
+    Component, Row, Widget, button, column, component, container, dialog, native_select,
+    questionnaire, row, space, text,
 };
-use icedcn::{Theme, View, card};
+use icedcn::{Element, Fill, Renderer, Theme, View, card};
 
 pub(super) fn preview<'a>(id: &'static str, page: usize) -> Element<'a, Message, Theme> {
-    component::component(Example { id, page }).boxed()
+    component(Example { id, page }).boxed()
 }
 
 struct Example {
@@ -157,7 +156,7 @@ impl Example {
 impl<'a> Component<'a, Message, Theme> for Example {
     type State = State;
     type Event = Event;
-    fn update(&self, state: &mut State, event: Event, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut State, event: Event, _: &Renderer) -> Option<Message> {
         match event {
             Event::Navigate(name) => state.active = Some(name),
             Event::Shortcuts(mode) => state.shortcuts = Some(mode),

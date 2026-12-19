@@ -1,8 +1,6 @@
 ```rust
-use iced::widget::component::Component;
-use iced::{Element, Fill, Widget};
-use icedcn::Theme;
-use icedcn::widget::{column, row, slider, space, text};
+use icedcn::widget::{Component, Widget, column, row, slider, space, text};
+use icedcn::{Element, Fill, Renderer, Theme};
 
 struct Temperature;
 impl<'a> Component<'a, Message, Theme> for Temperature {
@@ -13,7 +11,7 @@ impl<'a> Component<'a, Message, Theme> for Temperature {
         &self,
         state: &mut Self::State,
         values: Self::Event,
-        _: &iced::Renderer,
+        _: &Renderer,
     ) -> Option<Message> {
         *state = Some(values);
         None

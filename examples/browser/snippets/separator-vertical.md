@@ -1,7 +1,6 @@
 ```rust
-use iced::{Center, Pixels};
-use icedcn::Vertical;
 use icedcn::widget::{row, separator, text};
+use icedcn::{Center, Pixels, Vertical};
 
 row![
     text::small("Blog").line_height(Pixels(20.0)),

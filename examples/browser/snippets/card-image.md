@@ -1,11 +1,8 @@
 Select the light or dark cover when your application theme changes. Prepare the grayscale image with brightness 60% (light) or 40% (dark), then a 35% black shade, before drawing its rounded corners.
 
 ```rust
-use iced::border;
-use iced::widget::image;
-use iced::{ContentFit, Fill};
-use icedcn::widget::{aspect_ratio, badge, button, column};
-use icedcn::{Theme, View, card, radius};
+use icedcn::widget::{aspect_ratio, badge, button, column, image};
+use icedcn::{ContentFit, Fill, Theme, View, border, card, radius};
 
 fn event_card(
     light: image::Handle,

@@ -1,10 +1,11 @@
 //! A vertical column keeping the page's visible section indices in sync with its scroll viewport.
 use crate::{Message, page};
-use iced::{Element, Event, Fill, Length, Rectangle, Renderer, Size, Vector, mouse, touch, window};
+use iced::{Event, Padding, Size, mouse, touch, window};
 use iced_widget::core::layout::flex;
 use iced_widget::core::widget::{Meta, Operation, Tree, tree};
 use iced_widget::core::{Layout, Shell, Widget, layout, overlay, renderer};
-use icedcn::Theme;
+use icedcn::Alignment::Start;
+use icedcn::{Element, Fill, Length, Rectangle, Renderer, Theme, Vector};
 use std::collections::{BTreeSet, HashSet};
 use std::ops::Range;
 
@@ -128,9 +129,9 @@ impl Widget<Message, Theme, Renderer> for Sections<'_> {
             limits,
             Fill,
             self.height,
-            iced::Padding::ZERO,
+            Padding::ZERO,
             48.,
-            iced::Alignment::Start,
+            Start,
             &mut tree.children,
             &mut self.items,
             &mut state.layout,

@@ -3,16 +3,15 @@ use super::fixtures::Role;
 use super::skin;
 use crate::icon;
 use crate::page::rhea;
-use iced::Alignment::Center;
-use iced::widget::text::{Ellipsis, LineHeight, Wrapping};
-use iced::{Element, Fill};
+use iced::widget::text::{Ellipsis, Wrapping};
 use icedcn::theme::container::Style;
 use icedcn::widget::scroller::Target;
+use icedcn::widget::text::LineHeight;
 use icedcn::widget::{
     button, column, container, hover_card, marker, motion, row, scroller, separator, space, text,
     tooltip,
 };
-use icedcn::{Theme, View};
+use icedcn::{Center, Element, Fill, Right, Theme, Top, View};
 use std::time::Duration;
 
 impl Demo {
@@ -41,7 +40,7 @@ impl Demo {
         } else {
             4
         })
-        .align_y(iced::Top)
+        .align_y(Top)
         .width(Fill)
         .padding(20);
         let side_outline = matches!(self, Self::Visibility { compact: false });
@@ -270,7 +269,7 @@ impl Demo {
             let outlined = container(row![card, nav].width(Fill).spacing(12).align_y(Center))
                 .width(Fill)
                 .max_width(432);
-            container(outlined).width(Fill).align_x(iced::Right).into()
+            container(outlined).width(Fill).align_x(Right).into()
         } else {
             card.into()
         };

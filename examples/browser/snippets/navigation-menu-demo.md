@@ -1,4 +1,5 @@
 ```rust
+use icedcn::Fill;
 use icedcn::widget::{column, container, navigation_menu, row};
 
 let mut entries = vec![
@@ -34,14 +35,14 @@ if wide {
                          important content and expects a response.",
                         "icedcn://component/alert-dialog"
                     ))
-                    .width(iced::Fill),
+                    .width(Fill),
                     container(doc_link(
                         "Hover Card",
                         "For sighted users to preview content available \
                          behind a link.",
                         "icedcn://component/hover-card"
                     ))
-                    .width(iced::Fill)
+                    .width(Fill)
                 ]
                 .spacing(8),
                 row![
@@ -52,13 +53,13 @@ if wide {
                          progress bar.",
                         "icedcn://component/progress"
                     ))
-                    .width(iced::Fill),
+                    .width(Fill),
                     container(doc_link(
                         "Scroll Area",
                         "Scroll through content inside a fixed viewport.",
                         "icedcn://component/scroll-area"
                     ))
-                    .width(iced::Fill)
+                    .width(Fill)
                 ]
                 .spacing(8),
                 row![
@@ -68,7 +69,7 @@ if wide {
                          panels—that are displayed one at a time.",
                         "icedcn://component/tabs"
                     ))
-                    .width(iced::Fill),
+                    .width(Fill),
                     container(doc_link(
                         "Tooltip",
                         "A popup that displays information related to an \
@@ -76,7 +77,7 @@ if wide {
                          the mouse hovers over it.",
                         "icedcn://component/tooltip"
                     ))
-                    .width(iced::Fill)
+                    .width(Fill)
                 ]
                 .spacing(8)
             ]

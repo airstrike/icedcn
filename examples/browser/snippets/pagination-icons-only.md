@@ -1,7 +1,7 @@
 ```rust
 use crate::icon;
-use icedcn::Horizontal;
 use icedcn::widget::{field, pagination, row, select};
+use icedcn::{Center, Horizontal, Shrink};
 
 row![
     field(
@@ -14,13 +14,13 @@ row![
     )
     .label("Rows per page")
     .orientation(Horizontal)
-    .width(iced::Shrink),
+    .width(Shrink),
     pagination![
         pagination::link(icon::chevron_left()).on_press(Message::Previous),
         pagination::link(icon::chevron_right()).on_press(Message::Next),
     ]
-    .width(iced::Shrink)
+    .width(Shrink)
 ]
-.align_y(iced::Center)
+.align_y(Center)
 .spacing(16)
 ```

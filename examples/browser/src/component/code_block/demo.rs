@@ -1,17 +1,16 @@
 use iced::time::{Duration, Instant};
+use iced::widget::Action;
+use iced::{mouse, window};
+use icedcn::alignment::Horizontal;
 use std::collections::BTreeMap;
 
-use iced::alignment::Horizontal;
-use iced::{Element, Fill, Widget};
-use icedcn::widget::code_block;
 use icedcn::widget::code_block::{LineStyle, ansi};
+use icedcn::widget::{Component, Widget, code_block, component};
 use icedcn::widget::{bubble, button, column, container, markdown, message, tabs, text, trace};
-use icedcn::{Destructive, Size, Theme, View};
+use icedcn::{Destructive, Element, Fill, Rectangle, Renderer, Size, Theme, View};
 
 use super::samples::*;
 use crate::{icon, page};
-use iced::widget::{Action, Component, component};
-use iced::{mouse, window};
 
 #[derive(Clone, Debug)]
 pub enum Message {
@@ -566,12 +565,7 @@ pub fn show(id: &str, dark: bool, page: usize) -> Element<'static, crate::Messag
 impl Component<'static, crate::Message, Theme> for Demo {
     type State = State;
     type Event = Message;
-    fn update(
-        &self,
-        state: &mut State,
-        event: Message,
-        _: &iced::Renderer,
-    ) -> Option<crate::Message> {
+    fn update(&self, state: &mut State, event: Message, _: &Renderer) -> Option<crate::Message> {
         state
             .update(event)
             .map(|effect| crate::Message::Page(self.page, page::Message::CodeBlock(effect)))
@@ -583,7 +577,7 @@ impl Component<'static, crate::Message, Theme> for Demo {
         &self,
         state: &State,
         event: &iced::Event,
-        _: iced::Rectangle,
+        _: Rectangle,
         _: mouse::Cursor,
     ) -> Action<Message> {
         if let iced::Event::Window(window::Event::RedrawRequested(now)) = event

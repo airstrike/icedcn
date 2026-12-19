@@ -1,11 +1,10 @@
 //! The documentation site's command palette owns one panel and one search field.
 use crate::icon;
 use iced::widget::text;
-use iced::{Center, Fill, Vector};
 use icedcn::core::{Border, Shadow};
 use icedcn::theme::{container::Style, input_group::control, text_input::StyleFn};
 use icedcn::widget::{Input, command, container, input_group};
-use icedcn::{Color, Theme, View, radius};
+use icedcn::{Center, Color, Fill, Theme, Vector, View, radius};
 
 pub(super) const INSET: u16 = 8;
 pub(super) const RIM: u16 = 4;

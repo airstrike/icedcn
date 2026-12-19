@@ -7,14 +7,15 @@
 // Intentional skips:
 // - context-menu-rtl: RTL is not in scope (per CLAUDE.md).
 
+use iced::Task;
 use iced::widget::Text;
-use iced::widget::component::{Component, component};
-use iced::{Element, Fill, Task, Widget};
 
 use icedcn::core::Border;
 use icedcn::theme::container::Style;
-use icedcn::widget::{column, container, context_menu, menu, row, text};
-use icedcn::{Theme, View, radius};
+use icedcn::widget::{
+    Component, Id, Widget, column, component, container, context_menu, menu, row, text,
+};
+use icedcn::{Center, Element, Fill, Renderer, Theme, View, radius};
 
 use crate::Message;
 use crate::icon;
@@ -126,7 +127,7 @@ fn area<'a, Message: 'a>() -> View<'a, Message> {
 fn with_icon<'a, Message: 'a>(glyph: Text<'a, Theme>, label: &'a str) -> View<'a, Message> {
     row![glyph.size(16), text(label)]
         .spacing(6)
-        .align_y(iced::Center)
+        .align_y(Center)
         .into()
 }
 
@@ -169,7 +170,7 @@ impl<'a> Component<'a, Message, Theme> for Demo {
         &self,
         state: &mut Preferences,
         choice: Choice,
-        _renderer: &iced::Renderer,
+        _renderer: &Renderer,
     ) -> Option<Message> {
         match choice {
             Choice::Bookmarks(on) => state.checked[0] = on,
@@ -415,7 +416,7 @@ impl page::Page for ContextMenuPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -431,7 +432,7 @@ impl page::Page for ContextMenuPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => component(Demo::Browser).boxed(),
 

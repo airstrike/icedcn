@@ -1,5 +1,5 @@
 ```rust
-use iced::Pixels;
+use icedcn::Pixels;
 use icedcn::widget::{checkbox, container, field, text};
 
 field(container(checkbox().default_checked(true)).padding([1, 0, 0, 0]))

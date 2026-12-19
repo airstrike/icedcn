@@ -1,8 +1,7 @@
 ```rust
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::input_group::{Align, addon};
 use icedcn::widget::{column, input, input_group, textarea};
+use icedcn::{Fill, Pixels, View};
 
 fn text_addons<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
     column![
@@ -19,7 +18,7 @@ fn text_addons<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
             addon(
                 input_group::text("120 characters left")
                     .size(12)
-                    .line_height(iced::Pixels(16.)),
+                    .line_height(Pixels(16.)),
             )
             .align(Align::BlockEnd),
         ),

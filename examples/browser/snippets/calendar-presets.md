@@ -1,8 +1,7 @@
 ```rust
-use iced::{Element, Fill};
 use icedcn::widget::calendar::{Date, Datelike, Duration, Selection, today};
 use icedcn::widget::{button, calendar, column, container, row};
-use icedcn::{Size, Theme, card};
+use icedcn::{Element, Fill, Size, Theme, card};
 
 #[derive(Clone, Debug)]
 pub enum Edit {

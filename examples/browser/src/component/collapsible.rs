@@ -1,14 +1,14 @@
 //! Collapsible sections, controls and a file explorer.
 
 use crate::icon;
-use icedcn::theme;
+use icedcn::{Center, Element, Fill, Padding, theme};
 // RTL is omitted because the native application uses left-to-right layout.
 
-use iced::alignment::Vertical;
-use iced::widget::text::LineHeight;
-use iced::{Center, Fill, Padding, Task};
+use iced::Task;
+use icedcn::alignment::Vertical;
 use icedcn::theme::{Bg, Fg, Token, border};
-use icedcn::widget::{button, collapsible, column, container, input, row, space, tabs, text};
+use icedcn::widget::text::LineHeight;
+use icedcn::widget::{Id, button, collapsible, column, container, input, row, space, tabs, text};
 use icedcn::{Size, Theme, View, card, radius};
 
 use crate::{Message, page};
@@ -384,7 +384,7 @@ impl page::Page for CollapsiblePage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
     fn init(&self) -> Task<Message> {
@@ -402,7 +402,7 @@ impl page::Page for CollapsiblePage {
             ..page::Backdrop::default()
         }
     }
-    fn docs_preview(&self, id: &str, outer: &Theme) -> iced::Element<'_, Message, Theme> {
+    fn docs_preview(&self, id: &str, outer: &Theme) -> Element<'_, Message, Theme> {
         container(self.themed_preview(id, outer))
             .width(Fill)
             .min_height(if id == "file-tree" { 576 } else { 288 })
@@ -415,7 +415,7 @@ impl page::Page for CollapsiblePage {
             .padding(40)
             .into()
     }
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => demo().compose(),
             "basic" => basic().compose(),

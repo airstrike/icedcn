@@ -3,8 +3,8 @@
 Buttons use the default arrow cursor. Set `.interaction(Interaction::Pointer)` to show a pointer while hovering.
 
 ```rust
-use iced::mouse::Interaction;
 use icedcn::widget::button;
+use icedcn::widget::button::Interaction;
 
 button("Docs")
     .style(button::Ghost)

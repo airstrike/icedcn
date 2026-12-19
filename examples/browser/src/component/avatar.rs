@@ -4,11 +4,10 @@
 use std::sync::OnceLock;
 
 use iced::Task;
-use iced::widget::image;
 
-use icedcn::Theme;
 use icedcn::widget::avatar::badge;
-use icedcn::widget::{avatar, button, column, dropdown_menu, menu, row};
+use icedcn::widget::{Id, avatar, button, column, dropdown_menu, image, menu, row};
+use icedcn::{Center, Element, Fill, Theme};
 
 use crate::Message;
 use crate::{icon, page};
@@ -183,7 +182,7 @@ impl page::Page for AvatarPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -203,7 +202,7 @@ impl page::Page for AvatarPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             // The viewport sets the gap. The available content width controls wrapping.
             "demo" => row![
@@ -219,7 +218,7 @@ impl page::Page for AvatarPage {
             ]
             .spacing(if self.wide { 48 } else { 24 })
             .wrap()
-            .align_y(iced::Center)
+            .align_y(Center)
             .into(),
 
             "basic" => avatar(airstrike_handle()).fallback("AT").into(),
@@ -264,7 +263,7 @@ impl page::Page for AvatarPage {
             ]
             .spacing(8)
             .wrap()
-            .align_y(iced::Center)
+            .align_y(Center)
             .into(),
 
             "dropdown" => dropdown_menu(
@@ -284,7 +283,7 @@ impl page::Page for AvatarPage {
                         menu::separator(),
                         menu::item("Log out").style(menu::Destructive)
                     ]
-                    .width(iced::Fill)
+                    .width(Fill)
                 },
             )
             .width(128)

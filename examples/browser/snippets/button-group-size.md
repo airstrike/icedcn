@@ -1,7 +1,7 @@
 ```rust
 use crate::icon;
 use icedcn::widget::{button, column};
-use icedcn::{Size, View};
+use icedcn::{Left, Size, View};
 
 pub fn view() -> View<'static> {
     let sizes = [
@@ -22,7 +22,7 @@ pub fn view() -> View<'static> {
         ]
     }))
     .spacing(32)
-    .align_x(iced::Left)
+    .align_x(Left)
     .into()
 }
 ```

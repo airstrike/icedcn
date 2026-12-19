@@ -1,5 +1,6 @@
 ```rust
 use crate::icon;
+use icedcn::Fill;
 use icedcn::widget::command;
 
 command([
@@ -26,5 +27,5 @@ command([
         .icon(icon::settings)
         .shortcut("⌘S"),
 ])
-.width(iced::Fill.max(384.0))
+.width(Fill.max(384.0))
 ```

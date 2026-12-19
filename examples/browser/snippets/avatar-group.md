@@ -1,7 +1,6 @@
 ```rust
-use iced::widget::image;
 use icedcn::View;
-use icedcn::widget::avatar;
+use icedcn::widget::{avatar, image};
 
 fn view(
     portrait: image::Handle,

@@ -2,31 +2,26 @@
 use std::io;
 
 use ::image::{RgbaImage, imageops};
-use iced::Widget;
 use iced::advanced::renderer::{self, Headless};
 use iced::advanced::shell;
-use iced::advanced::widget::{
-    Id, Operation,
-    operation::{Text, TextInput},
-};
-use iced::alignment::{Horizontal::Right, Vertical::Bottom};
-use iced::keyboard::{
-    self,
-    key::{NativeCode, Physical},
-};
+use iced::advanced::widget::operation::{Text, TextInput};
+use iced::advanced::widget::{Id, Operation};
+use iced::keyboard;
+use iced::keyboard::key::{NativeCode, Physical};
 use iced::mouse::{self, Button, Cursor};
-use iced::padding;
 use iced::time::{Duration, Instant};
-use iced::widget::{image, themer};
-use iced::{Center, ContentFit, Element, Event, Fill, Point, Rectangle, Renderer, Size, window};
+use iced::widget::themer;
+use iced::{Event, Size, padding, window};
 use iced_runtime::{UserInterface, user_interface};
-use icedcn::Theme;
 use icedcn::core::{Radius, border};
 use icedcn::theme::container::Style;
 use icedcn::widget::calendar::{Selection, today};
 use icedcn::widget::{
-    aspect_ratio, avatar, bubble, code_block, column, container, date_picker, field, input, marker,
-    message, progress, resizable, row, select, space, text, toast, toaster, trace,
+    Widget, aspect_ratio, avatar, bubble, code_block, column, container, date_picker, field, image,
+    input, marker, message, progress, resizable, row, select, space, text, toast, toaster, trace,
+};
+use icedcn::{
+    Bottom, Center, ContentFit, Element, Fill, Point, Rectangle, Renderer, Right, Theme, color,
 };
 
 use crate::{Message, icon, page};
@@ -310,7 +305,7 @@ pub(super) fn capture(
         Size::new(width, height),
         scale,
         if matches!(slug, "dialog" | "alert-dialog" | "drawer" | "sheet") {
-            iced::color!(0x242424)
+            color!(0x242424)
         } else {
             theme.neutral.base.into()
         },

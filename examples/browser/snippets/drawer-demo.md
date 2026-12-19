@@ -1,10 +1,9 @@
 ```rust
 use crate::icon;
-use iced::widget::Space;
-use iced::{Alignment, Fill};
 use icedcn::theme::Bg;
 use icedcn::theme::container::Transparent;
-use icedcn::widget::{button, column, container, drawer, row, text};
+use icedcn::widget::{button, column, container, drawer, row, space, text};
+use icedcn::{Alignment, Fill};
 
 let goal = state.0.unwrap_or(350);
 let chart = [
@@ -14,7 +13,7 @@ drawer(
     |d| d.trigger(button("Open Drawer").style(button::Outline)),
     move |d| {
         let bars = row(chart.into_iter().map(|v| {
-            container(Space::new())
+            container(space())
                 .width(Fill)
                 .height(v as f32 * 0.3)
                 .style(Transparent + Bg::Primary)

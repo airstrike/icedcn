@@ -6,7 +6,7 @@ use std::sync::Arc;
 use iced::keyboard::key::Named;
 use iced::keyboard::{self, Key, Modifiers};
 use iced::mouse::{self, Button};
-use iced::{Element, Event, Point, Rectangle, Size};
+use iced::{Event, Size};
 use iced_test::core::InputMethod;
 use iced_test::core::clipboard;
 use iced_test::core::renderer::{self, Headless};
@@ -19,8 +19,8 @@ use iced_test::futures::futures::executor::block_on;
 use iced_test::renderer::Renderer;
 use iced_test::runtime::user_interface::{self, UserInterface};
 use iced_test::simulator;
-use icedcn::Theme;
 use icedcn::widget::{Platform, code_block, container, input, textarea};
+use icedcn::{Element, Point, Rectangle, Theme};
 
 /// A user interface driven like the runtime drives a window: each frame is
 /// scheduled from the redraw the frame before asked for.

@@ -5,10 +5,10 @@ mod default;
 mod destructive;
 
 use crate::icon;
-use iced::{Fill, Task};
+use iced::Task;
 
-use icedcn::widget::{alert, column};
-use icedcn::{Theme, View};
+use icedcn::widget::{Id, alert, column};
+use icedcn::{Element, Fill, Theme, View};
 
 use crate::page;
 
@@ -97,7 +97,7 @@ impl page::Page for AlertPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -129,7 +129,7 @@ impl page::Page for AlertPage {
         }
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, crate::Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, crate::Message, Theme> {
         let view: View<'_, crate::Message> = match id {
             "demo" => demo(),
             "basic" => default::view(),

@@ -1,5 +1,5 @@
 ```rust
-use iced::Center;
+use icedcn::Center;
 use icedcn::widget::{kbd, row, text};
 
 row![

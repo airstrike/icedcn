@@ -1,11 +1,11 @@
-use iced::{Shrink, Task};
+use iced::Task;
 
 use crate::icon;
 use icedcn::widget::input_group::Align;
 use icedcn::widget::{
-    badge, button, column, empty, input, input_group, item, row, space, spinner, text, textarea,
+    Id, badge, button, column, empty, input, input_group, item, row, space, spinner, text, textarea,
 };
-use icedcn::{Size, Theme};
+use icedcn::{Center, Element, Fill, Shrink, Size, Theme};
 
 use crate::Message;
 use crate::page;
@@ -91,7 +91,7 @@ impl page::Page for SpinnerPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -107,7 +107,7 @@ impl page::Page for SpinnerPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => column![
                 item![
@@ -117,7 +117,7 @@ impl page::Page for SpinnerPage {
                 ]
                 .style(item::Muted)
             ]
-            .width(iced::Fill)
+            .width(Fill)
             .max_width(320.0)
             .into(),
 
@@ -128,7 +128,7 @@ impl page::Page for SpinnerPage {
                 spinner().size(32.0),
             ]
             .spacing(24)
-            .align_y(iced::Center)
+            .align_y(Center)
             .into(),
 
             "button" => column![
@@ -148,7 +148,7 @@ impl page::Page for SpinnerPage {
                     .disabled(true),
             ]
             .spacing(16)
-            .align_x(iced::Center)
+            .align_x(Center)
             .into(),
 
             "badge" => row![
@@ -161,7 +161,7 @@ impl page::Page for SpinnerPage {
                     .style(badge::Outline),
             ]
             .spacing(16)
-            .align_y(iced::Center)
+            .align_y(Center)
             .into(),
 
             "empty" => empty::empty()
@@ -187,13 +187,13 @@ impl page::Page for SpinnerPage {
                                 .style(button::Default)
                         ]
                         .spacing(8)
-                        .align_y(iced::Center)
-                        .width(iced::Fill)
+                        .align_y(Center)
+                        .width(Fill)
                     )
                     .align(Align::BlockEnd)
                 )
             ]
-            .width(iced::Fill)
+            .width(Fill)
             .max_width(448.0)
             .spacing(16)
             .into(),

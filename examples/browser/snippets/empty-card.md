@@ -1,6 +1,6 @@
 ```rust
 use crate::icon;
-use iced::Center;
+use icedcn::Center;
 use icedcn::theme::Fg;
 use icedcn::widget::{button, column, empty, row};
 

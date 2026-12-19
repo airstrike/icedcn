@@ -1,8 +1,7 @@
 ```rust
-use iced::Fill;
-use icedcn::theme;
 use icedcn::theme::alpha;
 use icedcn::widget::{field, input};
+use icedcn::{Fill, theme};
 
 field(input("Email").width(Fill))
     .label(field::label("Email").style(theme::text::Foreground + alpha(0.5)))

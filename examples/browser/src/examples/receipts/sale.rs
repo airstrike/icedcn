@@ -1,7 +1,7 @@
 //! View and edit sales
 use super::operation;
-use iced::{Element, Widget};
-use icedcn::Theme;
+use icedcn::widget::Widget;
+use icedcn::{Element, Theme};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use super::tax::TaxGroup;

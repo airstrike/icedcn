@@ -1,8 +1,7 @@
 ```rust
-use iced::alignment::Horizontal::Right;
-use icedcn::Weight;
 use icedcn::widget::bubble::Muted;
 use icedcn::widget::{bubble, column, message, row, text};
+use icedcn::{Right, Weight};
 
 frame(
     column![

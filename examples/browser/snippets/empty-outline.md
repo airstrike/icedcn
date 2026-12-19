@@ -2,9 +2,8 @@
 use crate::icon;
 use iced::mouse::Cursor;
 use iced::widget::{canvas, stack};
-use iced::{Element, Fill, Point, Rectangle};
 use icedcn::widget::{button, empty};
-use icedcn::{Size, Theme};
+use icedcn::{Element, Fill, Point, Rectangle, Renderer, Size, Theme};
 
 struct Outline;
 impl canvas::Program<Message, Theme> for Outline {
@@ -12,7 +11,7 @@ impl canvas::Program<Message, Theme> for Outline {
     fn draw(
         &self,
         _: &(),
-        renderer: &iced::Renderer,
+        renderer: &Renderer,
         theme: &Theme,
         bounds: Rectangle,
         _: Cursor,

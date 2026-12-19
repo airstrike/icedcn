@@ -1,8 +1,7 @@
 ```rust
-use iced::Fill;
-use iced::widget::text::LineHeight;
-use icedcn::card;
+use icedcn::widget::text::LineHeight;
 use icedcn::widget::{accordion, column};
+use icedcn::{Fill, card};
 
 let items = [
     (

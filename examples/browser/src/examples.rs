@@ -5,11 +5,11 @@ pub mod playground;
 pub mod receipts;
 mod window;
 
+use iced::Task;
 use iced::keyboard::Modifiers;
 use iced::widget::operation;
-use iced::{Element, Fill, Task, Widget};
-use icedcn::Theme;
-use icedcn::widget::{button, column, container};
+use icedcn::widget::{Widget, button, column, container};
+use icedcn::{Element, Fill, Theme};
 
 use crate::Message;
 
@@ -157,12 +157,13 @@ impl State {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use iced::widget::Id;
     use iced_test::core::Settings;
     use iced_test::core::widget::Operation;
     use iced_test::core::widget::operation::{Scrollable, TextInput};
     use iced_test::simulator;
     use iced_test::simulator::Simulator;
+    use icedcn::widget::Id;
+    use icedcn::{Rectangle, Vector};
 
     #[test]
     fn gallery_centers_the_previews_and_stacks_them_on_narrow_screens() {
@@ -377,25 +378,20 @@ mod tests {
     }
 
     #[derive(Default)]
-    struct Editors(Vec<(iced::Rectangle, String)>, Vec<iced::Rectangle>);
+    struct Editors(Vec<(Rectangle, String)>, Vec<Rectangle>);
     impl Operation for Editors {
         fn traverse(&mut self, visit: &mut dyn FnMut(&mut dyn Operation)) {
             visit(self);
         }
-        fn text_input(
-            &mut self,
-            _: Option<&iced::widget::Id>,
-            bounds: iced::Rectangle,
-            input: &mut dyn TextInput,
-        ) {
+        fn text_input(&mut self, _: Option<&Id>, bounds: Rectangle, input: &mut dyn TextInput) {
             self.0.push((bounds, input.text().into_owned()));
         }
         fn scrollable(
             &mut self,
-            _: Option<&iced::widget::Id>,
-            bounds: iced::Rectangle,
+            _: Option<&Id>,
+            bounds: Rectangle,
             _: iced::Size,
-            _: iced::Vector,
+            _: Vector,
             _: &mut dyn Scrollable,
         ) {
             self.1.push(bounds);
@@ -404,7 +400,7 @@ mod tests {
 
     #[test]
     fn framed_receipts_updates_title_and_keeps_gallery_navigation_outside() {
-        use iced::widget::Id;
+        use icedcn::widget::Id;
 
         let mut state = State {
             open: Some(Open::Receipts),

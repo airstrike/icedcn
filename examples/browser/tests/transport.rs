@@ -5,10 +5,11 @@ use std::time::Duration;
 use browser::component::scroller;
 use browser::icon;
 use iced::time::Instant;
-use iced::{Event, Rectangle, Size, Vector, window};
+use iced::{Event, Size, window};
 use iced_test::core::Settings;
 use iced_test::simulator::Simulator;
 use iced_widget::core::widget::{Id, Operation, operation};
+use icedcn::{Rectangle, Vector};
 
 #[derive(Default)]
 struct Transcript {

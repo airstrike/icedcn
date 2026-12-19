@@ -1,9 +1,8 @@
 ```rust
-use iced::Shrink;
-use icedcn::theme;
 use icedcn::theme::alpha;
 use icedcn::widget::{field, radio_group, text};
 use icedcn::{Horizontal, View};
+use icedcn::{Shrink, theme};
 
 fn availability<'a, Message: Clone + 'static>() -> View<'a, Message> {
     radio_group(|g| {

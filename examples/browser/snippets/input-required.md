@@ -1,7 +1,6 @@
 ```rust
-use iced::Fill;
-use icedcn::theme;
-use icedcn::widget::{View, field, input, row};
+use icedcn::widget::{field, input, row};
+use icedcn::{Fill, View, theme};
 
 field(input("This field is required").width(Fill))
     .label(View::from(

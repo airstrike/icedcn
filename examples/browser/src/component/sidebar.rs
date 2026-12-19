@@ -1,10 +1,10 @@
 //! Sidebar menus, groups and workspace selection.
 
-use iced::widget::component::{Component, component};
-use iced::{Element, Task, Widget};
+use iced::Task;
+use iced::widget::{Space, Text, hover, stack};
 
-use icedcn::widget::{column, row, sidebar, text};
-use icedcn::{Theme, View};
+use icedcn::widget::{Component, Id, Widget, column, component, row, sidebar, text};
+use icedcn::{Alignment, Element, Fill, Renderer, Right, Shrink, Theme, View};
 
 use crate::page;
 
@@ -76,8 +76,6 @@ impl SidebarPage {
 
 use crate::component::avatar::alex_handle;
 use crate::icon;
-use iced::widget::{Space, Text, hover, stack};
-use iced::{Alignment, Fill, Right};
 use icedcn::theme::container::Style;
 use icedcn::widget::{avatar, collapsible, container, dropdown_menu, menu, scrollable};
 
@@ -124,12 +122,7 @@ enum Choice {
 impl<'a> Component<'a, crate::Message, Theme> for Projects {
     type State = Workspace;
     type Event = Choice;
-    fn update(
-        &self,
-        state: &mut Workspace,
-        event: Choice,
-        _: &iced::Renderer,
-    ) -> Option<crate::Message> {
+    fn update(&self, state: &mut Workspace, event: Choice, _: &Renderer) -> Option<crate::Message> {
         match event {
             Choice::Team(i) => state.team = i,
             Choice::Nav(label) => state.selected = Some(label),
@@ -150,7 +143,7 @@ impl<'a> Component<'a, crate::Message, Theme> for Projects {
                         projects(state.selected, mobile)
                     },
                 ])
-                .height(iced::Shrink);
+                .height(Shrink);
                 let side = sidebar::fixed(
                     column![
                         sidebar::header([teams(state.team, compact, mobile)]),
@@ -486,7 +479,7 @@ impl page::Page for SidebarPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -521,7 +514,7 @@ impl page::Page for SidebarPage {
             })
             .into()
     }
-    fn preview(&self, id: &str) -> iced::Element<'_, crate::Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, crate::Message, Theme> {
         match id {
             "demo" => component(Projects).boxed(),
             "group" => group_example().into(),

@@ -2,13 +2,13 @@
 use browser::component::button::ButtonPage;
 use browser::page::Page;
 use browser::{Message, docs};
+use iced::Size;
 use iced::keyboard::key::Named;
-use iced::{Point, Rectangle, Size};
 use iced_test::core::Settings;
 use iced_test::core::widget::Id;
 use iced_test::core::widget::operation::{Operation, Outcome, focusable};
 use iced_test::{Simulator, simulator};
-use icedcn::Theme;
+use icedcn::{Point, Rectangle, Theme};
 
 type Preview<'a> = Simulator<'a, Message, Theme>;
 
@@ -141,11 +141,12 @@ fn anchor_and_handlerless_examples_preserve_the_public_action_contract() {
 
 #[test]
 fn trailing_joined_controls_keep_their_label_and_icon_above_the_surface() {
-    use iced::{Color, Renderer, mouse};
+    use iced::{Color, mouse};
     use iced_test::core::Renderer as _;
     use iced_test::core::renderer::{Headless, Scale, Style};
     use iced_test::futures::futures::executor::block_on;
     use iced_test::runtime::UserInterface;
+    use icedcn::Renderer;
 
     let mut renderer = block_on(Renderer::new(Default::default(), Some("wgpu"))).expect("WGPU");
     renderer.hint(Scale {

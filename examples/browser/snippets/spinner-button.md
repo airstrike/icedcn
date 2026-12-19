@@ -1,7 +1,6 @@
 ```rust
-use iced::Center;
-use icedcn::Size;
 use icedcn::widget::{button, column, spinner};
+use icedcn::{Center, Size};
 
 column![
     button![spinner(), "Loading..."]

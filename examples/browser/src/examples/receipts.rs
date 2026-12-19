@@ -1,6 +1,7 @@
+use iced::Task;
 use iced::keyboard::Modifiers;
-use iced::{Element, Task, Widget};
-use icedcn::Theme;
+use icedcn::widget::Widget;
+use icedcn::{Element, Theme};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 

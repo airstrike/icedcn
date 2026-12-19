@@ -1,11 +1,8 @@
 ```rust
-use iced::Fill;
-use iced::alignment::Horizontal::{Left, Right};
-use iced::alignment::Vertical::{Bottom, Top};
-use icedcn::Size;
 use icedcn::View;
 use icedcn::widget::bubble::{Destructive, Muted};
 use icedcn::widget::{bubble, button, column, container, row, toast, toaster};
+use icedcn::{Bottom, Fill, Left, Right, Size, Top};
 
 fn example<'a>() -> View<'a> {
     toaster(frame(

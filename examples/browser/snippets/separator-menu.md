@@ -1,11 +1,11 @@
 ```rust
-use iced::widget::responsive;
-use iced::{
-    Center, Element, Fill, Length, Pixels, Shrink, Subscription, Task, Widget,
-    window,
+use iced::{Subscription, Task, window};
+use icedcn::widget::{
+    Widget, column, container, responsive, row, separator, text,
 };
-use icedcn::widget::{column, container, row, separator, text};
-use icedcn::{Theme, Vertical, theme};
+use icedcn::{
+    Center, Element, Fill, Length, Pixels, Shrink, Theme, Vertical, theme,
+};
 
 struct Menu {
     window_width: f32,

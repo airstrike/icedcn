@@ -1,10 +1,7 @@
 ```rust
-use iced::widget::component::{Component, component};
-use iced::widget::responsive;
-use iced::{Element, Fill, Shrink, Widget};
-use icedcn::widget::column;
+use icedcn::widget::{Component, Widget, column, component, responsive};
 use icedcn::widget::{carousel, container, text};
-use icedcn::{Theme, View, card};
+use icedcn::{Element, Fill, Pixels, Renderer, Shrink, Theme, View, card};
 
 fn slide<'a, Message: 'a>(
     index: usize,
@@ -18,7 +15,7 @@ fn slide<'a, Message: 'a>(
             text::p((index + 1).to_string())
                 .size(font_size)
                 .semibold()
-                .line_height(iced::Pixels(line_height))
+                .line_height(Pixels(line_height))
                 .height(line_height),
         )
         .center_x(Fill)
@@ -30,7 +27,7 @@ fn slide<'a, Message: 'a>(
                 text::p((index + 1).to_string())
                     .size(font_size)
                     .semibold()
-                    .line_height(iced::Pixels(line_height))
+                    .line_height(Pixels(line_height))
                     .height(line_height),
             )
             .center_x(Fill)
@@ -65,7 +62,7 @@ impl<'a, Message: Clone + 'a> Component<'a, Message, Theme> for Example {
         &self,
         current: &mut usize,
         selected: usize,
-        _: &iced::Renderer,
+        _: &Renderer,
     ) -> Option<Message> {
         *current = selected;
         None
@@ -83,7 +80,7 @@ impl<'a, Message: Clone + 'a> Component<'a, Message, Theme> for Example {
                 container(
                     text::muted(format!("Slide {} of {count}", current + 1))
                         .size(14.0)
-                        .line_height(iced::Pixels(20.0))
+                        .line_height(Pixels(20.0))
                         .height(20.0)
                 )
                 .center_x(Fill)

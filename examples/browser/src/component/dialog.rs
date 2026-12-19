@@ -1,9 +1,9 @@
 // RTL is outside the supported examples.
-use iced::alignment::Horizontal;
-use iced::{Fill, Task};
+use iced::Task;
+use icedcn::alignment::Horizontal;
 
-use icedcn::widget::{button, column, dialog, field, input, text};
-use icedcn::{Theme, View};
+use icedcn::widget::{Id, button, column, dialog, field, input, text};
+use icedcn::{Element, Fill, Theme, View};
 
 use crate::Message;
 use crate::page;
@@ -72,7 +72,7 @@ fn scrolling(
     title: &'static str,
     description: &'static str,
     footer: bool,
-) -> iced::Element<'static, Message, Theme> {
+) -> Element<'static, Message, Theme> {
     let recipe = dialog(
         move |d| d.trigger(button(title).style(button::Outline)),
         move |_| dialog::header(title, description),
@@ -102,7 +102,7 @@ impl page::Page for DialogPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -122,7 +122,7 @@ impl page::Page for DialogPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => dialog(
                 |d| d.trigger(button("Open Dialog").style(button::Outline)),

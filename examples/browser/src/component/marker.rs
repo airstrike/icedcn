@@ -1,10 +1,9 @@
 use crate::page::theme_blue;
 use crate::{Message, icon, page};
-use iced::widget::Id;
-use iced::{Element, Fill, Task};
+use iced::Task;
 use icedcn::widget::marker::{Border, Separator, shimmer};
-use icedcn::widget::{button, column, container, marker, spinner, toast};
-use icedcn::{Theme, View};
+use icedcn::widget::{Id, button, column, container, marker, spinner, toast};
+use icedcn::{Element, Fill, Theme, View};
 use page::Block;
 
 pub static META: page::Meta = page::Meta {

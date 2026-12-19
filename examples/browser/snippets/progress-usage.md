@@ -1,7 +1,7 @@
 ## Usage
 
 ```rust
-use iced::Fill;
+use icedcn::Fill;
 use icedcn::widget::progress;
 ```
 

@@ -1,7 +1,6 @@
 ```rust
-use iced::widget::image;
-use iced::{ContentFit, Fill};
-use icedcn::widget::{aspect_ratio, item, row};
+use icedcn::widget::{aspect_ratio, image, item, row};
+use icedcn::{ContentFit, Fill};
 use std::sync::OnceLock;
 
 fn artwork(

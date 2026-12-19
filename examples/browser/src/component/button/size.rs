@@ -1,6 +1,6 @@
 use crate::{Message, icon};
 use icedcn::widget::{button, column, row};
-use icedcn::{Size, View};
+use icedcn::{Size, Top, View};
 
 pub fn view(wide: bool) -> View<'static, Message> {
     let pairs = [
@@ -21,7 +21,7 @@ pub fn view(wide: bool) -> View<'static, Message> {
     });
 
     if wide {
-        row(pairs).spacing(32).align_y(iced::Top).into()
+        row(pairs).spacing(32).align_y(Top).into()
     } else {
         column(pairs).spacing(32).into()
     }

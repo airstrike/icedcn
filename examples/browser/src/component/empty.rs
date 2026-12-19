@@ -1,13 +1,15 @@
 use super::avatar::{alex_handle, evilrabbit_handle, maxleiter_handle};
+use iced::Task;
 use iced::mouse::Cursor;
 use iced::widget::{canvas, stack};
-use iced::{Element, Fill, Point, Rectangle, Task, Widget};
 use icedcn::theme::container::Style;
 use icedcn::widget::input_group::Align;
 
 use icedcn::theme::Fg;
-use icedcn::widget::{avatar, button, column, container, empty, input, input_group, kbd, row};
-use icedcn::{Size, Theme, View};
+use icedcn::widget::{
+    Id, Widget, avatar, button, column, container, empty, input, input_group, kbd, row,
+};
+use icedcn::{Center, Element, Fill, Point, Rectangle, Renderer, Size, Theme, View};
 
 use crate::page;
 use crate::{Message, icon};
@@ -95,7 +97,7 @@ impl canvas::Program<Message, Theme> for Outline {
     fn draw(
         &self,
         _: &(),
-        renderer: &iced::Renderer,
+        renderer: &Renderer,
         theme: &Theme,
         bounds: Rectangle,
         _: Cursor,
@@ -136,7 +138,7 @@ impl page::Page for EmptyPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -152,7 +154,7 @@ impl page::Page for EmptyPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => empty::empty()
                 .media(empty::media(icon::folder_code()).style(empty::Icon))
@@ -171,7 +173,7 @@ impl page::Page for EmptyPage {
                         learn_more("Learn More", Size::Sm),
                     ]
                     .spacing(16)
-                    .align_x(iced::Center),
+                    .align_x(Center),
                 )
                 .into(),
 
@@ -192,7 +194,7 @@ impl page::Page for EmptyPage {
                         learn_more("Learn more", Size::Default),
                     ]
                     .spacing(16)
-                    .align_x(iced::Center),
+                    .align_x(Center),
                 )
                 .into(),
 
@@ -222,8 +224,8 @@ impl page::Page for EmptyPage {
     .content(column![
         input_group(input("Try searching for pages...")).addon(input_group::addon(icon::search())).addon(input_group::addon(kbd("/")).align(Align::InlineEnd)),
         row![empty::description("Need help?"), button("Contact support").style(button::Link).on_press(Message::Page(self.page_index(), page::Message::LinkClicked("#".into())))]
-        .align_y(iced::Center)
-    ].spacing(16).align_x(iced::Center).max_width(288.0)).into(),
+        .align_y(Center)
+    ].spacing(16).align_x(Center).max_width(288.0)).into(),
 
             _ => unreachable!("unknown empty preview id: {id}"),
         }

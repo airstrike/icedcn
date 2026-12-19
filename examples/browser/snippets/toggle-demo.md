@@ -1,10 +1,8 @@
 ```rust
 use crate::icon;
-use iced::widget::component::{Component, component};
 use iced::widget::svg;
-use iced::{Element, Widget};
-use icedcn::widget::{row, toggle};
-use icedcn::{Size, Theme};
+use icedcn::widget::{Component, Widget, component, row, toggle};
+use icedcn::{Element, Renderer, Size, Theme};
 use std::sync::OnceLock;
 
 struct Bookmark;
@@ -15,7 +13,7 @@ impl<'a> Component<'a, Message, Theme> for Bookmark {
         &self,
         state: &mut bool,
         next: bool,
-        _: &iced::Renderer,
+        _: &Renderer,
     ) -> Option<Message> {
         *state = next;
         None

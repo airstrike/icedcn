@@ -1,8 +1,8 @@
-use iced::{Fill, FillPortion, Task};
+use iced::Task;
 
 use icedcn::widget::field::Orientation;
-use icedcn::widget::{button, column, field, input, popover, row, text};
-use icedcn::{Size, Theme, View};
+use icedcn::widget::{Id, button, column, field, input, popover, row, text};
+use icedcn::{Element, Fill, FillPortion, Size, Theme, View};
 
 use crate::Message;
 use crate::page;
@@ -108,7 +108,7 @@ impl page::Page for PopoverPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -128,7 +128,7 @@ impl page::Page for PopoverPage {
         self.input_size = if width < 768. { 16. } else { 14. };
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         let size = self.input_size;
         match id {
             "demo" => popover(

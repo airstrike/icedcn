@@ -1,11 +1,11 @@
 //! Card recipe regressions: spacing rebuilds, constrained frames, and lazy headers.
 use browser::component::card::CardPage;
 use browser::{Message, docs, page};
-use iced::{Element, Size};
+use iced::Size;
 use iced_test::Simulator;
 use iced_test::core::Settings;
 use icedcn::widget::{button, text};
-use icedcn::{Compose, Inherited, Theme, View, card};
+use icedcn::{Compose, Element, Fill, Inherited, Theme, View, card};
 
 fn settings() -> Settings {
     Settings {
@@ -151,8 +151,9 @@ fn root_and_content_preserve_disabled_state_through_mapped_slots() {
 
 #[test]
 fn root_spacing_sizes_all_parts_without_changing_inner_column_gaps() {
-    use iced::widget::{Id, Space};
+    use iced::widget::Space;
     use icedcn::Size;
+    use icedcn::widget::Id;
     use icedcn::widget::{column, container};
     for (size, spacing, title_height) in [
         (Size::Default, None, 22.),
@@ -175,20 +176,20 @@ fn root_spacing_sizes_all_parts_without_changing_inner_column_gaps() {
                         column![
                             container(Space::new())
                                 .id(first.clone())
-                                .width(iced::Fill)
+                                .width(Fill)
                                 .height(10),
                             container(Space::new())
                                 .id(second.clone())
-                                .width(iced::Fill)
+                                .width(Fill)
                                 .height(10),
                         ]
-                        .width(iced::Fill)
+                        .width(Fill)
                     )
-                    .width(iced::Fill)
+                    .width(Fill)
                 ),
                 container(footer.map(u16::from)),
             ]
-            .width(iced::Fill),
+            .width(Fill),
         )
         .size(size)
         .width(300);
@@ -223,8 +224,8 @@ fn root_spacing_sizes_all_parts_without_changing_inner_column_gaps() {
 
 #[test]
 fn nested_cards_reset_layout_context_and_keep_the_outer_bottom_padding() {
-    use iced::widget::Id;
     use icedcn::Size;
+    use icedcn::widget::Id;
     use icedcn::widget::{column, container};
     let inner_id = Id::unique();
     let outer_id = Id::unique();
@@ -233,17 +234,17 @@ fn nested_cards_reset_layout_context_and_keep_the_outer_bottom_padding() {
             card::header("Inner"),
             card::footer(text::small("Inner footer")),
         ]
-        .width(iced::Fill),
+        .width(Fill),
     )
     .size(Size::Sm)
-    .width(iced::Fill);
+    .width(Fill);
     let outer: View<'_> = container(
         card(
             column![
                 card::header("Outer"),
                 card::content(container(inner).id(inner_id.clone())),
             ]
-            .width(iced::Fill),
+            .width(Fill),
         )
         .spacing(32)
         .width(300),
@@ -263,8 +264,8 @@ fn nested_cards_reset_layout_context_and_keep_the_outer_bottom_padding() {
 
 #[test]
 fn explicit_part_and_column_overrides_win_over_root_spacing() {
-    use iced::widget::Id;
     use icedcn::Size;
+    use icedcn::widget::Id;
     use icedcn::widget::{column, container};
     let body_id = Id::unique();
     let foot_id = Id::unique();
@@ -275,7 +276,7 @@ fn explicit_part_and_column_overrides_win_over_root_spacing() {
             card::footer_with_spacing(container(text::small("Foot")).id(foot_id.clone()), 9.),
         ]
         .spacing(3)
-        .width(iced::Fill),
+        .width(Fill),
     )
     .size(Size::Sm)
     .spacing(32)
@@ -294,8 +295,8 @@ fn explicit_part_and_column_overrides_win_over_root_spacing() {
 
 #[test]
 fn the_terms_footer_stays_visible_while_the_last_paragraph_scrolls_into_view() {
-    use iced::Point;
     use iced::mouse::ScrollDelta;
+    use icedcn::Point;
 
     let page = CardPage::new(0);
     let theme = docs::theme(false);

@@ -1,9 +1,8 @@
-use iced::Vector;
 use iced::widget::button::{Status, StyleFn};
-use icedcn::Theme;
 use icedcn::core::Border;
 use icedcn::theme::container::Style;
 use icedcn::theme::{button, popover};
+use icedcn::{Theme, Vector};
 
 pub(super) fn tile(theme: &Theme) -> Style {
     Style {

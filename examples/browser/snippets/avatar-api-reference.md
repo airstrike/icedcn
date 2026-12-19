@@ -9,8 +9,7 @@ The `Avatar` component is the root component that wraps the avatar image and fal
 | `.style(style)` | `Fn(&Theme) -> container::Style` | muted surface and inset edge | Styles the avatar surface, fallback color and inset border. |
 
 ```rust
-use iced::widget::image;
-use icedcn::widget::{Avatar, avatar};
+use icedcn::widget::{Avatar, avatar, image};
 
 fn view(image: image::Handle) -> Avatar<'static> {
     avatar(image).fallback("AT").size(avatar::Default)

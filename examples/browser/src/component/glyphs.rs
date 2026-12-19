@@ -3,15 +3,16 @@ mod samples;
 
 use std::time::Duration;
 
-use iced::mouse;
-use iced::widget::component::{Component, component};
-use iced::widget::{Id, mouse_area, sensor, space};
-use iced::{Element, Task, Widget};
+use iced::widget::{mouse_area, sensor, space};
+use iced::{Task, mouse};
 use icedcn::core::border;
 use icedcn::theme::container::Style;
 use icedcn::widget::glyphs::{Filter, Ramp, Source, ramp, source};
-use icedcn::widget::{Glyphs, button, column, glyphs, input, row, text, toggle_group};
-use icedcn::{Center, ContentFit, Fill, Size, Theme, color, radius};
+use icedcn::widget::{
+    Component, Glyphs, Id, Widget, button, column, component, glyphs, input, row, text,
+    toggle_group,
+};
+use icedcn::{Center, ContentFit, Element, Fill, Renderer, Size, Theme, color, radius};
 
 use crate::page::Block;
 use crate::{Message, page};
@@ -228,7 +229,7 @@ impl<'a> Component<'a, Message, Theme> for Characters<'a> {
     type State = Selection;
     type Event = Event;
 
-    fn update(&self, state: &mut Self::State, event: Event, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut Self::State, event: Event, _: &Renderer) -> Option<Message> {
         match event {
             Event::Select(values) => {
                 if let Some(value) = values.into_iter().next() {
@@ -301,12 +302,7 @@ impl<'a> Component<'a, Message, Theme> for Animation<'a> {
     type State = Playback;
     type Event = PlaybackEvent;
 
-    fn update(
-        &self,
-        state: &mut Playback,
-        event: PlaybackEvent,
-        _: &iced::Renderer,
-    ) -> Option<Message> {
+    fn update(&self, state: &mut Playback, event: PlaybackEvent, _: &Renderer) -> Option<Message> {
         match event {
             PlaybackEvent::Visible(visible) => state.visible = visible,
             PlaybackEvent::Toggle => state.paused = !state.paused,

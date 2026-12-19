@@ -1,8 +1,6 @@
 ```rust
-use iced::widget::component::{Component, component};
-use iced::{Element, Renderer, Widget};
-use icedcn::Theme;
-use icedcn::widget::{column, progress, slider};
+use icedcn::widget::{Component, Widget, column, component, progress, slider};
+use icedcn::{Element, Renderer, Theme};
 
 /// The value is UI state shared by two widgets, so the pair is a user
 /// `Component` holding it.

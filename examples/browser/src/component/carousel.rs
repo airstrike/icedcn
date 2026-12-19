@@ -3,10 +3,9 @@ mod api;
 
 use std::time::Duration;
 
-use iced::widget::responsive;
-use iced::{Alignment, Element, Fill, Shrink, Task, Widget};
-use icedcn::widget::{carousel, container, text};
-use icedcn::{Orientation, Theme, View, card};
+use iced::Task;
+use icedcn::widget::{Id, Widget, carousel, container, responsive, text};
+use icedcn::{Alignment, Element, Fill, Orientation, Pixels, Shrink, Theme, View, card};
 
 use crate::{Message, page};
 
@@ -92,7 +91,7 @@ impl page::Page for CarouselPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
     fn init(&self) -> Task<Message> {
@@ -151,7 +150,7 @@ fn slide<'a, Message: 'a>(
             text::p((index + 1).to_string())
                 .size(font_size)
                 .semibold()
-                .line_height(iced::Pixels(line_height))
+                .line_height(Pixels(line_height))
                 .height(line_height),
         )
         .center_x(Fill)
@@ -163,7 +162,7 @@ fn slide<'a, Message: 'a>(
                 text::p((index + 1).to_string())
                     .size(font_size)
                     .semibold()
-                    .line_height(iced::Pixels(line_height))
+                    .line_height(Pixels(line_height))
                     .height(line_height),
             )
             .center_x(Fill)

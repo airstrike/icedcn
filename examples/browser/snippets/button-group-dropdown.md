@@ -1,6 +1,7 @@
 ```rust
 use crate::icon;
 use iced::widget::Text;
+use icedcn::Padding;
 use icedcn::widget::{button, dropdown_menu, menu};
 use icedcn::{Theme, View};
 
@@ -12,7 +13,7 @@ pub fn view<'a>() -> View<'a> {
                 m.trigger(
                     button(icon::chevron_down().size(16).line_height(1.0))
                         .style(button::Outline)
-                        .padding(iced::Padding::ZERO.left(8).right(10))
+                        .padding(Padding::ZERO.left(8).right(10))
                         .has_popup(true)
                 )
             ]

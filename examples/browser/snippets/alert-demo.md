@@ -1,8 +1,7 @@
 ```rust
 use crate::icon;
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::{alert, column};
+use icedcn::{Fill, View};
 
 fn demo<'a, Message: 'a>() -> View<'a, Message> {
     let notice = |icon, title, description| {

@@ -1,12 +1,13 @@
 //! Regression coverage for the Input page's form layout and editing examples.
 use browser::component::input::InputPage;
 use browser::{Message, docs, page};
+use iced::Size;
 use iced::keyboard::key::Named;
-use iced::{Rectangle, Size};
 use iced_test::core::Settings;
 use iced_test::core::widget::Id;
 use iced_test::core::widget::operation::{Operation, TextInput};
 use iced_test::{Simulator, simulator};
+use icedcn::{Point, Rectangle};
 
 #[derive(Default)]
 struct Bounds(Vec<Rectangle>);
@@ -120,7 +121,7 @@ fn a_field_label_focuses_its_input_and_a_disabled_field_rejects_edits() {
         Size::new(320., 288.),
         page.preview("disabled"),
     );
-    disabled.point_at(iced::Point::new(32., 43.));
+    disabled.point_at(Point::new(32., 43.));
     disabled.simulate(simulator::click());
     disabled.typewrite("unavailable");
     assert!(disabled.find("unavailable").is_err());

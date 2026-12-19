@@ -1,8 +1,8 @@
-use iced::{Shrink, Task};
+use iced::Task;
 
-use icedcn::theme;
 use icedcn::theme::alpha;
-use icedcn::widget::{field, radio_group, text};
+use icedcn::widget::{Id, field, radio_group, text};
+use icedcn::{Element, Shrink, theme};
 use icedcn::{Horizontal, Theme, View};
 
 use crate::Message;
@@ -87,7 +87,7 @@ impl page::Page for RadioGroupPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -110,7 +110,7 @@ impl page::Page for RadioGroupPage {
         }
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         let view = match id {
             "demo" => density(),
             "description" => described(),

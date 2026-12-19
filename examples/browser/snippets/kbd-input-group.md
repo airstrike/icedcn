@@ -1,5 +1,6 @@
 ```rust
 use crate::icon;
+use icedcn::Fill;
 use icedcn::widget::input_group::Align;
 use icedcn::widget::{container, input, input_group, kbd};
 
@@ -12,5 +13,5 @@ container(
         ),
 )
 .max_width(320)
-.width(iced::Fill)
+.width(Fill)
 ```

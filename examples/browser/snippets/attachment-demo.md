@@ -1,12 +1,10 @@
 ```rust
 use crate::icon;
-use iced::widget::image;
-use iced::{ContentFit, Widget};
-use icedcn::core::oklch;
+use icedcn::oklch;
 use icedcn::widget::attachment::State;
-use icedcn::widget::container;
+use icedcn::widget::{Widget, container, image};
 use icedcn::widget::{attachment, column, spinner, tooltip};
-use icedcn::{Color, Theme};
+use icedcn::{Color, ContentFit, Fill, Theme};
 
 fn canvas(theme: &Theme) -> Color {
     if theme.neutral.is_dark {
@@ -31,7 +29,7 @@ let previews = attachment::group(photos.into_iter().map(
             .border_radius(10);
         attachment(name)
             .vertical(true)
-            .media(picture.boxed())
+            .media(picture)
             .description(metadata)
     },
 ))
@@ -59,9 +57,9 @@ container(
             )),
     ]
     .spacing(12)
-    .width(iced::Fill),
+    .width(Fill),
 )
-.width(iced::Fill)
+.width(Fill)
 .max_width(384)
 .padding([48, 0])
 ```

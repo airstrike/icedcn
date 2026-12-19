@@ -2,10 +2,10 @@
 use std::time::Duration;
 
 use iced::widget::{mouse_area, sensor};
-use iced::{Element, Widget};
-use icedcn::widget::glyphs;
+use icedcn::Element;
 use icedcn::widget::glyphs::Source;
 use icedcn::widget::glyphs::source::{Error, Frames, Repeat};
+use icedcn::widget::{Widget, glyphs};
 
 fn cycle(size: [u32; 2], rgba: Vec<Vec<u8>>) -> Result<Source, Error> {
     let mut frames = Frames::new(size, rgba.len())?;

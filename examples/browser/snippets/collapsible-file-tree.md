@@ -1,9 +1,8 @@
 ```rust
 use crate::icon;
-use iced::{Center, Fill, Padding};
 use icedcn::theme::Fg;
 use icedcn::widget::{button, collapsible, column, row, tabs};
-use icedcn::{Size, View, card};
+use icedcn::{Center, Fill, Padding, Size, View, card};
 
 enum Entry {
     File(&'static str),

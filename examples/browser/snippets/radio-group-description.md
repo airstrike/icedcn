@@ -1,7 +1,6 @@
 ```rust
-use iced::Shrink;
 use icedcn::widget::{field, radio_group};
-use icedcn::{Horizontal, View};
+use icedcn::{Horizontal, Shrink, View};
 
 fn described<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let choices = [

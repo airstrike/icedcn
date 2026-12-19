@@ -1,12 +1,10 @@
 ```rust
 use crate::icon;
-use iced::alignment::Vertical;
-use iced::widget::text::LineHeight;
-use iced::{Fill, Padding};
+use icedcn::widget::text::LineHeight;
 use icedcn::widget::{
     button, collapsible, column, container, input, row, text,
 };
-use icedcn::{View, card};
+use icedcn::{Fill, Padding, Top, View, card};
 
 fn settings<'a, Message: Clone + 'static>() -> View<'a, Message> {
     card(
@@ -49,7 +47,7 @@ fn settings<'a, Message: Clone + 'static>() -> View<'a, Message> {
                         ),
                     ]
                     .spacing(8)
-                    .align_y(Vertical::Top)
+                    .align_y(Top)
                     .width(Fill)
                 })
                 .width(Fill)

@@ -1,8 +1,7 @@
 ```rust
 use crate::icon;
-use iced::Fill;
-use icedcn::Size;
 use icedcn::widget::{code_block, column};
+use icedcn::{Fill, Size};
 
 column![
     code_block(code_block::content(OUTPUT).wrap(true)).header(

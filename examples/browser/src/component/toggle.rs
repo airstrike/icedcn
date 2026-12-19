@@ -1,10 +1,9 @@
-use iced::widget::component::{Component, component};
+use iced::Task;
 use iced::widget::svg;
-use iced::{Element, Task, Widget};
 use std::sync::OnceLock;
 
-use icedcn::widget::{row, toggle};
-use icedcn::{Size, Theme};
+use icedcn::widget::{Component, Id, Widget, component, row, toggle};
+use icedcn::{Center, Element, Renderer, Size, Theme};
 
 use crate::page;
 use crate::{Message, icon};
@@ -57,7 +56,7 @@ struct Bookmark;
 impl<'a> Component<'a, Message, Theme> for Bookmark {
     type State = bool;
     type Event = bool;
-    fn update(&self, state: &mut bool, next: bool, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut bool, next: bool, _: &Renderer) -> Option<Message> {
         *state = next;
         None
     }
@@ -110,7 +109,7 @@ impl page::Page for TogglePage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -126,7 +125,7 @@ impl page::Page for TogglePage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => component(Bookmark).boxed(),
 
@@ -135,7 +134,7 @@ impl page::Page for TogglePage {
                 toggle![icon::bold(), "Bold"].style(toggle::Outline),
             ]
             .spacing(8)
-            .align_y(iced::Center)
+            .align_y(Center)
             .into(),
 
             "text" => toggle![icon::italic(), "Italic"].into(),
@@ -146,7 +145,7 @@ impl page::Page for TogglePage {
                 toggle("Large").size(Size::Lg).style(toggle::Outline),
             ]
             .spacing(8)
-            .align_y(iced::Center)
+            .align_y(Center)
             .into(),
 
             "disabled" => row![
@@ -154,7 +153,7 @@ impl page::Page for TogglePage {
                 toggle("Disabled").style(toggle::Outline).disabled(true),
             ]
             .spacing(8)
-            .align_y(iced::Center)
+            .align_y(Center)
             .into(),
 
             _ => unreachable!("unknown toggle preview id: {id}"),

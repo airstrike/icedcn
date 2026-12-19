@@ -1,7 +1,7 @@
 ```rust
 use crate::icon;
-use icedcn::Size;
 use icedcn::widget::{attachment, column, container};
+use icedcn::{Fill, Size};
 
 container(
     column![
@@ -17,9 +17,9 @@ container(
             .size(Size::Xs),
     ]
     .spacing(12)
-    .width(iced::Fill),
+    .width(Fill),
 )
-.width(iced::Fill)
+.width(Fill)
 .max_width(384)
 .padding([48, 0])
 ```

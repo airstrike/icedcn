@@ -1,14 +1,12 @@
 use crate::{Message, page};
-use iced::ContentFit;
 use iced::Task;
-use iced::widget::image;
-use icedcn::Theme;
 use icedcn::View;
 use icedcn::core::Border;
 use icedcn::theme;
 use icedcn::theme::container::Style;
 use icedcn::widget::scrollable::Direction;
-use icedcn::widget::{column, container, row, scroll_area, separator, text};
+use icedcn::widget::{Id, column, container, image, row, scroll_area, separator, text};
+use icedcn::{ContentFit, Element, Theme};
 use std::sync::OnceLock;
 
 pub static META: page::Meta = page::Meta {
@@ -74,7 +72,7 @@ impl page::Page for ScrollAreaPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -90,7 +88,7 @@ impl page::Page for ScrollAreaPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => {
                 let rows = (1..=50).rev().map(|n| {

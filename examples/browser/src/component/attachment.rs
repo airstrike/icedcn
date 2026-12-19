@@ -1,14 +1,13 @@
 use crate::icon;
 use crate::page::{rhea, theme_blue};
 use crate::{Message, page};
-use iced::widget::Id;
-use iced::widget::component::{Component, component};
-use iced::widget::image;
-use iced::{ContentFit, Fill, Widget};
-use iced::{Element, Task};
-use icedcn::Size;
+use iced::Task;
 use icedcn::widget::attachment::State;
-use icedcn::widget::{attachment, button, column, container, dialog, spinner, tooltip};
+use icedcn::widget::{
+    Component, Id, Widget, attachment, button, column, component, container, dialog, image,
+    spinner, tooltip,
+};
+use icedcn::{ContentFit, Element, Fill, Padding, Renderer, Size};
 use icedcn::{Theme, View};
 use page::Block;
 use std::collections::BTreeSet;
@@ -336,7 +335,7 @@ fn preview_dialog() -> View<'static, Edit> {
 impl<'a> Component<'a, Message, Theme> for Files {
     type State = FilesState;
     type Event = Edit;
-    fn update(&self, state: &mut FilesState, event: Edit, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut FilesState, event: Edit, _: &Renderer) -> Option<Message> {
         match event {
             Edit::Remove(name) => {
                 state.removed.insert(name);
@@ -466,7 +465,7 @@ impl page::Page for AttachmentPage {
     fn backdrop(&self) -> page::Backdrop {
         page::Backdrop {
             min_height: 0.,
-            padding: iced::Padding::from([40, if self.wide { 40 } else { 32 }]),
+            padding: Padding::from([40, if self.wide { 40 } else { 32 }]),
             ..theme_blue::backdrop()
         }
     }

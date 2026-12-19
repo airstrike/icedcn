@@ -1,9 +1,8 @@
 Pass the login form as the card content and keep the selected spacing in your application model, starting at 16.
 
 ```rust
-use iced::Fill;
 use icedcn::widget::{column, text, toggle_group};
-use icedcn::{Size, View, card};
+use icedcn::{Fill, Size, View, card};
 
 #[derive(Clone)]
 enum Message {

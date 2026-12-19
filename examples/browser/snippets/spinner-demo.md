@@ -1,5 +1,5 @@
 ```rust
-use iced::Shrink;
+use icedcn::Shrink;
 use icedcn::widget::{item, spinner, text};
 
 item![

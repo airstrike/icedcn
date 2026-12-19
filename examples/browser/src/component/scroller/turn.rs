@@ -1,9 +1,8 @@
 use super::demo::Event;
 use super::fixtures::{Role, Turn};
-use iced::alignment::Horizontal::{Left, Right};
-use icedcn::View;
 use icedcn::radius;
 use icedcn::widget::{bubble, column, marker, message, motion};
+use icedcn::{Left, Right, View};
 
 impl Turn {
     pub(super) fn motion(

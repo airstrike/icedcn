@@ -1,6 +1,6 @@
 ```rust
-use iced::{Fill, Pixels};
 use icedcn::widget::{column, separator, text};
+use icedcn::{Fill, Pixels};
 
 column![
     column![

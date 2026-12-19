@@ -1,11 +1,10 @@
 ```rust
 use crate::icon;
-use iced::widget::component::Component;
-use iced::{Center, Element, Fill, Widget};
 use icedcn::widget::{
-    button, column, container, field, input_otp, row, space, text,
+    Component, Widget, button, column, container, field, input_otp, row, space,
+    text,
 };
-use icedcn::{Size, Theme, View, card};
+use icedcn::{Center, Element, Fill, Renderer, Size, Theme, View, card};
 
 struct Verification {
     form: bool,
@@ -32,7 +31,7 @@ impl<'a> Component<'a, Message, Theme> for Verification {
         &self,
         state: &mut VerificationState,
         edit: Edit,
-        _: &iced::Renderer,
+        _: &Renderer,
     ) -> Option<Message> {
         match edit {
             Edit::Code(code) => {

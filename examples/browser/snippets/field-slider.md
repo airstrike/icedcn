@@ -1,8 +1,6 @@
 ```rust
-use iced::widget::component::Component;
-use iced::{Element, Widget};
-use icedcn::Theme;
-use icedcn::widget::{field, slider};
+use icedcn::widget::{Component, Widget, field, slider};
+use icedcn::{Element, Renderer, Theme};
 
 struct Budget;
 
@@ -14,7 +12,7 @@ impl<'a, Message: 'a> Component<'a, Message, Theme> for Budget {
         &self,
         state: &mut Self::State,
         next: Self::Event,
-        _: &iced::Renderer,
+        _: &Renderer,
     ) -> Option<Message> {
         *state = Some(next);
         None
@@ -43,4 +41,4 @@ impl<'a, Message: 'a> Component<'a, Message, Theme> for Budget {
 }
 ```
 
-Mount the budget field with `iced::widget::component::component(Budget)`.
+Mount the budget field with `icedcn::widget::component(Budget)`.

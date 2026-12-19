@@ -1,9 +1,8 @@
-use iced::alignment::Horizontal::Right;
-use iced::{Fill, Task};
+use iced::Task;
 use icedcn::widget::table::Track::Auto;
 
-use icedcn::widget::{button, container, dropdown_menu, menu, table, text};
-use icedcn::{Theme, View};
+use icedcn::widget::{Id, button, container, dropdown_menu, menu, table, text};
+use icedcn::{Element, Fill, Right, Theme, View};
 
 use crate::{Message, icon, page};
 
@@ -146,7 +145,7 @@ impl page::Page for TablePage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -168,14 +167,14 @@ impl page::Page for TablePage {
             ..Default::default()
         }
     }
-    fn docs_preview(&self, id: &str, outer: &Theme) -> iced::Element<'_, Message, Theme> {
+    fn docs_preview(&self, id: &str, outer: &Theme) -> Element<'_, Message, Theme> {
         let height = if id == "demo" { 480. } else { 288. };
         container(self.themed_preview(id, outer))
             .center_x(Fill)
             .center_y(height)
             .into()
     }
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => invoices(&INVOICES).into(),
 

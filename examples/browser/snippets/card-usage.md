@@ -1,9 +1,8 @@
 ## Usage
 
 ```rust
-use iced::Fill;
 use icedcn::widget::{column, text};
-use icedcn::{View, card};
+use icedcn::{Fill, View, card};
 
 fn preview() -> View<'static> {
     card(

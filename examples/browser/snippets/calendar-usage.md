@@ -1,10 +1,9 @@
 ## Usage
 
 ```rust
-use iced::Element;
-use icedcn::Theme;
 use icedcn::widget::calendar;
 use icedcn::widget::calendar::Selection;
+use icedcn::{Element, Theme};
 
 #[derive(Clone, Debug)]
 pub enum Message {

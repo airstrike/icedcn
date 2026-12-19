@@ -1,9 +1,9 @@
 use browser::component::field::FieldPage;
+use iced::Size;
 use iced::keyboard::key::Named;
-use iced::{Element, Fill, Size};
 use iced_test::Simulator;
-use icedcn::Theme;
 use icedcn::widget::{field, input, textarea};
+use icedcn::{Element, Fill, Theme};
 
 #[test]
 fn text_labels_focus_their_controls_and_only_the_active_control_receives_typing() {
@@ -128,9 +128,9 @@ fn choice_cards_activate_their_radio_from_the_description() {
 
 #[test]
 fn responsive_profile_stretches_fixed_controls_only_when_stacked() {
-    use iced::Rectangle;
     use iced_test::core::widget::operation::Focusable;
     use iced_test::core::widget::{Id, Operation};
+    use icedcn::Rectangle;
     #[derive(Default)]
     struct Widths(Vec<f32>);
     impl Operation for Widths {

@@ -1,7 +1,6 @@
 ```rust
-use iced::Fill;
 use icedcn::widget::{badge, button, column, row};
-use icedcn::{View, card};
+use icedcn::{Fill, View, card};
 
 pub fn deployment<'a>() -> View<'a> {
     card(

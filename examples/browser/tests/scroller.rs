@@ -7,12 +7,12 @@ use browser::component::scroller;
 use browser::page::Page;
 use browser::{Message, icon};
 use iced::time::Instant;
-use iced::{Event, Rectangle, Size, Vector, window};
+use iced::{Event, Size, window};
 use iced_test::core::Settings;
 use iced_test::simulator::Simulator;
 use iced_widget::core::widget::{Id, Operation, operation};
-use icedcn::Theme;
 use icedcn::widget::operation::control::Control;
+use icedcn::{Rectangle, Theme, Vector};
 
 type Preview<'a> = Simulator<'a, Message, Theme>;
 
@@ -158,9 +158,9 @@ fn adding_turns_anchors_and_streaming_replies_follow_the_live_edge() {
 
 #[test]
 fn jump_menu_targets_a_named_turn_and_keyboard_status_tracks_scroll() {
-    use iced::Point;
     use iced::keyboard::key::Named;
     use iced_test::simulator;
+    use icedcn::Point;
     let page = scroller::Page::new(0);
     let mut ui = preview(&*page, "commands");
     let bottom = geometry(&mut ui).y;
@@ -464,11 +464,12 @@ fn composer_menu_and_animation_picker_open_above_their_triggers() {
 
 #[test]
 fn send_paints_a_circle_inside_its_square_target() {
-    use iced::{Color, Renderer, mouse};
+    use iced::{Color, mouse};
     use iced_test::core::renderer::{Headless, Style};
     use iced_test::core::shell::{Bus, Waker};
     use iced_test::futures::futures::executor::block_on;
     use iced_test::runtime::UserInterface;
+    use icedcn::Renderer;
 
     let backend = std::env::var("ICED_TEST_BACKEND").ok();
     let mut renderer =
@@ -531,13 +532,14 @@ fn send_paints_a_circle_inside_its_square_target() {
 
 #[test]
 fn ellipsis_uses_the_font_and_only_changes_the_last_overflowing_line() {
+    use iced::Color;
     use iced::mouse;
-    use iced::{Color, Element, Font, Renderer};
     use iced_test::core::renderer::{Headless, Settings, Style};
     use iced_test::futures::futures::executor::block_on;
     use iced_test::runtime::UserInterface;
     use iced_widget::text::LineHeight;
     use icedcn::widget::text::{self, Ellipsis};
+    use icedcn::{Element, Font, Renderer};
 
     fn pixels(renderer: &mut Renderer, value: &str, lines: u32, ellipsis: Ellipsis) -> Vec<u8> {
         let height = lines * 20;

@@ -1,8 +1,7 @@
 ```rust
-use iced::alignment::Horizontal::Right;
-use icedcn::View;
 use icedcn::widget::motion::Preset;
 use icedcn::widget::{bubble, message, motion, scroller};
+use icedcn::{Right, View};
 
 pub fn conversation<'a, Message: Clone + 'a>(
     history: &'a str,

@@ -4,8 +4,8 @@
 
 use iced::Task;
 
-use icedcn::widget::{checkbox, field};
-use icedcn::{Horizontal, Theme};
+use icedcn::widget::{Id, checkbox, field};
+use icedcn::{Element, Horizontal, Theme};
 
 use crate::Message;
 use crate::page;
@@ -56,7 +56,7 @@ impl page::Page for LabelPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -72,7 +72,7 @@ impl page::Page for LabelPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => field(checkbox())
                 .orientation(Horizontal)

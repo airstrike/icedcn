@@ -2,16 +2,16 @@
 use browser::Message;
 use browser::component::bubble::BubblePage;
 use browser::page::Page;
-use iced::alignment::{Horizontal, Vertical};
 use iced::keyboard::key::Named;
-use iced::widget::{Id, Space};
-use iced::{Element, Event, Point, Rectangle, Size, mouse};
+use iced::widget::Space;
+use iced::{Event, Size, mouse};
 use iced_test::core::Settings;
 use iced_test::{Selector, Simulator, selector, simulator};
 use iced_widget::core::widget::Operation;
 use iced_widget::core::widget::operation::{self, Outcome, focusable};
-use icedcn::widget::{bubble, container, toaster};
-use icedcn::{Inherited, Theme, View};
+use icedcn::alignment::{Horizontal, Vertical};
+use icedcn::widget::{Id, bubble, container, toaster};
+use icedcn::{Element, Fill, Inherited, Point, Rectangle, Theme, View};
 
 type Preview<'a> = Simulator<'a, Message, Theme>;
 
@@ -111,7 +111,7 @@ fn reactions_do_not_change_row_height_and_remain_anchored_at_both_widths() {
                     Element::from(
                         container(content)
                             .id(surface.clone())
-                            .width(iced::Fill)
+                            .width(Fill)
                             .padding([40, 0]),
                     ),
                 );

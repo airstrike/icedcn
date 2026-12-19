@@ -4,13 +4,13 @@ use browser::component::breadcrumb::BreadcrumbPage;
 use browser::page::Page;
 use iced::keyboard::key::Named;
 use iced::time::Instant;
-use iced::{Event, Point, Rectangle, Size, window};
+use iced::{Event, Size, window};
 use iced_test::core::Settings;
 use iced_test::core::widget::Id;
 use iced_test::core::widget::operation::{Operation, Outcome, focusable};
 use iced_test::simulator;
 use iced_test::{Simulator, selector};
-use icedcn::Theme;
+use icedcn::{Point, Rectangle, Theme};
 
 type Preview<'a> = Simulator<'a, Message, Theme>;
 

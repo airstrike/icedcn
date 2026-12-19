@@ -1,13 +1,13 @@
 // RTL is omitted under the browser's component scope.
 
-use iced::widget::text::LineHeight;
-use iced::{Fill, Task};
+use iced::Task;
+use icedcn::widget::text::LineHeight;
 
-use icedcn::Theme;
-use icedcn::card;
 use icedcn::core::Border;
 use icedcn::theme::container::Style;
-use icedcn::widget::{accordion, column, container};
+use icedcn::widget::{Id, accordion, column, container};
+use icedcn::{Element, Fill, Theme};
+use icedcn::{Padding, card};
 
 use crate::Message;
 use crate::page;
@@ -107,7 +107,7 @@ impl page::Page for AccordionPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -129,12 +129,12 @@ impl page::Page for AccordionPage {
 
     fn backdrop(&self) -> page::Backdrop {
         page::Backdrop {
-            padding: iced::Padding::ZERO,
+            padding: Padding::ZERO,
             ..page::Backdrop::default()
         }
     }
 
-    fn docs_preview(&self, id: &str, outer: &Theme) -> iced::Element<'_, Message, Theme> {
+    fn docs_preview(&self, id: &str, outer: &Theme) -> Element<'_, Message, Theme> {
         // The embedded preview has a smaller width cap than the standalone examples.
         let content = container(self.themed_preview(id, outer)).width(Fill.max(384));
         let height = match (id, self.wide) {
@@ -151,12 +151,12 @@ impl page::Page for AccordionPage {
         container(content)
             .center_x(Fill)
             .height(height)
-            .padding(iced::Padding::default().top(40).left(gutter).right(gutter))
+            .padding(Padding::default().top(40).left(gutter).right(gutter))
             .clip(true)
             .into()
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => container(build_accordion(
                 Some(0),

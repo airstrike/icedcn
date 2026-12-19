@@ -1,9 +1,8 @@
 ```rust
 use crate::icon;
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::input_group::{Align, addon};
 use icedcn::widget::{column, input, input_group, row};
+use icedcn::{Fill, View};
 
 fn icons<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
     column![

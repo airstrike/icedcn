@@ -1,11 +1,10 @@
 ```rust
 use crate::icon;
-use iced::alignment::Horizontal::Right;
-use iced::widget::image;
-use iced::{ContentFit, Widget};
-use icedcn::Size;
 use icedcn::widget::bubble::Muted;
-use icedcn::widget::{attachment, bubble, button, column, message, tooltip};
+use icedcn::widget::{
+    Widget, attachment, bubble, button, column, image, message, tooltip,
+};
+use icedcn::{ContentFit, Right, Size};
 use std::sync::LazyLock;
 
 static WORKSPACE: LazyLock<image::Handle> = LazyLock::new(|| {
@@ -32,7 +31,7 @@ frame(
                 attachment("")
                     .vertical(true)
                     .width(96)
-                    .media(cover.boxed()),
+                    .media(cover),
                 bubble(
                     "Here's the image. Can you add it to the PDF? Use it \
                         for the cover page."

@@ -1,9 +1,6 @@
 ```rust
-use iced::Alignment;
-use iced::widget::responsive;
-use iced::{Element, Fill, Shrink, Widget};
-use icedcn::widget::{carousel, container, text};
-use icedcn::{Theme, View, card};
+use icedcn::widget::{Widget, carousel, container, responsive, text};
+use icedcn::{Alignment, Element, Fill, Pixels, Shrink, Theme, View, card};
 
 fn slide<'a, Message: 'a>(
     index: usize,
@@ -17,7 +14,7 @@ fn slide<'a, Message: 'a>(
             text::p((index + 1).to_string())
                 .size(font_size)
                 .semibold()
-                .line_height(iced::Pixels(line_height))
+                .line_height(Pixels(line_height))
                 .height(line_height),
         )
         .center_x(Fill)
@@ -29,7 +26,7 @@ fn slide<'a, Message: 'a>(
                 text::p((index + 1).to_string())
                     .size(font_size)
                     .semibold()
-                    .line_height(iced::Pixels(line_height))
+                    .line_height(Pixels(line_height))
                     .height(line_height),
             )
             .center_x(Fill)

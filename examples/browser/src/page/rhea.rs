@@ -2,13 +2,13 @@
 //! and compact controls. Upstream draws the showcase cards and the chat
 //! component previews with it.
 
-use iced::{Padding, Vector};
+use iced::Padding;
 use icedcn::core::{Border, Color, Radius, Shadow};
 use icedcn::theme::{
     Bg, Token, alpha, border, button, checkbox, container, dialog, hover, radio, switch,
     text_input, toggle,
 };
-use icedcn::{Size, Theme, radius};
+use icedcn::{Size, Theme, Vector, radius};
 
 /// `rounded-2xl`.
 const ROUNDED: f32 = radius::XL2;

@@ -1,7 +1,7 @@
 ```rust
 use crate::{Message, icon};
 use icedcn::widget::{button, column, row};
-use icedcn::{Size, View};
+use icedcn::{Size, Top, View};
 
 pub fn view(window_width: f32) -> View<'static, Message> {
     let pairs = [
@@ -22,7 +22,7 @@ pub fn view(window_width: f32) -> View<'static, Message> {
     });
 
     if window_width >= 640.0 {
-        row(pairs).spacing(32).align_y(iced::Top).into()
+        row(pairs).spacing(32).align_y(Top).into()
     } else {
         column(pairs).spacing(32).into()
     }

@@ -1,8 +1,7 @@
 ```rust
 use crate::icon;
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::{button, column, field, popover, textarea};
+use icedcn::{Fill, View};
 
 pub fn view<'a>() -> View<'a> {
     popover(

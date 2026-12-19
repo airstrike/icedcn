@@ -20,7 +20,7 @@ pub const BODY: &str = "Geist";
 
 /// Embedded TTF bytes for Geist Mono Regular. Pass directly to iced's
 /// `Application::font(...)` builder so cosmic-text registers the family
-/// at startup; afterwards any [`iced::Font`] whose family matches
+/// at startup; afterwards any [`icedcn::Font`] whose family matches
 /// [`GEIST_MONO_NAME`] resolves against these bytes.
 pub const GEIST_MONO: &[u8] = include_bytes!("../fonts/GeistMono-Regular.ttf");
 
@@ -31,7 +31,7 @@ pub const GEIST_MONO: &[u8] = include_bytes!("../fonts/GeistMono-Regular.ttf");
 pub const GEIST_MONO_NAME: &str = "Geist Mono";
 
 /// Resolve the generic monospace family to Geist Mono, so code blocks and
-/// inline code keep their default [`iced::Font::MONOSPACE`]. Call it before
+/// inline code keep their default [`icedcn::Font::MONOSPACE`]. Call it before
 /// the application starts, before any text is shaped.
 pub fn use_geist_mono() {
     if let Ok(mut fonts) = font_system().write() {

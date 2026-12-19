@@ -1,13 +1,12 @@
 mod buttons;
 
-use iced::{Fill, Task};
+use iced::Task;
 
-use icedcn::core::radius;
 use icedcn::theme::text_input;
 use icedcn::widget::input_group::{Align, addon};
-use icedcn::widget::{button, dropdown_menu, field, menu, space, spinner};
+use icedcn::widget::{Id, button, dropdown_menu, field, menu, space, spinner};
 use icedcn::widget::{column, container, input, input_group, kbd, row, textarea};
-use icedcn::{Size, Theme, View};
+use icedcn::{Element, Fill, Font, Pixels, Size, Theme, View, radius};
 
 use crate::page;
 use crate::{Message, icon};
@@ -135,7 +134,7 @@ impl page::Page for InputGroupPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -172,7 +171,7 @@ impl page::Page for InputGroupPage {
         }
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         let size = self.text_size;
         match id {
             "demo" => demo(size).into(),
@@ -244,7 +243,7 @@ fn text_addons<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
             addon(
                 input_group::text("120 characters left")
                     .size(12)
-                    .line_height(iced::Pixels(16.)),
+                    .line_height(Pixels(16.)),
             )
             .align(Align::BlockEnd),
         ),
@@ -306,13 +305,13 @@ fn block_start<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
             input_group(
                 textarea("console.log('Hello, world!');")
                     .text_size(14.)
-                    .font(iced::Font::MONOSPACE),
+                    .font(Font::MONOSPACE),
             )
             .addon(
                 addon(
                     row![
                         icon::file_code().size(16).line_height(1.0),
-                        input_group::text("script.js").font(iced::Font::MONOSPACE),
+                        input_group::text("script.js").font(Font::MONOSPACE),
                         space::horizontal(),
                         input_group::button(icon::copy().size(16).line_height(1.0)).square()
                     ]
@@ -442,7 +441,7 @@ fn editor<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
             addon(
                 row![
                     icon::file_code().size(16).line_height(1.0),
-                    input_group::text("script.js").font(iced::Font::MONOSPACE),
+                    input_group::text("script.js").font(Font::MONOSPACE),
                     space::horizontal(),
                     input_group::button(icon::refresh_ccw().size(16).line_height(1.0)).square(),
                     input_group::button(icon::copy().size(16).line_height(1.0)).square()

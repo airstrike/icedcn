@@ -1,9 +1,7 @@
 ```rust
-use iced::Fill;
-use iced::alignment::Horizontal::Right;
-use icedcn::View;
 use icedcn::widget::bubble::Muted;
 use icedcn::widget::{bubble, column, container};
+use icedcn::{Fill, Right, View};
 
 fn example<'a>() -> View<'a> {
     frame(

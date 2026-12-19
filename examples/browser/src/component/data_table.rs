@@ -3,7 +3,8 @@ mod payments;
 
 use crate::{Message, page};
 use iced::Task;
-use icedcn::Theme;
+use icedcn::widget::Id;
+use icedcn::{Element, Theme};
 use payments::Payment;
 
 pub static META: page::Meta = page::Meta {
@@ -144,7 +145,7 @@ impl page::Page for DataTablePage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -170,7 +171,7 @@ impl page::Page for DataTablePage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => payments::payments(&PAYMENTS, Message::CopyText).into(),
             _ => unreachable!("unknown data-table preview id: {id}"),

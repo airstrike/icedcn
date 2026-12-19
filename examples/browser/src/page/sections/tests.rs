@@ -1,11 +1,12 @@
 use super::*;
 use iced::Widget as _;
+use iced::time::Instant;
 use iced::widget::mouse_area;
-use iced::{Point, time::Instant};
 use iced_test::core::renderer::Headless;
 use iced_test::core::shell::{Bus, Waker};
 use iced_test::futures::futures::executor::block_on;
 use iced_widget::Space;
+use icedcn::Point;
 
 #[test]
 fn a_hidden_toc_resumes_at_the_current_viewport_and_reports_each_change_once() {

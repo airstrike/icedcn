@@ -1,9 +1,8 @@
 ```rust
-use iced::Fill;
 use icedcn::theme::container::Transparent;
 use icedcn::theme::{Token, border};
 use icedcn::widget::{column, container, context_menu, menu, text};
-use icedcn::{View, radius};
+use icedcn::{Fill, View, radius};
 
 #[derive(Debug, Clone)]
 enum Message {

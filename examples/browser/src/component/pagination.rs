@@ -1,8 +1,8 @@
 use iced::Task;
 
-use icedcn::Horizontal;
 use icedcn::Theme;
-use icedcn::widget::{field, pagination, row, select};
+use icedcn::widget::{Id, field, pagination, row, select};
+use icedcn::{Center, Element, Horizontal, Shrink};
 
 use crate::page;
 use crate::{Message, icon};
@@ -65,7 +65,7 @@ impl page::Page for PaginationPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -81,7 +81,7 @@ impl page::Page for PaginationPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => pagination![
                 pagination::previous().icon(icon::chevron_left()),
@@ -111,7 +111,7 @@ impl page::Page for PaginationPage {
                 )
                 .label("Rows per page")
                 .orientation(Horizontal)
-                .width(iced::Shrink),
+                .width(Shrink),
                 pagination![
                     pagination::link(icon::chevron_left()).on_press(Message::Page(
                         self.page_index(),
@@ -122,9 +122,9 @@ impl page::Page for PaginationPage {
                         page::Message::LinkClicked("#".into())
                     )),
                 ]
-                .width(iced::Shrink)
+                .width(Shrink)
             ]
-            .align_y(iced::Center)
+            .align_y(Center)
             .spacing(16)
             .into(),
 

@@ -1,8 +1,7 @@
 ```rust
-use iced::{Element, Widget, color};
-use icedcn::Theme;
-use icedcn::widget::chart;
 use icedcn::widget::chart::{Data, bar, bars, data, hover, hyozu, legend};
+use icedcn::widget::{Widget, chart};
+use icedcn::{Element, Theme, color};
 
 const MONTHS: [&str; 6] =
     ["January", "February", "March", "April", "May", "June"];

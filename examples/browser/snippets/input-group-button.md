@@ -2,13 +2,12 @@ Pass the favorite state and the message that toggles it. The copy button writes 
 
 ```rust
 use crate::icon;
-use iced::Fill;
-use icedcn::View;
-use icedcn::core::radius;
+use icedcn::radius;
 use icedcn::theme::text_input;
 use icedcn::widget::code_block::copy_button;
 use icedcn::widget::input_group::{Align, addon};
 use icedcn::widget::{button, column, input, input_group, popover, text};
+use icedcn::{Fill, View, color};
 
 fn buttons<'a, Message: Clone + 'static>(
     size: f32,
@@ -39,7 +38,7 @@ fn buttons<'a, Message: Clone + 'static>(
     .width(264.);
     let mut star = icon::star().size(14);
     if favorite {
-        star = star.color(iced::color!(21, 93, 252));
+        star = star.color(color!(21, 93, 252));
     }
     column![
         input_group(input(url).value("").text_size(size))

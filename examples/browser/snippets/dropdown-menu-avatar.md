@@ -1,12 +1,11 @@
 ```rust
 use crate::icon;
 use iced::widget::Text;
+use icedcn::widget::image::Handle;
 use icedcn::widget::{avatar, button, dropdown_menu, menu};
 use icedcn::{Theme, View};
 
-pub fn view<'a, Message: Clone + 'static>(
-    photo: iced::widget::image::Handle,
-) -> View<'a, Message> {
+pub fn view<'a, Message: Clone + 'static>(photo: Handle) -> View<'a, Message> {
     let caption = |glyph: Text<'a, Theme>, label: &'a str| {
         menu::caption(glyph.size(16).line_height(1.0), label)
     };

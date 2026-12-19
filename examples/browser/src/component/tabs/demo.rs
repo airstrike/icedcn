@@ -1,6 +1,5 @@
-use iced::Fill;
 use icedcn::widget::{column, tabs, text};
-use icedcn::{View, card};
+use icedcn::{Fill, View, card};
 
 const PANELS: [(&str, &str, &str); 4] = [
     (

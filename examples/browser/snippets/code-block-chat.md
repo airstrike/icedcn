@@ -1,10 +1,10 @@
 ```rust
-use iced::alignment::Horizontal;
+use icedcn::Right;
 use icedcn::widget::{bubble, code_block, column, message, text};
 
 column![
     message(bubble("How do I filter notebook titles?").style(bubble::Muted))
-        .align(Horizontal::Right),
+        .align(Right),
     message(
         column![
             text::p("Compare the query and each title in lowercase."),

@@ -1,8 +1,9 @@
-use iced::widget::component::{Component, component};
-use iced::{Element, Fill, Task, Widget};
+use iced::Task;
 
-use icedcn::widget::{column, container, row, slider, space, text};
-use icedcn::{Theme, Vertical};
+use icedcn::widget::{
+    Component, Id, Widget, column, component, container, row, slider, space, text,
+};
+use icedcn::{Element, Fill, Renderer, Theme, Vertical};
 
 use crate::Message;
 use crate::page;
@@ -80,7 +81,7 @@ impl<'a> Component<'a, Message, Theme> for Temperature {
         &self,
         state: &mut Self::State,
         values: Self::Event,
-        _: &iced::Renderer,
+        _: &Renderer,
     ) -> Option<Message> {
         *state = Some(values);
         None
@@ -120,7 +121,7 @@ impl page::Page for SliderPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -136,7 +137,7 @@ impl page::Page for SliderPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => container(slider(0.0..=100.0).default_value(75.0).step(1.0))
                 .width(Fill)

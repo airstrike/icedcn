@@ -1,8 +1,6 @@
 ```rust
-use iced::widget::scrollable;
-use iced::{Fill, Widget};
-use icedcn::View;
-use icedcn::widget::{button, column, drawer, text};
+use icedcn::Fill;
+use icedcn::widget::{button, column, drawer, scrollable, text};
 
 drawer(
     move |d| d.trigger(button(label).style(button::Outline)),
@@ -12,9 +10,7 @@ drawer(
             .padding([0, 16]);
         column![
             drawer::header("Move Goal", "Set your daily activity goal."),
-            scrollable(View::from(body).compose())
-                .height(Fill)
-                .boxed(),
+            scrollable(body).height(Fill),
             drawer::footer([
                 d.close(button("Submit").width(Fill)),
                 d.close(

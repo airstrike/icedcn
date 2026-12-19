@@ -3,10 +3,10 @@
 
 use std::sync::mpsc;
 
-use iced::{Element, Fill, Task};
+use iced::Task;
 use icedcn::widget::scrollable::scrollable;
 use icedcn::widget::{button, code_block, column, row};
-use icedcn::{Destructive, Theme};
+use icedcn::{Destructive, Element, Fill, Theme};
 
 use crate::icon;
 

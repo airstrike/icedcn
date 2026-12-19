@@ -1,7 +1,6 @@
 ```rust
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::{field, select};
+use icedcn::{Fill, View};
 
 fn department<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let options = [

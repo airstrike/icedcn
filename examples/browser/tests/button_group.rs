@@ -2,13 +2,13 @@
 use browser::Message;
 use browser::component::button_group::ButtonGroupPage;
 use browser::page::Page;
+use iced::Size;
 use iced::keyboard::key::Named;
-use iced::{Rectangle, Size};
 use iced_test::core::Settings;
 use iced_test::core::widget::Id;
 use iced_test::core::widget::operation::{Operation, Outcome, focusable};
 use iced_test::{Simulator, simulator};
-use icedcn::Theme;
+use icedcn::{Point, Rectangle, Theme};
 
 type Preview<'a> = Simulator<'a, Message, Theme>;
 #[derive(Default)]
@@ -232,7 +232,7 @@ fn copilot_editor_accepts_text_and_an_outside_click_dismisses_it() {
     ui.simulate(simulator::click());
     ui.typewrite("Check the layout");
     ui.find("Check the layout").expect("typed task");
-    ui.point_at(iced::Point::new(338., 286.));
+    ui.point_at(Point::new(338., 286.));
     ui.simulate(simulator::click());
     let mut ui = ui.rebuild(page.preview("popover"));
     ui.draw(&Theme::light());

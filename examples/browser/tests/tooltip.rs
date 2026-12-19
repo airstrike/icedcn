@@ -2,11 +2,11 @@ use browser::component::tooltip::TooltipPage;
 use iced::keyboard::key::Named;
 use iced::time::Instant;
 use iced::touch::{self, Finger};
-use iced::{Element, Event, Fill, Point, Size, mouse, window};
+use iced::{Event, Size, mouse, window};
 use iced_test::core::widget::operation::{Operation, Outcome, focusable};
 use iced_test::{Simulator, simulator};
-use icedcn::Theme;
 use icedcn::widget::{animation, button, container, tooltip};
+use icedcn::{Element, Fill, Point, Theme};
 
 #[derive(Clone, Debug, PartialEq)]
 enum Message {

@@ -1,9 +1,7 @@
 ```rust
-use iced::ContentFit;
-use iced::widget::image;
-use icedcn::theme;
 use icedcn::widget::scrollable::Direction;
-use icedcn::widget::{column, container, row, scroll_area, text};
+use icedcn::widget::{column, container, image, row, scroll_area, text};
+use icedcn::{ContentFit, theme};
 use std::sync::OnceLock;
 
 let works = [

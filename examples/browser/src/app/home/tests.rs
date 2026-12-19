@@ -1,7 +1,7 @@
 use iced::time::Instant;
-use iced::{Element, Event, Point, Size, window};
+use iced::{Event, Size, window};
 use iced_test::{Simulator, simulator};
-use icedcn::Theme;
+use icedcn::{Element, Point, Theme};
 
 use super::{Message, contributions, controls};
 

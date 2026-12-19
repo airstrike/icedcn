@@ -1,8 +1,7 @@
 ```rust
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::input_group::{Align, addon};
 use icedcn::widget::{column, input, input_group, row, spinner};
+use icedcn::{Fill, View};
 
 fn spinners<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
     column![

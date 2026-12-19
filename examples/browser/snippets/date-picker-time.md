@@ -1,7 +1,6 @@
 ```rust
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::{date_picker, field, input, row, text};
+use icedcn::{Fill, View};
 
 pub fn view<'a, Message: Clone + 'static>(
     window_width: f32,

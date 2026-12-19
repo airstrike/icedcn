@@ -1,7 +1,7 @@
 use iced::Task;
 
-use icedcn::widget::{button, row, toast};
-use icedcn::{Theme, View};
+use icedcn::widget::{Id, button, row, toast};
+use icedcn::{Center, Element, Theme, View};
 
 use crate::Message;
 use crate::page;
@@ -76,7 +76,7 @@ impl page::Page for Page {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -92,7 +92,7 @@ impl page::Page for Page {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => raise(
                 "Show Toast",
@@ -151,7 +151,7 @@ impl page::Page for Page {
                 )
                 .spacing(8)
                 .wrap()
-                .align_x(iced::Center)
+                .align_x(Center)
                 .into()
             }
 

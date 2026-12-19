@@ -3,8 +3,8 @@
 A provider connects the trigger to the panel and stores its open state. This example sends the selected destination to the application.
 
 ```rust
-use icedcn::View;
 use icedcn::widget::{row, sidebar};
+use icedcn::{Fill, View};
 
 pub fn view<'a>() -> View<'a, &'static str> {
     sidebar::provider(|s| {
@@ -14,8 +14,8 @@ pub fn view<'a>() -> View<'a, &'static str> {
             s.sidebar(sidebar::fixed(sidebar::menu(links))),
             sidebar::main(sidebar::trigger()),
         ]
-        .width(iced::Fill)
-        .height(iced::Fill)
+        .width(Fill)
+        .height(Fill)
     })
     .into()
 }

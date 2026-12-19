@@ -1,12 +1,12 @@
 // Intentional skip per AGENTS.md: checkbox-rtl (RTL).
 mod selection;
 
-use iced::{Fill, Pixels, Shrink, Task};
+use iced::Task;
 
-use icedcn::Theme;
 use icedcn::theme;
 use icedcn::theme::alpha;
-use icedcn::widget::{View, checkbox, column, container, field, text};
+use icedcn::widget::{Id, checkbox, column, container, field, text};
+use icedcn::{Element, Fill, Pixels, Shrink, Theme, View};
 
 use crate::Message;
 use crate::page;
@@ -104,7 +104,7 @@ impl page::Page for CheckboxPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -131,7 +131,7 @@ impl page::Page for CheckboxPage {
         }
     }
 
-    fn docs_preview(&self, id: &str, theme: &Theme) -> iced::Element<'_, Message, Theme> {
+    fn docs_preview(&self, id: &str, theme: &Theme) -> Element<'_, Message, Theme> {
         let padding = if id == "table" {
             if self.wide { 32 } else { 16 }
         } else {
@@ -144,7 +144,7 @@ impl page::Page for CheckboxPage {
             .into()
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => column![
                 field(checkbox())

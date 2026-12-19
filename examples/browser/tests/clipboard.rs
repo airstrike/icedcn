@@ -6,7 +6,7 @@ use std::sync::Arc;
 use iced::keyboard::key::Named;
 use iced::keyboard::{self, Key, Modifiers};
 use iced::mouse::{self, Button};
-use iced::{Element, Event, Point, Rectangle, Size};
+use iced::{Event, Size};
 use iced_test::core::clipboard;
 use iced_test::core::renderer::Headless;
 use iced_test::core::shell::{Bus, Waker};
@@ -18,8 +18,8 @@ use iced_test::futures::futures::executor::block_on;
 use iced_test::renderer::Renderer;
 use iced_test::runtime::user_interface::{self, UserInterface};
 use iced_test::{Selector, simulator};
-use icedcn::Theme;
 use icedcn::widget::{Platform, code_block, column, input, textarea};
+use icedcn::{Element, Point, Rectangle, Theme};
 
 /// A user interface with a clipboard of its own: writes land in `clipboard`,
 /// and reads are answered from it with the event the runtime sends.

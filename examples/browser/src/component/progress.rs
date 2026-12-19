@@ -1,9 +1,10 @@
+use iced::Task;
 use iced::time::{Duration, Instant};
 
-use iced::widget::component::{Component, component};
-use iced::{Element, FillPortion, Task, Widget};
-use icedcn::Theme;
-use icedcn::widget::{column, progress, row, slider, space, text};
+use icedcn::widget::{
+    Component, Id, Widget, column, component, progress, row, slider, space, text,
+};
+use icedcn::{Element, Fill, FillPortion, Renderer, Theme};
 
 use crate::Message;
 use crate::page;
@@ -77,12 +78,7 @@ impl<'a> Component<'a, Message, Theme> for Controlled {
     type State = Option<f32>;
     type Event = f32;
 
-    fn update(
-        &self,
-        value: &mut Option<f32>,
-        new: f32,
-        _renderer: &iced::Renderer,
-    ) -> Option<Message> {
+    fn update(&self, value: &mut Option<f32>, new: f32, _renderer: &Renderer) -> Option<Message> {
         *value = Some(new);
         None
     }
@@ -117,7 +113,7 @@ impl page::Page for ProgressPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -146,14 +142,14 @@ impl page::Page for ProgressPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => row![
                 space::horizontal().width(FillPortion(1)),
                 progress(self.hero_value()).width(FillPortion(3)),
                 space::horizontal().width(FillPortion(1))
             ]
-            .width(iced::Fill)
+            .width(Fill)
             .into(),
 
             // Label: an inline label row above a static 66% progress bar.

@@ -1,7 +1,6 @@
 ```rust
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::{button, column, dialog, field, input, text};
+use icedcn::{Fill, View};
 
 dialog(
     |d| d.trigger(button("Open Dialog").style(button::Outline)),

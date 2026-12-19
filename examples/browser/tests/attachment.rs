@@ -3,11 +3,12 @@ use std::borrow::Cow;
 
 use browser::component::attachment;
 use browser::icon;
+use iced::Size;
 use iced::keyboard::key::Named;
-use iced::{Point, Rectangle, Size, Vector};
 use iced_test::core::Settings;
 use iced_test::simulator::{self, Simulator};
 use iced_widget::core::widget::{Id, Operation, operation};
+use icedcn::{Point, Rectangle, Vector};
 
 fn glyph(name: &str) -> &'static str {
     icon::ALL_ICONS

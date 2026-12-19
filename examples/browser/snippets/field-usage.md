@@ -3,9 +3,8 @@
 Pass a control to `field` and give it a label. A description stays beside the control when the field changes orientation.
 
 ```rust
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::{field, input};
+use icedcn::{Fill, View};
 
 fn full_name<'a>() -> View<'a> {
     field(input("Evil Rabbit").width(Fill))

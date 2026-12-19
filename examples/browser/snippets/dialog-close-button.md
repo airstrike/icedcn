@@ -1,6 +1,6 @@
 ```rust
-use iced::{Fill, alignment::Horizontal};
 use icedcn::widget::{button, column, dialog, input};
+use icedcn::{Fill, Left};
 
 dialog(
     |d| d.trigger(button("Share").style(button::Outline)),
@@ -20,7 +20,7 @@ dialog(
 )
 .max_width(448.)
 .footer(|d| [d.close(button("Close"))])
-.footer_align_x(Horizontal::Left)
+.footer_align_x(Left)
 ```
 
 For windows narrower than 768 pixels, the preview sets `.text_size(16)` on its inputs.

@@ -1,7 +1,6 @@
 ```rust
-use iced::{Fill, Pixels};
-use icedcn::View;
 use icedcn::widget::{column, row, separator, space, text};
+use icedcn::{Fill, Pixels, View};
 
 fn list_item<'a>(term: &'a str, value: &'a str) -> View<'a, Message> {
     row![

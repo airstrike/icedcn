@@ -1,7 +1,6 @@
 ```rust
-use iced::Fill;
-use icedcn::Size;
 use icedcn::widget::{alert_dialog, button, column};
+use icedcn::{Fill, Size};
 
 alert_dialog(
     |a| a.trigger(button("Show Dialog").style(button::Outline)),

@@ -1,18 +1,13 @@
-use iced::Alignment::{Center, End, Start};
 use iced::Task;
-use iced::Widget;
-use iced::border;
-use iced::widget::component::{Component, component};
-use iced::widget::{image, responsive};
-use iced::{ContentFit, Element, Fill, Shrink};
+use icedcn::Alignment::{End, Start};
 use icedcn::theme::container::Style;
 use std::sync::LazyLock;
 
-use icedcn::card;
 use icedcn::widget::{
-    Column, aspect_ratio, badge, button, column, container, field, input, row, scroll_area,
-    separator, space, text, toggle_group,
+    Column, Component, Id, Widget, aspect_ratio, badge, button, column, component, container,
+    field, image, input, responsive, row, scroll_area, separator, space, text, toggle_group,
 };
+use icedcn::{Center, ContentFit, Element, Fill, Padding, Pixels, Renderer, Shrink, border, card};
 use icedcn::{Size, Theme, View, radius};
 
 use crate::Message;
@@ -148,7 +143,7 @@ struct Spacing {
 impl<'a> Component<'a, Message, Theme> for Spacing {
     type State = Option<u16>;
     type Event = Event;
-    fn update(&self, state: &mut Self::State, event: Event, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut Self::State, event: Event, _: &Renderer) -> Option<Message> {
         match event {
             Event::Spacing(value) => {
                 *state = Some(value);
@@ -207,7 +202,7 @@ fn terms<'a>() -> View<'a, Message> {
                 card::header("Terms of Service")
                     .description("Review the terms before accepting the agreement.")
             )
-            .padding(iced::Padding::ZERO.bottom(16)),
+            .padding(Padding::ZERO.bottom(16)),
             separator(),
             terms,
             card::footer(
@@ -276,7 +271,7 @@ impl page::Page for CardPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -338,7 +333,7 @@ impl page::Page for CardPage {
                         text::small(
                             "The card component supports a size that can be set to Size::Sm for a more compact appearance."
                         )
-                        .line_height(iced::Pixels(20.0))
+                        .line_height(Pixels(20.0))
                     ),
                     card::footer(
                         button("Action")

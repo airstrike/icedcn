@@ -1,13 +1,13 @@
 //! Edit new and existing sales.
 use super::super::operation;
 use crate::icon;
-use iced::alignment::Horizontal::{Center, Right};
-use iced::widget::Id;
-use iced::{Alignment, Element, Fill};
+use icedcn::alignment::Horizontal::Center;
 use icedcn::widget::scrollable::scrollable;
 use icedcn::widget::table::Track::Auto;
-use icedcn::widget::{button, column, container, input, row, select, space, table, text, tooltip};
-use icedcn::{Theme, card, separator};
+use icedcn::widget::{
+    Id, button, column, container, input, row, select, space, table, text, tooltip,
+};
+use icedcn::{Alignment, Element, Fill, Right, Theme, card, separator};
 
 use super::super::Hotkey;
 use super::{Action, Instruction, Sale, TaxGroup};

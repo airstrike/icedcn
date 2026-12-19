@@ -1,7 +1,6 @@
 ```rust
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::{button, column, textarea};
+use icedcn::{Fill, View};
 
 pub fn view<'a>() -> View<'a> {
     column![

@@ -1,8 +1,7 @@
 ```rust
-use iced::{Fill, Pixels};
-use icedcn::theme;
 use icedcn::theme::alpha;
-use icedcn::widget::{View, checkbox, column, container, field, text};
+use icedcn::widget::{checkbox, column, container, field, text};
+use icedcn::{Fill, Pixels, View, theme};
 
 column![
     field(checkbox())

@@ -1,7 +1,7 @@
 ```rust
-use icedcn::Horizontal;
 use icedcn::View;
 use icedcn::widget::{field, radio_group};
+use icedcn::{Fill, Horizontal};
 
 fn environment<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let environments = [
@@ -22,7 +22,7 @@ fn environment<'a, Message: Clone + 'static>() -> View<'a, Message> {
         radio_group(move |g| {
             field::group(environments.map(|(id, name, detail)| {
                 field(g.item(id))
-                    .width(iced::Fill)
+                    .width(Fill)
                     .orientation(Horizontal)
                     .control_last()
                     .label(name)

@@ -1,12 +1,11 @@
 use crate::icon;
-use iced::widget::component::{Component, component};
-use iced::{Element, Fill, Pixels, Widget};
 use icedcn::theme::text::muted;
 use icedcn::widget::calendar::{Date, Datelike, Duration, Mode, Selection, System, today};
 use icedcn::widget::{
-    button, calendar, column, container, field, input, input_group, row, rule, text,
+    Component, Widget, button, calendar, column, component, container, field, input, input_group,
+    row, rule, text,
 };
-use icedcn::{Size, Theme, card};
+use icedcn::{Element, Fill, Pixels, Renderer, Size, Theme, card};
 
 pub fn date(month: u32, day: u32) -> Date {
     Date::from_ymd_opt(today().year(), month, day).unwrap_or_else(today)
@@ -115,7 +114,7 @@ enum Edit {
 impl<'a, Message: 'static> Component<'a, Message, Theme> for Presets {
     type State = Dates;
     type Event = Edit;
-    fn update(&self, state: &mut Dates, edit: Edit, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut Dates, edit: Edit, _: &Renderer) -> Option<Message> {
         match edit {
             Edit::Pick(value) => state.value = value,
             Edit::Show(month) => state.month = month,
@@ -207,7 +206,7 @@ fn valid_time(value: &str) -> bool {
 impl<'a, Message: 'static> Component<'a, Message, Theme> for Times {
     type State = Hours;
     type Event = Time;
-    fn update(&self, state: &mut Hours, edit: Time, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut Hours, edit: Time, _: &Renderer) -> Option<Message> {
         match edit {
             Time::Start(value) if valid_time(&value) => state.start = value,
             Time::End(value) if valid_time(&value) => state.end = value,

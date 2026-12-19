@@ -2,15 +2,14 @@
 //! and installed recipe geometry.
 use browser::component::calendar::CalendarPage;
 use browser::component::calendar::recipes;
+use iced::Size;
 use iced::keyboard::key::Named;
-use iced::widget::Id;
-use iced::{Element, Point, Rectangle, Size};
 use iced_test::core::Settings;
 use iced_test::core::widget::operation::{self, Focusable, Operation, Outcome, Text, focusable};
 use iced_test::simulator::{self, Simulator};
 use icedcn::widget::calendar::{Date, Datelike, Duration, Mode, Selection, persian};
-use icedcn::widget::{Inherited, View, calendar};
-use icedcn::{Theme, card};
+use icedcn::widget::{Id, Inherited, calendar};
+use icedcn::{Element, Point, Rectangle, Theme, View, card};
 use std::borrow::Cow;
 use std::fs::File;
 use std::io::BufReader;

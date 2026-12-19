@@ -1,8 +1,7 @@
 ```rust
-use iced::Pixels;
-use icedcn::theme;
 use icedcn::theme::alpha;
 use icedcn::widget::{checkbox, field, text};
+use icedcn::{Pixels, theme};
 
 field(checkbox().disabled(true))
     .orientation(field::Horizontal)

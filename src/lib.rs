@@ -18,6 +18,7 @@ pub use iced_core::{
     Pixels, Point, Radians, Rectangle, Rotation, Shadow, Transformation, Vector,
 };
 pub use iced_core::{alignment, animation, border, color, gradient};
+pub use iced_widget::{Element, Renderer};
 
 pub use Alignment::Center;
 pub use Length::{Fill, FillPortion, Fit, Shrink};
@@ -39,7 +40,7 @@ pub use icedcn_core::theme;
 pub use icedcn_core::{
     Color, Controls, Design, FontFamily, Gap, Padding, Palette, Radii, Space, Theme,
 };
-pub use icedcn_core::{font_size, height, icon_size, radius, spacing};
+pub use icedcn_core::{font_size, height, icon_size, oklch, radius, spacing};
 
 // Layout-axis primitive shared across widgets (Field, ButtonGroup, ...).
 // Re-exported at the crate root with the bare variants so callers reach

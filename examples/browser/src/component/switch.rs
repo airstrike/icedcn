@@ -1,10 +1,10 @@
 use iced::Task;
 
-use icedcn::Horizontal;
 use icedcn::Theme;
 use icedcn::theme::alpha;
 use icedcn::theme::text::{Destructive, Foreground};
-use icedcn::widget::{container, field, switch};
+use icedcn::widget::{Id, container, field, switch};
+use icedcn::{Element, Fill, Horizontal};
 
 use crate::Message;
 use crate::page;
@@ -82,7 +82,7 @@ impl page::Page for SwitchPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -105,8 +105,8 @@ impl page::Page for SwitchPage {
         }
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
-        let inner: iced::Element<'_, Message, Theme> = match id {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
+        let inner: Element<'_, Message, Theme> = match id {
             "demo" => field(switch())
                 .orientation(Horizontal)
                 .label("Airplane Mode")
@@ -167,6 +167,6 @@ impl page::Page for SwitchPage {
             _ => unreachable!("unknown switch preview id: {id}"),
         };
 
-        container(inner).center_x(iced::Fill).into()
+        container(inner).center_x(Fill).into()
     }
 }

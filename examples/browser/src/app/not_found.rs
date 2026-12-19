@@ -1,8 +1,7 @@
 //! Recovery navigation for an unrecognized site path.
 
-use iced::{Element, Fill};
-use icedcn::Theme;
 use icedcn::widget::{button, column, container, row, text};
+use icedcn::{Element, Fill, Theme};
 
 use super::Message;
 

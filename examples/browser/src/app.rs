@@ -11,25 +11,23 @@ mod tests;
 pub mod web;
 
 use browser_routing::{Route as _, Router};
-use iced::Element;
-use iced::Widget;
 use iced::font::set_defaults;
 use iced::mouse::Interaction;
 use iced::theme::Mode;
-use iced::widget::{column, keyed_column, operation, responsive, row, space, stack};
-use iced::{clipboard, system, window};
-use icedcn::widget::scrollable;
+use iced::widget::{column, keyed_column, operation, row, space, stack};
+use iced::{Subscription, Task, clipboard, system, window};
+use icedcn::Alignment::Start;
+use icedcn::widget::{Widget, responsive, scrollable};
 use route::Route;
 use std::time::Duration;
 
-use iced::{Fill, Font, Pixels, Shrink, Subscription, Task};
 use icedcn::theme::Bg;
 use icedcn::widget::container;
 use icedcn::widget::markdown::highlighter::Map;
 use icedcn::widget::sidebar::MenuButtonSize;
 
 use icedcn::widget::{alert, button, context_menu, rule, sidebar, text, toast, toaster};
-use icedcn::{Size, Theme, Weight, theme};
+use icedcn::{Element, Fill, Font, Padding, Pixels, Shrink, Size, Theme, Weight, theme};
 
 use crate::component;
 use crate::docs;
@@ -739,7 +737,7 @@ impl App {
 
     /// The docs sidebar: `--sidebar-width` (288px) inside the window's `px-2`,
     /// `top-[calc(var(--header-height)+0.6rem)]` and `h-[calc(100svh-10rem)]`.
-    fn sidebar(&self) -> iced::Element<'_, Message, Theme> {
+    fn sidebar(&self) -> Element<'_, Message, Theme> {
         // `SidebarGroupLabel` is `h-8 px-2`; the menu button's 1px inset below
         // it supplies the label's last pixel.
         let label = |title: &'static str| {
@@ -750,7 +748,7 @@ impl App {
                     .style(theme::text::Muted),
             )
             .height(31)
-            .padding(iced::Padding::ZERO.top(8).right(8).left(8))
+            .padding(Padding::ZERO.top(8).right(8).left(8))
         };
 
         let current_slug = page::slug(self.pages[self.current_page].meta().title);
@@ -791,7 +789,7 @@ impl App {
             Element::from(label("Components")),
             components,
         ]
-        .padding(iced::Padding::ZERO.top(48).right(8).bottom(7).left(18))
+        .padding(Padding::ZERO.top(48).right(8).bottom(7).left(18))
         .width(224);
         // The scroll region reaches the divider, so its scrollbar runs along it. It shows
         // while the menu scrolls and fades out once idle, like an overlay scrollbar.
@@ -805,20 +803,20 @@ impl App {
             fade::fade(menu, |theme| theme.neutral.base.into()),
             responsive(divider).width(1).boxed(),
         ])
-        .padding(iced::Padding::ZERO.top(9.6).right(8).bottom(86.4).left(8))
+        .padding(Padding::ZERO.top(9.6).right(8).bottom(86.4).left(8))
         .width(296)
         .height(Fill)
         .style(theme::sidebar::Default + Bg::Background)
         .into()
     }
 
-    pub fn view(&self) -> iced::Element<'_, Message, Theme> {
+    pub fn view(&self) -> Element<'_, Message, Theme> {
         context_menu(|_| self.chrome(), |_| menu::view(self))
             .width(248)
             .into()
     }
 
-    fn chrome(&self) -> iced::Element<'_, Message, Theme> {
+    fn chrome(&self) -> Element<'_, Message, Theme> {
         if !self.cpu_renderer {
             return self.content();
         }
@@ -846,7 +844,7 @@ impl App {
         .boxed()
     }
 
-    fn content(&self) -> iced::Element<'_, Message, Theme> {
+    fn content(&self) -> Element<'_, Message, Theme> {
         let width = self.width;
         let header = self.header(width);
 
@@ -921,7 +919,7 @@ impl App {
             row![Element::from(prev_btn), Element::from(next_btn)].spacing(8),
         ]
         .spacing(8)
-        .align_y(iced::Alignment::Start);
+        .align_y(Start);
         let page_header = page::prose(column![title_row, Element::from(description)].spacing(8));
 
         // The sidebar shows from `lg`, the table of contents from `xl`.
@@ -939,7 +937,7 @@ impl App {
         let article = container(
             column![page_header, Element::from(container(page_body).width(Fill))].spacing(24),
         )
-        .padding(iced::Padding {
+        .padding(Padding {
             top,
             right: gutter,
             bottom,
@@ -950,7 +948,7 @@ impl App {
         // The column scrolls to the window's edge, like the page, and keeps the
         // `px-2` gutter and the table of contents' `--sidebar-width` clear.
         let content = container(article).center_x(Fill).padding(
-            iced::Padding::ZERO
+            Padding::ZERO
                 .right(if wide { 296.0 } else { 8.0 })
                 .left(if desktop { 0.0 } else { 8.0 }),
         );
@@ -984,7 +982,7 @@ impl App {
 /// down, and its `transparent, border 10%, border 90%, transparent` gradient
 /// spans the sidebar's full height, so the sidebar clips its last 48px.
 fn divider<'a>(sidebar: iced::Size) -> Element<'a, Message, Theme> {
-    use iced::gradient::Linear;
+    use icedcn::gradient::Linear;
     use std::f32::consts::PI;
     const TOP: f32 = 48.0;
     let shown = (sidebar.height - TOP) / sidebar.height;
@@ -1007,7 +1005,7 @@ fn divider<'a>(sidebar: iced::Size) -> Element<'a, Message, Theme> {
         }
     }) as rule::StyleFn<'_, Theme>);
     container(Element::from(rule))
-        .padding(iced::Padding::ZERO.top(TOP))
+        .padding(Padding::ZERO.top(TOP))
         .height(Fill)
         .into()
 }
@@ -1024,7 +1022,7 @@ fn toc<'a>(page: &'a dyn page::Page, area: iced::Size) -> Element<'a, Message, T
         .visibility(scrollable::Visibility::Scroll)
         .fade(scrollable::FADE);
     let column = container(fade::fade(links, |theme| theme.neutral.base.into()))
-        .padding(iced::Padding::ZERO.top(33).bottom(32))
+        .padding(Padding::ZERO.top(33).bottom(32))
         .width(288)
         .height(1.0 + 0.9 * (area.height + 64.0));
     row![space::horizontal(), Element::from(column), space().width(8)].boxed()

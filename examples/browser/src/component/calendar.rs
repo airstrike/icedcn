@@ -1,10 +1,10 @@
 // Intentional skip per AGENTS.md: calendar-rtl and the RTL-only changelog.
 pub mod recipes;
 use crate::{Message, page};
-use iced::{Element, Fill, Task, font};
-use icedcn::Theme;
+use iced::{Task, font};
 use icedcn::widget::calendar::persian;
-use icedcn::widget::container;
+use icedcn::widget::{Id, container};
+use icedcn::{Element, Fill, Theme};
 
 pub static META: page::Meta = page::Meta {
     title: "Calendar",
@@ -105,7 +105,7 @@ impl page::Page for CalendarPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
     fn init(&self) -> Task<Message> {

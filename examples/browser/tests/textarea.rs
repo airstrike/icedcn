@@ -2,13 +2,13 @@ use browser::component::textarea::TextareaPage;
 use iced::keyboard::key::Named;
 use iced::mouse::{self, Button};
 use iced::touch::{self, Finger};
-use iced::{Element, Event, Point, Rectangle, Size};
+use iced::{Event, Size};
 use iced_test::Simulator;
 use iced_test::core::widget::operation::{Outcome, TextInput, focusable};
 use iced_test::core::widget::{Id, Operation};
 use iced_test::simulator;
-use icedcn::Theme;
 use icedcn::widget::{Platform, column, field, textarea};
+use icedcn::{Element, Point, Rectangle, Theme};
 
 #[derive(Default)]
 struct Editors(Vec<(Rectangle, String)>);

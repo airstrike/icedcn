@@ -34,7 +34,7 @@ The builders apply in order, so call `with_base` before `with_accent`, and `with
 Every field is public, so a palette can also be replaced directly. Set its related colors together:
 
 ```rust
-use icedcn::core::oklch;
+use icedcn::oklch;
 use icedcn::{Design, Palette, Theme};
 
 pub fn violet_destructive() -> Theme {

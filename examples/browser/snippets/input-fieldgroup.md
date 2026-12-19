@@ -1,7 +1,6 @@
 ```rust
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::{button, field, input, row};
+use icedcn::{Fill, View};
 
 #[derive(Clone, Debug)]
 enum Edit {

@@ -1,10 +1,11 @@
 use super::avatar::{alex_handle, evilrabbit_handle, maxleiter_handle};
-use iced::widget::image;
-use iced::{ContentFit, Fill, Shrink, Task};
+use iced::Task;
 use std::sync::OnceLock;
 
-use icedcn::widget::{aspect_ratio, avatar, button, column, dropdown_menu, item, menu, row};
-use icedcn::{Size, Theme, View};
+use icedcn::widget::{
+    Id, aspect_ratio, avatar, button, column, dropdown_menu, image, item, menu, row,
+};
+use icedcn::{ContentFit, Element, Fill, Shrink, Size, Theme, View};
 
 use crate::page;
 use crate::{Message, icon};
@@ -106,9 +107,7 @@ fn inbox<'a>(title: &'a str, description: &'a str) -> item::Item<View<'a, Messag
 }
 
 /// The `max-w-md` column the examples stack their items in.
-fn stack<'a>(
-    items: impl IntoIterator<Item = View<'a, Message>>,
-) -> iced::Element<'a, Message, Theme> {
+fn stack<'a>(items: impl IntoIterator<Item = View<'a, Message>>) -> Element<'a, Message, Theme> {
     column(items)
         .spacing(24)
         .width(Fill)
@@ -149,7 +148,7 @@ impl page::Page for ItemPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -165,7 +164,7 @@ impl page::Page for ItemPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         let top = Message::Page(self.page_index(), page::Message::LinkClicked("#".into()));
         match id {
             "demo" => stack([

@@ -3,24 +3,15 @@
 use crate::icon;
 use crate::page::{rhea, theme_blue};
 use crate::{Message, page};
-use iced::border;
-use iced::widget::Id;
-use iced::{Element, Task};
-use iced::{
-    Fill,
-    alignment::{
-        Horizontal::{Left, Right},
-        Vertical::{Bottom, Top},
-    },
-};
-use icedcn::Size;
+use iced::Task;
 use icedcn::theme::text::muted;
 use icedcn::theme::{Fg, Token, fg};
 use icedcn::widget::bubble::{Destructive, Ghost, Muted, Outline, Secondary, Tinted};
 use icedcn::widget::{
-    bubble, button, collapsible, column, container, popover, rich_text, row, span, text, toast,
+    Id, bubble, button, collapsible, column, container, popover, rich_text, row, span, text, toast,
     tooltip,
 };
+use icedcn::{Bottom, Element, Fill, Left, Right, Size, Top, border};
 use icedcn::{Theme, View};
 use page::Block;
 

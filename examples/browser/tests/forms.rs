@@ -8,13 +8,13 @@ use browser::component::input::InputPage;
 use browser::component::input_otp::InputOtpPage;
 use browser::page::Page;
 use browser::{Message, icon};
+use iced::Size;
 use iced::keyboard::key::Named;
-use iced::{Point, Size};
 use iced_test::core::Settings;
 use iced_test::simulator::{self, Simulator};
-use icedcn::Theme;
 use icedcn::widget::Platform;
 use icedcn::widget::calendar::{Date, today};
+use icedcn::{Point, Theme};
 
 type Preview<'a> = Simulator<'a, Message, Theme>;
 

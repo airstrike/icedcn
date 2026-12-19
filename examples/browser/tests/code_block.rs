@@ -1,17 +1,17 @@
 //! Focused regressions for the repaired width, clipping and selection paths.
 use browser::component::code_block::CodeBlockPage;
-use iced::keyboard::{self, key::Named};
+use iced::keyboard;
+use iced::keyboard::key::Named;
 use iced::mouse::{self, ScrollDelta};
-use iced::widget::Id;
-use iced::{Element, Event, Point, Rectangle, Size, Vector};
+use iced::{Event, Size};
 use iced_test::core::text::Target;
 use iced_test::core::time::Instant;
 use iced_test::core::widget::operation::{self, Operation, Outcome, Scrollable, TextInput, text};
 use iced_test::runtime::UserInterface;
 use iced_test::{Simulator, simulator};
-use icedcn::Theme;
 use icedcn::widget::code_block::{Added, Removed, line};
-use icedcn::widget::{Platform, code_block, column, container, rich_text, span};
+use icedcn::widget::{Id, Platform, code_block, column, container, rich_text, span};
+use icedcn::{Element, Fill, Point, Rectangle, Renderer, Theme, Vector, color};
 
 #[derive(Default)]
 struct Viewports(Vec<(Rectangle, Size)>);
@@ -194,11 +194,13 @@ fn show_more_state_stays_local_across_theme_and_width_rebuilds() {
 
 #[test]
 fn ansi_matches_explicit_terminal_spans_at_both_scales_and_themes() {
-    use iced::widget::text::{LineHeight, Wrapping};
-    use iced::{Fill, Font, Renderer, mouse};
+    use iced::mouse;
+    use iced::widget::text::Wrapping;
     use iced_test::core::renderer::{Headless, Style};
     use iced_test::futures::futures::executor::block_on;
     use iced_test::runtime::UserInterface;
+    use icedcn::widget::text::LineHeight;
+    use icedcn::{Fill, Font, Renderer};
 
     let mut renderer =
         block_on(Renderer::new(Default::default(), Some("wgpu"))).expect("headless renderer");
@@ -225,7 +227,7 @@ fn ansi_matches_explicit_terminal_spans_at_both_scales_and_themes() {
             };
             let color = |light, dark, alpha| {
                 let rgb = if theme.neutral.is_dark { dark } else { light };
-                icedcn::Color::from(iced::color!(
+                icedcn::Color::from(color!(
                     (rgb >> 16) as u8,
                     (rgb >> 8) as u8,
                     rgb as u8,
@@ -493,9 +495,9 @@ fn a_long_line_in_an_unwrapped_editor_scrolls_on_a_horizontal_wheel_and_while_ty
 fn page(content: code_block::Content<'static, ()>) -> Element<'static, (), Theme> {
     use iced::widget::space;
     use icedcn::widget::scrollable::scrollable;
-    scrollable(column![code_block(content), space().height(2000)].width(iced::Fill))
-        .width(iced::Fill)
-        .height(iced::Fill)
+    scrollable(column![code_block(content), space().height(2000)].width(Fill))
+        .width(Fill)
+        .height(Fill)
         .into()
 }
 
@@ -553,8 +555,8 @@ fn a_vertical_wheel_over_a_capped_editor_scrolls_the_editor_and_then_the_page() 
 
 /// Renders an element after each batch of events, at 1×.
 struct Frames {
-    ui: Option<UserInterface<'static, (), Theme, iced::Renderer>>,
-    renderer: iced::Renderer,
+    ui: Option<UserInterface<'static, (), Theme, Renderer>>,
+    renderer: Renderer,
     size: Size,
     cursor: mouse::Cursor,
 }
@@ -562,8 +564,8 @@ impl Frames {
     fn new(element: Element<'static, (), Theme>, size: Size) -> Self {
         use iced_test::core::renderer::Headless;
         use iced_test::futures::futures::executor::block_on;
-        let mut renderer = block_on(iced::Renderer::new(Default::default(), Some("wgpu")))
-            .expect("headless renderer");
+        let mut renderer =
+            block_on(Renderer::new(Default::default(), Some("wgpu"))).expect("headless renderer");
         let ui = UserInterface::build(element, size, Default::default(), &mut renderer);
         Self {
             ui: Some(ui),

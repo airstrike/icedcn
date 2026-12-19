@@ -2,7 +2,7 @@
 //! leaves the active one selected when it closes.
 use browser::app::find;
 use browser::app::{App, Message};
-use iced::{Color, Event, Renderer, Size, mouse, window};
+use iced::{Color, Event, Size, mouse, window};
 use iced_test::core::renderer::{Headless, Style};
 use iced_test::core::shell::{Bus, Waker};
 use iced_test::core::time::Instant;
@@ -11,9 +11,9 @@ use iced_test::core::widget::operation::{self, Outcome, text};
 use iced_test::futures::futures::{StreamExt, executor::block_on};
 use iced_test::runtime::user_interface::Cache;
 use iced_test::runtime::{Action, Task, UserInterface, task};
-use icedcn::Theme;
 use icedcn::widget::markdown::highlighter::Map;
 use icedcn::widget::operation::find::Found;
+use icedcn::{Renderer, Theme};
 use std::fs::File;
 use std::path::PathBuf;
 

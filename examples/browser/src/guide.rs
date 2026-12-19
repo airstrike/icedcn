@@ -1,9 +1,8 @@
 //! Native documentation guides using the shared page renderer and section navigation.
-use iced::widget::Space;
-use iced::{Element, Fill, Task, Widget};
+use iced::Task;
 use icedcn::theme::{Bg, Destructive, Fg, hover, radius};
-use icedcn::widget::{badge, button, column, row};
-use icedcn::{Theme, View, card};
+use icedcn::widget::{Id, Widget, badge, button, column, row, space};
+use icedcn::{Element, Fill, Theme, View, card};
 
 use crate::{Message, page};
 
@@ -138,7 +137,7 @@ impl page::Page for Guide {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
     fn init(&self) -> Task<Message> {
@@ -159,7 +158,7 @@ impl page::Page for Guide {
             "theming-tweaks" => tweaked()
                 .map(move |()| Message::Page(index, page::Message::Noop))
                 .into(),
-            _ => Space::new().boxed(),
+            _ => space().boxed(),
         }
     }
 }

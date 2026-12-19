@@ -1,9 +1,8 @@
 ```rust
 use crate::icon;
-use iced::alignment::Horizontal::Right;
-use icedcn::View;
 use icedcn::widget::table::Track::Auto;
 use icedcn::widget::{button, dropdown_menu, menu, table, text};
+use icedcn::{Right, View};
 
 pub fn actions() -> View<'static> {
     let products = [

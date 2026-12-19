@@ -1,16 +1,15 @@
 //! GPU regression for Avatar's foreground layers, rings, and responsive recipe.
 use browser::component::avatar::AvatarPage;
-use iced::widget::image;
-use iced::{Color, Element, Rectangle, Renderer, Size, mouse};
+use iced::{Color, Size, mouse};
 use iced_test::core::Renderer as _;
 use iced_test::core::image::Renderer as _;
 use iced_test::core::renderer::{Headless, Scale, Settings, Style};
 use iced_test::core::widget::{Id, Operation};
 use iced_test::futures::futures::executor::block_on;
 use iced_test::runtime::UserInterface;
-use icedcn::Theme;
 use icedcn::theme::container;
-use icedcn::widget::avatar;
+use icedcn::widget::{avatar, image};
+use icedcn::{Element, Rectangle, Renderer, Theme};
 
 fn renderer() -> Renderer {
     let mut renderer =
@@ -206,10 +205,11 @@ fn a_real_one_pixel_image_does_not_use_the_failed_image_fallback() {
 fn registered_dropdown_supports_pointer_keyboard_dismissal_and_focus_return() {
     use iced::keyboard::key::Named;
     use iced::time::Instant;
-    use iced::{Event, Point, window};
+    use iced::{Event, window};
     use iced_test::Simulator;
     use iced_test::core::widget::operation::{Focusable, focusable};
     use iced_test::simulator;
+    use icedcn::Point;
 
     type Ui<'a> = Simulator<'a, browser::Message, Theme>;
 

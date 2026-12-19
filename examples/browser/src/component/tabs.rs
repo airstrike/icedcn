@@ -4,8 +4,8 @@ mod demo;
 use iced::Task;
 
 use crate::icon;
-use icedcn::Theme;
-use icedcn::widget::{container, row, tabs};
+use icedcn::widget::{Id, container, row, tabs};
+use icedcn::{Element, Theme};
 
 use crate::Message;
 use crate::page;
@@ -78,7 +78,7 @@ impl page::Page for TabsPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -101,7 +101,7 @@ impl page::Page for TabsPage {
         }
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => container(demo::view()).center_y(336).into(),
 

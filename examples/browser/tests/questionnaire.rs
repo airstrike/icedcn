@@ -2,9 +2,9 @@
 use browser::Message;
 use browser::component::questionnaire::QuestionnairePage;
 use browser::page::{self, Page};
-use iced::{Point, Size};
+use iced::Size;
 use iced_test::simulator::Simulator;
-use icedcn::Theme;
+use icedcn::{Point, Theme};
 use std::path::PathBuf;
 
 type Ui<'a> = Simulator<'a, Message, Theme>;

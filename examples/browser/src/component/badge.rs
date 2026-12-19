@@ -1,10 +1,10 @@
 use crate::icon;
 // Custom Colors and RTL are excluded by the browser component scope.
 
-use iced::{Center, Task};
+use iced::Task;
 
-use icedcn::widget::{badge, row, spinner};
-use icedcn::{Theme, View};
+use icedcn::widget::{Id, badge, row, spinner};
+use icedcn::{Center, Element, Theme, View};
 
 use crate::page;
 
@@ -139,7 +139,7 @@ impl page::Page for BadgePage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -155,7 +155,7 @@ impl page::Page for BadgePage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, crate::Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, crate::Message, Theme> {
         let pi = self.state.page_index;
         view(id)
             .map(move |message| crate::Message::Page(pi, message))

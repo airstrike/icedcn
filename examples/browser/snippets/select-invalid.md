@@ -1,7 +1,6 @@
 ```rust
-use iced::Fill;
-use icedcn::theme;
 use icedcn::widget::{field, select, text};
+use icedcn::{Fill, theme};
 
 field(
     select([select::group([

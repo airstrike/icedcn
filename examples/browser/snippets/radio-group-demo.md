@@ -1,7 +1,6 @@
 ```rust
-use iced::Shrink;
 use icedcn::widget::{field, radio_group, text};
-use icedcn::{Horizontal, View};
+use icedcn::{Horizontal, Shrink, View};
 
 fn density<'a, Message: Clone + 'static>() -> View<'a, Message> {
     radio_group(|g| {

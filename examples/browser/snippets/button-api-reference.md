@@ -17,7 +17,7 @@
 | `.has_popup(has_popup)` | `bool` | `false` | Suppress the 1px active translation for a popup trigger. |
 | `.translate(translate)` | `bool` | `true` | Enable or suppress the 1px press translation. |
 | `.weight(weight)` | `impl Into<Weight>` | `Weight::Medium` | Cascades to composed text. |
-| `.interaction(cursor)` | `iced::mouse::Interaction` | Default arrow | Override the pointer affordance. |
+| `.interaction(cursor)` | `button::Interaction` | Default arrow | Override the pointer affordance. |
 | `.height(height)` | `impl Into<Pixels>` | Size height | Override height while retaining typography. |
 | `.width(width)` | `impl Into<Length>` | Intrinsic | Fill or constrain the control. Content stays centered when the parent stretches it. Squares keep equal width and height. |
 | `.padding(padding)` | `impl Into<Padding>` | Size padding | Override content padding. Button adds the 1px border outside horizontal padding. |

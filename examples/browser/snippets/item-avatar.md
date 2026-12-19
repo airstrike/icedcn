@@ -1,8 +1,7 @@
 ```rust
 use crate::icon;
-use iced::Fill;
-use icedcn::Size;
 use icedcn::widget::{avatar, button, column, item};
+use icedcn::{Fill, Size};
 
 column![
     item![

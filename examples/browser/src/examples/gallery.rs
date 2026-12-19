@@ -1,12 +1,11 @@
 //! The examples index.
-use iced::{Center, ContentFit, Element, Fill, Pixels, Shrink};
 use icedcn::core::border;
 use icedcn::theme::container::{Style, card};
 use icedcn::widget::glyphs::{Filter, Source};
 use icedcn::widget::{
     badge, button, code_block, column, container, glyphs, row, scrollable, separator, space, text,
 };
-use icedcn::{Size, Theme, View, Weight, theme};
+use icedcn::{Center, ContentFit, Element, Fill, Pixels, Shrink, Size, Theme, View, Weight, theme};
 
 use super::Event;
 use super::window::Platform;

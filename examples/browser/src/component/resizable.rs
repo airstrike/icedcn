@@ -1,10 +1,9 @@
 use crate::{Message, page};
-use iced::Fill;
 use iced::Task;
-use icedcn::Theme;
 use icedcn::core::Border;
 use icedcn::theme::container::Style;
-use icedcn::widget::{container, resizable, text};
+use icedcn::widget::{Id, container, resizable, text};
+use icedcn::{Element, Fill, Theme};
 use icedcn::{Orientation, View};
 
 pub static META: page::Meta = page::Meta {
@@ -83,7 +82,7 @@ impl page::Page for ResizablePage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -99,7 +98,7 @@ impl page::Page for ResizablePage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => frame(
                 resizable(

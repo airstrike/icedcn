@@ -1,9 +1,8 @@
 //! Decorative desktop chrome for the runnable application gallery.
-use iced::{Center, Element, Fill, Right, Vector};
 use icedcn::core::{Border, Radius, Shadow};
 use icedcn::theme::container::Style;
 use icedcn::widget::{column, container, row, space, text};
-use icedcn::{Color, Theme, View};
+use icedcn::{Center, Color, Element, Fill, Right, Theme, Vector, View, color};
 
 use crate::icon;
 
@@ -124,9 +123,9 @@ impl Platform {
         let contents: Element<'a, Message, Theme> = match self {
             Self::Mac => row![
                 row![
-                    dot(iced::color!(0xff6058)),
-                    dot(iced::color!(0xfebc2e)),
-                    dot(iced::color!(0x28c840)),
+                    dot(color!(0xff6058)),
+                    dot(color!(0xfebc2e)),
+                    dot(color!(0x28c840)),
                 ]
                 .spacing(8)
                 .width(96),
@@ -193,10 +192,10 @@ fn dot<'a, Message: 'a>(color: impl Into<Color>) -> Element<'a, Message, Theme> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use iced::widget::Id;
     use iced_test::core::Settings;
     use iced_test::selector::{self, Target};
     use iced_test::simulator::Simulator;
+    use icedcn::widget::Id;
     use icedcn::widget::{button, input};
 
     #[test]

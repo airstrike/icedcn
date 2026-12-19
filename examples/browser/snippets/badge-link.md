@@ -1,10 +1,9 @@
 ```rust
 use crate::icon;
 use iced::Task;
-use iced::widget::Id;
 use icedcn::View;
-use icedcn::widget::badge;
 use icedcn::widget::operation::scroll;
+use icedcn::widget::{Id, badge};
 
 #[derive(Clone)]
 enum Message {

@@ -1,21 +1,16 @@
 use crate::icon;
 use crate::page::{rhea, theme_blue};
 use crate::{Message, page};
-use iced::alignment::{Horizontal::Right, Vertical::Bottom};
-use iced::widget::Id;
-use iced::widget::component::{Component, component};
-use iced::widget::image;
-use iced::{ContentFit, Fill, Widget};
-use iced::{Element, Task};
+use iced::Task;
 use icedcn::theme::Fg;
 use icedcn::theme::text::Foreground;
 use icedcn::widget::bubble::Muted;
 use icedcn::widget::marker::shimmer;
 use icedcn::widget::{
-    attachment, avatar, bubble, button, column, container, marker, message, row, space, text,
-    toggle, tooltip,
+    Component, Id, Widget, attachment, avatar, bubble, button, column, component, container, image,
+    marker, message, row, space, text, toggle, tooltip,
 };
-use icedcn::{Size, Weight};
+use icedcn::{Bottom, ContentFit, Element, Fill, Renderer, Right, Size, Weight};
 use icedcn::{Theme, View};
 use page::Block;
 use std::sync::LazyLock;
@@ -178,12 +173,7 @@ struct Actions;
 impl<'a> Component<'a, Message, Theme> for Actions {
     type State = FeedbackState;
     type Event = Action;
-    fn update(
-        &self,
-        state: &mut FeedbackState,
-        action: Action,
-        _: &iced::Renderer,
-    ) -> Option<Message> {
+    fn update(&self, state: &mut FeedbackState, action: Action, _: &Renderer) -> Option<Message> {
         match action {
             Action::Copy => return Some(Message::CopyText(INSTALL.to_owned())),
             Action::Vote(up) => {

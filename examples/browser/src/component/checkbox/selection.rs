@@ -1,9 +1,7 @@
-use iced::widget::component::{Component, component};
-use iced::{Element, Widget};
-use icedcn::Theme;
 use icedcn::View;
 use icedcn::widget::table::Track::Auto;
-use icedcn::widget::{checkbox, table, text};
+use icedcn::widget::{Component, Widget, checkbox, component, table, text};
+use icedcn::{Element, Renderer, Theme};
 
 use crate::Message;
 
@@ -42,7 +40,7 @@ impl<'a> Component<'a, Message, Theme> for Selection {
     type State = Rows;
     type Event = Change;
 
-    fn update(&self, state: &mut Rows, change: Change, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut Rows, change: Change, _: &Renderer) -> Option<Message> {
         change.apply(&mut state.0);
         None
     }

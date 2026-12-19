@@ -3,9 +3,8 @@
 When a bubble is clickable, use `.interactive(true)` or `.on_press(message)` so the whole surface is focusable and receives Enter and Space. Bubble supplies a visible keyboard focus ring; its visible text identifies the action. `.disabled(true)` also disables descendant controls and skips the surface in focus traversal.
 
 ```rust
-use iced::alignment::Horizontal;
-use icedcn::View;
 use icedcn::widget::bubble;
+use icedcn::{Right, View};
 
 #[derive(Clone)]
 enum Message {
@@ -15,7 +14,7 @@ enum Message {
 fn example<'a>() -> View<'a, Message> {
     bubble("I forgot my password")
         .style(bubble::Muted)
-        .align(Horizontal::Right)
+        .align(Right)
         .on_press(Message::Reply)
         .into()
 }

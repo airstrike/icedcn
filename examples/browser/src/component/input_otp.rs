@@ -1,11 +1,11 @@
 use crate::icon;
 use crate::{Message, page};
-use iced::widget::component::{Component, component};
-use iced::{Center, Fill, Widget};
-use iced::{Element, Task};
-use icedcn::Theme;
+use iced::Task;
 use icedcn::widget::input_otp::Pattern;
-use icedcn::widget::{button, column, container, field, input_otp, row, space, text};
+use icedcn::widget::{
+    Component, Id, Widget, button, column, component, container, field, input_otp, row, space, text,
+};
+use icedcn::{Center, Element, Fill, Renderer, Theme};
 use icedcn::{Size, View, card};
 
 pub static META: page::Meta = page::Meta {
@@ -102,7 +102,7 @@ impl page::Page for InputOtpPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -118,7 +118,7 @@ impl page::Page for InputOtpPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => input_otp(6).default_value("123456").into(),
             "pattern" => field(input_otp(6).pattern(Pattern::Digits))
@@ -168,12 +168,7 @@ impl<'a> Component<'a, Message, Theme> for Verification {
     type State = VerificationState;
     type Event = Edit;
 
-    fn update(
-        &self,
-        state: &mut VerificationState,
-        edit: Edit,
-        _: &iced::Renderer,
-    ) -> Option<Message> {
+    fn update(&self, state: &mut VerificationState, edit: Edit, _: &Renderer) -> Option<Message> {
         match edit {
             Edit::Code(code) => {
                 state.code = code;

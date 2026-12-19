@@ -1,7 +1,6 @@
 ```rust
-use iced::{Center, Fill, Pixels};
-use icedcn::Weight;
 use icedcn::widget::text;
+use icedcn::{Center, Fill, Pixels, Weight};
 
 text::h1("Taxing Laughter: The Joke Tax Chronicles")
     .size(36)

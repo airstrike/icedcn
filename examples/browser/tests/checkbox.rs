@@ -5,14 +5,15 @@ use std::time::Duration;
 use browser::Message;
 use browser::component::checkbox::CheckboxPage;
 use browser::page::{self, Page};
-use iced::{Event, Length, Point, Rectangle, Size, Vector, mouse, time::Instant, window};
+use iced::time::Instant;
+use iced::{Event, Size, mouse, window};
 use iced_test::core::widget::operation::{Scrollable, Text};
 use iced_test::core::widget::{Id, Operation};
 use iced_test::core::{Settings, Widget};
 use iced_test::simulator::{self, Simulator};
-use icedcn::Theme;
 use icedcn::widget::markdown;
 use icedcn::widget::operation::control;
+use icedcn::{Length, Point, Rectangle, Theme, Vector};
 
 type Preview<'a> = Simulator<'a, Message, Theme>;
 

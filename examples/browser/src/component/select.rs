@@ -4,13 +4,12 @@
 // Intentional skips:
 // - select-rtl: RTL is not in scope (per CLAUDE.md).
 
-use iced::widget::component::{Component, component};
-use iced::{Element, Fill, Task, Widget};
+use iced::Task;
 
-use icedcn::Theme;
 use icedcn::theme;
 use icedcn::widget::field::Orientation::Horizontal;
-use icedcn::widget::{column, field, select, switch, text};
+use icedcn::widget::{Component, Id, Widget, column, component, field, select, switch, text};
+use icedcn::{Element, Fill, Renderer, Theme};
 
 use crate::Message;
 use crate::page;
@@ -103,12 +102,7 @@ struct Alignment;
 impl<'a> Component<'a, Message, Theme> for Alignment {
     type State = select::Position;
     type Event = bool;
-    fn update(
-        &self,
-        state: &mut select::Position,
-        aligned: bool,
-        _: &iced::Renderer,
-    ) -> Option<Message> {
+    fn update(&self, state: &mut select::Position, aligned: bool, _: &Renderer) -> Option<Message> {
         *state = if aligned {
             select::Position::ItemAligned
         } else {
@@ -152,7 +146,7 @@ impl page::Page for SelectPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -175,7 +169,7 @@ impl page::Page for SelectPage {
         }
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => select([select::group(
                 std::iter::once(select::label("Fruits")).chain(fruits()),

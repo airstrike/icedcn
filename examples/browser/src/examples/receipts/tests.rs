@@ -1,12 +1,13 @@
+use iced::Task;
 use iced::advanced::widget::operation::Outcome;
-use iced::futures::{StreamExt, executor::block_on};
-use iced::widget::Id;
-use iced::{Element, Fill, Task};
+use iced::futures::StreamExt;
+use iced::futures::executor::block_on;
 use iced_test::core::Settings;
 use iced_test::runtime::{Action, task};
 use iced_test::selector::{self, Target};
 use iced_test::simulator::Simulator;
-use icedcn::widget::{button, column};
+use icedcn::widget::{Id, button, column};
+use icedcn::{Element, Fill};
 
 use super::sale::{self, edit, show};
 use super::{Hotkey, Message, Screen, State, list};

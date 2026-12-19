@@ -1,7 +1,6 @@
 ```rust
 use crate::icon;
-use iced::widget::image;
-use icedcn::widget::{avatar, button, dropdown_menu, item, menu};
+use icedcn::widget::{avatar, button, dropdown_menu, image, item, menu};
 
 fn people() -> [(&'static str, &'static str, image::Handle); 3] {
     [

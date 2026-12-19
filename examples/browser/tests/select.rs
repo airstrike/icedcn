@@ -2,11 +2,11 @@
 use browser::Message;
 use browser::component::select::SelectPage;
 use browser::page::Page;
+use iced::Size;
 use iced::keyboard::key::Named;
-use iced::{Point, Size};
 use iced_test::core::Settings;
 use iced_test::{Simulator, simulator};
-use icedcn::Theme;
+use icedcn::{Point, Theme};
 
 type Preview<'a> = Simulator<'a, Message, Theme>;
 

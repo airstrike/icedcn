@@ -1,10 +1,9 @@
 ```rust
 use crate::icon;
-use iced::Fill;
-use iced::widget::text::LineHeight;
-use icedcn::theme;
 use icedcn::theme::Bg;
+use icedcn::widget::text::LineHeight;
 use icedcn::widget::{button, collapsible, column, container, space, text};
+use icedcn::{Fill, theme};
 use icedcn::{Size, View, card, radius};
 
 fn basic<'a, Message: Clone + 'static>() -> View<'a, Message> {

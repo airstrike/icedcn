@@ -1,12 +1,11 @@
 use super::fixtures::{self, Role, Turn};
 use crate::page;
 use iced::time::{Duration, Instant};
-use iced::widget::component::Component;
-use iced::widget::{Action, Id};
-use iced::{Rectangle, Widget, mouse, window};
-use icedcn::Theme;
-use icedcn::widget::motion;
+use iced::widget::Action;
+use iced::{mouse, window};
 use icedcn::widget::scroller::{Animation, Position, Reader, Target};
+use icedcn::widget::{Component, Id, Widget, motion};
+use icedcn::{Rectangle, Renderer, Theme};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Demo {
@@ -284,7 +283,7 @@ impl<'a> Component<'a, page::Message, Theme> for Demo {
             *state = self.initial();
         }
     }
-    fn update(&self, state: &mut Model, event: Event, _: &iced::Renderer) -> Option<page::Message> {
+    fn update(&self, state: &mut Model, event: Event, _: &Renderer) -> Option<page::Message> {
         match event {
             Event::Reset if !state.busy() => {
                 let mut reset = self.initial();

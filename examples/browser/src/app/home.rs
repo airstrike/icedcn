@@ -1,17 +1,18 @@
 //! The library landing page: real, interactive compositions of the public widgets.
 
-use iced::widget::component::{Component, component};
-use iced::{Bottom, Center, Element, Fill, Pixels, Top, Widget};
 use icedcn::core::Border;
 use icedcn::core::design::Accent;
 use icedcn::theme::container::Style;
 use icedcn::widget::calendar::{Selection, today};
 use icedcn::widget::{
-    alert_dialog, avatar, badge, button, calendar, checkbox, column, container, dropdown_menu,
-    field, input, input_group, menu, progress, radio_group, row, scrollable, separator, slider,
-    space, switch, text, textarea,
+    Component, Widget, alert_dialog, avatar, badge, button, calendar, checkbox, column, component,
+    container, dropdown_menu, field, input, input_group, menu, progress, radio_group, row,
+    scrollable, separator, slider, space, switch, text, textarea,
 };
-use icedcn::{Size, Theme, View, card, radius, theme};
+use icedcn::{
+    Bottom, Center, Element, Fill, Padding, Pixels, Renderer, Size, Theme, Top, View, card, radius,
+    theme,
+};
 
 use super::Message;
 use crate::icon;
@@ -97,7 +98,7 @@ pub(super) fn view<'a>(width: f32) -> Element<'a, Message, Theme> {
             column![
                 container(hero)
                     .padding(
-                        iced::Padding::ZERO
+                        Padding::ZERO
                             .top(if mobile { 40. } else { 72. })
                             .bottom(if mobile { 40. } else { 64. })
                     )
@@ -464,7 +465,7 @@ impl<'a> Component<'a, Message, Theme> for Milestone {
     type State = State;
     type Event = Event;
 
-    fn update(&self, state: &mut State, event: Event, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut State, event: Event, _: &Renderer) -> Option<Message> {
         state.saved = false;
         match event {
             Event::Name(value) => state.name = value,

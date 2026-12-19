@@ -7,7 +7,7 @@ use std::sync::Arc;
 use iced::keyboard::key::Named;
 use iced::keyboard::{self, Key, Modifiers};
 use iced::mouse::{self, Button};
-use iced::{Element, Event, Point, Rectangle, Size};
+use iced::{Event, Size};
 use iced_test::core::InputMethod;
 use iced_test::core::clipboard;
 use iced_test::core::renderer::{self, Headless};
@@ -20,8 +20,9 @@ use iced_test::futures::futures::executor::block_on;
 use iced_test::renderer::Renderer;
 use iced_test::runtime::user_interface::{self, UserInterface};
 use iced_test::simulator;
-use icedcn::Theme;
+use icedcn::Alignment::{End, Start};
 use icedcn::widget::{Platform, button, code_block, column, container, input, textarea};
+use icedcn::{Center, Element, Point, Rectangle, Theme};
 
 /// A user interface with a clipboard of its own.
 struct Desk {
@@ -477,10 +478,7 @@ fn a_shift_press_on_a_scrolled_input_extends_from_the_caret() {
 #[test]
 fn aligned_and_secure_inputs_hit_where_they_draw() {
     // A short value sits at the end or the middle of the field.
-    for (alignment, value) in [
-        (iced::Alignment::End, "short"),
-        (iced::Alignment::Center, "short"),
-    ] {
+    for (alignment, value) in [(End, "short"), (Center, "short")] {
         let view = input("")
             .default_value(value)
             .width(200)
@@ -653,10 +651,10 @@ fn a_press_on_a_scrolled_textarea_lands_on_the_line_under_the_pointer() {
 #[test]
 fn the_input_caret_sits_on_whole_pixels() {
     for (alignment, value) in [
-        (iced::Alignment::Center, "ab"),
-        (iced::Alignment::Center, "abc"),
-        (iced::Alignment::End, "wxyz"),
-        (iced::Alignment::Start, LONG),
+        (Center, "ab"),
+        (Center, "abc"),
+        (End, "wxyz"),
+        (Start, LONG),
     ] {
         let view = input("")
             .default_value(value)

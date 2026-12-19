@@ -1,7 +1,6 @@
 ```rust
-use iced::Element;
-use icedcn::Theme;
 use icedcn::widget::{code_block, markdown};
+use icedcn::{Element, Theme};
 
 struct Reply {
     complete: bool,

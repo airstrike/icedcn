@@ -1,11 +1,9 @@
 ```rust
 use crate::icon;
-use iced::widget::image;
-use iced::{ContentFit, Widget};
-use icedcn::core::oklch;
-use icedcn::widget::container;
+use icedcn::oklch;
+use icedcn::widget::{Widget, container, image};
 use icedcn::widget::{attachment, tooltip};
-use icedcn::{Color, Theme};
+use icedcn::{Color, ContentFit, Fill, Theme};
 
 fn canvas(theme: &Theme) -> Color {
     if theme.neutral.is_dark {
@@ -49,7 +47,7 @@ container(
                 .border_radius(10);
             attachment(name)
                 .vertical(true)
-                .media(picture.boxed())
+                .media(picture)
                 .description(metadata)
                 .trigger(move |target| {
                     attachment::trigger(target).on_press(Message::Open(url))
@@ -63,7 +61,7 @@ container(
     ))
     .fade_to(canvas),
 )
-.width(iced::Fill)
+.width(Fill)
 .max_width(384)
 .padding([48, 0])
 ```

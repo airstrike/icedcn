@@ -1,9 +1,8 @@
 ```rust
 use crate::icon;
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::input_group::{Align, addon};
 use icedcn::widget::{column, field, input, input_group, row, space, textarea};
+use icedcn::{Fill, Font, View};
 
 fn block_start<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
     column![
@@ -16,14 +15,13 @@ fn block_start<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
             input_group(
                 textarea("console.log('Hello, world!');")
                     .text_size(14.)
-                    .font(iced::Font::MONOSPACE),
+                    .font(Font::MONOSPACE),
             )
             .addon(
                 addon(
                     row![
                         icon::file_code().size(16).line_height(1.0),
-                        input_group::text("script.js")
-                            .font(iced::Font::MONOSPACE),
+                        input_group::text("script.js").font(Font::MONOSPACE),
                         space::horizontal(),
                         input_group::button(
                             icon::copy().size(16).line_height(1.0)

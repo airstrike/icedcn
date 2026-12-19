@@ -1,7 +1,7 @@
 use iced::Task;
 
-use icedcn::Theme;
-use icedcn::widget::native_select;
+use icedcn::widget::{Id, native_select};
+use icedcn::{Element, Theme};
 
 use crate::Message;
 use crate::page;
@@ -83,7 +83,7 @@ impl page::Page for NativeSelectPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -99,7 +99,7 @@ impl page::Page for NativeSelectPage {
         self.state.reset_volatile();
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => native_select([
                 native_select::item("", "Select status"),

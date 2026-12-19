@@ -1,13 +1,10 @@
 ```rust
-use iced::alignment::Horizontal::Right;
-use iced::alignment::Vertical::Bottom;
-use iced::{Fill, border};
-use icedcn::View;
 use icedcn::theme::Token;
 use icedcn::widget::bubble::{
     Destructive, Ghost, Muted, Outline, Secondary, Tinted,
 };
 use icedcn::widget::{bubble, column, container, rich_text, span, text};
+use icedcn::{Bottom, Fill, Right, View, border};
 
 fn example() -> View<'static> {
     frame(

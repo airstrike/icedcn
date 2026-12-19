@@ -1,10 +1,10 @@
 ## Usage
 
 ```rust
-use iced::alignment::Horizontal;
+use icedcn::Right;
 use icedcn::widget::{bubble, message};
 
 message(bubble("It is ready."))
-    .align(Horizontal::Right)
+    .align(Right)
     .footer("Delivered")
 ```

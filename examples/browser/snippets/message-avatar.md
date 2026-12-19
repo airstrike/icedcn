@@ -1,5 +1,5 @@
 ```rust
-use iced::alignment::Horizontal::Right;
+use icedcn::Right;
 use icedcn::widget::bubble::Muted;
 use icedcn::widget::{bubble, column, message};
 

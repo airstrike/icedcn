@@ -1,8 +1,7 @@
 ```rust
-use iced::alignment::Horizontal::Right;
-use icedcn::View;
 use icedcn::widget::table::Track::Auto;
 use icedcn::widget::{table, text};
+use icedcn::{Right, View};
 
 pub fn view() -> View<'static> {
     let records = [

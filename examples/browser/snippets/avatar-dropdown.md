@@ -1,7 +1,7 @@
 ```rust
-use iced::widget::image;
+use icedcn::Fill;
 use icedcn::widget::{
-    DropdownMenu, avatar, button, column, dropdown_menu, menu,
+    DropdownMenu, avatar, button, column, dropdown_menu, image, menu,
 };
 
 fn view<Message: Clone + 'static>(
@@ -24,7 +24,7 @@ fn view<Message: Clone + 'static>(
                 menu::separator(),
                 menu::item("Log out").style(menu::Destructive),
             ]
-            .width(iced::Fill)
+            .width(Fill)
         },
     )
     .width(128)

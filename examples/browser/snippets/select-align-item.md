@@ -1,8 +1,7 @@
 ```rust
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::field::Orientation::Horizontal;
 use icedcn::widget::{column, field, select, switch};
+use icedcn::{Fill, View};
 
 #[derive(Clone)]
 enum Message {

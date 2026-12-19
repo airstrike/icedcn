@@ -1,10 +1,14 @@
 ```rust
-use iced::widget::component::{Component, component};
-use iced::{Element, Fill, Pixels, Widget, color};
 use icedcn::theme::{Bg, Token, alpha, bg};
 use icedcn::widget::chart::{Data, axis, bar, bars, data, hover, hyozu};
-use icedcn::widget::{button, chart, column, container, row, separator, text};
-use icedcn::{Theme, Vertical, card, radius};
+use icedcn::widget::{
+    Component, Widget, button, chart, column, component, container, row,
+    separator, text,
+};
+use icedcn::{
+    Center, Element, Fill, Pixels, Renderer, Theme, Vertical, card, color,
+    radius,
+};
 
 type Message = ();
 
@@ -30,7 +34,7 @@ impl<'a> Component<'a, Message, Theme> for Visitors<'a> {
         &self,
         state: &mut bool,
         mobile: bool,
-        _: &iced::Renderer,
+        _: &Renderer,
     ) -> Option<Message> {
         *state = mobile;
         None
@@ -76,7 +80,7 @@ impl<'a> Component<'a, Message, Theme> for Visitors<'a> {
             .spacing(4),
         )
         .height(Fill)
-        .align_y(iced::Center)
+        .align_y(Center)
         .padding([0, 24])
         .width(Fill);
         let metrics = row![

@@ -1,10 +1,10 @@
 use browser::component::toast::Page;
 use browser::page;
-use iced::{Element, Event, Fill, Point, Rectangle, Size, mouse, touch};
+use iced::{Event, Size, mouse, touch};
 use iced_test::Simulator;
 use iced_test::core::widget::{Id, Operation};
-use icedcn::Theme;
 use icedcn::widget::{button, container, row, toast, toaster};
+use icedcn::{Element, Fill, Point, Rectangle, Theme};
 
 const TITLE: &str = "Event has been created";
 

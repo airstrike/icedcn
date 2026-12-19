@@ -1,10 +1,9 @@
 // The RTL example is outside the supported browser examples.
 use crate::{Message, page};
-use iced::widget::component::{Component, component};
-use iced::{Element, Fill, Task, Widget};
+use iced::Task;
 use icedcn::widget::calendar::{Date, Datelike, Duration, Mode, Selection, today};
-use icedcn::widget::{date_picker, field, input, row, text};
-use icedcn::{Theme, View};
+use icedcn::widget::{Component, Id, Widget, component, date_picker, field, input, row, text};
+use icedcn::{Element, Fill, Renderer, Theme, View};
 
 pub static META: page::Meta = page::Meta {
     title: "Date Picker",
@@ -91,7 +90,7 @@ impl page::Page for DatePickerPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -195,12 +194,7 @@ struct Schedule {
 impl Component<'static, Message, Theme> for Schedule {
     type State = Option<Option<Date>>;
     type Event = Option<Date>;
-    fn update(
-        &self,
-        state: &mut Self::State,
-        date: Self::Event,
-        _: &iced::Renderer,
-    ) -> Option<Message> {
+    fn update(&self, state: &mut Self::State, date: Self::Event, _: &Renderer) -> Option<Message> {
         *state = Some(date);
         None
     }

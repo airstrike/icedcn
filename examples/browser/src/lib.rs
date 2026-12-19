@@ -22,10 +22,10 @@ pub mod icon;
 pub mod page;
 
 use iced::widget::column;
-use iced::{Element, Subscription, Task};
-use icedcn::Theme;
+use iced::{Subscription, Task};
 use icedcn::widget::markdown::highlighter::Map;
 use icedcn::widget::{center, progress, text};
+use icedcn::{Center, Element, Theme};
 
 use app::App;
 
@@ -153,7 +153,7 @@ fn splash<'a>(message: &str, progress_value: f32) -> Element<'a, Message, Theme>
             ),
         ]
         .spacing(12)
-        .align_x(iced::Center),
+        .align_x(Center),
     )
     .into()
 }

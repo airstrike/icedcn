@@ -6,8 +6,8 @@
 
 use iced::Task;
 
-use icedcn::Theme;
-use icedcn::widget::combobox;
+use icedcn::widget::{Id, combobox};
+use icedcn::{Element, Theme};
 
 use crate::Message;
 use crate::page;
@@ -191,7 +191,7 @@ impl page::Page for ComboboxPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -218,7 +218,7 @@ impl page::Page for ComboboxPage {
         }
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         let field = match id {
             "demo" | "basic" => combobox(FRAMEWORKS).placeholder("Select a framework"),
 

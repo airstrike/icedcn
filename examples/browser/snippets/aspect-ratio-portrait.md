@@ -1,8 +1,6 @@
 ```rust
-use iced::widget::{Image, image};
-use iced::{ContentFit, Fill};
-use icedcn::radius;
-use icedcn::widget::{AspectRatio, aspect_ratio};
+use icedcn::widget::{AspectRatio, Image, aspect_ratio, image};
+use icedcn::{ContentFit, Fill, radius};
 
 fn preview(photo: image::Handle) -> AspectRatio<Image> {
     let photo = image(photo)

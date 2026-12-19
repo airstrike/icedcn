@@ -1,5 +1,5 @@
 ```rust
-use iced::Pixels;
+use icedcn::Pixels;
 use icedcn::widget::text;
 
 text::h3("The Joke Tax")

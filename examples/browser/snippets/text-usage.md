@@ -3,7 +3,7 @@
 Use the size, weight, line height and wrapping builders to set the article’s type scale. Each listing is an expression you can place in your view.
 
 ```rust
-use iced::Pixels;
+use icedcn::Pixels;
 use icedcn::widget::{column, text};
 
 column![

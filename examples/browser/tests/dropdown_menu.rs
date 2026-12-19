@@ -1,13 +1,12 @@
 //! Navigation of the installed Dropdown Menu recipes.
 use browser::Message;
 use browser::component::dropdown_menu::DropdownMenuPage;
-use iced::Rectangle;
 use iced::keyboard::key::Named;
 use iced::time::Instant;
 use iced::{Event, Size, mouse, window};
 use iced_test::Simulator;
 use iced_widget::core::widget::{Id, Operation, operation::Focusable};
-use icedcn::Theme;
+use icedcn::{Rectangle, Theme};
 use std::time::Duration;
 
 type Ui<'a> = Simulator<'a, Message, Theme>;
@@ -139,8 +138,8 @@ fn keyboard_can_enter_and_leave_two_levels() {
 
 #[test]
 fn short_windows_scroll_the_complex_menu_to_its_last_action() {
-    use iced::Vector;
     use iced_widget::core::widget::operation::Scrollable;
+    use icedcn::Vector;
     struct Offset(f32);
     impl Operation for Offset {
         fn traverse(&mut self, visit: &mut dyn FnMut(&mut dyn Operation)) {

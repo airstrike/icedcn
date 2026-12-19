@@ -97,7 +97,9 @@ pub mod tooltip;
 pub mod trace;
 pub mod weight;
 
+pub use iced_widget::component::{Component, component};
 pub use iced_widget::space;
+pub use iced_widget::{Id, Image, Widget, image, responsive};
 pub use iced_widget::{QRCode, qr_code};
 
 pub use accordion::Accordion;

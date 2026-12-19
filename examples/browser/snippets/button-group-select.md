@@ -1,8 +1,7 @@
 ```rust
 use crate::icon;
-use iced::Fill;
-use icedcn::View;
 use icedcn::widget::{button, input, row, select, text};
+use icedcn::{Fill, Font, View};
 
 pub fn view<'a>() -> View<'a> {
     button::group![
@@ -13,7 +12,7 @@ pub fn view<'a>() -> View<'a> {
             )
             .default_value("$")
             .format_value(|value, _| value.to_owned())
-            .font(iced::Font::MONOSPACE)
+            .font(Font::MONOSPACE)
             .format_item(|value, label| row![
                 text::small(value.to_owned()),
                 text::muted(label.to_owned())

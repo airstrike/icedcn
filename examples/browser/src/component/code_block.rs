@@ -2,9 +2,9 @@ mod demo;
 mod samples;
 mod sections;
 use crate::{Message, page};
-use iced::widget::Id;
-use iced::{Element, Fill, Task};
-use icedcn::{Theme, widget::container};
+use iced::Task;
+use icedcn::widget::Id;
+use icedcn::{Element, Fill, Theme, widget::container};
 use sections::BLOCKS;
 pub static META: page::Meta = page::Meta {
     title: "Code Block",

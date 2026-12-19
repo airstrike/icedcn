@@ -1,24 +1,23 @@
 use crate::{Message, icon};
-use iced::widget::component::{self, Component};
-use iced::{Element, Fill, Widget};
-use icedcn::core::radius;
 use icedcn::theme::text_input;
 use icedcn::widget::code_block::copy_button;
 use icedcn::widget::input_group::{Align, addon};
-use icedcn::widget::{button, column, input, input_group, popover, text};
-use icedcn::{Theme, View};
+use icedcn::widget::{
+    Component, Widget, button, column, component, input, input_group, popover, text,
+};
+use icedcn::{Element, Fill, Renderer, Theme, View, color, radius};
 
 struct Buttons(f32);
 
 pub(super) fn preview(size: f32) -> Element<'static, Message, Theme> {
-    component::component(Buttons(size)).boxed()
+    component(Buttons(size)).boxed()
 }
 
 impl Component<'static, Message, Theme> for Buttons {
     type State = bool;
     type Event = bool;
 
-    fn update(&self, state: &mut bool, favorite: bool, _: &iced::Renderer) -> Option<Message> {
+    fn update(&self, state: &mut bool, favorite: bool, _: &Renderer) -> Option<Message> {
         *state = favorite;
         None
     }
@@ -54,7 +53,7 @@ fn buttons<'a, Message: Clone + 'static>(
     .width(264.);
     let mut star = icon::star().size(14);
     if favorite {
-        star = star.color(iced::color!(21, 93, 252));
+        star = star.color(color!(21, 93, 252));
     }
     column![
         input_group(input(url).value("").text_size(size))

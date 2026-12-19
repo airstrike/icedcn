@@ -1,14 +1,13 @@
 mod forms;
 
-use iced::Fill;
 use iced::Task;
 
 use crate::icon;
-use icedcn::Theme;
 use icedcn::theme;
 use icedcn::theme::alpha;
-use icedcn::widget::input_group;
-use icedcn::widget::{View, badge, button, container, field, input, row, space, text};
+use icedcn::widget::{Id, input_group};
+use icedcn::widget::{badge, button, container, field, input, row, space, text};
+use icedcn::{Center, Element, Fill, Theme, View};
 
 use crate::Message;
 use crate::page;
@@ -150,7 +149,7 @@ impl page::Page for InputPage {
     fn state(&self) -> &page::State {
         &self.state
     }
-    fn scrollable_id(&self) -> iced::widget::Id {
+    fn scrollable_id(&self) -> Id {
         self.state.scrollable_id.clone()
     }
 
@@ -180,7 +179,7 @@ impl page::Page for InputPage {
         }
     }
 
-    fn docs_preview(&self, id: &str, theme: &Theme) -> iced::Element<'_, Message, Theme> {
+    fn docs_preview(&self, id: &str, theme: &Theme) -> Element<'_, Message, Theme> {
         let height = if id == "form" { 512 } else { 288 };
         let padding = if id == "grid" { 24 } else { 40 };
         container(self.themed_preview(id, theme))
@@ -190,7 +189,7 @@ impl page::Page for InputPage {
             .into()
     }
 
-    fn preview(&self, id: &str) -> iced::Element<'_, Message, Theme> {
+    fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         let input = |placeholder| input(placeholder).text_size(self.text_size);
         let pi = self.state.page_index;
         match id {
@@ -245,7 +244,7 @@ impl page::Page for InputPage {
                         space::horizontal(),
                         badge("Beta").style(badge::Secondary),
                     ]
-                    .align_y(iced::Center)
+                    .align_y(Center)
                     .width(Fill),
                 ))
                 .width(320)

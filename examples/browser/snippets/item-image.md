@@ -1,7 +1,6 @@
 ```rust
-use iced::widget::image;
-use iced::{ContentFit, Fill, Shrink};
-use icedcn::widget::{column, item};
+use icedcn::widget::{column, image, item};
+use icedcn::{ContentFit, Fill, Shrink};
 use std::sync::OnceLock;
 
 #[derive(Debug, Clone)]

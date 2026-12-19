@@ -3,9 +3,8 @@
 The CLI creates a starter application for you. If you followed the manual setup, put this in `src/main.rs`:
 
 ```rust
-use iced::Element;
-use icedcn::Theme;
 use icedcn::widget::{button, column, text};
+use icedcn::{Element, Theme};
 
 #[derive(Default)]
 struct Counter {

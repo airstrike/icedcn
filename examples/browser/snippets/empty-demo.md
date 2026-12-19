@@ -1,9 +1,8 @@
 ```rust
 use crate::icon;
-use iced::Center;
-use icedcn::Size;
 use icedcn::theme::Fg;
 use icedcn::widget::{button, column, empty, row};
+use icedcn::{Center, Size};
 
 empty::empty()
     .media(empty::media(icon::folder_code()).style(empty::Icon))

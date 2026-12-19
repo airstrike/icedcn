@@ -1,7 +1,6 @@
 ```rust
-use iced::{Fill, Pixels};
-use icedcn::Weight;
 use icedcn::widget::{column, text};
+use icedcn::{Fill, Pixels, Weight};
 
 let title = text::h1("Taxing Laughter: The Joke Tax Chronicles")
     .size(36)

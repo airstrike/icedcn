@@ -4,6 +4,7 @@ use icedcn::widget::input_group::Align;
 use icedcn::widget::{
     button, column, input, input_group, row, space, spinner, textarea,
 };
+use icedcn::{Center, Fill};
 
 column![
     input_group(input("Send a message...").disabled(true))
@@ -19,13 +20,13 @@ column![
                     .style(button::Default)
             ]
             .spacing(8)
-            .align_y(iced::Center)
-            .width(iced::Fill)
+            .align_y(Center)
+            .width(Fill)
         )
         .align(Align::BlockEnd)
     )
 ]
-.width(iced::Fill)
+.width(Fill)
 .max_width(448.0)
 .spacing(16)
 ```
