@@ -1,4 +1,4 @@
-## SidebarGroup
+## Group
 
 Use `sidebar::group` to collect related destinations. A `group::label` names the section and `group::content` contains its menu or other content.
 

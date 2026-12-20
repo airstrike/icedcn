@@ -1,4 +1,4 @@
-## SidebarProvider
+## Provider
 
 Wrap the sidebar and its trigger in `sidebar::provider`. An uncontrolled provider keeps its open state across view rebuilds. A controlled provider receives `.open(value)` and sends changes to your application through `.on_open_change(...)`.
 

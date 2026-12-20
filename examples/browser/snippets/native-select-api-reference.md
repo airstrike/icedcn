@@ -1,18 +1,54 @@
 ## API Reference
 
-### `native_select()`
+### `native_select(items)`
 
-`native_select(items)` shows the chosen item, or the first item while nothing else is chosen.
+```api
+/// Creates an uncontrolled select over `items`. The chosen item is shown. The
+/// first item is shown until another is chosen.
+native_select(
+    items: impl IntoIterator<Item = native_select::Item>,
+) -> NativeSelect
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `.default_value(value)` | `impl Into<String>` | first item | The value an uncontrolled select starts on. |
-| `.value(value)` | `impl Into<String>` | - | Control the select: it always shows `value`. |
-| `.on_value_change(f)` | `Fn(String) -> Message` | `None` | The message published with the newly chosen value. |
-| `.disabled(disabled)` | `bool` | `false` | Disable the select. A disabled ancestor disables it too. |
-| `.size(size)` | `impl Into<Size>` | `Default` | `Sm` (28px) or `Default` (32px). |
-| `.style(style)` | `impl Into<pick_list::StyleFn>` | `native_select::Default` | `native_select::Invalid` for an invalid value. |
+/// Sets the initial value of an uncontrolled select. The default is the value
+/// of the first item.
+.default_value(value: impl Into<String>)
+
+/// Sets the value of a controlled select. Choosing another item publishes the
+/// message from `.on_value_change(..)` without changing the value.
+.value(value: impl Into<String>)
+
+/// Sets the message published with the newly chosen value.
+.on_value_change(on_change: impl Fn(String) -> Message)
+
+/// Disables the select. A disabled ancestor also disables it.
+.disabled(disabled: bool)
+
+/// Sets the size: `Size::Sm` (28px) or `Size::Default` (32px). The default is
+/// `Size::Default`.
+.size(size: impl Into<Size>)
+
+/// Sets the width. By default the width is set by the longest item.
+.width(width: impl Into<Length>)
+
+/// Sets the style: `native_select::Invalid` for an invalid value, or any pick
+/// list style. The default is `native_select::Default`.
+.style(style: impl Into<pick_list::StyleFn>)
+```
 
 ### `native_select::item(value, label)`
 
-Use `native_select::group(label, options)` to insert labeled, nonselectable sections. Flat lists use iced’s pick list. Grouped lists use the same anchored list as Select.
+```api
+/// Creates an item with a value and a label.
+native_select::item(
+    value: impl Into<Cow<str>>,
+    label: impl Into<Cow<str>>,
+) -> native_select::Item
+
+/// Creates a group of items under a non-selectable heading.
+native_select::group(
+    label: impl Into<Cow<str>>,
+    options: impl IntoIterator<Item = native_select::Item>,
+) -> native_select::Item
+```
+
+A list without groups is drawn by iced’s pick list. A list with groups is drawn by the same anchored list as Select.

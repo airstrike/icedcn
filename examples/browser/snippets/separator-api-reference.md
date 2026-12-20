@@ -1,13 +1,17 @@
 ## API Reference
 
+### `separator()`
+
+```api
+/// Creates a horizontal 1px line in the border color. A horizontal line is as
+/// wide as its parent. A vertical line is as tall as its row.
+separator() -> Separator
+
+/// Sets the direction: `Orientation::Horizontal` or `Orientation::Vertical`.
+/// The default is `Orientation::Horizontal`.
+.orientation(orientation: impl Into<Orientation>)
+```
+
+The separator cannot receive focus and publishes no messages. Place it in a `column!` or `row!` directly. Its size and spacing are set by the surrounding layout.
+
 [Read the separator implementation](https://github.com/airstrike/icedcn/blob/HEAD/widget/src/separator.rs).
-
-`separator()` creates a 1px border-colored line. Horizontal lines span the width available from their parent; vertical lines stretch to the height of their row.
-
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `.orientation(orientation)` | `impl Into<Orientation>` | `Horizontal` | Use `Horizontal` or `Vertical`. |
-
-The separator is passive: it does not receive keyboard focus, capture pointer presses, or publish messages. Compose it directly with `column!` or `row!`; it needs no application state.
-
-Set the size and spacing with the surrounding layout.

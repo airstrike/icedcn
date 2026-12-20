@@ -1,4 +1,4 @@
-## SidebarMenuSkeleton
+## Menu Skeleton
 
 Show placeholder rows while destinations load.
 

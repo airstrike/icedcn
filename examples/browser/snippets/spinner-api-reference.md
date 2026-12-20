@@ -2,11 +2,34 @@
 
 ### `spinner()`
 
-A 16px (`size-4`) loading indicator that turns continuously.
+```api
+/// Creates a 16px loading indicator that turns continuously. An arc of 315
+/// degrees is drawn.
+spinner() -> Spinner
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `.size(size)` | `f32` | `16.0` | The spinner's side in logical pixels. |
-| `.bar_height(height)` | `f32` | `2.0` | The thickness of the spinner's arc. |
-| `.rotation_duration(duration)` | `Duration` | 1.2s | How long one full turn takes. |
-| `.style(style)` | `impl Into<spinner::StyleFn>` | `spinner::default` | Override the style; the default paints in the current text color. |
+/// Sets the width and height in pixels. The default is 16px.
+.size(size: f32)
+
+/// Draws Lucide's loader-circle: an arc of 288 degrees with a radius of 9/24
+/// of the size.
+.circle()
+
+/// Draws the eight radial strokes of Lucide's loader.
+.spokes()
+
+/// Sets the stroke width. The default is 2px, or 1/12 of the size for
+/// `.circle()`.
+.bar_height(height: f32)
+
+/// Sets the time of one full turn. The default is 1s.
+.rotation_duration(duration: Duration)
+
+/// Sets the colors of the arc and the track. By default the arc is drawn in
+/// the current text color and the track is transparent.
+.style(style: impl Into<spinner::StyleFn>)
+
+/// Returns the default style.
+spinner::default(theme: &Theme) -> spinner::Style
+```
+
+The shape is set by the last call to `.circle()` or `.spokes()`.

@@ -1,28 +1,57 @@
 ## API Reference
 
-### `pagination()`
+### `pagination(items)`
 
-`pagination(items)` lays its items out in a centered row with a 2px gap.
+```api
+/// Creates a centered row of items with a 2px gap.
+pagination(items: impl IntoIterator<Item = impl Into<View>>) -> Pagination
 
-### `pagination::link()`
+/// Creates a pagination row from items of different types.
+pagination![item: impl Into<View>, ..] -> Pagination
 
-A page number: a square ghost button, in outline while it is the current page.
+/// Sets the width of the row. The default is `Fill`.
+.width(width: impl Into<Length>)
+```
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `.active(active)` | `bool` | `false` | Mark the link as the current page. |
-| `.on_press(message)` | `Message` | `None` | Publish `message` when pressed. |
+### `pagination::link(content)`
 
-### `pagination::previous()` / `pagination::next()`
+```api
+/// Creates a page number drawn as a square ghost button.
+pagination::link(content: impl Into<View>) -> pagination::Link
 
-Ghost buttons labelled "Previous" and "Next" beside a chevron.
+/// Marks the link as the current page. The current page is drawn with an
+/// outline. The default is `false`.
+.active(active: bool)
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `.label(label)` | `impl Into<View>` | `"Previous"` / `"Next"` | Replace the label. |
-| `.icon(icon)` | `impl Into<View>` | `‹` / `›` | Replace the chevron glyph with an icon. |
-| `.on_press(message)` | `Message` | `None` | Publish `message` when pressed. |
+/// Sets the message published when the link is pressed.
+.on_press(message: Message)
+```
+
+### `pagination::previous()` and `pagination::next()`
+
+```api
+/// Creates a ghost button labelled "Previous" after a chevron.
+pagination::previous() -> pagination::Step
+
+/// Creates a ghost button labelled "Next" before a chevron.
+pagination::next() -> pagination::Step
+
+/// Replaces the label.
+.label(label: impl Into<View>)
+
+/// Replaces the `‹` or `›` glyph with an icon.
+.icon(icon: impl Into<View>)
+
+/// Sets the message published when the button is pressed.
+.on_press(message: Message)
+```
 
 ### `pagination::ellipsis()`
 
-A 32px "more pages" marker. `.icon(icon)` replaces its `…` glyph.
+```api
+/// Creates a 32px marker for pages that are not shown.
+pagination::ellipsis() -> pagination::Ellipsis
+
+/// Replaces the `…` glyph with an icon.
+.icon(icon: impl Into<View>)
+```
