@@ -895,8 +895,8 @@ impl App {
         } else {
             description = description.size(page::MOBILE_BODY).line_height(1.5);
         }
-        let description =
-            container(description).max_width(if width >= 768.0 { 512.0 } else { f32::INFINITY });
+        let cap = if width >= 768.0 { 512.0 } else { f32::INFINITY };
+        let description = container(description).width(Shrink.max(cap));
 
         let total = self.pages.len();
         let curr = self.current_page;
@@ -945,8 +945,7 @@ impl App {
             bottom,
             left: gutter,
         })
-        .width(Fill)
-        .max_width(page::WIDE);
+        .width(Fill.max(page::WIDE));
         // The column scrolls to the window's edge, like the page, and keeps the
         // `px-2` gutter and the table of contents' `--sidebar-width` clear.
         let content = container(article).center_x(Fill).padding(

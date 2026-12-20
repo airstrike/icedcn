@@ -29,8 +29,8 @@ use crate::core::theme;
 use crate::core::widget::tree::{self, Tree};
 use crate::core::widget::{self, Operation};
 use crate::core::{
-    self, Background, Color, Event, Layout, Length, Padding, Pixels, Rectangle, Shadow, Shell,
-    Size, Theme, Vector, Widget, color,
+    self, Background, Color, Event, Layout, Length, Padding, Rectangle, Shadow, Shell, Size, Theme,
+    Vector, Widget, color,
 };
 
 /// A widget that aligns its contents inside of its boundaries.
@@ -115,49 +115,6 @@ where
     /// Sets the height of the [`Container`].
     pub fn height(mut self, height: impl Into<Length>) -> Self {
         self.height = height.into();
-        self
-    }
-
-    /// Sets the maximum width of the [`Container`].
-    ///
-    /// Folded into [`width`] as a [`Length::Bounded`] variant: when called
-    /// after `width(Fill)` or `width(Shrink)`, the cap propagates through
-    /// `Limits` cleanly and overrides any inherited cross-axis compression
-    /// from a `Shrink` ancestor.
-    ///
-    /// [`width`]: Self::width
-    pub fn max_width(mut self, max_width: impl Into<Pixels>) -> Self {
-        self.width = self.width.max(max_width);
-        self
-    }
-
-    /// Sets the maximum height of the [`Container`].
-    ///
-    /// See [`max_width`] for the folding semantics.
-    ///
-    /// [`max_width`]: Self::max_width
-    pub fn max_height(mut self, max_height: impl Into<Pixels>) -> Self {
-        self.height = self.height.max(max_height);
-        self
-    }
-
-    /// Sets the minimum width of the [`Container`].
-    ///
-    /// Folded into [`width`] as a [`Length::Bounded`] variant.
-    ///
-    /// [`width`]: Self::width
-    pub fn min_width(mut self, min_width: impl Into<Pixels>) -> Self {
-        self.width = self.width.min(min_width);
-        self
-    }
-
-    /// Sets the minimum height of the [`Container`].
-    ///
-    /// Folded into [`height`] as a [`Length::Bounded`] variant.
-    ///
-    /// [`height`]: Self::height
-    pub fn min_height(mut self, min_height: impl Into<Pixels>) -> Self {
-        self.height = self.height.min(min_height);
         self
     }
 

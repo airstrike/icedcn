@@ -403,8 +403,7 @@ impl<'a> Component<'a, Message, Theme> for Files {
         let gap = if self.0 == Example::States { 8 } else { 12 };
         Element::from(
             container(column(list).spacing(gap).width(Fill))
-                .width(Fill)
-                .max_width(384)
+                .width(Fill.max(384))
                 .padding([48, 0]),
         )
     }

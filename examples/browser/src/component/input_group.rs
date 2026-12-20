@@ -198,8 +198,7 @@ fn demo<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
             .addon(addon(icon::search().size(16).line_height(1.0)))
             .addon(addon("12 results").align(Align::InlineEnd)),
     )
-    .width(Fill)
-    .max_width(320.)
+    .width(Fill.max(320.))
     .into()
 }
 
@@ -260,8 +259,7 @@ fn shortcut<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
             .addon(addon(icon::search().size(16).line_height(1.0)))
             .addon(addon(kbd("⌘K")).align(Align::InlineEnd)),
     )
-    .width(Fill)
-    .max_width(384.)
+    .width(Fill.max(384.))
     .into()
 }
 
@@ -274,8 +272,7 @@ fn inline_start<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
         .label("Input")
         .description("Icon positioned at the start."),
     )
-    .width(Fill)
-    .max_width(384.)
+    .width(Fill.max(384.))
     .into()
 }
 
@@ -288,8 +285,7 @@ fn inline_end<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
         .label("Input")
         .description("Icon positioned at the end."),
     )
-    .width(Fill)
-    .max_width(384.)
+    .width(Fill.max(384.))
     .into()
 }
 
@@ -470,8 +466,7 @@ fn editor<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
             .divider(),
         ),
     )
-    .width(Fill)
-    .max_width(448.)
+    .width(Fill.max(448.))
     .into()
 }
 
@@ -491,7 +486,6 @@ fn custom<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
             .align(Align::BlockEnd),
         ),
     )
-    .width(Fill)
-    .max_width(384.)
+    .width(Fill.max(384.))
     .into()
 }

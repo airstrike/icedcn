@@ -61,8 +61,7 @@ impl<'a, T: 'a, K: Ord + Clone + 'static, M: Clone + 'static> Table<'a, T, K, M>
                     .on_input(Event::Filter)
                     .width(Fill),
             )
-            .width(Fill)
-            .max_width(384);
+            .width(Fill.max(384));
             toolbar = toolbar.push(container(field).width(Fill).into());
         } else {
             toolbar = toolbar.push(crate::space::horizontal().into());

@@ -8,6 +8,5 @@ container(
         .step(1.0)
         .disabled(true),
 )
-.width(Fill)
-.max_width(320)
+.width(Fill.max(320))
 ```

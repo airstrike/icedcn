@@ -7,6 +7,5 @@ container(
         .default_value(75.0)
         .step(1.0),
 )
-.width(Fill)
-.max_width(320)
+.width(Fill.max(320))
 ```

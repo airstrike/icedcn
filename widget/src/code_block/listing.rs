@@ -198,7 +198,7 @@ impl Layout {
             );
             let row = container(row![line].width(content_width))
                 .width(content_width)
-                .min_height(line_height)
+                .height(Shrink.min(line_height))
                 .padding(Padding {
                     left: pin.unwrap_or(padding),
                     right: padding,

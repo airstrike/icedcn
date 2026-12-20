@@ -1,7 +1,7 @@
 //! Collapsible sections, controls and a file explorer.
 
 use crate::icon;
-use icedcn::{Center, Element, Fill, Padding, theme};
+use icedcn::{Center, Element, Fill, Padding, Shrink, theme};
 // RTL is omitted because the native application uses left-to-right layout.
 
 use iced::Task;
@@ -405,7 +405,7 @@ impl page::Page for CollapsiblePage {
     fn docs_preview(&self, id: &str, outer: &Theme) -> Element<'_, Message, Theme> {
         container(self.themed_preview(id, outer))
             .width(Fill)
-            .min_height(if id == "file-tree" { 576 } else { 288 })
+            .height(Shrink.min(if id == "file-tree" { 576 } else { 288 }))
             .align_x(Center)
             .align_y(if matches!(id, "demo" | "basic") {
                 Vertical::Top

@@ -141,7 +141,6 @@ impl page::Page for KbdPage {
                         input_group::addon(kbd::group![kbd("⌘"), kbd("K")]).align(Align::InlineEnd),
                     ),
             )
-            .max_width(320)
             .width(Fill)
             .into(),
 

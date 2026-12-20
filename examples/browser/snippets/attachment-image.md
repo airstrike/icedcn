@@ -59,7 +59,6 @@ container(
     ))
     .fade_to(canvas),
 )
-.width(Fill)
-.max_width(384)
+.width(Fill.max(384))
 .padding([48, 0])
 ```

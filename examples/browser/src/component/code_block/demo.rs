@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use icedcn::widget::code_block::{LineStyle, ansi};
 use icedcn::widget::{Component, Widget, code_block, component};
 use icedcn::widget::{bubble, button, column, container, markdown, message, tabs, text, trace};
-use icedcn::{Destructive, Element, Fill, Rectangle, Renderer, Size, Theme, View};
+use icedcn::{Destructive, Element, Fill, Rectangle, Renderer, Shrink, Size, Theme, View};
 
 use super::samples::*;
 use crate::{icon, page};
@@ -190,7 +190,7 @@ impl State {
         }
         container(items)
             .padding([24, 0])
-            .min_height(448)
+            .height(Shrink.min(448))
             .width(Fill)
             .into()
     }

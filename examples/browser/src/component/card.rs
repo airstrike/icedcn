@@ -307,7 +307,7 @@ impl page::Page for CardPage {
         };
         container(self.themed_preview(id, outer))
             .center_x(Fill)
-            .min_height(height)
+            .height(Shrink.min(height))
             .align_y(Center)
             .into()
     }

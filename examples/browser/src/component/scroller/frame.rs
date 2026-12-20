@@ -267,8 +267,7 @@ impl Demo {
                 .close_delay(Duration::ZERO)
                 .width(256);
             let outlined = container(row![card, nav].width(Fill).spacing(12).align_y(Center))
-                .width(Fill)
-                .max_width(432);
+                .width(Fill.max(432));
             container(outlined).width(Fill).align_x(Right).into()
         } else {
             card.into()
@@ -292,8 +291,7 @@ impl Demo {
             caption
         };
         let caption = container(caption)
-            .width(Fill)
-            .max_width(caption_width)
+            .width(Fill.max(caption_width))
             .padding([0, 2]);
         column![card, caption]
             .spacing(16)

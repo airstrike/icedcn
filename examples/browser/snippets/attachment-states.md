@@ -76,8 +76,7 @@ container(
     .spacing(8)
     .width(Fill),
 )
-.width(Fill)
-.max_width(384)
+.width(Fill.max(384))
 .padding([48, 0])
 ```
 

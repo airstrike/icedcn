@@ -83,11 +83,11 @@ impl Platform {
             .clip(true);
         let frame = container(column![titlebar, content.into()].width(Fill).height(Fill))
             .id("example-window")
-            .width(Fill)
-            .max_width(if framed { max_width } else { f32::INFINITY })
-            .height(Fill)
-            .max_height(if framed { 780. } else { f32::INFINITY })
-            .min_height(if framed { 480. } else { 0. })
+            .width(Fill.max(if framed { max_width } else { f32::INFINITY }))
+            .height(
+                Fill.max(if framed { 780. } else { f32::INFINITY })
+                    .min(if framed { 480. } else { 0. }),
+            )
             .padding(if framed { 1 } else { 0 })
             .style(move |theme: &Theme| {
                 if !framed {

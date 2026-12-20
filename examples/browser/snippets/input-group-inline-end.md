@@ -16,8 +16,7 @@ fn inline_end<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
         .label("Input")
         .description("Icon positioned at the end."),
     )
-    .width(Fill)
-    .max_width(384.)
+    .width(Fill.max(384.))
     .into()
 }
 ```

@@ -140,8 +140,7 @@ impl page::Page for SliderPage {
     fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         match id {
             "demo" => container(slider(0.0..=100.0).default_value(75.0).step(1.0))
-                .width(Fill)
-                .max_width(320.0)
+                .width(Fill.max(320.0))
                 .into(),
 
             "disabled" => container(
@@ -150,8 +149,7 @@ impl page::Page for SliderPage {
                     .step(1.0)
                     .disabled(true),
             )
-            .width(Fill)
-            .max_width(320.0)
+            .width(Fill.max(320.0))
             .into(),
 
             "range" => container(
@@ -159,13 +157,11 @@ impl page::Page for SliderPage {
                     .default_value([25.0, 50.0])
                     .step(5),
             )
-            .width(Fill)
-            .max_width(320.0)
+            .width(Fill.max(320.0))
             .into(),
 
             "multiple" => container(slider::multiple(0.0..=100.0, [10.0, 20.0, 70.0]).step(10))
-                .width(Fill)
-                .max_width(320.0)
+                .width(Fill.max(320.0))
                 .into(),
 
             "vertical" => row![

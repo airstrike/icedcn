@@ -21,5 +21,5 @@ let items = accordion![
 ]
 .default_value(0);
 
-container(items).width(Fill).max_width(512)
+container(items).width(Fill.max(512))
 ```

@@ -19,8 +19,7 @@ fn custom<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
             .align(Align::BlockEnd),
         ),
     )
-    .width(Fill)
-    .max_width(384.)
+    .width(Fill.max(384.))
     .into()
 }
 ```

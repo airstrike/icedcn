@@ -64,7 +64,7 @@ impl TextareaPage {
 
 /// The preview's `w-full` column, capped like the docs' preview.
 fn full<'a>(content: impl Into<View<'a, Message>>) -> Element<'a, Message, Theme> {
-    container(content).width(Fill).max_width(320).into()
+    container(content).width(Fill.max(320)).into()
 }
 
 impl page::Page for TextareaPage {

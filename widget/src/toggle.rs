@@ -26,6 +26,7 @@
 
 mod widget;
 
+use iced_core::Length::Shrink;
 use iced_core::alignment::{Horizontal, Vertical};
 use iced_widget::{Renderer, Widget};
 use icedcn_core::Theme;
@@ -155,8 +156,8 @@ impl<'a, Message: 'a, W: Into<View<'a, Message>>> Compose<Message> for Toggle<'a
         // `h-8 min-w-8 px-2.5` (sm: `h-7 min-w-7`, lg: `h-9 min-w-9`).
         let height = size.height();
         let surface = crate::container(content)
+            .width(Shrink.min(height))
             .height(height)
-            .min_width(height)
             .padding([0.0, size.padding().left])
             .align_x(Horizontal::Center)
             .align_y(Vertical::Center);

@@ -194,8 +194,7 @@ fn receipt<'a>() -> View<'a, Message> {
         .spacing(10)
         .width(Fill),
     )
-    .width(Fill)
-    .max_width(254)
+    .width(Fill.max(254))
     .padding(18)
     .style(card)
     .into()
@@ -215,7 +214,6 @@ fn editor<'a>() -> View<'a, Message> {
             code_block::title("main.rs").icon(icon::file_code()),
         )),
     )
-    .width(Fill)
-    .max_width(274)
+    .width(Fill.max(274))
     .into()
 }

@@ -610,7 +610,7 @@ fn framed_example<'a>(
     let preview_el: Element<'_, super::Message, Theme> = container(preview)
         .center_x(Fill)
         .align_y(Center)
-        .min_height(backdrop.min_height)
+        .height(Shrink.min(backdrop.min_height))
         .padding(backdrop.padding)
         .style(backdrop.surface)
         .into();
@@ -689,7 +689,7 @@ fn code_panel_with_border<'a>(
     if expanded {
         with_copy(inner, copy)
     } else {
-        let truncated = inner.max_height(COLLAPSED_CODE_HEIGHT).clip(true);
+        let truncated = inner.height(Shrink.max(COLLAPSED_CODE_HEIGHT)).clip(true);
 
         let view_code_btn: View<'_, super::Message> = button("View Code")
             .style(button::Outline + opaque() + radius(Lg))
@@ -886,20 +886,16 @@ fn fit<'a>(
     content: impl Into<View<'a, super::Message>>,
     width: f32,
 ) -> Element<'a, super::Message, Theme> {
-    container(
-        container(content)
-            .width(Fill)
-            .max_width(width.clamp(PROSE, WIDE)),
-    )
-    .center_x(Fill)
-    .into()
+    container(container(content).width(Fill.max(width.clamp(PROSE, WIDE))))
+        .center_x(Fill)
+        .into()
 }
 
 /// Centres `content` at most [`PROSE`] wide in the docs column.
 pub fn prose<'a>(
     content: impl Into<View<'a, super::Message>>,
 ) -> Element<'a, super::Message, Theme> {
-    container(container(content).width(Fill).max_width(PROSE))
+    container(container(content).width(Fill.max(PROSE)))
         .center_x(Fill)
         .into()
 }

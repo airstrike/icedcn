@@ -72,11 +72,7 @@ impl MessagePage {
 }
 
 fn frame(body: impl Into<View<'static, Message>>) -> View<'static, Message> {
-    container(body)
-        .width(Fill)
-        .max_width(384)
-        .padding([48, 0])
-        .into()
+    container(body).width(Fill.max(384)).padding([48, 0]).into()
 }
 fn portrait(number: usize, fallback: &'static str) -> View<'static, Message> {
     static AVATARS: LazyLock<[image::Handle; 3]> = LazyLock::new(|| {

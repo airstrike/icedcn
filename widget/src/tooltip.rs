@@ -21,6 +21,7 @@ pub(crate) mod interaction;
 use interaction::{Interaction, Mode};
 use std::time::Duration;
 
+use iced_core::Length::Shrink;
 use iced_core::Pixels;
 use iced_widget::{Renderer, Widget, anchored};
 use icedcn_core::Padding;
@@ -146,7 +147,7 @@ impl<'a, Message: 'a> Compose<Message>
 
         let panel = crate::container(self.content)
             .padding(self.padding)
-            .max_width(320)
+            .width(Shrink.max(320))
             .style(self.style);
 
         Interaction::new(

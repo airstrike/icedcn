@@ -42,8 +42,7 @@ fn panel(label: &'static str) -> View<'static, Message> {
 }
 fn frame(group: impl Into<View<'static, Message>>, width: f32) -> View<'static, Message> {
     container(group)
-        .width(Fill)
-        .max_width(width)
+        .width(Fill.max(width))
         .height(200)
         .padding(1)
         .clip(true)

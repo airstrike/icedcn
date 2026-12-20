@@ -12,6 +12,5 @@ container(
                 .align(Align::InlineEnd),
         ),
 )
-.max_width(320)
 .width(Fill)
 ```

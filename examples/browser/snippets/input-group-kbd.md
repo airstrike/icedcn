@@ -10,8 +10,7 @@ fn shortcut<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
             .addon(addon(icon::search().size(16).line_height(1.0)))
             .addon(addon(kbd("⌘K")).align(Align::InlineEnd)),
     )
-    .width(Fill)
-    .max_width(384.)
+    .width(Fill.max(384.))
     .into()
 }
 ```

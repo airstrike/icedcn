@@ -52,8 +52,7 @@ fn editor<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
             .divider(),
         ),
     )
-    .width(Fill)
-    .max_width(448.)
+    .width(Fill.max(448.))
     .into()
 }
 ```

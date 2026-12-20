@@ -147,10 +147,7 @@ impl Example {
                 .into(),
             );
         }
-        container(col.push(result))
-            .width(Fill)
-            .max_width(448.)
-            .into()
+        container(col.push(result)).width(Fill.max(448.)).into()
     }
 }
 impl<'a> Component<'a, Message, Theme> for Example {

@@ -14,6 +14,7 @@
 //! ```
 
 use iced_core::Alignment;
+use iced_core::Length::Shrink;
 use iced_core::alignment::{Horizontal, Vertical};
 use iced_widget::Renderer;
 use icedcn_core::Theme;
@@ -95,8 +96,8 @@ impl<Message, W: Compose<Message>> Compose<Message> for Kbd<W> {
 
         // `h-5 min-w-5 px-1`, centered.
         let key = crate::container(self.content)
+            .width(Shrink.min(20))
             .height(20)
-            .min_width(20)
             .padding([0, 4])
             .align_x(Horizontal::Center)
             .align_y(Vertical::Center)

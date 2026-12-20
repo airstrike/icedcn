@@ -5,7 +5,7 @@ pub mod widget;
 use crate::compose::{Compose, Inherited};
 use iced_core::alignment::{Horizontal, Vertical};
 use iced_core::widget::Id;
-use iced_core::{Length, Padding, Pixels};
+use iced_core::{Length, Padding};
 use iced_widget::Renderer;
 use iced_widget::container::StyleFn;
 use icedcn_core::Theme;
@@ -64,38 +64,6 @@ impl<W> Container<W> {
 
     pub fn height(mut self, height: impl Into<Length>) -> Self {
         self.height = height.into();
-        self
-    }
-
-    /// Caps the [`Container`] width. Folded into `width` as a
-    /// [`Length::Bounded`] variant — when chained after `.width(Fill)` or
-    /// `.width(Shrink)`, the cap propagates through `Limits` cleanly and
-    /// overrides any inherited cross-axis compression from a `Shrink`
-    /// ancestor (the iced flex pass-2 collapse-to-zero pathology).
-    pub fn max_width(mut self, max_width: impl Into<Pixels>) -> Self {
-        self.width = self.width.max(max_width);
-        self
-    }
-
-    /// Caps the [`Container`] height. See [`max_width`] for the folding semantics.
-    ///
-    /// [`max_width`]: Self::max_width
-    pub fn max_height(mut self, max_height: impl Into<Pixels>) -> Self {
-        self.height = self.height.max(max_height);
-        self
-    }
-
-    /// Sets a minimum width on the [`Container`]. Folded into `width` as a
-    /// [`Length::Bounded`] variant.
-    pub fn min_width(mut self, min_width: impl Into<Pixels>) -> Self {
-        self.width = self.width.min(min_width);
-        self
-    }
-
-    /// Sets a minimum height on the [`Container`]. Folded into `height` as a
-    /// [`Length::Bounded`] variant.
-    pub fn min_height(mut self, min_height: impl Into<Pixels>) -> Self {
-        self.height = self.height.min(min_height);
         self
     }
 
@@ -212,7 +180,7 @@ impl<Message, W: Compose<Message>> Compose<Message> for Container<W> {
 mod tests {
     use super::*;
     use crate::{column, container, row};
-    use iced_core::Length::Fill;
+    use iced_core::Length::{Fill, Shrink};
     use iced_core::widget::Operation;
     use iced_core::{Element, Rectangle};
     use iced_test::simulator::simulator;
@@ -247,7 +215,7 @@ mod tests {
                 .width(Fill.min(108)),
             )
             .fit_content()
-            .max_width(maximum)
+            .width(Shrink.max(maximum))
             .id("surface")
             .into();
             let mut ui = simulator(content);

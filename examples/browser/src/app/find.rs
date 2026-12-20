@@ -227,9 +227,8 @@ impl App {
         let wide = width >= 1280.0;
         let desktop = width >= 1024.0;
         let placed = container(bar)
-            .width(Fill)
-            .align_x(Right)
-            .max_width(crate::page::WIDE);
+            .width(Fill.max(crate::page::WIDE))
+            .align_x(Right);
         let gutter = if phone { 8.0 } else { 0.0 };
 
         Some(

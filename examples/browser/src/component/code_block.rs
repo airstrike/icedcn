@@ -79,14 +79,12 @@ impl page::Page for CodeBlockPage {
     }
     fn docs_preview(&self, id: &str, theme: &Theme) -> Element<'_, Message, Theme> {
         container(demo::show(id, theme.neutral.is_dark, self.state.page_index))
-            .width(Fill)
-            .max_width(if id == "demo" { 512 } else { 448 })
+            .width(Fill.max(if id == "demo" { 512 } else { 448 }))
             .into()
     }
     fn preview(&self, id: &str) -> Element<'_, Message, Theme> {
         container(demo::show(id, false, self.state.page_index))
-            .width(Fill)
-            .max_width(if id == "demo" { 512 } else { 448 })
+            .width(Fill.max(if id == "demo" { 512 } else { 448 }))
             .into()
     }
 }

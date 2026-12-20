@@ -75,8 +75,7 @@ pub fn view(sale: &Sale) -> Element<'_, Message, Theme> {
                         .on_submit(Message::SubmitItem(item.id))
                         .width(Fill),
                 )
-                .width(Fill)
-                .min_width(160),
+                .width(Fill.min(160)),
             ),
             table::cell(
                 input("Quantity")

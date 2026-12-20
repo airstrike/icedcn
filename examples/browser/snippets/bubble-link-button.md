@@ -29,11 +29,7 @@ fn example<'a>() -> View<'a> {
 }
 
 fn frame<'a>(body: impl Into<View<'a>>) -> View<'a> {
-    container(body)
-        .padding([48, 0])
-        .width(Fill)
-        .max_width(384)
-        .into()
+    container(body).padding([48, 0]).width(Fill.max(384)).into()
 }
 
 fn suggestion<'a>(label: &'a str, notice: &'a str) -> View<'a> {

@@ -35,8 +35,7 @@ pub(super) fn view<'a>(width: f32) -> Element<'a, Message, Theme> {
             .align_x(Center).width(Fill),
         container(text::p("Beautifully designed components, built with Rust and iced.\nCompose, customize, and make them your own.")
             .size(if mobile { 16. } else { 18. })
-            .line_height(Pixels(28.)).align_x(Center).width(Fill))
-            .max_width(720).center_x(Fill),
+            .line_height(Pixels(28.)).align_x(Center).width(Fill)).center_x(Fill),
         container(row![
             button("Get Started").anchor().on_press(Message::GoTo("/docs/installation")),
             button("View Components").anchor().style(button::Secondary)

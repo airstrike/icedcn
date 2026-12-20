@@ -116,8 +116,7 @@ pub fn view(state: &State, viewport_width: f32) -> iced::Element<'_, Message, Th
             192.0
         })
     })
-    .height(Fill)
-    .max_height(986)
+    .height(Fill.max(986))
     .clip(true)
     .style(rail_style);
     let mut design = Design::dark();

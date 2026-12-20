@@ -146,8 +146,7 @@ fn view(id: &str, page_index: usize) -> View<'static, Message> {
         _ => unreachable!("unknown Marker example {id}"),
     };
     container(group.width(Fill).padding([48, 0]))
-        .width(Fill)
-        .max_width(384)
+        .width(Fill.max(384))
         .into()
 }
 impl page::Page for MarkerPage {

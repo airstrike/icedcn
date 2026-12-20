@@ -199,8 +199,7 @@ impl<Message> Compose<Message> for Tooltip {
             );
         }
         let surface = container(content)
-            .width(self.width)
-            .min_width(128)
+            .width(self.width.min(128))
             .padding([6, 10])
             .style(chart::tooltip);
         if self.width == Shrink {
