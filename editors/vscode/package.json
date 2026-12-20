@@ -1,14 +1,23 @@
 {
   "name": "icedcn-theme",
   "displayName": "icedcn",
-  "description": "The icedcn dark code theme.",
-  "version": "0.1.3",
+  "description": "The icedcn dark theme, with Geist for the interface.",
+  "version": "0.2.0",
   "publisher": "icedcn",
   "license": "MIT",
   "engines": {
     "vscode": "^1.80.0"
   },
-  "categories": ["Themes"],
+  "categories": [
+    "Themes"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "extensionDependencies": [
+    "subframe7536.custom-ui-style"
+  ],
   "contributes": {
     "themes": [
       {
