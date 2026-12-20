@@ -1,10 +1,12 @@
-### ButtonGroupSeparator
+### Separator
 
-Visually divides buttons within a group. Its orientation is independent of the group's orientation.
+```api
+/// Creates a 1px divider for a group. The default orientation is vertical.
+button::group::separator() -> group::Separator
 
-| Builder | Type | Default |
-| --- | --- | --- |
-| `.orientation(...)` | `Horizontal` or `Vertical` | `Vertical` |
+/// Sets the axis of the separator. It does not depend on the axis of the group.
+.orientation(orientation: impl Into<Orientation>)
+```
 
 ```rust
 use icedcn::widget::button::group;

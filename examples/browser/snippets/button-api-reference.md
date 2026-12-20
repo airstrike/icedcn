@@ -1,30 +1,116 @@
 ### Button
 
-`button(content)` creates a Button from any `impl Into<View>`. `button![icon::plus(), "Label"]` composes inline children with the size variant's gap. Application messages belong in `on_press`; without a handler, the button stays enabled and can serve as an owner's trigger.
+```api
+/// Creates a button with the default style and size.
+button(content: impl Into<View>) -> Button
 
-| Builder | Type | Default | Behavior |
-| --- | --- | --- | --- |
-| `.style(style)` | `button::IntoStyle` | `button::Default` | `Default`, `Outline`, `Secondary`, `Ghost`, `Destructive`, `Link`, or a tweaked `Spec`. Link adds its underline on hover. |
-| `.size(size)` | `impl Into<Size>` | `Size::Default` | `Xs` 24px, `Sm` 28px, default 32px, `Lg` 36px. Text and gaps inherit the chosen size. |
-| `.square()` | — | `false` | Combine with `Xs`, `Sm`, default or `Lg` for 24/28/32/36px square controls. Set an embedded SVG to 12px for icon-xs and 16px for the others. |
-| `.anchor()` | — | `false` | Navigation appearance and pointer cursor; pair with `.on_press(Message::OpenUrl(...))`. The application opens the destination in `update`. |
-| `.on_press(message)` | `Message` | `None` | Publish on activation. Handler presence does not determine enabled state. |
-| `.disabled(disabled)` | `bool` | `false` | Half-opacity paint, no input and no focus traversal. Disabled ancestors also disable the control. |
-| `.rounded()` | — | `false` | Pill or circular outline. |
-| `.icon_start()` / `.icon_end()` | — | `false` | Reduce the corresponding padding for an inline icon or spinner. |
-| `.invalid(invalid)` | `bool` | `false` | Destructive border and ring, including dark-theme treatment. |
-| `.expanded(expanded)` | `bool` | `false` | Expanded appearance for Outline, Ghost and Secondary. |
-| `.has_popup(has_popup)` | `bool` | `false` | Suppress the 1px active translation for a popup trigger. |
-| `.translate(translate)` | `bool` | `true` | Enable or suppress the 1px press translation. |
-| `.weight(weight)` | `impl Into<Weight>` | `Weight::Medium` | Cascades to composed text. |
-| `.interaction(cursor)` | `button::Interaction` | Default arrow | Override the pointer affordance. |
-| `.height(height)` | `impl Into<Pixels>` | Size height | Override height while retaining typography. |
-| `.width(width)` | `impl Into<Length>` | Intrinsic | Fill or constrain the control. Content stays centered when the parent stretches it. Squares keep equal width and height. |
-| `.padding(padding)` | `impl Into<Padding>` | Size padding | Override content padding. Button adds the 1px border outside horizontal padding. |
-| `.inset(padding)` | `impl Into<Padding>` | Zero | Separate the painted surface from the hitbox. |
-| `.focus_ring(width, color)` | Pixels, theme function | Variant ring | Override the keyboard-focus ring. |
-| `.map_style(transform)` | Stock Style → Stock Style | Identity | Transform stock paint fields while retaining rich underline/ring information. Button Group uses this to join corners. |
+/// Creates a button with several inline children. The gap is set by the size.
+button![child: impl Into<View>, ..] -> Button
 
-Stock `iced::widget::button::StyleFn` callbacks and typed closures remain supported. Their paint is retained without guessing a variant from its colors; they do not acquire an underline or focus ring automatically. Variant tags and `Spec` preserve that information before conversion. The legacy stock callback geometry remains unchanged.
+/// Adds inline content of the same type after the existing children.
+.push(content: W)
 
-A variant of your own declared with `variant! { pub struct Confirm: button; }` is accepted bare by `.style(..)`; see [Theming](icedcn://guide/theming). `Spec::new(function)` keeps the function's paint, geometry and disabled look, and still adds the focus and invalid rings and any tweaks.
+/// Sets the style: `button::Default`, `button::Outline`, `button::Secondary`,
+/// `button::Ghost`, `button::Destructive`, `button::Link`, a tweaked `Spec` or
+/// a style function. The default is `button::Default`.
+.style(style: impl button::IntoStyle)
+
+/// Sets the size: `Size::Xs` (24px), `Size::Sm` (28px), `Size::Default` (32px)
+/// or `Size::Lg` (36px). Text size and gaps depend on the selected size.
+.size(size: impl Into<Size>)
+
+/// Sets the text size of the label. The height, padding and gap are kept.
+.text_size(size: impl Into<Size>)
+
+/// Sets the font weight of the content. The default is `Weight::Medium`.
+.weight(weight: impl Into<Weight>)
+
+/// Sets the message published when the button is pressed. Without a message
+/// the button remains enabled and no message is published.
+.on_press(message: Message)
+
+/// Sets the message published when the button is pressed, if `Some`.
+.on_press_maybe(message: Option<Message>)
+
+/// Disables the button. It is drawn at half opacity, input is ignored and it is
+/// skipped by focus traversal. A disabled ancestor also disables it.
+.disabled(disabled: bool)
+
+/// Makes the button square. The sides are 24, 28, 32 or 36px at `Size::Xs`,
+/// `Sm`, `Default` or `Lg`. Set an embedded SVG to 12px at `Xs` and to 16px at
+/// the other sizes.
+.square()
+
+/// Makes the button fully rounded: a pill, or a circle when it is square.
+.rounded()
+
+/// Reduces the padding at the start for an icon or a spinner.
+.icon_start()
+
+/// Reduces the padding at the end for an icon or a spinner.
+.icon_end()
+
+/// Styles the button as a link and sets a pointer cursor. Set the destination
+/// with `.on_press(Message::OpenUrl(..))` and open it in `update`.
+.anchor()
+
+/// Draws the destructive border and ring, with the dark theme treatment. The
+/// button remains enabled.
+.invalid(invalid: bool)
+
+/// Applies the expanded look of a popup trigger to `button::Outline`,
+/// `button::Ghost` and `button::Secondary`.
+.expanded(expanded: bool)
+
+/// Marks a popup trigger. The button does not move down 1px when pressed.
+.has_popup(has_popup: bool)
+
+/// Marks a toggle button as pressed. In a code block header a pressed ghost
+/// button is drawn in the foreground color.
+.pressed(pressed: bool)
+
+/// Sets whether the button moves down 1px when pressed. The default is `true`.
+.translate(translate: bool)
+
+/// Sets whether hover colors change over 150ms. The default is `true`.
+.animate_hover(animate: bool)
+
+/// Sets the cursor on hover. The default is the arrow cursor.
+.interaction(interaction: button::Interaction)
+
+/// Sets the height. The text size of the size variant is kept. `Shrink` fits
+/// the content and the padding. The side length of a square button is
+/// unchanged unless the height is fixed.
+.height(height: impl Into<Length>)
+
+/// Sets the width. The default fits the content. The content is centered when
+/// the button is stretched. A square button has equal sides.
+.width(width: impl Into<Length>)
+
+/// Sets the padding around the content. The 1px border is added outside the
+/// horizontal padding.
+.padding(padding: impl Into<Padding>)
+
+/// Sets a transparent inset between the hit area and the painted surface. The
+/// default is zero.
+.inset(inset: impl Into<Padding>)
+
+/// Sets the ring drawn when the button has keyboard focus. The default is the
+/// ring of the variant.
+.focus_ring(width: impl Into<Pixels>, color: fn(&Theme) -> Color)
+
+/// Replaces the outer focus ring with a border inside the button.
+.focus_border(width: impl Into<Pixels>, color: fn(&Theme) -> Color)
+
+/// Transforms the resolved style after the button's own style is applied.
+/// `Style` is `iced::widget::button::Style`. The underline and ring are kept.
+/// Button groups apply it to join corners.
+.map_style(transform: impl Fn(Style) -> Style)
+
+/// Returns the fixed height, or the nominal height of the size.
+.size_height() -> f32
+```
+
+Stock `iced::widget::button::StyleFn` functions and typed closures are also accepted by `.style(..)`. Their paint is kept as given. No variant is inferred from their colors, and no underline or focus ring is added. Variant and `Spec` information is preserved through the conversion. The geometry of stock functions is unchanged.
+
+A variant declared with `variant! { pub struct Confirm: button; }` is accepted bare by `.style(..)`; see [Theming](icedcn://guide/theming). `Spec::new(function)` preserves the paint, geometry and disabled look of the function and adds the focus and invalid rings and any tweaks.

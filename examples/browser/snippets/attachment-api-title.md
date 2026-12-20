@@ -1,7 +1,8 @@
-### AttachmentTitle
+### Title
 
-Pass the filename as the required argument to `attachment(title)`. Filenames truncate at the available width and shimmer in the `Uploading` and `Processing` states.
+```api
+/// Creates a file card with the given file name.
+attachment(title: impl Into<String>) -> Attachment
+```
 
-| Argument | Type | Default |
-| --- | --- | --- |
-| `title` | `impl Into<String>` | Required |
+The file name is truncated at the available width. A shimmer is drawn over it in the `Uploading` and `Processing` states.

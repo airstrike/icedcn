@@ -1,10 +1,15 @@
-### AttachmentGroup
+### Group
 
-Use `attachment::group(cards)` for a horizontal row with 12 px gaps and 4 px vertical padding. Each card keeps its width. Wheel and arrow scrolling settle at card starts with 4 px scroll padding. Home and End reach the ends, and focusing an offscreen action reveals it.
+```api
+/// Creates a horizontal strip of cards with 12px gaps and 4px of vertical
+/// padding.
+attachment::group(
+    cards: impl IntoIterator<Item = impl Into<View>>,
+) -> attachment::Group
 
-The scrollbar is hidden. The strip fades its overflowing edges over the surrounding canvas; the fade is the smaller of 12% of its width and 40 px. Set `.fade_to(...)` when the canvas differs from the theme background, as the installed examples do.
+/// Sets the color used for the edge fade. Set it when the canvas differs from
+/// the theme background. The default is the theme background.
+.fade_to(background: fn(&Theme) -> Color)
+```
 
-| Builder | Type | Default |
-| --- | --- | --- |
-| `attachment::group(cards)` | Iterator of `View` | Required |
-| `.fade_to(...)` | `fn(&Theme) -> Color` | Theme background |
+Card sizes are unchanged. Wheel and arrow key scrolling stop at the start of a card, with 4px of scroll padding. Use Home and End to scroll to the ends. An action that receives focus off screen is scrolled into view. The scrollbar is hidden. The fade extends over the smaller of 12% of the strip's width and 40px. The examples set `.fade_to(..)`.

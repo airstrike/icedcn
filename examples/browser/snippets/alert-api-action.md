@@ -1,5 +1,9 @@
-### AlertAction
+### Action
 
-Use `.action(action)` to position a button or other action element in the top-right corner. It accepts `impl Into<View>` and defaults to `None`. The content is inset 8px from the inside of the border.
+```api
+/// Sets the action at the top right, usually a button. The default is no
+/// action.
+.action(action: impl Into<View>)
+```
 
-The child owns its interaction and publishes its own messages. Alert forwards inherited disabled state to the action. Clicking an action does not dismiss the alert.
+The action is inset 8px from the inside of the border. Its messages are set on the action itself. The action is disabled when an ancestor is disabled. Pressing the action does not dismiss the alert.

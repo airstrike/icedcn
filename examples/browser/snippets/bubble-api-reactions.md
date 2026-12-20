@@ -1,12 +1,14 @@
-### BubbleReactions
+### Reactions
 
-Displays overlapped reactions for a bubble. Use `.reactions(content, align, side)`; supply the reaction content, horizontal alignment, and vertical side.
+```api
+/// Sets the reactions drawn over the edge given by `side`. Their alignment is
+/// set by `align`. The content can be text, a row, a button, a tooltip or a
+/// popover.
+.reactions(content: impl Into<View>, align: Horizontal, side: Vertical)
 
-| Argument or builder | Type | Default | Behavior |
-|---|---|---|---|
-| `content` | `impl Into<View<'a, Message>>` | Required | Reaction text, a row, a button, tooltip or popover. |
-| `side` | `Vertical` | Required | `Top` or `Bottom` edge. |
-| `align` | `Horizontal` | Required | `Left` or `Right`, 12px from the bubble edge. |
-| `.reaction_padding(padding)` | `impl Into<Padding>` | `[2, 6]` | Use zero for reactions containing buttons. |
+/// Sets the space around the reactions. The default is `[2, 6]`. Use zero for
+/// reactions that hold buttons.
+.reaction_padding(padding: impl Into<Padding>)
+```
 
-The reaction is translated by 75% of its measured height beyond the edge; a 3px card-colored ring sits outside it. It does not add height to the conversation row. Leave vertical space between bubbles so overlapping reactions do not collide. Native labels and text alternatives are covered under Accessibility.
+Set `align` to `Left` or `Right` to place the reactions 12px from the edge of the bubble. `side` is `Top` or `Bottom`. The reactions are moved past the edge by 75% of their height and are drawn with a 3px ring in the card color. The reactions add no height to the conversation row, so leave vertical space between bubbles. Labels and text alternatives are covered under Accessibility.

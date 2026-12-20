@@ -1,10 +1,14 @@
-### BubbleGroup
+### Group
 
-Groups consecutive bubbles from the same sender.
+```api
+/// Creates a full-width column of bubbles from the same sender with 8px gaps.
+bubble::group(items: impl IntoIterator<Item = impl Into<View>>) -> Column
 
-| Constructor or builder | Type | Default | Behavior |
-|---|---|---|---|
-| `bubble::group(items)` | `impl IntoIterator<Item = View<'a, Message>>` | Required | A full-width column of bubbles. |
-| `.spacing(gap)` | `impl Into<Pixels>` | `8` | Vertical gap between adjacent bubbles. |
+/// Creates a group from bubbles of different types.
+bubble::group![item: impl Into<View>, ..] -> Column
 
-Set alignment on the bubbles themselves. The returned `Column` retains its normal layout builders, and surrounding Message alignment still cascades to its children.
+/// Sets the gap between bubbles. The default is 8px.
+.spacing(spacing: impl Into<Pixels>)
+```
+
+Set the alignment on each bubble. The other layout builders of the column also apply. Alignment set on an enclosing message is passed on to the bubbles.

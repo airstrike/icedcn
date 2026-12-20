@@ -1,11 +1,20 @@
 ### ButtonGroup
 
-A container that groups related buttons together with consistent styling. Construct it with `button::group![...]`, or `button::group(children)` over an iterator of controls of the same type.
+```api
+/// Groups controls of one type and joins their borders.
+button::group(
+    children: impl IntoIterator<Item = impl Into<View>>,
+) -> ButtonGroup
 
-| Builder | Type | Default |
-| --- | --- | --- |
-| `.orientation(...)` | `Horizontal` or `Vertical` | `Horizontal` |
-| `.width(...)` | `impl Into<Length>` | `Length::Shrink` |
+/// Groups controls of different types.
+button::group![child: impl Into<View>, ..] -> ButtonGroup
+
+/// Sets the axis: `Horizontal` or `Vertical`. The default is `Horizontal`.
+.orientation(orientation: impl Into<Orientation>)
+
+/// Sets the width. The default is `Length::Shrink`.
+.width(width: impl Into<Length>)
+```
 
 ```rust
 use icedcn::{View, widget::button};
@@ -23,4 +32,4 @@ pub fn nested<'a>() -> View<'a> {
 }
 ```
 
-Nest multiple button groups to create complex layouts with spacing. See Nested for more details. Buttons, inputs, selects and input groups consume the joining context through `Compose`. Tooltips and popup triggers preserve that context; popup content starts a separate surface. Inherited size and disabled state continue through nested groups.
+Nested groups are placed 8px apart. See Nested for more details. In a group the borders of buttons, inputs, selects and input groups are joined. Borders remain joined through tooltips and popup triggers. Popup content is a separate surface. Inherited size and disabled state are passed on through nested groups.

@@ -1,25 +1,41 @@
 ### Badge
 
-Constructor for a `Badge`. The single-arg constructor takes any `impl Into<View>`; the `badge!` macro wraps multiple children in a row with 4px spacing for the icon + label idiom.
+```api
+/// Creates a badge with the default style.
+badge(content: impl Into<View>) -> Badge
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `.style(style)` | `impl badge::IntoStyle` | `badge::Default` | The variant: `badge::Secondary`, `badge::Destructive`, `badge::Outline`, `badge::Ghost`, `badge::Link`, or a tweaked `Spec`. |
-| `.state_style(style)` | `Fn(&Theme, badge::Status) -> badge::Style` | None | Replace all paint with a state-aware style function. |
-| `.invalid(invalid)` | `bool` | `false` | Destructive border and keyboard focus ring. |
-| `.disabled(disabled)` | `bool` | `false` | Suppress input, focus and hover; disabled ancestry also applies. |
-| `.on_press(message)` | `Message` | `None` | Make the badge clickable (pointer, keyboard focus and activation). |
+/// Creates a badge from several children laid out in a row with a 4px gap.
+badge![child: impl Into<View>, ..] -> Badge
 
-Use `.icon_start()` or `.icon_end()` to reduce the padding on the icon side to 6px, plus the 1px border.
+/// Sets the style: a variant, a tweaked `Spec` or a style function. The default
+/// is `badge::Default`.
+.style(style: impl badge::IntoStyle)
 
-**`badge!`**
+/// Sets a style function based on the badge's status. All other styling is
+/// replaced.
+.state_style(style: impl Fn(&Theme, badge::Status) -> badge::Style)
 
-Wraps multiple children in a `Row` with 4px spacing. The variant is set after the macro.
+/// Reduces the padding on the start side to 6px for an icon. The 1px border is
+/// added to it.
+.icon_start()
 
-| Macro | Description |
-| --- | --- |
-| `badge!["text", icon::foo()].icon_end()` | Icon on the right. |
-| `badge![icon::foo(), "text"].icon_start().style(badge::Secondary)` | Icon on the left, secondary variant. |
+/// Reduces the padding on the end side to 6px for an icon. The 1px border is
+/// added to it.
+.icon_end()
+
+/// Draws the destructive border. When the badge has keyboard focus, the
+/// destructive ring is also drawn. The default is `false`.
+.invalid(invalid: bool)
+
+/// Disables input, focus and hover. The badge is also disabled when an
+/// ancestor is disabled. The default is `false`.
+.disabled(disabled: bool)
+
+/// Makes the badge pressable and sets the message published when it is
+/// pressed. A pressable badge has a pointer cursor and can receive keyboard
+/// focus.
+.on_press(message: Message)
+```
 
 **Variants**
 
@@ -28,13 +44,13 @@ Wraps multiple children in a `Row` with 4px spacing. The variant is set after th
 | `badge::Default` | Primary-foreground pill. |
 | `badge::Secondary` | Muted background. |
 | `badge::Destructive` | Destructive foreground on a tinted background. |
-| `badge::Outline` | Border-only, transparent background. |
+| `badge::Outline` | Border only, transparent background. |
 | `badge::Ghost` | Transparent pill with a muted surface on hover, including passive badges. |
 | `badge::Link` | Primary-colored text on a transparent surface, underlined on hover. |
 
-Variants retain their hover and focus rules. A `Spec` applies its tweaks after those rules, in the order supplied; `hover`, `focus`, `active` and `disabled` conditions are supported. Focus rings require an interactive badge with keyboard-visible focus. Pointer activation retains focus without showing the keyboard ring.
+Each variant has hover and focus rules. The tweaks of a `Spec` are applied after those rules in the order given; `hover`, `focus`, `active` and `disabled` conditions are supported. A focus ring is drawn only on a pressable badge with keyboard focus. A pointer press sets focus without the ring.
 
-Existing one-argument `container::StyleFn` style functions remain accepted by `.style()`. They supply static paint in every state, without automatic variant hover, underline or focus effects. Use `.state_style()` for a two-argument style function. The last `.style()` or `.state_style()` call replaces all earlier styling. A style function can extend a variant by resolving a `Spec` for the supplied `Status`. A variant of your own declared with `variant! { pub struct Confirm: badge; }` is accepted bare by `.style(..)`; see [Theming](icedcn://guide/theming).
+A one-argument `container::StyleFn` is also accepted by `.style(..)`. Its paint is used in every state with no hover, underline or focus effects. Use `.state_style(..)` for a function of the theme and the status. The last `.style(..)` or `.state_style(..)` call takes priority over earlier styling. A style function can extend a variant by resolving a `Spec` for the given `Status`. A variant declared with `variant! { pub struct Confirm: badge; }` is accepted bare by `.style(..)`; see [Theming](icedcn://guide/theming).
 
 ```rust
 use icedcn::View;

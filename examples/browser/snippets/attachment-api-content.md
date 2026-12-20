@@ -1,3 +1,3 @@
-### AttachmentContent
+### Content
 
-The builder groups the required filename with the optional description, lays the pair out beside or below the media, and clips overflowing text. Set the two values on the attachment itself.
+In `attachment(title)` the file name and description are laid out beside or below the media. Text that overflows is clipped. Set the file name and description on the attachment.

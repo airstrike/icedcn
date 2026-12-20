@@ -1,7 +1,7 @@
-### AttachmentDescription
+### Description
 
-Show secondary information such as the file type, size, upload progress, or failure reason below the filename.
-
-| Builder | Type | Default |
-| --- | --- | --- |
-| `.description(...)` | `impl Into<String>` | No description |
+```api
+/// Sets the line below the file name, such as the file type, the size, the
+/// upload progress or the reason for a failure. The default is no description.
+.description(description: impl Into<String>)
+```

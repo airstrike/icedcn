@@ -1,5 +1,11 @@
-### BreadcrumbEllipsis
+### Ellipsis
 
-`breadcrumb::ellipsis(None)` is a static collapsed-trail indicator. It centers a 16px Lucide ellipsis in a 20px square with the SVG feature; without SVG it uses a text glyph. `breadcrumb::ellipsis(Some(message))` makes the indicator keyboard and pointer actionable. The application decides which crumbs to collapse.
+```api
+/// Creates an ellipsis item. With `Some(message)` it can be pressed and
+/// focused. With `None` it is a static indicator.
+breadcrumb::ellipsis(on_press: Option<Message>) -> breadcrumb::Item
+```
 
-The static part can be a button or trigger child. It inherits the enclosing control’s resolved foreground at draw time, including hover, focus and disabled styling; it does not fix its own color. The trail supplies muted color when the part appears directly in the list.
+With the `svg` feature, a 16px Lucide ellipsis is centered in a 20px square. Without it, a text glyph is drawn. The application decides which items to collapse.
+
+The static item can be the child of a button or a trigger. It is then drawn in the control's resolved foreground color, including the hover, focus and disabled colors. In a trail, it is drawn in the muted color.

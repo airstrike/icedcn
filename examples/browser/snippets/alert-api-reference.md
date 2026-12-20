@@ -1,16 +1,18 @@
 ### Alert
 
-Constructor for an `Alert` builder with the default style.
+```api
+/// Creates an alert with the default style and no parts.
+alert() -> Alert
 
-The optional parts default to `None`:
+/// Sets the 16px icon at the leading edge. The default is no icon.
+.icon(icon: impl Into<View>)
 
-- `.icon(icon)` takes `impl Into<View>` for the leading 16px icon.
-- `.title(title)` takes `impl IntoFragment` for the 14px, medium-weight title.
-- `.description(text)` takes `impl IntoFragment` for the 14px body in the style's description color.
-- `.action(action)` takes `impl Into<View>` for a top-right action, typically a button.
+/// Sets the style: `alert::Default`, `alert::Destructive` or a tweaked
+/// `alert::Spec`. The default is `alert::Default`.
+.style(style: impl Into<alert::Spec>)
 
-`.style(style)` takes `impl Into<alert::Spec>` and defaults to `alert::Default`. The default style uses a card background and muted description. `alert::Destructive` uses a destructive foreground and a description at 90% opacity. Both variants retain a neutral border. A tweaked `Spec` is also accepted.
+/// Sets the maximum outer width. By default the width is not limited.
+.max_width(max_width: impl Into<Pixels>)
+```
 
-`.max_width(width)` takes `impl Into<Pixels>` and defaults to `f32::INFINITY`. The examples use 448px.
-
-`.description_wrapping(mode)` takes `text::Wrapping` and defaults to `Word`. Text wraps within the available width without application size state.
+`alert::Default` has a card background and a muted description. `alert::Destructive` has a destructive foreground and a description at 90% opacity. Both variants have a neutral border. The examples use a maximum width of 448px.

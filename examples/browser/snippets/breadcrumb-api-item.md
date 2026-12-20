@@ -1,5 +1,8 @@
-### BreadcrumbItem
+### Item
 
-`breadcrumb::item(content)` embeds any `impl Into<View>` in the trail, preserving its own interaction. Use this for a dropdown menu. No extra item wrapper is needed for links, current-page labels or ellipses.
+```api
+/// Creates an item from any content, such as a dropdown menu.
+breadcrumb::item(content: impl Into<View>) -> breadcrumb::Item
+```
 
-All four part constructors return `breadcrumb::Item`, a `Compose`/`View` builder. Parts can also be used outside a trail, including `button(breadcrumb::ellipsis(None))`. Typography and disabled ancestors continue through the part. Construct parts with the lowercase helpers; the former public enum variants have been replaced by this builder.
+Links, the current page and the ellipsis need no `item` wrapper. Each part constructor returns a `breadcrumb::Item`, which can be converted into a `View`. A part can also be used outside a trail. For example, use `button(breadcrumb::ellipsis(None))`. Inherited typography and disabled state are passed on to the part's content.

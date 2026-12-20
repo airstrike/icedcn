@@ -1,9 +1,8 @@
-### AttachmentAction
+### Action
 
-`attachment::action(content)` returns an icedcn button. Use `.on_press(message)` to publish a message when the button is activated. Style it with the usual button builders.
+```api
+/// Creates a square ghost button of size `Size::Xs` for a card action.
+attachment::action(icon: impl Into<View>) -> Button
+```
 
-| Property | Type | Default |
-| --- | --- | --- |
-| Content | `impl Into<View>` | Required |
-| Size | `Size` | Square, `Xs` |
-| Style | Button style | `button::Ghost` |
+Set `.on_press(message)` to publish a message when the button is pressed. The other button builders also apply.

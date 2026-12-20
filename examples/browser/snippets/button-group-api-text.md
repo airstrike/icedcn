@@ -1,6 +1,10 @@
-### ButtonGroupText
+### Text
 
-Display text within a button group with `group::text(content)`. The content accepts `impl Into<View>`, including custom labels.
+```api
+/// Creates a bordered, muted label for a group. The content can be text or a
+/// custom label.
+button::group::text(content: impl Into<View>) -> group::Text
+```
 
 ```rust
 use icedcn::widget::button::group;

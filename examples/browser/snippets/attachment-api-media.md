@@ -1,7 +1,8 @@
-### AttachmentMedia
+### Media
 
-Attach one icon or preview widget with `.media(...)`. For a photo, use `icedcn::widget::image` with an image handle and `ContentFit::Cover`.
+```api
+/// Sets the icon or preview in the media slot. The default is no media.
+.media(media: impl Into<View>)
+```
 
-| Builder | Type | Default |
-| --- | --- | --- |
-| `.media(...)` | `impl Into<View>` | No media |
+For a photo, use `icedcn::widget::image` with an image handle and `ContentFit::Cover`.

@@ -1,5 +1,12 @@
-### AlertTitle
+### Title
 
-Set the title with `.title(title)` on `alert()`. It accepts `impl IntoFragment` and defaults to `None`.
+```api
+/// Sets the title. The default is no title.
+.title(title: impl IntoFragment)
 
-The title uses 14px text, medium weight and a 20px line height. When an icon is present, the title starts in the next column.
+/// Sets the title's text size and line height. The default is 14px text with
+/// a 20px line height.
+.title_size(size: impl Into<Size>)
+```
+
+The title is drawn in medium weight. When an icon is set, the title is drawn in the column after the icon.

@@ -1,14 +1,18 @@
 ### AspectRatio
 
-An `AspectRatio<W>` sizes its child `W` to a fixed width-to-height ratio. A helper returning `AspectRatio<Image>` works with any message type.
+```api
+/// Creates a box that sizes `content` to the given ratio of width to height.
+/// For example, use `16.0 / 9.0`.
+aspect_ratio(content: W, ratio: f32) -> AspectRatio<W>
 
-| Argument or builder | Type | Default | Required |
-| --- | --- | --- | --- |
-| `content` | `W` | — | Yes |
-| `ratio` | `f32` (width divided by height) | — | Yes |
-| `.width(width)` | `impl Into<Length>` | `Length::Fill` | No |
-| `.max_width(width)` | `impl Into<Pixels>` | Unbounded | No |
+/// Sets the width. The default is `Length::Fill`.
+.width(width: impl Into<Length>)
 
-A non-positive or non-finite ratio falls back to a square. Apply backgrounds, rounded corners and image fitting to the child.
+/// Sets the maximum width in logical pixels. By default the width is not
+/// limited.
+.max_width(max_width: impl Into<Pixels>)
+```
+
+`content` is any iced widget or any icedcn widget. A helper can return an `AspectRatio<Image>` for use with any message type. When the available height is smaller, the width and height shrink together. A ratio that is not positive or not finite produces a square. Apply backgrounds, rounded corners and image fitting to the child.
 
 [Read the aspect_ratio implementation](https://github.com/airstrike/icedcn/blob/HEAD/widget/src/aspect_ratio.rs).
