@@ -1,6 +1,6 @@
 ## API Reference
 
-### `sheet(trigger, content)`
+### Sheet
 
 ```api
 /// Creates a closed, uncontrolled sheet on the right edge. Both closures

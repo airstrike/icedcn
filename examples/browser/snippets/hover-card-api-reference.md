@@ -1,6 +1,6 @@
 ## API Reference
 
-### `hover_card(trigger, content)`
+### Hover Card
 
 ```api
 /// Creates a card that opens next to `trigger` after the pointer has rested on

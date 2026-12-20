@@ -1,6 +1,6 @@
 ## API Reference
 
-### `skeleton()`
+### Skeleton
 
 ```api
 /// Creates a muted block with rounded corners. Size it like the content it

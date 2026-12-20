@@ -1,6 +1,6 @@
 ## API Reference
 
-### `spinner()`
+### Spinner
 
 ```api
 /// Creates a 16px loading indicator that turns continuously. An arc of 315

@@ -1,6 +1,6 @@
 ## API Reference
 
-### `item(children)`
+### Item
 
 ```api
 /// Creates an item with its children in a row inside a rounded box. The gap is

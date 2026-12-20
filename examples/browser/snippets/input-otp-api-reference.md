@@ -1,6 +1,6 @@
 ## API Reference
 
-### `input_otp(length)`
+### Input OTP
 
 ```api
 /// Creates a code input of `length` slots. The minimum is 1.

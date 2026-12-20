@@ -1,6 +1,6 @@
 ## API Reference
 
-### `input(placeholder)`
+### Input
 
 ```api
 /// Creates an empty, uncontrolled input. The text typed by the user is kept in
@@ -64,7 +64,7 @@ input(placeholder: impl IntoFragment) -> Input
 .style(style: impl Into<theme::text_input::StyleFn>)
 ```
 
-### `Size`
+### Size
 
 | Variant | Height | Notes |
 | --- | --- | --- |

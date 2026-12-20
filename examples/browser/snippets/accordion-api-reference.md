@@ -1,6 +1,6 @@
 ## API Reference
 
-### `accordion(items)`
+### Accordion
 
 ```api
 /// Creates an accordion with its items at zero-based positions. An item is an
@@ -83,7 +83,7 @@ At most one item is open. The accordion starts closed and its selection is uncon
 
 The open items of a controlled accordion are always those of the app's value. Pressing a trigger publishes the change only. The default of an uncontrolled accordion is applied once, and later changes are kept across rebuilds. Keys that match no item are ignored.
 
-### `accordion::item(trigger, body)`
+### Item
 
 ```api
 /// Creates an item from a trigger and a body.

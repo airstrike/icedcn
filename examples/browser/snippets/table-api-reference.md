@@ -1,6 +1,6 @@
 ## API Reference
 
-### `table(children)`
+### Table
 
 ```api
 /// Stacks the grid and the caption in a horizontal scroll area.
@@ -18,7 +18,7 @@ table::caption(content: impl Into<View>) -> table::Caption
 
 When the table overflows, focus its scroll area and use Left, Right, Home or End to reach the clipped columns.
 
-### `table::grid(tracks)`
+### Grid
 
 ```api
 /// Creates a grid with shared column tracks for every row group.
@@ -46,7 +46,7 @@ table::body(rows: impl IntoIterator<Item = table::Row>) -> table::Body
 table::footer(rows: impl IntoIterator<Item = table::Row>) -> table::Footer
 ```
 
-### `table::row(cells)`
+### Row
 
 ```api
 /// Creates a row with a bottom border.
@@ -62,7 +62,7 @@ table::row![cell: table::Cell, ..] -> table::Row
 .border(border: bool)
 ```
 
-### `table::cell(content)`
+### Cell
 
 ```api
 /// Creates a body cell in 14px text with 8px of padding.

@@ -1,6 +1,6 @@
 ## API Reference
 
-### `select(entries)`
+### Select
 
 ```api
 /// Creates an uncontrolled select over `entries`. The chosen item's label is

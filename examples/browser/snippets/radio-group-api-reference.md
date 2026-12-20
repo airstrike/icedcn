@@ -1,6 +1,6 @@
 ## API Reference
 
-### `radio_group(body)`
+### Radio Group
 
 ```api
 /// Creates an uncontrolled group with no item checked. The closure receives a
@@ -24,7 +24,7 @@ radio_group(body: impl Fn(&Handle) -> impl Into<View>) -> radio::Group
 
 A `field` around an item links the label to the item. A press on the label checks the item.
 
-### `radio::group::Handle`
+### Handle
 
 ```api
 /// Creates a 16px circle for `value`. It is filled with the primary color
@@ -35,7 +35,7 @@ A `field` around an item links the label to the item. A press on the label check
 .value() -> &str
 ```
 
-### `radio::group::Item`
+### Item
 
 ```api
 /// Draws the destructive border and the validation ring.
@@ -52,7 +52,7 @@ A `field` around an item links the label to the item. A press on the label check
 
 Tab moves focus to the checked item or to the first enabled item when none is checked. The next Tab moves focus out of the group. The arrow keys check the previous or next enabled item and wrap at the ends. Home and End check the first and last enabled items.
 
-### `radio(label, value, selected, on_click)`
+### Radio
 
 ```api
 /// Creates a controlled radio for `value`. It is checked while `selected` is

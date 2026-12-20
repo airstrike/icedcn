@@ -1,6 +1,6 @@
 ## API Reference
 
-### `slider(range)`
+### Slider
 
 ```api
 /// Creates an uncontrolled slider over `range`. The value starts at the start

@@ -1,6 +1,6 @@
 ## API Reference
 
-### `separator()`
+### Separator
 
 ```api
 /// Creates a horizontal 1px line in the border color. A horizontal line is as

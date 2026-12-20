@@ -1,6 +1,6 @@
 ## API Reference
 
-### `context_menu(trigger, content)`
+### Context Menu
 
 ```api
 /// Creates a menu opened by a right press inside the trigger area. Both

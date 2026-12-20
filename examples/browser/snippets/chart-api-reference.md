@@ -34,7 +34,7 @@ chart::bars(series: impl IntoBars) -> Bars
 .legend(legend: impl Into<legend::Config>)
 ```
 
-### `chart(data)`
+### Chart
 
 ```api
 /// Creates a chart from borrowed data. The chart fills the available width.
@@ -72,7 +72,7 @@ chart(data: &Data) -> Chart
 
 Series without a color of their own are painted with the five colors of `design.chart` on the active design.
 
-### `chart::tooltip(entries)`
+### Tooltip
 
 ```api
 /// Creates tooltip content from hover entries or `(name, value, color)` tuples.

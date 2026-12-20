@@ -1,6 +1,6 @@
 ## API Reference
 
-### `toaster(content)`
+### Toaster
 
 ```api
 /// Draws the toasts raised inside `content` over the window. `content` is
@@ -19,7 +19,7 @@ toaster(content: impl Into<View>) -> Toaster
 .icons(icons: impl Fn(toast::Kind) -> Option<impl Into<View>>)
 ```
 
-### `toast::toast(title)`
+### Toast
 
 ```api
 /// Creates a toast with a title.

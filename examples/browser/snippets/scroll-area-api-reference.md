@@ -1,6 +1,6 @@
 ## API Reference
 
-### `scroll_area(content)`
+### Scroll Area
 
 ```api
 /// Creates a vertical viewport over `content`. Interactive widgets may be

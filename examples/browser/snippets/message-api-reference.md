@@ -1,6 +1,6 @@
 ## API Reference
 
-### `message(content)`
+### Message
 
 ```api
 /// Creates a turn of a conversation.
@@ -25,7 +25,7 @@ message(content: impl Into<View>) -> Message
 .metadata_padding(padding: impl Into<Padding>)
 ```
 
-### `message::group(items)`
+### Group
 
 ```api
 /// Stacks turns in a column with an 8px gap.

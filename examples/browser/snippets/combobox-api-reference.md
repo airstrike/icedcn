@@ -1,6 +1,6 @@
 ## API Reference
 
-### `combobox(items)`
+### Combobox
 
 ```api
 /// Creates a searchable input from string labels. Each label is also the
@@ -109,7 +109,7 @@ combobox::options(items: impl IntoIterator<Item = combobox::Item>) -> Combobox
 combobox::globe() -> View
 ```
 
-### `combobox::item(value, label)`
+### Item
 
 ```api
 /// Creates an item with a value and a label.

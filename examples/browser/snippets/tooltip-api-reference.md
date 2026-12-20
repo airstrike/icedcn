@@ -1,6 +1,6 @@
 ## API Reference
 
-### `tooltip(trigger, content)`
+### Tooltip
 
 ```api
 /// Creates a small panel with an arrow. It is shown while `trigger` is hovered

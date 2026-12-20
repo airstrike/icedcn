@@ -1,6 +1,6 @@
 ## API Reference
 
-### `toggle_group(items)`
+### Toggle Group
 
 ```api
 /// Creates an uncontrolled group in single mode. The items are built by the
@@ -49,7 +49,7 @@ toggle_group(
 .width(width: impl Into<Length>)
 ```
 
-### `toggle_group::item(value, content)`
+### Item
 
 ```api
 /// Creates an item for `value`.

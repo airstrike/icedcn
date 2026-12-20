@@ -1,6 +1,6 @@
 ## API Reference
 
-### `empty()`
+### Empty
 
 ```api
 /// Creates a centered empty state with 24px of padding and 16px between its
@@ -33,7 +33,7 @@ empty::title(content: impl IntoFragment) -> Text
 empty::description(content: impl IntoFragment) -> Text
 ```
 
-### `empty::media(content)`
+### Media
 
 ```api
 /// Creates the media slot with no frame.

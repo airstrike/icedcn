@@ -2,7 +2,7 @@
 
 [Read the carousel implementation](https://github.com/airstrike/icedcn/blob/HEAD/widget/src/carousel.rs).
 
-### `carousel(count, slide)`
+### Carousel
 
 ```api
 /// Creates a carousel of `count` slides. `slide` receives the zero-based index

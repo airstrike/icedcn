@@ -1,6 +1,6 @@
 ## API Reference
 
-### `scroller(items)`
+### Scroller
 
 ```api
 /// Creates a vertical transcript of keyed rows.
@@ -64,7 +64,7 @@ scroller::scroll_to(
 ) -> Task<Message>
 ```
 
-### `scroller::item(key, content)`
+### Item
 
 ```api
 /// Creates a row. The key must be unique within the viewport.
@@ -74,6 +74,6 @@ scroller::item(key: u64, content: impl Into<View>) -> scroller::Item
 .anchor(is_anchor: bool)
 ```
 
-### `scroller::Reader`
+### Reader
 
 `can_scroll_up` and `can_scroll_down` are booleans. `current_anchor: Option<u64>` is the key of the last anchor at or above the reading line. `visible: Vec<u64>` contains the keys of the rows that intersect the reading area below that line.

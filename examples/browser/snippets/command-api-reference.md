@@ -1,6 +1,6 @@
 ## API Reference
 
-### `command(items)`
+### Command
 
 ```api
 /// Creates an inline list of searchable actions in source order.
@@ -27,7 +27,7 @@ command(items: impl IntoIterator<Item = command::Item>) -> Command
 )
 ```
 
-### `command::item(label)`
+### Item
 
 ```api
 /// Creates an action. The label is also its search text.
@@ -53,7 +53,7 @@ command::item(label: impl Into<String>) -> command::Item
 
 Items start enabled and have no group, icon, shortcut or message. Filtering is not case-sensitive. Every word of the query must appear in the label.
 
-### `command::dialog(trigger, content)`
+### Dialog
 
 ```api
 /// Creates a modal command palette. It starts closed, has no close button and

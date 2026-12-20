@@ -1,6 +1,6 @@
 ## API Reference
 
-### `menubar(entries)`
+### Menubar
 
 ```api
 /// Creates a bar of menus. The arrow keys move between its entries.
@@ -22,7 +22,7 @@ menubar(entries: impl IntoIterator<Item = menubar::Entry>) -> Menubar
 .on_value_change(on_change: impl Fn(Option<usize>) -> Message)
 ```
 
-### `menubar::menu(label, content)`
+### Menu
 
 ```api
 /// Creates a menu with a trigger label. The panel is composed from the same

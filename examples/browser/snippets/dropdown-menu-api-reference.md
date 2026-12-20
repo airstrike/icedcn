@@ -1,6 +1,6 @@
 ## API Reference
 
-### `dropdown_menu(trigger, content)`
+### Dropdown Menu
 
 ```api
 /// Creates a closed, uncontrolled menu in a popover. Both closures receive a
@@ -37,7 +37,7 @@ dropdown_menu(
 
 The menu has 4px of padding. It is modal: pointer input to the page is blocked while it is open, and a press outside closes it.
 
-### `dropdown_menu::Handle`
+### Handle
 
 ```api
 /// Wraps a child that opens or closes the menu when pressed. The child's own
@@ -51,7 +51,7 @@ The menu has 4px of padding. It is modal: pointer input to the page is blocked w
 .is_open() -> bool
 ```
 
-### `menu::item(content)`
+### Item
 
 ```api
 /// Creates an item. Selecting it publishes its message and closes the menu.

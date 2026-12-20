@@ -1,6 +1,6 @@
 ## API Reference
 
-### `trace(children)`
+### Trace
 
 ```api
 /// Stacks lines and disclosures with an 8px gap.
@@ -10,7 +10,7 @@ trace(children: impl IntoIterator<Item = impl Into<View>>) -> Column
 trace![child: impl Into<View>, ..] -> Column
 ```
 
-### `trace::line(title)`
+### Line
 
 ```api
 /// Creates a line with a title in muted 14px text.

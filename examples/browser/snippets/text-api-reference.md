@@ -87,7 +87,7 @@ text::list(items: impl IntoIterator<Item = impl IntoFragment>) -> text::List
 
 The Typography examples use a larger article scale than these defaults. Their h1 is 36/40px and extra-bold. The next levels are semibold at 30/36, 24/32 and 20/28px. The lines of the isolated h1 are balanced and centered. The article title is left aligned.
 
-### `text::Text`
+### Text
 
 ```api
 /// Sets the font size. A `text::size` step or a control `Size` also sets the
@@ -149,7 +149,7 @@ The Typography examples use a larger article scale than these defaults. Their h1
 .style(style: impl Into<text::StyleFn>)
 ```
 
-### `text::Blockquote`
+### Blockquote
 
 ```api
 /// Sets the text size of the quote. The default is 16px (`text::size::BASE`).
@@ -161,7 +161,7 @@ The Typography examples use a larger article scale than these defaults. Their h1
 
 The rule and the quote are laid out in one row. The space above and below the quote is set with the `.spacing(..)` of the enclosing column.
 
-### `text::List`
+### List
 
 Each item has its own bullet in a 24px marker column, so wrapped lines are aligned with the item text. Items are 16px text in the foreground color, 8px apart. The space around the list is set on its parent. The list has no builders.
 
@@ -169,7 +169,7 @@ Each item has its own bullet in a 24px marker column, so wrapped lines are align
 
 A size step sets a line height ratio. The ratio is inherited by children and multiplied by their own size, so 28px text inside a 14px card has 40px lines. A `Pixels(..)` line height is inherited as pixels. Text outside any container has a 1.5 ratio.
 
-### `text::size` constants
+### Size constants
 
 Each step is a `Size` with a font size and a line height ratio. `.text_size()` returns the pixel size alone.
 
@@ -185,11 +185,11 @@ Each step is a `Size` with a font size and a line height ratio. `.text_size()` r
 | `text::size::XL4` | 36 | 40px (10/9) |
 | `text::size::XL5` … `XL9` | 48 … 128 | 1 |
 
-### `text::leading` constants
+### Leading constants
 
 `NONE` (1), `TIGHT` (1.25), `SNUG` (1.375), `NORMAL` (1.5), `RELAXED` (1.625) and `LOOSE` (2) are ratios.
 
-### `Size`
+### Size
 
 | Variant | `text_size()` (px) | Notes |
 | --- | --- | --- |
@@ -201,11 +201,11 @@ Each step is a `Size` with a font size and a line height ratio. `.text_size()` r
 | `Size::Custom(v)` | `v` | Any pixel size. The line height is inherited. `f32`, `u16` and `i32` convert into it. |
 | `Size::Text { size, leading }` | `size` | A size with its line height ratio, as in `text::size`. |
 
-### `Weight`
+### Weight
 
 `Thin`, `ExtraLight`, `Light`, `Normal`, `Medium`, `Semibold`, `Bold`, `ExtraBold`, `Black`, `Custom(u16)`. The numeric variant is clamped to the nearest supported font weight (100–900).
 
-### `rich_text(spans)`
+### Rich Text
 
 ```api
 /// Creates a paragraph of spans with different styles. The spans may be
@@ -247,7 +247,7 @@ rich_text![
 
 A span with `.link(link)` links to a value of any type, such as a URL. `.on_link_click(f)` on the rich text turns a clicked link into a message, as in iced. No handler is required for text without links.
 
-#### `rich_text::Span`
+#### Span
 
 ```api
 /// Sets the font size.
@@ -332,7 +332,7 @@ A span with `.link(link)` links to a value of any type, such as a URL. `.on_link
 
 `.font`, `.color`, `.background`, `.border` and `.link` each have a `_maybe` twin that takes an `Option`.
 
-#### `rich_text::RichText`
+#### RichText
 
 ```api
 /// Sets the message published with the link of a clicked span.

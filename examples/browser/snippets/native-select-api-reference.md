@@ -1,6 +1,6 @@
 ## API Reference
 
-### `native_select(items)`
+### Native Select
 
 ```api
 /// Creates an uncontrolled select over `items`. The chosen item is shown. The
@@ -35,7 +35,7 @@ native_select(
 .style(style: impl Into<pick_list::StyleFn>)
 ```
 
-### `native_select::item(value, label)`
+### Item
 
 ```api
 /// Creates an item with a value and a label.

@@ -1,6 +1,6 @@
 ## API Reference
 
-### `popover(trigger, content)`
+### Popover
 
 ```api
 /// Creates a closed, uncontrolled popover. Both closures receive a
@@ -45,7 +45,7 @@ popover(
 popover::header(title: &str, description: &str) -> View
 ```
 
-### `popover::Handle`
+### Handle
 
 ```api
 /// Wraps a child that opens or closes the popover when pressed. The child's

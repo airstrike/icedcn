@@ -1,6 +1,6 @@
 ## API Reference
 
-### `checkbox()`
+### Checkbox
 
 Creates an unchecked, uncontrolled `Checkbox`. The state is kept in the widget tree unless the app controls it.
 
@@ -31,7 +31,7 @@ Sets the outer width.
 **`.style(style)`** accepts `impl Into<theme::checkbox::StyleFn>`. Default: `checkbox::Default`.
 Sets the style: `checkbox::Default`, `checkbox::Invalid`, `checkbox::Disabled` or a `theme::checkbox::Spec`.
 
-### `checkbox::State`
+### State
 
 - `State::Checked` is drawn with a check mark.
 - `State::Unchecked` is drawn as an empty box.

@@ -1,6 +1,6 @@
 ## API Reference
 
-### `input_group(control)`
+### Input Group
 
 ```api
 /// Creates one bordered field from an `input(..)` or a `textarea(..)` and its
@@ -20,7 +20,7 @@ input_group(control: impl Into<input_group::Control>) -> InputGroup
 .style(style: impl Into<theme::text_input::StyleFn>)
 ```
 
-### `input_group::addon(content)`
+### Addon
 
 ```api
 /// Creates an addon in muted, medium-weight 14px text with 16px icons.

@@ -1,6 +1,6 @@
 ## API Reference
 
-### `pagination(items)`
+### Pagination
 
 ```api
 /// Creates a centered row of items with a 2px gap.
@@ -13,7 +13,7 @@ pagination![item: impl Into<View>, ..] -> Pagination
 .width(width: impl Into<Length>)
 ```
 
-### `pagination::link(content)`
+### Link
 
 ```api
 /// Creates a page number drawn as a square ghost button.
@@ -27,7 +27,7 @@ pagination::link(content: impl Into<View>) -> pagination::Link
 .on_press(message: Message)
 ```
 
-### `pagination::previous()` and `pagination::next()`
+### Previous and Next
 
 ```api
 /// Creates a ghost button labelled "Previous" after a chevron.
@@ -46,7 +46,7 @@ pagination::next() -> pagination::Step
 .on_press(message: Message)
 ```
 
-### `pagination::ellipsis()`
+### Ellipsis
 
 ```api
 /// Creates a 32px marker for pages that are not shown.

@@ -1,6 +1,6 @@
 ## API Reference
 
-### `switch()`
+### Switch
 
 ```api
 /// Creates an uncontrolled switch that is off.

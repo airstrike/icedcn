@@ -1,6 +1,6 @@
 ## API Reference
 
-### `questionnaire(items)`
+### Questionnaire
 
 ```api
 /// Creates an uncontrolled form with one question per step. The items are
@@ -80,7 +80,7 @@ questionnaire(
 
 A required item must be answered before proceeding with Next. On submission the first unanswered required item is shown with the message "Please answer this question."
 
-### `questionnaire::item(name, title)`
+### Item
 
 ```api
 /// Creates an item. Its answer is stored under `name`.
@@ -111,7 +111,7 @@ questionnaire::item(
 .enabled_when(predicate: impl Fn(&Answers) -> bool)
 ```
 
-### `questionnaire::choice(value, label)`
+### Choice
 
 ```api
 /// Creates a choice. `value` is stored in the answer when it is selected.

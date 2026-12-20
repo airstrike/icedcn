@@ -1,6 +1,6 @@
 ## API Reference
 
-### `toggle(content)`
+### Toggle
 
 ```api
 /// Creates an uncontrolled toggle that is off.

@@ -1,6 +1,6 @@
 ## API Reference
 
-### `tabs(body)`
+### Tabs
 
 ```api
 /// Creates uncontrolled tabs. The closure receives a `tabs::Handle` and builds
@@ -38,7 +38,7 @@ tabs(body: impl Fn(&Handle) -> impl Into<View>) -> Tabs
 .width(width: impl Into<Length>)
 ```
 
-### `tabs::Handle`
+### Handle
 
 ```api
 /// Creates the list: a muted pill around the triggers.
@@ -54,7 +54,7 @@ tabs(body: impl Fn(&Handle) -> impl Into<View>) -> Tabs
 .value() -> &str
 ```
 
-### `tabs::Trigger`
+### Trigger
 
 ```api
 /// Excludes the trigger from pointer and keyboard selection.

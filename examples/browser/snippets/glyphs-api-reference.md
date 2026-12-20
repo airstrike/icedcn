@@ -1,6 +1,6 @@
 ## API Reference
 
-### `glyphs(source)`
+### Glyphs
 
 ```api
 /// Draws a still image or a sequence of frames as characters on a grid of 6 by
@@ -58,7 +58,7 @@ glyphs(source: &glyphs::Source) -> Glyphs
 .reduced_motion(reduced: bool)
 ```
 
-### `glyphs::Source`
+### Source
 
 ```api
 /// Creates a still image from tightly packed sRGB RGBA8 pixels.

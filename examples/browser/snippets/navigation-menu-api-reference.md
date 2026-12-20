@@ -1,6 +1,6 @@
 ## API Reference
 
-### `navigation_menu(entries)`
+### Navigation Menu
 
 ```api
 /// Creates a horizontal menu of links and groups. A group opens on pointer

@@ -1,6 +1,6 @@
 ## API Reference
 
-### `kbd(content)`
+### Kbd
 
 ```api
 /// Creates a keyboard key: 12px medium-weight text on a 20px muted keycap.
@@ -11,7 +11,7 @@ kbd(content: impl Into<View>) -> Kbd
 .style(style: impl Into<container::Spec>)
 ```
 
-### `kbd::group(keys)`
+### Group
 
 ```api
 /// Lays the keys out in a row with a 4px gap.

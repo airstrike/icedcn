@@ -1,6 +1,6 @@
 ## API Reference
 
-### `progress(value)`
+### Progress
 
 ```api
 /// Creates a progress bar. The value is clamped to `0.0..=100.0`.

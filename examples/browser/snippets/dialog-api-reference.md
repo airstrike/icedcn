@@ -1,6 +1,6 @@
 ## API Reference
 
-### `dialog(trigger, content)`
+### Dialog
 
 ```api
 /// Creates a closed, uncontrolled dialog. Both closures receive a
@@ -66,7 +66,7 @@ dialog::header(title: &str, description: &str) -> View
 dialog::footer(actions: impl IntoIterator<Item = impl Into<View>>) -> Container
 ```
 
-### `dialog::Handle`
+### Handle
 
 ```api
 /// Wraps a child that opens the dialog when pressed. The child's own messages

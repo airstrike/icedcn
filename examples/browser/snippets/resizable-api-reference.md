@@ -1,6 +1,6 @@
 ## API Reference
 
-### `resizable(first, second)`
+### Resizable
 
 ```api
 /// Creates two panels with a divider between them. Each panel occupies half

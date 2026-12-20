@@ -1,6 +1,6 @@
 ## API Reference
 
-### `date_picker()`
+### Date Picker
 
 ```api
 /// Creates a button that opens a calendar in an anchored popover. The default
@@ -56,7 +56,7 @@ date_picker() -> DatePicker
 
 Escape or a press outside the popover closes it.
 
-### `date_picker::input(placeholder)`
+### Input
 
 ```api
 /// Creates an input that accepts a typed date or a calendar selection.

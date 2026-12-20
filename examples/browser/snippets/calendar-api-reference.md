@@ -2,7 +2,7 @@
 
 [Read the calendar implementation](https://github.com/airstrike/icedcn/blob/HEAD/widget/src/calendar.rs).
 
-### `calendar()`
+### Calendar
 
 ```api
 /// Creates a calendar for single dates that opens at the current month.
@@ -103,7 +103,7 @@ calendar() -> Calendar
 .system(system: calendar::System)
 ```
 
-### `calendar::Selection`
+### Selection
 
 ```api
 /// Creates a selection of one date. In range mode it is a range with only its

@@ -1,6 +1,6 @@
 ## API Reference
 
-### `marker(content)`
+### Marker
 
 ```api
 /// Creates an inline status or activity note in muted 14px text.

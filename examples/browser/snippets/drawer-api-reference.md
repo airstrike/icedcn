@@ -1,6 +1,6 @@
 ## API Reference
 
-### `drawer(trigger, content)`
+### Drawer
 
 ```api
 /// Creates a closed, uncontrolled drawer at the bottom edge of the window. Both

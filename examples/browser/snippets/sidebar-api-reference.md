@@ -68,7 +68,7 @@ sidebar::input(
 ) -> Container
 ```
 
-### `sidebar::menu::button(content)`
+### Button
 
 ```api
 /// Creates a menu button sized to its row. Hovered and active buttons are
@@ -143,7 +143,7 @@ sidebar::rail(on_press: Message) -> sidebar::Rail
 sidebar::rail::trigger() -> View
 ```
 
-### `sidebar::provider(body)`
+### Provider
 
 ```api
 /// Creates an uncontrolled provider around the whole layout. The closure
@@ -170,7 +170,7 @@ sidebar::provider(
 .collapsible(collapsible: sidebar::Collapsible)
 ```
 
-### `sidebar::Handle`
+### Handle
 
 ```api
 /// Sizes the sidebar for the current state. It is drawn at full width while
