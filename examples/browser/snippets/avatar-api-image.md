@@ -1,5 +1,13 @@
-### AvatarImage
+### Image
 
-Pass an `image::Handle` to `avatar(...)`. Use `image::Handle::from_path`, `from_bytes`, or `from_rgba` to supply pixels through iced. The image covers its circular bounds without stretching. Pending or failed decoding leaves the fallback visible.
+`avatar(image)` takes an `image::Handle`.
 
-An image handle carries pixels. Display the user’s name next to the avatar when their identity needs to be explicit.
+| API | Type | Description |
+| --- | --- | --- |
+| `image::Handle::from_path(path)` | `impl Into<PathBuf>` | Loads an image file. |
+| `image::Handle::from_bytes(bytes)` | `impl Into<Bytes>` | Decodes an encoded image, such as a PNG or JPEG. |
+| `image::Handle::from_rgba(width, height, pixels)` | `width: u32, height: u32, pixels: impl Into<Bytes>` | Uses raw RGBA pixels. |
+
+The image covers the circle without stretching. The fallback shows while the image decodes and if decoding fails. A handle converts into an avatar on its own, so `avatar::group![..]` takes handles directly.
+
+Show the user’s name next to the avatar when their identity needs to be explicit.

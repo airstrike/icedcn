@@ -200,7 +200,7 @@ fn for_each_path(blocks: &[Block], f: &mut impl FnMut(&'static str)) {
 /// index in visit order. Groups precede their children — a group's
 /// flat index points at its heading, and each nested child gets its
 /// own subsequent flat index.
-fn flatten(blocks: &'static [Block]) -> Vec<(&'static Block, u8)> {
+pub(crate) fn flatten(blocks: &'static [Block]) -> Vec<(&'static Block, u8)> {
     fn walk(out: &mut Vec<(&'static Block, u8)>, blocks: &'static [Block], depth: u8) {
         for b in blocks {
             out.push((b, depth));
@@ -214,12 +214,33 @@ fn flatten(blocks: &'static [Block]) -> Vec<(&'static Block, u8)> {
     out
 }
 
-/// Searchable TOC destinations, using the same flat keys as the scroll targets.
-pub(crate) fn sections(page: &dyn Page) -> impl Iterator<Item = (usize, &str)> {
-    flatten(page.blocks())
-        .into_iter()
-        .enumerate()
-        .filter_map(move |(i, (block, _))| block.toc_title(page.state()).map(|title| (i, title)))
+/// A searchable TOC destination.
+pub(crate) struct Section<'a> {
+    /// Flat block index, the same key as the scroll targets.
+    pub index: usize,
+    /// Title of the group the block is nested in.
+    pub group: Option<&'a str>,
+    pub title: &'a str,
+}
+
+/// Searchable TOC destinations, in page order.
+pub(crate) fn sections(page: &dyn Page) -> impl Iterator<Item = Section<'_>> {
+    let blocks = flatten(page.blocks());
+    let state = page.state();
+    (0..blocks.len()).filter_map(move |index| {
+        let (block, depth) = blocks[index];
+        let title = block.toc_title(state)?;
+        // In visit order, a block's group is the nearest earlier block one level up.
+        let group = depth
+            .checked_sub(1)
+            .and_then(|parent| blocks[..index].iter().rev().find(|(_, d)| *d == parent))
+            .and_then(|(group, _)| group.toc_title(state));
+        Some(Section {
+            index,
+            group,
+            title,
+        })
+    })
 }
 
 /// Messages produced by page infrastructure and component interactions.

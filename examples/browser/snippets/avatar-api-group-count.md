@@ -1,10 +1,13 @@
-### AvatarGroupCount
+### Count
 
-| Rust API | Type | Default | Behavior |
+| API | Type | Default | Description |
 | --- | --- | --- | --- |
-| `.count(content)` | `impl Into<View>` | none | Appends a muted circular count such as `"+3"` or an icon. |
-| `.count_geometry()` | `avatar::Geometry` |32px | Reports the geometry derived from group members. |
+| `.count(content)` | `impl Into<View>` | no count | Ends the group with a muted circle, such as `"+3"` or an icon. |
 
-The chip is 24px if any member is small, otherwise 40px if any is large, otherwise 32px. Text remains 14px; Lucide glyphs use `.size(12)`, `.size(16)` or `.size(20)` for small/default/large groups, with `.line_height(1.0)`. The ring is outside the chip’s layout bounds.
+| API | Signature | Description |
+| --- | --- | --- |
+| `.count_geometry()` | `fn(&self) -> avatar::Geometry` | Geometry of the circle, taken from the members. |
+
+The circle is 24px if any member is small, otherwise 40px if any is large, otherwise 32px. Text stays 14px. Size a Lucide glyph to 12, 16 or 20px for small, default or large groups, with `.line_height(1.0)`. The ring sits outside the circle’s bounds.
 
 [Read the avatar implementation](https://github.com/airstrike/icedcn/blob/HEAD/widget/src/avatar.rs).

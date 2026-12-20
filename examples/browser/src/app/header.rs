@@ -323,10 +323,14 @@ impl App {
         });
         let sections = self.pages.iter().enumerate().flat_map(|(i, page)| {
             let component = page.meta().title;
-            page::sections(&**page).map(move |(block, title)| {
-                command::item(format!("{component} › {title}"))
-                    .group("Sections")
-                    .on_select(Message::Navigate(i, Some(block)))
+            page::sections(&**page).map(move |section| {
+                let title = section.title;
+                command::item(match section.group {
+                    Some(group) => format!("{component} › {group} › {title}"),
+                    None => format!("{component} › {title}"),
+                })
+                .group("Sections")
+                .on_select(Message::Navigate(i, Some(section.index)))
             })
         });
         let links = NAVIGATION.iter().map(|&(label, url)| {
@@ -528,7 +532,8 @@ mod tests {
             window::Event::RedrawRequested(Instant::now()),
         )]);
         ui.typewrite("message opening saved");
-        ui.find("Message Scroller › Opening Saved Threads").unwrap();
+        ui.find("Message Scroller › Core Concepts › Opening Saved Threads")
+            .unwrap();
         ui.tap_key(Named::Enter);
         let target = ui
             .into_messages()
@@ -539,8 +544,9 @@ mod tests {
             .expect("Enter chooses the matching example");
         assert_eq!(app.pages[target.0].meta().title, "Message Scroller");
         assert!(
-            page::sections(&*app.pages[target.0])
-                .any(|(i, title)| i == target.1 && title == "Opening Saved Threads")
+            page::sections(&*app.pages[target.0]).any(
+                |section| section.index == target.1 && section.title == "Opening Saved Threads"
+            )
         );
         let _ = app.update(Message::Navigate(target.0, Some(target.1)));
         assert_eq!(app.current_page, target.0);
@@ -563,15 +569,21 @@ mod tests {
         assert!(page.state().unvisited());
         assert!(page.state().md_raw.is_empty());
         let cold: Vec<_> = page::sections(&**page)
-            .map(|(i, title)| (i, title.to_owned()))
+            .map(|section| (section.index, section.title.to_owned()))
             .collect();
+        let path = "examples/browser/snippets/button-group-api-text.md";
+        let heading = include_str!("../../snippets/button-group-api-text.md")
+            .lines()
+            .find_map(|line| line.strip_prefix("### "))
+            .unwrap();
         let target = page
             .state()
-            .section("buttongroupseparator")
-            .expect("unloaded bullet has its actual heading");
+            .section(&page::slug(heading))
+            .expect("unloaded file has its actual heading");
+        assert!(matches!(page::flatten(page.blocks())[target].0, page::Block::Md(p) if *p == path));
         assert!(
             cold.iter()
-                .any(|(i, title)| *i == target && title == "ButtonGroupSeparator")
+                .any(|(i, title)| *i == target && title == heading)
         );
         assert_eq!(
             app.pages
@@ -597,7 +609,7 @@ mod tests {
         let loaded = &app.pages[index];
         assert!(!loaded.state().md_items.is_empty());
         let after: Vec<_> = page::sections(&**loaded)
-            .map(|(i, title)| (i, title.to_owned()))
+            .map(|section| (section.index, section.title.to_owned()))
             .collect();
         assert_eq!(
             cold, after,
@@ -605,5 +617,31 @@ mod tests {
         );
         let _ = app.update(Message::SelectPage(0));
         assert_eq!(app.update(Message::SelectPage(index)).units(), 0);
+    }
+
+    #[test]
+    fn api_badge_fragment_resolves_to_the_api_file_not_the_example() {
+        let app = app();
+        let avatar = app
+            .pages
+            .iter()
+            .find(|page| page.meta().title == "Avatar")
+            .unwrap();
+        let blocks = page::flatten(avatar.blocks());
+        let api = avatar.state().section("api-badge").unwrap();
+        assert!(matches!(
+            blocks[api].0,
+            page::Block::Md("examples/browser/snippets/avatar-api-badge.md")
+        ));
+        let example = avatar.state().section("badge").unwrap();
+        assert!(matches!(
+            blocks[example].0,
+            page::Block::Example { id: "badge", .. }
+        ));
+        assert!(page::sections(&**avatar).any(|section| {
+            section.index == api
+                && section.group == Some("API Reference")
+                && section.title == "Badge"
+        }));
     }
 }

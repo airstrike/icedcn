@@ -1,12 +1,14 @@
 ### Avatar
 
-The `Avatar` component is the root component that wraps the avatar image and fallback.
-
-| Rust API | Type | Default | Behavior |
+| API | Type | Default | Description |
 | --- | --- | --- | --- |
-| `avatar(image)` | `impl Into<Option<image::Handle>>` | required | A handle displays an image; `None` displays the fallback. |
-| `.size(size)` | `impl Into<avatar::Size>` | `avatar::Default` | `Sm` 24px, default 32px, `Lg` 40px, or a custom diameter. |
-| `.style(style)` | `Fn(&Theme) -> container::Style` | muted surface and inset edge | Styles the avatar surface, fallback color and inset border. |
+| `avatar(image)` | `impl Into<Option<image::Handle>>` | — | A handle shows the image; `None` shows the fallback. |
+| `.size(size)` | `impl Into<avatar::Size>` | `avatar::Default` | `avatar::Sm` 24px, `avatar::Default` 32px, `avatar::Lg` 40px, or an `f32` diameter. |
+| `.style(style)` | `impl Fn(&Theme) -> container::Style` | muted surface, 1px border | Styles the surface, the fallback color and the inset border. |
+
+| API | Signature | Description |
+| --- | --- | --- |
+| `.geometry()` | `fn(&self) -> avatar::Geometry` | Diameter, fallback text size and badge size in pixels. |
 
 ```rust
 use icedcn::widget::{Avatar, avatar, image};
