@@ -8,4 +8,4 @@ avatar::group(avatars: impl IntoIterator<Item = impl Into<Avatar>>) -> Group
 avatar::group![avatar: impl Into<Avatar>, ..] -> Group
 ```
 
-Members are not resized. Each is drawn with a 2px ring in the background color, outside its bounds, and later members are drawn above earlier ones. Image handles convert into avatars, so `avatar::group![&portrait, avatar(None).fallback("CN")]` mixes both. Inherited settings are passed on to the members and to the count.
+Members are not resized. Each is drawn with a 2px ring in the background color outside its bounds, and later members are drawn above earlier ones. Image handles can be converted into avatars, so `avatar::group![&portrait, avatar(None).fallback("CN")]` is valid. Inherited settings are passed on to the members and to the count.

@@ -19,6 +19,6 @@ image::Handle::from_rgba(
 ) -> image::Handle
 ```
 
-The image is scaled to cover the circle and is never stretched. The fallback is drawn while the image decodes and when decoding fails. A `&image::Handle` converts into an avatar, so `avatar::group![..]` accepts handles directly.
+The image is scaled to cover the circle. The fallback is drawn while the image decodes and when decoding fails. Image handles can be converted into avatars, so they can be used directly in `avatar::group![..]`.
 
 Place the user’s name next to the avatar when the identity must be explicit.

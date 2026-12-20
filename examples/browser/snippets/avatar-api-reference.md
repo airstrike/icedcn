@@ -13,8 +13,7 @@ avatar(image: impl Into<Option<&image::Handle>>) -> Avatar
 /// The default is a muted surface with a 1px border.
 .style(style: impl Fn(&Theme) -> container::Style)
 
-/// Returns the diameter, the fallback text size and the badge size, in
-/// pixels.
+/// Returns the diameter, the fallback text size and the badge size in pixels.
 .geometry() -> avatar::Geometry
 ```
 

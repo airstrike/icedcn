@@ -6,4 +6,4 @@
 .fallback(content: impl Into<View>)
 ```
 
-Fallback text is 14px (12px on small avatars), in the muted foreground color, and cannot be selected. Settings made on the content take precedence. A disabled ancestor disables any controls in the fallback.
+Fallback text is 14px, or 12px on small avatars. It is drawn in the muted foreground color and cannot be selected. Properties set on the content have priority over inherited properties. A disabled ancestor disables any controls in the fallback.
