@@ -1,5 +1,18 @@
-### CardFooter
+### Footer
 
-`card::footer(child)` accepts a `View` conversion and returns a `Footer` builder implementing `Compose` with a top separator, muted/50 background, lower rounded corners and root spacing on all sides (16px outside a Card). Use `card::footer(child).spacing(spacing)` to set that padding. Supply a row or column to arrange its controls. Its composition preserves inherited properties until the footer is composed.
+```api
+/// Creates the footer: a muted band below a top border. Its lower corners are
+/// rounded. The padding on all sides is the card's spacing. Outside a card
+/// the padding is 16px.
+card::footer(child: impl Into<View>) -> card::Footer
 
-`card::footer::row(children)` accepts an iterator of controls and uses an 8px horizontal gap. The footer adds no application state or automatic submit behavior.
+/// Sets the padding on all sides.
+.spacing(spacing: impl Into<Pixels>)
+
+/// Creates a footer that places its children in a row 8px apart.
+card::footer::row(
+    children: impl IntoIterator<Item = impl Into<View>>,
+) -> card::Footer
+```
+
+Pass a row or a column to `card::footer(..)` to arrange several controls.

@@ -1,8 +1,12 @@
 ### Header
 
-A row above the content for a title and actions.
+```api
+/// Creates the row above the content. A string is used as the title. A
+/// `code_block::title(..)`, a button or any `View` is also accepted.
+code_block::header(
+    title: impl Into<code_block::HeaderItem>,
+) -> code_block::Header
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `code_block::header(title)` | `impl Into<HeaderItem>` | - | A title or any slot. A string is the title. |
-| `.actions(actions)` | `impl Into<Actions>` | - | Actions at the end. A single button works too. |
+/// Sets the actions at the end of the row. A single button can be passed.
+.actions(actions: impl Into<code_block::Actions>)
+```

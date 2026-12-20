@@ -1,7 +1,20 @@
 ### Trigger
 
-Use `c.trigger(child)` to make a composed child toggle the disclosure. Use `button(...)` for a focusable pointer and keyboard trigger. Enter and Space activate it. The child keeps its own `on_press` message. A root-disabled or child-disabled trigger never toggles.
+```api
+/// Makes `child` toggle the collapsible when pressed. The child's own
+/// `on_press` message is still published.
+.trigger(child: impl Into<View>) -> collapsible::Trigger
 
-`c.trigger(child)` retains the child’s input behavior and focus target. An interactive child can still publish its own message.
+/// Returns a chevron that turns from right to down as the collapsible opens.
+/// It is drawn in the inherited text color.
+.indicator() -> collapsible::Indicator
 
-Place `c.indicator()` inside the trigger for a chevron that rotates from right to down over 150 ms. It inherits the trigger's text color. Use `.size(14)` to set its square bounds and `.duration(Duration::ZERO)` for an immediate turn. The indicator follows the disclosure state without application messages.
+/// Sets the square bounds of the chevron. The default is 16px.
+.size(size: impl Into<Pixels>)
+
+/// Sets the duration of the turn. `Duration::ZERO` turns it at once. The
+/// default is 150ms.
+.duration(duration: Duration)
+```
+
+Use a `button(..)` as the child for a trigger that can be focused and pressed with Enter or Space. A trigger does not toggle when the root or the child is disabled. Place `c.indicator()` inside the trigger. The chevron changes with the open state without application messages.

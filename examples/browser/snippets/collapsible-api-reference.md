@@ -1,15 +1,43 @@
-### Root
+### Collapsible
 
-Use `collapsible(body)` to create an iced `Component` that owns its open state. The closure receives a `collapsible::Handle` and returns a `View` in your application's message type.
+```api
+/// Creates a closed, uncontrolled collapsible. `body` receives a
+/// `collapsible::Handle` and returns the content in the app's message type.
+collapsible(
+    body: impl Fn(&collapsible::Handle) -> impl Into<View>,
+) -> Collapsible
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `.default_open(bool)` | `bool` | `false` | Seed the uncontrolled state once. |
-| `.open(bool)` | `bool` | uncontrolled | Show the supplied state; interaction requests a change. |
-| `.on_open_change(f)` | `Fn(bool) -> Message` | `None` | Publish the complete requested open state. A callback does not make the widget controlled. |
-| `.disabled(bool)` | `bool` | `false` | Disable every trigger. Controls in already-open content remain usable. |
-| `.width(width)` | `impl Into<Length>` | `Shrink` | Width of the root. |
+/// Sets whether an uncontrolled collapsible starts open. The default is
+/// `false`.
+.default_open(open: bool)
 
-`c.is_open()` exposes the current state and `c.is_disabled()` exposes the root/ancestor trigger-disabled state. An inherited disabled ancestor disables all descendants. Inherited typography reaches the content closure.
+/// Sets the open state of a controlled collapsible. Pressing a trigger
+/// publishes the message from `.on_open_change(..)` without changing the
+/// state.
+.open(open: bool)
+
+/// Sets the message published with the new open state when a trigger is
+/// pressed. It does not make the collapsible controlled.
+.on_open_change(on_change: impl Fn(bool) -> Message)
+
+/// Disables the triggers. Controls in open content remain enabled. The default
+/// is `false`.
+.disabled(disabled: bool)
+
+/// Sets the width. The default is `Shrink`.
+.width(width: impl Into<Length>)
+```
+
+#### Handle
+
+```api
+/// Returns `true` while the collapsible is open.
+.is_open() -> bool
+
+/// Returns `true` when the triggers are disabled by the root or an ancestor.
+.is_disabled() -> bool
+```
+
+All descendants of a disabled ancestor are disabled. Inherited text settings are passed on to the content.
 
 [Read the collapsible implementation](https://github.com/airstrike/icedcn/blob/HEAD/widget/src/collapsible.rs).

@@ -1,7 +1,13 @@
 ### Content
 
-Use `c.content(child)` to show the child only while open. Closing unmounts it, so a nested disclosure or an uncontrolled input starts from its default on reopening. Put persistent values in the application's state and use controlled widgets when they must survive unmounting.
+```api
+/// Returns `child` while the collapsible is open and an empty space while it
+/// is closed.
+.content(child: impl Into<View>) -> View
+```
 
-For content that must stay mounted, return the child directly and use `c.is_open()` to choose its presentation. A closed `c.content(...)` slot has zero size. Put the gap in the content’s top padding if a parent column would reserve space for the empty slot.
+The child is removed on closing. A nested collapsible or an uncontrolled input therefore starts from its default when reopened. Keep values in the application state and use controlled widgets when they must persist.
 
-Collapsible opens and closes immediately. The File Tree example animates its chevron rotation separately.
+For content that must stay mounted, return the child directly and use `c.is_open()` to choose its presentation. A closed `c.content(..)` has zero size, but the parent column's spacing remains. Put the gap in the content's top padding instead.
+
+Collapsible opens and closes without animation. The chevron in the File Tree example is animated separately.

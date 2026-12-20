@@ -1,3 +1,3 @@
-### FieldContent
+### Content
 
-Horizontal and responsive fields assemble the label, description, and error into a content column automatically. Use `column![...]` for custom content.
+In a horizontal or responsive `field(..)`, the label, description and error are laid out in a column 2px apart. Use `column![..]` for custom content.

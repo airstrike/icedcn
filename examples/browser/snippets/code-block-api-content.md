@@ -1,19 +1,60 @@
 ### Content
 
-The content that scrolls or wraps.
+```api
+/// Creates the content from a string or a list of `code_block::line`s.
+code_block::content(body: impl Into<Body>) -> code_block::Content
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `code_block::content(body)` | `impl Into<Body>` | - | A string, or a list of `code_block::line`s. |
-| `.language(name)` | `impl Into<Cow<str>>` | - | A language or alias such as `"rust"`, or `"ansi"` for terminal colors. |
-| `.line_style(lines, style)` | `impl Into<LineRange>`, `LineStyle` | - | The state of one-based lines, such as `6..=10`. |
-| `.wrap(bool)` | `bool` | `false` | Wrap long lines instead of scrolling. |
-| `.line_numbers(bool)` | `bool` | `false` | Number each line. |
-| `.start_line(n)` | `usize` | `1` | The number of the first line, when line numbers are on. |
-| `.max_height(px)` | `impl Into<Pixels>` | - | Cap the height, such as `192`. |
-| `.height(px)` | `impl Into<Pixels>` | - | An exact height. |
-| `.focusable(bool)` | `bool` | `true` | Makes the content focusable so it can be scrolled by keyboard. |
-| `.id(id)` | `impl Into<Id>` | - | Identifies the content for focus operations. |
-| `.font(font)` | `impl Into<Font>` | `Font::MONOSPACE` | The code and line number font. |
-| `.on_input(f)` | `impl Fn(String) -> Message` | - | Edit the source in place; each edit publishes the new source. |
-| `.default_value(source)` | `impl Into<String>` | - | Edit in place from `source`, with the text kept in the block. |
+/// Sets the language or alias for highlighting. Examples include `"rust"`,
+/// `"toml"` and `"sh"`. `"ansi"` draws terminal colors. Other languages are
+/// drawn as plain text.
+.language(language: impl Into<Cow<str>>)
+
+/// Sets the state of one-based lines. Examples include `7`, `6..=10` and
+/// `6..11`.
+.line_style(
+    lines: impl Into<code_block::LineRange>,
+    style: code_block::LineStyle,
+)
+
+/// Wraps long lines instead of scrolling. The default is `false`.
+.wrap(wrap: bool)
+
+/// Numbers each line. The numbers cannot be selected. The default is `false`.
+.line_numbers(line_numbers: bool)
+
+/// Sets the number of the first line when line numbers are on. The default is
+/// 1.
+.start_line(first: usize)
+
+/// Sets the maximum height in pixels.
+.max_height(height: impl Into<Pixels>)
+
+/// Sets the height in pixels or to `Fill` to fill the block's parent. Content
+/// that does not fit is scrolled.
+.height(height: impl Into<Length>)
+
+/// Clips content capped by `.max_height(..)` instead of scrolling it
+/// vertically. The default is `false`.
+.collapsed(collapsed: bool)
+
+/// Includes the content in keyboard traversal so that it can be scrolled with
+/// the keyboard. The default is `true`.
+.focusable(focusable: bool)
+
+/// Sets the id used by focus and scroll operations.
+.id(id: impl Into<Id>)
+
+/// Sets the font of the code and the line numbers. The default is
+/// `Font::MONOSPACE`.
+.font(font: impl Into<Font>)
+
+/// Makes the source editable in place. The source is the controlled value.
+/// Each edit publishes the complete new source.
+.on_input(on_input: impl Fn(String) -> Message)
+
+/// Makes the content editable in place with `source` as its initial value. The
+/// text is kept in the block. `.on_input(..)` only reports edits.
+.default_value(source: impl Into<String>)
+```
+
+Syntax colors require the `highlighter` or `markdown` feature.

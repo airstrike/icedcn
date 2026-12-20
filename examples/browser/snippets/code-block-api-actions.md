@@ -1,9 +1,16 @@
 ### Actions
 
-Holds buttons at the end of the header. Passed to the block's `.actions(..)`, it floats.
+```api
+/// Creates an actions group with one button. Buttons are `Size::Xs` unless set
+/// otherwise.
+code_block::actions(child: impl Into<View>) -> code_block::Actions
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `code_block::actions(button)` | `impl Into<View>` | - | The first button. Buttons default to `Size::Xs`. |
-| `.push(button)` | `impl Into<View>` | - | Another button, 4px apart. |
-| `code_block::actions![..]` | - | - | Buttons of different types. |
+/// Adds a button after the others. Buttons are placed 4px apart and must be
+/// of one type.
+.push(child: impl Into<View>)
+
+/// Creates actions from buttons of different types.
+code_block::actions![child: impl Into<View>, ..] -> code_block::Actions
+```
+
+In a header the actions are placed at the end of the row. Actions passed to the block's `.actions(..)` are drawn over the content. A ghost button in the header is muted except while hovered or pressed.

@@ -1,12 +1,27 @@
 ### CodeBlock
 
-The surface that holds the header, the content and the footer.
+```api
+/// Creates a block. The content is a string, a list of `code_block::line`s or
+/// `code_block::content(..)`.
+code_block(content: impl Into<code_block::Content>) -> CodeBlock
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `code_block(content)` | `impl Into<Content>` | - | A string, a list of `code_block::line`s, or `code_block::content(..)`. |
-| `.header(header)` | `impl Into<Header>` | - | The row above the content. |
-| `.actions(actions)` | `impl Into<Actions>` | - | Actions that float over the content. A single button works too. |
-| `.footer(footer)` | `impl Into<Footer>` | - | The row below the content. |
-| `.style(style)` | `impl Into<code_block::Spec>` | `code_block::Default` | The tone of the block: `Destructive`, or either variant with tweaks such as `Destructive + Bg::Muted`. |
-| `.size(size)` | `impl Into<Size>` | `Size::Default` | `Size::Sm` has tighter padding and 12px code, for tool output. |
+/// Sets the row above the content.
+.header(header: code_block::Header)
+
+/// Sets actions drawn over the content. A single button can be passed.
+.actions(actions: impl Into<code_block::Actions>)
+
+/// Sets the row below the content.
+.footer(footer: code_block::Footer)
+
+/// Sets the style: `code_block::Default` or `code_block::Destructive`. Either
+/// can be modified with a tweak such as `Destructive + Bg::Muted`. The default
+/// is `code_block::Default`.
+.style(style: impl Into<code_block::Spec>)
+
+/// Sets the size. `Size::Sm` has tighter padding and 12px code for tool
+/// output. The default is `Size::Default`.
+.size(size: impl Into<Size>)
+```
+
+Floating actions are drawn at the top end of the content while the block is hovered or focused.

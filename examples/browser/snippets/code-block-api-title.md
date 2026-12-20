@@ -1,8 +1,13 @@
 ### Title
 
-A filename or a label, with an optional icon. It truncates.
+```api
+/// Creates a title for a file name or a label. A label that does not fit is
+/// truncated.
+code_block::title(
+    label: impl Into<code_block::TitleItem>,
+) -> code_block::Title
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `code_block::title(label)` | `impl Into<TitleItem>` | - | A label, or any slot. |
-| `.icon(icon)` | `impl Into<Text>` | - | An icon before the label, at 14px. |
+/// Sets an icon before the label. The icon is drawn at 14px and placed 6px
+/// from the label.
+.icon(icon: impl Into<Text>)
+```

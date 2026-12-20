@@ -1,18 +1,37 @@
 ### Card
 
-The `Card` component is the root container for card content.
+```api
+/// Creates a card. The surface has a 1px border at 10% of the foreground
+/// color and 14px corners.
+card(content: impl Into<View>) -> Card
 
-`card(content)` accepts `impl Into<View>` and returns a `Card` builder implementing `Compose`. It keeps arbitrary children lazy, with the card background, foreground/10 border, 14px corners and clipping. The root supplies its outer column gap and vertical padding; a descendant footer removes the bottom padding. A nested Card starts its own layout context.
+/// Sets the size: `Size::Default` or `Size::Sm`. Small cards use 12px spacing
+/// and 14px titles. The default is `Size::Default`.
+.size(size: impl Into<Size>)
 
-| Builder | Type | Default |
-|---|---|---|
-| `.width(width)` | `impl Into<Length>` | content width |
-| `.height(height)` | `impl Into<Length>` | content height |
-| `.size(size)` | `impl Into<Size>` | `Size::Default` |
-| `.spacing(pixels)` | `impl Into<Pixels>` | 16; 12 for `Size::Sm` |
-| `.gap(pixels)` | `impl Into<Pixels>` | root spacing |
-| `.padding(padding)` | `impl Into<Padding>` | root spacing vertically; 0 below a footer |
-| `.clip(clip)` | `bool` | true |
-| `.style(style)` | iced container style callback | Card surface |
+/// Sets the gap between sections, the vertical padding and the horizontal
+/// inset of each section. The default is 16px. At `Size::Sm` the default is
+/// 12px.
+.spacing(spacing: impl Into<Pixels>)
 
-Use `.width(Fill.max(384))` to fill the available width up to 384px. Use `.padding(0)` for an image-first composition. Explicit column spacing and section padding override the inherited defaults. Keep children as Slots until the application Element boundary; `.into()` composes there.
+/// Sets only the gap between sections. The default is the spacing.
+.gap(gap: impl Into<Pixels>)
+
+/// Sets the width. The default is `Shrink`.
+.width(width: impl Into<Length>)
+
+/// Sets the height. The default is `Shrink`.
+.height(height: impl Into<Length>)
+
+/// Sets the padding. The default is the spacing above and below. The bottom
+/// padding is 0 when the card has a footer.
+.padding(padding: impl Into<Padding>)
+
+/// Sets whether the content is clipped. The default is `true`.
+.clip(clip: bool)
+
+/// Sets the style of the card surface.
+.style(style: impl Fn(&Theme) -> container::Style)
+```
+
+Use `.width(Fill.max(384))` to fill the available width up to 384px. Use `.padding(0)` for a card that begins with an image. Spacing set on a column and padding set on a section take priority over the card's values. A nested card has its own spacing.

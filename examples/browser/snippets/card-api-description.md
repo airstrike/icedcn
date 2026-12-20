@@ -1,3 +1,8 @@
-### CardDescription
+### Description
 
-`card::description(content)` returns muted 14px text with a 20px line height. `card::header(...).description("...")` applies this style automatically; a supplied `Text` or `View` keeps its own style.
+```api
+/// Creates muted 14px text with a 20px line height.
+card::description(content: impl IntoFragment) -> Text
+```
+
+A string passed to `card::header(..).description(..)` is drawn in this style.
