@@ -205,11 +205,10 @@ impl page::Page for AlertDialogPage {
                 move |a| {
                     let description = rich_text([
                         span("This will permanently delete this chat conversation. View "),
-                        span("Settings")
-                            .link(Message::Page(page_index, page::Message::ScrollTo(0)))
-                            .underline(true),
+                        span("Settings").link("#settings").underline(true),
                         span(" delete any memories saved during this chat."),
                     ])
+                    .on_link_click(move |_| Message::Page(page_index, page::Message::ScrollTo(0)))
                     .selectable(true)
                     .size(14)
                     .line_height(LineHeight::Absolute(20.0.into()))

@@ -41,6 +41,7 @@ use std::ops::{Add, Range};
 
 use crate::core::alignment;
 use crate::core::font;
+use crate::core::gradient;
 use crate::core::layout;
 use crate::core::mouse::{self, Button};
 use crate::core::renderer;
@@ -51,7 +52,6 @@ use crate::core::widget::text::{Alignment, Catalog, Shaping, Wrapping};
 use crate::core::widget::tree::{self, Tree};
 use crate::core::widget::{Meta, Operation, operation};
 use crate::core::window;
-use crate::core::gradient;
 use crate::core::{
     Background, Border, Color, Element, Em, Event, Font, Gradient, Layout, Length, Padding, Pixels,
     Point, Rectangle, Shell, Size, Text, Widget,
@@ -69,23 +69,24 @@ type Fragment<'a> = text::Fragment<'a>;
 /// One inline run of text inside a [`RichText`].
 ///
 /// Spans can combine a theme color with inline decoration. Underlines
-/// skip descending strokes by default, as in CSS. A span with a
-/// [`link`](Self::link) publishes its message when clicked.
+/// skip descending strokes by default, as in CSS. A span can carry a
+/// [`link`](Self::link), which the [`RichText`] hands to its
+/// [`on_link_click`](RichText::on_link_click) when clicked.
 #[derive(Debug, Clone)]
-pub struct Span<'a, Message = ()> {
+pub struct Span<'a, Link = ()> {
     run: text::Span<'a>,
-    link: Option<Message>,
+    link: Option<Link>,
     weight: Option<font::Weight>,
     italic: bool,
     paint: Paint,
 }
 
 /// Create a [`Span`] with the given text fragment.
-pub fn span<'a, Message>(fragment: impl text::IntoFragment<'a>) -> Span<'a, Message> {
+pub fn span<'a, Link>(fragment: impl text::IntoFragment<'a>) -> Span<'a, Link> {
     Span::new(text::Span::new(fragment))
 }
 
-impl<'a, Message> Span<'a, Message> {
+impl<'a, Link> Span<'a, Link> {
     fn new(run: text::Span<'a>) -> Self {
         Self {
             run,
@@ -212,30 +213,32 @@ impl<'a, Message> Span<'a, Message> {
         self
     }
 
-    /// Make this span a link that publishes `message` when clicked. Links
-    /// are underlined and show a pointer cursor.
+    /// Make this span a link to `link`, such as a URL. Links are
+    /// underlined and show a pointer cursor; a click hands the link to the
+    /// rich text's [`on_link_click`](RichText::on_link_click).
     ///
     /// ```
     /// use icedcn_widget::{View, rich_text, span};
     ///
     /// #[derive(Debug, Clone)]
     /// enum Message {
-    ///     OpenSettings,
+    ///     Open(&'static str),
     /// }
     ///
     /// let view: View<Message> = rich_text([
-    ///     span("Change this in "),
-    ///     span("Settings").link(Message::OpenSettings),
+    ///     span("Read the "),
+    ///     span("docs").link("https://docs.rs/icedcn"),
     /// ])
+    /// .on_link_click(Message::Open)
     /// .into();
     /// ```
-    pub fn link(self, message: Message) -> Self {
-        self.link_maybe(Some(message))
+    pub fn link(self, link: Link) -> Self {
+        self.link_maybe(Some(link))
     }
 
-    /// Make this span a link, if `message` is some.
-    pub fn link_maybe(mut self, message: Option<Message>) -> Self {
-        self.link = message;
+    /// Make this span a link, if `link` is some.
+    pub fn link_maybe(mut self, link: Option<Link>) -> Self {
+        self.link = link;
         self
     }
 
@@ -316,6 +319,17 @@ impl<'a, Message> Span<'a, Message> {
     pub fn color_pair(mut self, light: impl Into<Token>, dark: impl Into<Token>) -> Self {
         self.paint.color = Some((light.into(), dark.into()));
         self
+    }
+
+    /// Turn this span into one that owns its text.
+    pub fn to_static(self) -> Span<'static, Link> {
+        Span {
+            run: self.run.to_static(),
+            link: self.link,
+            weight: self.weight,
+            italic: self.italic,
+            paint: self.paint,
+        }
     }
 
     fn shaped_size(&self, cascade: Cascade) -> Option<Pixels> {
@@ -441,22 +455,22 @@ struct Cascade {
 }
 
 // `&str` / `String` ergonomics: `rich_text![span("..."), "literal"]` works.
-impl<'a, Message> From<&'a str> for Span<'a, Message> {
+impl<'a, Link> From<&'a str> for Span<'a, Link> {
     fn from(s: &'a str) -> Self {
         span(s)
     }
 }
 
-impl<Message> From<String> for Span<'_, Message> {
+impl<Link> From<String> for Span<'_, Link> {
     fn from(s: String) -> Self {
         span(s)
     }
 }
 
 // Compose with a `Token` via `+` — `span("hi") + Token::Destructive`.
-impl<'a, Message> Add<Token> for Span<'a, Message> {
-    type Output = Span<'a, Message>;
-    fn add(self, rhs: Token) -> Span<'a, Message> {
+impl<'a, Link> Add<Token> for Span<'a, Link> {
+    type Output = Span<'a, Link>;
+    fn add(self, rhs: Token) -> Span<'a, Link> {
         self.color(rhs)
     }
 }
@@ -468,7 +482,11 @@ impl<'a, Message> Add<Token> for Span<'a, Message> {
 ///
 /// The spans can be owned (a `Vec` or an array) or borrowed from the
 /// application's state (`&[Span]`), which spares a copy on every view.
-pub struct RichText<'a, Message = (), S = Vec<Span<'a, Message>>> {
+///
+/// Links are content: a span links to a value of any type, such as a URL,
+/// and [`on_link_click`](Self::on_link_click) turns a clicked one into
+/// the application's message. Text without links needs no handler.
+pub struct RichText<'a, Link = (), S = Vec<Span<'a, Link>>, H = ()> {
     font: Option<iced_core::Font>,
     spans: S,
     size: Option<Pixels>,
@@ -494,7 +512,8 @@ pub struct RichText<'a, Message = (), S = Vec<Span<'a, Message>>> {
     /// by the catalog (so call sites can `style(theme::text::Foreground)`
     /// to set a baseline) — but most sites don't need it.
     class: <Theme as Catalog>::Class<'a>,
-    message: PhantomData<fn() -> Message>,
+    on_link_click: H,
+    link: PhantomData<fn() -> Link>,
 }
 
 /// Create a [`RichText`] from spans it owns, such as a `Vec` or an array,
@@ -513,12 +532,26 @@ pub struct RichText<'a, Message = (), S = Vec<Span<'a, Message>>> {
 ///     }
 /// }
 /// ```
-pub fn rich_text<'a, Message, S: AsRef<[Span<'a, Message>]>>(spans: S) -> RichText<'a, Message, S> {
-    RichText::new(spans)
+pub fn rich_text<'a, Link, S: AsRef<[Span<'a, Link>]>>(spans: S) -> RichText<'a, Link, S> {
+    RichText::with_spans(spans)
 }
 
-impl<'a, Message, S> RichText<'a, Message, S> {
-    fn new(spans: S) -> Self {
+impl<'a, Link> RichText<'a, Link> {
+    /// Create an empty [`RichText`].
+    pub fn new() -> Self {
+        Self::with_spans(Vec::new())
+    }
+}
+
+impl<'a, Link> Default for RichText<'a, Link> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<'a, Link, S> RichText<'a, Link, S> {
+    /// Create a [`RichText`] with the given spans, like [`rich_text`].
+    pub fn with_spans(spans: S) -> Self {
         Self {
             font: None,
             spans,
@@ -527,8 +560,8 @@ impl<'a, Message, S> RichText<'a, Message, S> {
             span_weight: None,
             line_height: None,
             leading: None,
-            width: Length::Shrink,
-            height: Length::Shrink,
+            width: Length::Fit,
+            height: Length::Fit,
             align_x: Alignment::Default,
             align_y: alignment::Vertical::Top,
             selectable: None,
@@ -539,10 +572,40 @@ impl<'a, Message, S> RichText<'a, Message, S> {
             font_variations: Vec::new(),
             color: None,
             class: <Theme as Catalog>::default(),
-            message: PhantomData,
+            on_link_click: (),
+            link: PhantomData,
         }
     }
 
+    /// Turn a clicked link into a message, like iced's `Rich::on_link_click`.
+    pub fn on_link_click<Message, F: Fn(Link) -> Message>(self, f: F) -> RichText<'a, Link, S, F> {
+        RichText {
+            font: self.font,
+            spans: self.spans,
+            size: self.size,
+            span_size: self.span_size,
+            span_weight: self.span_weight,
+            line_height: self.line_height,
+            leading: self.leading,
+            width: self.width,
+            height: self.height,
+            align_x: self.align_x,
+            align_y: self.align_y,
+            selectable: self.selectable,
+            wrapping: self.wrapping,
+            ellipsis: self.ellipsis,
+            letter_spacing: self.letter_spacing,
+            font_features: self.font_features,
+            font_variations: self.font_variations,
+            color: self.color,
+            class: self.class,
+            on_link_click: f,
+            link: PhantomData,
+        }
+    }
+}
+
+impl<'a, Link, S, H> RichText<'a, Link, S, H> {
     fn format<R: text::Renderer>(&self, renderer: &R, bounds: Size) -> Text<()> {
         Text {
             content: (),
@@ -681,6 +744,12 @@ impl<'a, Message, S> RichText<'a, Message, S> {
         self.class = style.into();
         self
     }
+
+    /// Set the catalog class, like iced's `Rich::class`.
+    pub fn class(mut self, class: impl Into<<Theme as Catalog>::Class<'a>>) -> Self {
+        self.class = class.into();
+        self
+    }
 }
 
 /// A shaped span. Its link is the position of the link's first span.
@@ -726,18 +795,37 @@ impl Runs {
     }
 }
 
-trait Content<Message> {
-    /// Bring `runs` up to date, returning whether they changed.
-    fn prepare(&self, cascade: Cascade, runs: &mut Runs) -> bool;
-    /// The message for a click on the link whose first span is at `index`.
-    fn click(&self, index: usize) -> Option<Message>;
+/// What a [`RichText`] does with a clicked link: nothing, until
+/// [`on_link_click`](RichText::on_link_click) gives it a function.
+pub trait Click<Link, Message> {
+    /// The message for a click on `link`.
+    fn click(&self, link: Link) -> Option<Message>;
 }
 
-impl<'a, Message: Clone + 'a, S: AsRef<[Span<'a, Message>]>> Content<Message> for S {
+impl<Message> Click<(), Message> for () {
+    fn click(&self, (): ()) -> Option<Message> {
+        None
+    }
+}
+
+impl<Link, Message, F: Fn(Link) -> Message> Click<Link, Message> for F {
+    fn click(&self, link: Link) -> Option<Message> {
+        Some(self(link))
+    }
+}
+
+trait Content<Link> {
+    /// Bring `runs` up to date, returning whether they changed.
+    fn prepare(&self, cascade: Cascade, runs: &mut Runs) -> bool;
+    /// The link whose first span is at `index`.
+    fn link(&self, index: usize) -> Option<Link>;
+}
+
+impl<'a, Link: Clone + 'a, S: AsRef<[Span<'a, Link>]>> Content<Link> for S {
     fn prepare(&self, cascade: Cascade, runs: &mut Runs) -> bool {
         let spans = self.as_ref();
-        // A typed link is its own span; messages can't be compared to merge them.
-        let link = |(index, span): (usize, &Span<'a, Message>)| span.link.as_ref().map(|_| index);
+        // Each linked span is its own link; links need not be comparable.
+        let link = |(index, span): (usize, &Span<'a, Link>)| span.link.as_ref().map(|_| index);
         // Compare in place and copy only when something changed.
         let same = runs.spans.len() == spans.len()
             && spans
@@ -754,7 +842,7 @@ impl<'a, Message: Clone + 'a, S: AsRef<[Span<'a, Message>]>> Content<Message> fo
         !same
     }
 
-    fn click(&self, index: usize) -> Option<Message> {
+    fn link(&self, index: usize) -> Option<Link> {
         self.as_ref().get(index)?.link.clone()
     }
 }
@@ -829,18 +917,21 @@ impl<P: text::Paragraph> operation::Text for Operand<'_, P> {
     }
 }
 
-impl<'a, Message> FromIterator<Span<'a, Message>> for RichText<'a, Message> {
-    fn from_iter<I: IntoIterator<Item = Span<'a, Message>>>(spans: I) -> Self {
-        Self::new(spans.into_iter().collect())
+impl<'a, Link> FromIterator<Span<'a, Link>> for RichText<'a, Link> {
+    fn from_iter<I: IntoIterator<Item = Span<'a, Link>>>(spans: I) -> Self {
+        Self::with_spans(spans.into_iter().collect())
     }
 }
 
-impl<Message, S> Meta for RichText<'_, Message, S> {}
+impl<Link, S, H> Meta for RichText<'_, Link, S, H> {}
 
 // Generic over the renderer, as iced's text widgets are, so the paragraph is
 // the renderer's own type rather than a concrete one fixed by features.
-impl<'a, Message: 'a, R: text::Renderer, S: Content<Message>> Widget<Message, Theme, R>
-    for RichText<'a, Message, S>
+impl<'a, Link, Message, R, S, H> Widget<Message, Theme, R> for RichText<'a, Link, S, H>
+where
+    R: text::Renderer,
+    S: Content<Link>,
+    H: Click<Link, Message>,
 {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State<R::Paragraph>>()
@@ -1010,7 +1101,8 @@ impl<'a, Message: 'a, R: text::Renderer, S: Content<Message>> Widget<Message, Th
             Event::Mouse(mouse::Event::ButtonReleased(Button::Left)) => {
                 if let Some(index) = state.pressed.take()
                     && state.hovered == Some(index)
-                    && let Some(message) = self.spans.click(index)
+                    && let Some(link) = self.spans.link(index)
+                    && let Some(message) = self.on_link_click.click(link)
                 {
                     shell.publish(message);
                 }
@@ -1069,24 +1161,36 @@ impl<'a, Message: 'a, R: text::Renderer, S: Content<Message>> Widget<Message, Th
     }
 }
 
-impl<'a, Message: Clone + 'a, S: AsRef<[Span<'a, Message>]> + 'a> From<RichText<'a, Message, S>>
+impl<'a, Link, Message, S, H> From<RichText<'a, Link, S, H>>
     for Element<'a, Message, Theme, Renderer>
+where
+    Link: Clone + 'a,
+    S: AsRef<[Span<'a, Link>]> + 'a,
+    H: Click<Link, Message> + 'a,
 {
-    fn from(rich: RichText<'a, Message, S>) -> Self {
+    fn from(rich: RichText<'a, Link, S, H>) -> Self {
         rich._boxed()
     }
 }
 
-impl<'a, Message: Clone + 'a, S: AsRef<[Span<'a, Message>]> + 'a> From<RichText<'a, Message, S>>
-    for View<'a, Message>
+impl<'a, Link, Message, S, H> From<RichText<'a, Link, S, H>> for View<'a, Message>
+where
+    Link: Clone + 'a,
+    Message: 'a,
+    S: AsRef<[Span<'a, Link>]> + 'a,
+    H: Click<Link, Message> + 'a,
 {
-    fn from(widget: RichText<'a, Message, S>) -> Self {
+    fn from(widget: RichText<'a, Link, S, H>) -> Self {
         View::new(widget)
     }
 }
 
-impl<'a, Message: Clone + 'a, S: AsRef<[Span<'a, Message>]> + 'a> Compose<Message>
-    for RichText<'a, Message, S>
+impl<'a, Link, Message, S, H> Compose<Message> for RichText<'a, Link, S, H>
+where
+    Link: Clone + 'a,
+    Message: 'a,
+    S: AsRef<[Span<'a, Link>]> + 'a,
+    H: Click<Link, Message> + 'a,
 {
     fn inherit(&mut self, from: &Inherited) {
         self.selectable = self.selectable.or(from.selectable());

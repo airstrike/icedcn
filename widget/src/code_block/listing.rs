@@ -22,11 +22,7 @@ pub(super) struct Options<'a> {
 }
 
 impl<'a> Options<'a> {
-    pub fn view<Message: Clone + 'static>(
-        self,
-        source: Cow<'a, str>,
-        layout: Layout,
-    ) -> View<'a, Message> {
+    pub fn view<Message: 'static>(self, source: Cow<'a, str>, layout: Layout) -> View<'a, Message> {
         let body = iced_widget::lazy((source, self, layout), |(source, options, layout)| {
             // Parse the visible source once per change, including an unfinished final line.
             let lines = options
@@ -47,11 +43,7 @@ impl<'a> Options<'a> {
         body.boxed().into()
     }
 
-    fn rows<Message: Clone + 'static>(
-        &self,
-        source: &str,
-        layout: Layout,
-    ) -> Vec<View<'static, Message>> {
+    fn rows<Message: 'static>(&self, source: &str, layout: Layout) -> Vec<View<'static, Message>> {
         if self
             .language
             .as_deref()

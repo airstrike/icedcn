@@ -166,8 +166,9 @@ pub(super) fn plans<'a, Message: Clone + 'static>() -> View<'a, Message> {
 pub(super) fn notifications<'a, Message: Clone + 'a>(manage: Message) -> View<'a, Message> {
     let description = rich_text([
         span("Get notified when tasks you've created have updates. "),
-        span("Manage tasks").link(manage).underline(true),
+        span("Manage tasks").link("#tasks").underline(true),
     ])
+    .on_link_click(move |_| manage.clone())
     .size(14)
     .line_height(1.5)
     .width(Fill)

@@ -118,7 +118,7 @@ Call `.text_size()` for the pixel size alone.
 `ExtraBold`, `Black`, `Custom(u16)`. The numeric variant clamps to the
 nearest supported font weight (100–900).
 
-### Rich text — `rich_text!` + `Span<'a, Message>`
+### Rich text — `rich_text!` + `Span<'a, Link>`
 
 Build inline runs of differently-styled text without resorting to a
 `row![text, text]` hack. Each `Span` carries an optional theme-aware
@@ -146,9 +146,10 @@ let you write `rich_text!["plain ", span("bold").bold()]`. The
 `+ Token` operator overload (`span("hi") + Token::Destructive`) is
 shorthand for `.color(...)`.
 
-A span with `.link(message)` publishes its message when clicked, like a
-button's `on_press`. Spans can also be borrowed from your state, which
-spares a copy on every view: `rich_text(&self.spans)`.
+A span with `.link(link)` links to content of any type, such as a URL;
+`.on_link_click(f)` on the rich text turns a clicked link into your
+message, as in iced. Text without links needs no handler. Spans can
+also be borrowed from your state, which spares a copy on every view: `rich_text(&self.spans)`.
 
 #### `Span<'a>` builder methods
 
@@ -167,7 +168,7 @@ spares a copy on every view: `rich_text(&self.spans)`.
 | `.padding(padding)` | `impl Into<Padding>` | Native horizontal padding participates in text layout; vertical padding extends the highlight. |
 | `.background(background)` | `impl Into<Highlight>` | Highlight behind each wrapped span region: a `Token`, a `Color` or any `Background`, such as a gradient. |
 | `.border(border)` | `impl Into<Border>` | Native highlight border and corner radius. |
-| `.link(message)` | `Message` | Publish `message` when the span is clicked. |
+| `.link(link)` | `Link` | Link the span to `link`, handed to the rich text's `on_link_click`. |
 | `.underline(enabled)` | `bool` | Underline in the span's text color. |
 | `.strikethrough(enabled)` | `bool` | Strike through in the span's text color. |
 | `.font_feature(feature)` | `impl Into<font::Feature>` | Add an OpenType feature. |
@@ -176,16 +177,18 @@ spares a copy on every view: `rich_text(&self.spans)`.
 | `.font_variations(variations)` | `Vec<font::Variation>` | Replace all font variations. |
 
 `.font`, `.color`, `.background`, `.border` and `.link` each have a
-`_maybe` twin that takes an `Option`.
+`_maybe` twin that takes an `Option`. `.to_static()` makes a span own its
+text.
 
-#### `RichText<'a, Message>` builder methods
+#### `RichText<'a, Link>` builder methods
 
 | Builder | Type | Description |
 | --- | --- | --- |
+| `.on_link_click(f)` | `Fn(Link) -> Message` | Turn a clicked link into a message. |
 | `.size(size)` | `impl Into<Size>` | Default font size for spans that don't set their own. |
 | `.line_height(line_height)` | `impl Into<text::LineHeight>` | Line height for the whole rich text. |
-| `.width(width)` | `impl Into<Length>` | Layout width. Defaults to `Length::Shrink`. |
-| `.height(height)` | `impl Into<Length>` | Layout height. Defaults to `Length::Shrink`. |
+| `.width(width)` | `impl Into<Length>` | Layout width. Defaults to `Length::Fit`, as in iced. |
+| `.height(height)` | `impl Into<Length>` | Layout height. Defaults to `Length::Fit`, as in iced. |
 | `.align_x(alignment)` | `impl Into<text::Alignment>` | Horizontal alignment. |
 | `.align_y(alignment)` | `impl Into<alignment::Vertical>` | Vertical alignment. |
 | `.center()` | — | Center both ways. |
@@ -196,6 +199,10 @@ spares a copy on every view: `rich_text(&self.spans)`.
 | `.font_variation(variation)` | `font::Variation` | Add a font variation to the whole text; `.font_variations` replaces them all. |
 | `.color(color)` | `impl Into<Token>` | Color for spans without their own; `.color_maybe` takes an `Option`. |
 | `.style(style)` | `impl Into<text::StyleFn>` | Default catalog class for spans without their own `color`. |
+| `.class(class)` | `impl Into<text::StyleFn>` | The same, by iced's name. |
+
+`RichText::with_spans(spans)` is the same as `rich_text(spans)`;
+`RichText::new()` starts empty.
 
 ### Style variants
 

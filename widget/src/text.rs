@@ -483,9 +483,7 @@ impl<'a, Message: 'a> Compose<Message> for Blockquote<'a> {
 
 /// Semibold monospace inline code with native span padding and a muted highlight.
 /// The highlight follows wrapped lines; no surrounding container is needed.
-pub fn inline_code<'a, Message>(
-    content: impl IntoFragment<'a>,
-) -> crate::rich_text::RichText<'a, Message> {
+pub fn inline_code<'a>(content: impl IntoFragment<'a>) -> crate::rich_text::RichText<'a> {
     use crate::core::border;
     use crate::rich_text::{rich_text, span};
     use icedcn_core::theme::Token;

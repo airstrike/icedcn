@@ -140,7 +140,7 @@ impl Output {
         &self.0.plain
     }
 
-    pub(super) fn lines<'a, M: Clone + 'a>(
+    pub(super) fn lines<'a, M: 'a>(
         &self,
         font: Font,
         wrapping: Wrapping,

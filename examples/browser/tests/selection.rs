@@ -412,16 +412,26 @@ fn skip_ink_is_independent_of_links_and_can_be_disabled_per_span() {
 }
 
 #[test]
-fn a_typed_link_in_borrowed_spans_publishes_its_message() {
+fn a_clicked_link_in_borrowed_spans_is_handed_to_on_link_click() {
     let mut renderer = renderer();
     let theme = Theme::light();
-    let spans = vec![
-        span("settings").link(Message::Page(0, page::Message::ScrollTo(0))),
-        span(" stay plain text"),
-    ];
-    let view: Element<'_, Message, Theme> = rich_text(&spans).size(14).into();
-    let mut ui = Ui::build(view, Size::new(320., 40.), Default::default(), &mut renderer);
-    ui.draw(&mut renderer, &theme, &Style::default(), mouse::Cursor::Unavailable);
+    let spans = vec![span("settings").link(3usize), span(" stay plain text")];
+    let view: Element<'_, Message, Theme> = rich_text(&spans)
+        .on_link_click(|page| Message::Page(page, page::Message::ScrollTo(0)))
+        .size(14)
+        .into();
+    let mut ui = Ui::build(
+        view,
+        Size::new(320., 40.),
+        Default::default(),
+        &mut renderer,
+    );
+    ui.draw(
+        &mut renderer,
+        &theme,
+        &Style::default(),
+        mouse::Cursor::Unavailable,
+    );
     let mut click = |x| {
         simulator::click()
             .flat_map(|event| send(&mut ui, &mut renderer, Point::new(x, 9.), event).2)
@@ -430,7 +440,7 @@ fn a_typed_link_in_borrowed_spans_publishes_its_message() {
 
     assert!(matches!(
         click(10.).as_slice(),
-        [Message::Page(0, page::Message::ScrollTo(0))]
+        [Message::Page(3, page::Message::ScrollTo(0))]
     ));
     assert!(click(100.).is_empty());
 }

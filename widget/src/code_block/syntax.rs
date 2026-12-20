@@ -5,7 +5,7 @@ use iced_core::Code;
 use iced_highlighter::{Parser, Settings};
 use icedcn_core::Color;
 
-pub(super) fn rows<Message>(source: &str, language: &str) -> Vec<Vec<Span<'static, Message>>> {
+pub(super) fn rows(source: &str, language: &str) -> Vec<Vec<Span<'static>>> {
     tokenize(source, language)
         .into_iter()
         .map(|line| {

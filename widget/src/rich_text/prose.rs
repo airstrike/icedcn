@@ -16,12 +16,12 @@ pub fn markdown<'a, Message: 'a>(
     on_link_click: fn(Uri) -> Message,
     style_link: StyleLink,
 ) -> impl Widget<Message, Theme, Renderer> + 'a {
-    RichText::new(Paragraph {
+    RichText::with_spans(Paragraph {
         text,
         style: settings.style,
-        on_link_click,
         style_link,
     })
+    .on_link_click(on_link_click)
     .size(settings.text_size.0)
     .width(Length::Fit)
     .height(Length::Fit)
@@ -29,10 +29,9 @@ pub fn markdown<'a, Message: 'a>(
     .selectable(true)
 }
 
-struct Paragraph<'a, Message> {
+struct Paragraph<'a> {
     text: &'a Text,
     style: Style,
-    on_link_click: fn(Uri) -> Message,
     style_link: StyleLink,
 }
 
@@ -41,7 +40,7 @@ pub(super) struct Source {
     style_link: StyleLink,
 }
 
-impl<Message> Content<Message> for Paragraph<'_, Message> {
+impl Content<Uri> for Paragraph<'_> {
     fn prepare(&self, cascade: Cascade, runs: &mut Runs) -> bool {
         let spans = self.text.spans(self.style.clone(), None);
         if runs.source.as_ref().is_some_and(|old| {
@@ -87,10 +86,9 @@ impl<Message> Content<Message> for Paragraph<'_, Message> {
         true
     }
 
-    fn click(&self, index: usize) -> Option<Message> {
+    fn link(&self, index: usize) -> Option<Uri> {
         let spans = self.text.spans(self.style.clone(), None);
-        let uri = spans.get(index)?.link.clone()?;
-        Some((self.on_link_click)(uri))
+        spans.get(index)?.link.clone()
     }
 }
 

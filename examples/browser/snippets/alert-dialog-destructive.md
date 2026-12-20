@@ -18,10 +18,11 @@ alert_dialog(
                           conversation. View "
                     ),
                     span("Settings")
-                        .link(Message::ScrollToTop)
+                        .link("#settings")
                         .underline(true),
                     span(" delete any memories saved during this chat."),
                 ])
+                .on_link_click(|_| Message::ScrollToTop)
                 .selectable(true)
                 .size(14)
                 .line_height(LineHeight::Absolute(20.0.into()))

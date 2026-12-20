@@ -58,10 +58,11 @@ fn plan_link<'a>(index: usize) -> Element<'a, Message, Theme> {
         span("The king thought long and hard, and finally came up with "),
         span("a brilliant plan")
             .font_variation(Variation::new(Tag::new(b"wght"), 500.))
-            .link(Message::Page(index, page::Message::ScrollTo(0)))
+            .link("#plan")
             .underline(true),
         span(": he would tax the jokes in the kingdom."),
     ])
+    .on_link_click(move |_| Message::Page(index, page::Message::ScrollTo(0)))
     .size(16)
     .line_height(Pixels(28.))
     .width(Fill)
