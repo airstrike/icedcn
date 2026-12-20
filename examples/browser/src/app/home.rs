@@ -112,6 +112,7 @@ pub(super) fn view<'a>(width: f32) -> Element<'a, Message, Theme> {
         .center_x(Fill),
     )
     .id("home-gallery")
+    .keyboard_default(true)
     .height(Fill)
     .width(Fill)
     .into()

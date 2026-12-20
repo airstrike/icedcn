@@ -50,6 +50,7 @@ pub struct Scrollable<'a, Message, W> {
     direction: Direction,
     auto_scroll: bool,
     focus_group: bool,
+    keyboard_default: bool,
     visibility: Visibility,
     hide_delay: Duration,
     fade: Duration,
@@ -69,6 +70,7 @@ impl<'a, Message, W> Scrollable<'a, Message, W> {
             direction: Direction::Vertical(scrollbar()),
             auto_scroll: false,
             focus_group: false,
+            keyboard_default: false,
             visibility: Visibility::Always,
             hide_delay: HIDE_DELAY,
             fade: Duration::ZERO,
@@ -159,6 +161,17 @@ impl<'a, Message, W> Scrollable<'a, Message, W> {
         self
     }
 
+    /// Take the scroll keys (`Space`, `Page Up` / `Page Down`, `Home` / `End`, the arrows)
+    /// when the pointer is over no scrollable that takes them, like a web page's main
+    /// scroller. Set it on an app's main content. Off by default.
+    ///
+    /// A scrollable under the pointer wins only when it gets the key first: inside this one,
+    /// on a layer above it, or before it in its row or column.
+    pub fn keyboard_default(mut self, keyboard_default: bool) -> Self {
+        self.keyboard_default = keyboard_default;
+        self
+    }
+
     /// Whether middle-click should trigger auto-scrolling. Off by default.
     pub fn auto_scroll(mut self, auto_scroll: bool) -> Self {
         self.auto_scroll = auto_scroll;
@@ -231,6 +244,7 @@ impl<'a, Message: 'a, W> Scrollable<'a, Message, W> {
             direction: self.direction,
             auto_scroll: self.auto_scroll,
             focus_group: self.focus_group,
+            keyboard_default: self.keyboard_default,
             visibility: self.visibility,
             hide_delay: self.hide_delay,
             fade: self.fade,
@@ -247,6 +261,7 @@ impl<'a, Message: 'a, W> Scrollable<'a, Message, W> {
             .visibility(self.visibility)
             .hide_delay(self.hide_delay)
             .fade(self.fade)
+            .keyboard_default(self.keyboard_default)
             .focus_group(self.focus_group);
 
         if let Some(id) = self.id {

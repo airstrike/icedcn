@@ -423,14 +423,11 @@ impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Render
             }
             state.released = true;
         }
-        self.child.update(t, event, l, c, r, shell, v);
-        if let Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) = event {
-            state.focus.focused = inside && !shell.is_event_captured();
-            state.focus.keyboard = false;
-        }
         if let Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) = event {
             let _ = state.focus.key(key);
         }
+        // Before the child: the transcript's own scrollable would take the keys under the pointer.
+        let captured = shell.is_event_captured();
         if state.focus.focused
             && !shell.is_event_captured()
             && let Event::Keyboard(keyboard::Event::KeyPressed {
@@ -459,6 +456,13 @@ impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Render
                 shell.capture_event();
                 shell.request_redraw();
             }
+        }
+        if captured || !shell.is_event_captured() {
+            self.child.update(t, event, l, c, r, shell, v);
+        }
+        if let Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) = event {
+            state.focus.focused = inside && !shell.is_event_captured();
+            state.focus.keyboard = false;
         }
         let after = transcript_offset(t);
         if state.smooth.is_some()

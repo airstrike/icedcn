@@ -30,7 +30,7 @@ fn event(state: &mut State, touch: touch::Event, visible: bool) {
         &event, VIEW, CONTENT, cursor, over, &rails, None, direction, true, false,
     );
     state.update(
-        &event, VIEW, CONTENT, cursor, over, None, direction, true, false, false,
+        &event, VIEW, CONTENT, cursor, over, None, direction, true, false, false, false,
     );
 }
 
@@ -416,6 +416,7 @@ fn an_interrupted_parent_at_its_edge_does_not_preempt_the_child() {
         None,
         direction,
         true,
+        false,
         false,
         false,
     );

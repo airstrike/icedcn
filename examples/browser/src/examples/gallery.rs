@@ -82,6 +82,7 @@ pub(super) fn view(image: &Source, width: f32, platform: Platform) -> Element<'_
             .padding(if width < 680. { 16 } else { 32 })
             .center_x(Fill),
     )
+    .keyboard_default(true)
     .height(Fill)
     .width(Fill)
     .into()

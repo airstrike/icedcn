@@ -115,6 +115,17 @@ pub use operation::scrollable::{AbsoluteOffset, RelativeOffset};
 ///
 /// With [`Self::click_to_scroll`] enabled, the behavior of the rail press
 /// and the `Shift`-click is inverted.
+///
+/// # Keyboard
+///
+/// A vertical [`Scrollable`] under the pointer scrolls with the keys of a web
+/// page when no widget inside it takes them: `Space` and `Page Down` (one page
+/// down), `Shift`+`Space` and `Page Up` (one page up), `Home`, `End` and the
+/// up and down arrows. A page is seven eighths of the viewport, like the rail
+/// press. The keys animate like a wheel scroll when [`Self::smooth_scroll`] is
+/// enabled. A [`Scrollable`] that cannot move that way leaves the key to the
+/// ones around it, and one marked with [`Self::keyboard_default`] takes the
+/// keys no other one took.
 pub struct Scrollable<
     'a,
     Message,
@@ -131,6 +142,7 @@ pub struct Scrollable<
     focus_group: bool,
     smooth_scroll: bool,
     click_to_scroll: bool,
+    keyboard_default: bool,
     visibility: Visibility,
     hide_delay: Duration,
     fade: Duration,
@@ -159,6 +171,7 @@ where
             focus_group: false,
             smooth_scroll: true,
             click_to_scroll: false,
+            keyboard_default: false,
             visibility: Visibility::Always,
             hide_delay: HIDE_DELAY,
             fade: Duration::ZERO,
@@ -345,6 +358,20 @@ where
     /// By default, it is disabled.
     pub fn click_to_scroll(mut self, click_to_scroll: bool) -> Self {
         self.click_to_scroll = click_to_scroll;
+        self
+    }
+
+    /// Sets whether the [`Scrollable`] takes the scroll keys when the pointer
+    /// is over no [`Scrollable`] that takes them, like a web page's main
+    /// scroller.
+    ///
+    /// The keys reach it only after the widgets before it in event order,
+    /// so a [`Scrollable`] under the pointer wins when it is inside this one,
+    /// on a layer above it, or before it in its row or column.
+    ///
+    /// By default, it is disabled.
+    pub fn keyboard_default(mut self, keyboard_default: bool) -> Self {
+        self.keyboard_default = keyboard_default;
         self
     }
 
@@ -785,8 +812,8 @@ where
             let x = state.last_translation.x;
             let end = (content.width - bounds.width).max(0.0);
             let target = match key {
-                Named::ArrowLeft => Some(x - 40.0),
-                Named::ArrowRight => Some(x + 40.0),
+                Named::ArrowLeft => Some(x - KEY_LINE_STEP),
+                Named::ArrowRight => Some(x + KEY_LINE_STEP),
                 Named::Home => Some(0.0),
                 Named::End => Some(end),
                 _ => None,
@@ -915,6 +942,7 @@ where
                 self.direction,
                 self.smooth_scroll,
                 self.auto_scroll,
+                self.keyboard_default,
                 shell.is_event_captured(),
             );
 
@@ -1887,6 +1915,9 @@ pub enum Source {
     /// The user scrolled with a mouse wheel or touchpad.
     Wheel,
 
+    /// The user scrolled with the keyboard.
+    Keyboard,
+
     /// The user scrolled by swiping with a touch.
     Touch,
 
@@ -2181,8 +2212,12 @@ const RAIL_AUTOSCROLL_MULTIPLIER: f32 = 20.0;
 
 /// The fraction of the viewport covered by a rail click's initial page
 /// step, matching Chromium's `cc::kMinFractionToStepWhenPaging` (the
-/// non-Mac page step).
+/// non-Mac page step). Chromium pages with the keyboard by the same step.
 const RAIL_PAGE_STEP_FRACTION: f32 = 0.875;
+
+/// The distance (in pixels) scrolled per arrow key press, matching
+/// Chromium's `cc::kPixelsPerLineStep`.
+const KEY_LINE_STEP: f32 = 40.0;
 
 /// The distance (in pixels) within which the auto-scroll (middle mouse
 /// button) movement is ignored.
@@ -2197,6 +2232,30 @@ impl State {
     /// the length of the scrollable viewport.
     fn rail_page_step(viewport: f32) -> f32 {
         (viewport * RAIL_PAGE_STEP_FRACTION).max(1.0)
+    }
+
+    /// The vertical scroll a key asks for, like a web page's scroll keys.
+    /// `Home` and `End` ask for the whole content, which the scroll clamps.
+    fn key_step(
+        key: &Key,
+        modifiers: keyboard::Modifiers,
+        viewport: f32,
+        content: f32,
+    ) -> Option<f32> {
+        if modifiers.control() || modifiers.alt() || modifiers.logo() {
+            return None;
+        }
+        let page = Self::rail_page_step(viewport);
+        match key.as_ref() {
+            Key::Named(Named::Space) if modifiers.shift() => Some(-page),
+            Key::Named(Named::Space | Named::PageDown) => Some(page),
+            Key::Named(Named::PageUp) => Some(-page),
+            Key::Named(Named::ArrowDown) => Some(KEY_LINE_STEP),
+            Key::Named(Named::ArrowUp) => Some(-KEY_LINE_STEP),
+            Key::Named(Named::Home) => Some(-content),
+            Key::Named(Named::End) => Some(content),
+            _ => None,
+        }
     }
 
     fn new() -> Self {
@@ -3476,6 +3535,7 @@ impl State {
         direction: Direction,
         smooth_scroll: bool,
         auto_scroll: bool,
+        keyboard_default: bool,
         is_event_captured: bool,
     ) -> Update {
         let mut update = Update::default();
@@ -3642,6 +3702,35 @@ impl State {
                     self.scroll(delta, bounds, content);
                 }
                 self.source = Some(Source::Wheel);
+                update.scroll = self.notify_viewport(bounds, content);
+                update.capture = true;
+                update.request_redraw = self.target.is_some();
+            }
+            Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
+                if keyboard_default || cursor.land().is_over(bounds) =>
+            {
+                let Some(y) = Self::key_step(key, *modifiers, bounds.height, content.height) else {
+                    return update;
+                };
+                let delta = Vector::new(0.0, y);
+                let target = if smooth_scroll && self.source == Some(Source::Keyboard) {
+                    self.target
+                } else {
+                    None
+                };
+                if !self.can_scroll(direction, delta, bounds, content, target) {
+                    return update;
+                }
+                if self.source == Some(Source::Touch) {
+                    self.cancel();
+                }
+                let delta = direction.align(delta);
+                if smooth_scroll {
+                    self.scroll_smoothly(delta, bounds, content, Instant::now());
+                } else {
+                    self.scroll(delta, bounds, content);
+                }
+                self.source = Some(Source::Keyboard);
                 update.scroll = self.notify_viewport(bounds, content);
                 update.capture = true;
                 update.request_redraw = self.target.is_some();

@@ -956,6 +956,7 @@ impl App {
         let main = scrollable::scrollable(content)
             .width(Fill)
             .height(Fill)
+            .keyboard_default(true)
             .id(current.scrollable_id());
 
         let mut docs = stack![Element::from(main)].width(Fill).height(Fill);

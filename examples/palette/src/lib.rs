@@ -405,6 +405,7 @@ impl State {
         let preview = container(
             scrollable(dashboard::view(self))
                 .id(Id::new("create-preview-scroll-v2"))
+                .keyboard_default(true)
                 .direction(Direction::Both {
                     vertical: scrollbar(),
                     horizontal: scrollbar(),
