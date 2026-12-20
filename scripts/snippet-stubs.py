@@ -108,7 +108,7 @@ OV['questionnaire-resume#0'].setdefault('locals', []).append(f"let saved: {Q}Ans
 OV['questionnaire-shortcuts#0'].setdefault('locals', []).append(f"let shortcuts: {Q}Shortcuts = todo!();")
 OV['questionnaire-validation#0'].setdefault('locals', []).append(f"let validate_answers = |_: &{Q}Answers| -> Option<{Q}Invalid> {{ todo!() }};")
 PAGES['navigation_menu.rs'] = "pub fn doc_link<M>(label: &'static str, description: &'static str, url: &'static str) -> View<'static, M> { todo!() }\n"
-for _k in ('attachment-group#0', 'attachment-image#0', 'attachment-states#0', 'attachment-trigger#0'):
+for _k in ('attachment-demo#0', 'attachment-group#0', 'attachment-image#0', 'attachment-states#0', 'attachment-trigger#0'):
     OV.setdefault(_k, {}).setdefault('variants', {})['Remove'] = ["&'static str"]
 OV['code-block-api-highlighting#0'] = {'skip': True}
 OV['guide-installation-icons#0'] = {'skip': True}

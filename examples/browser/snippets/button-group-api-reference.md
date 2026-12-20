@@ -25,10 +25,9 @@ pub fn actions<'a>() -> View<'a> {
 }
 
 pub fn nested<'a>() -> View<'a> {
-    button::group![
-        button::group![button("Button 1")],
-        button::group![button("Button 2")],
-    ]
+    button::group![button::group![button("Button 1")], button::group![button(
+        "Button 2"
+    )],]
     .into()
 }
 ```

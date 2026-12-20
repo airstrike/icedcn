@@ -11,13 +11,10 @@ pub fn view<'a>() -> View<'a> {
         ),
         tooltip(
             button("Print").style(button::Outline),
-            row![
-                text::xs("Print Document"),
-                kbd::group![
-                    kbd("Ctrl").style(kbd::Tooltip),
-                    kbd("P").style(kbd::Tooltip)
-                ]
-            ]
+            row![text::xs("Print Document"), kbd::group![
+                kbd("Ctrl").style(kbd::Tooltip),
+                kbd("P").style(kbd::Tooltip)
+            ]]
             .spacing(4)
         ),
     ]

@@ -20,6 +20,14 @@ let photos = [
     ("office-reference.jpg", "JPG · 940 KB", office),
 ];
 
+let action = |name: &'static str, label: &'static str| {
+    tooltip(
+        attachment::action(icon::x().size(12).selectable(false))
+            .on_press(Message::Remove(name)),
+        label,
+    )
+};
+
 let previews = attachment::group(photos.into_iter().map(
     |(name, metadata, handle)| {
         let picture = image(handle)
@@ -42,17 +50,12 @@ container(
             .media(spinner().size(16.0))
             .state(State::Uploading)
             .description("Uploading · 64%")
-            .action(tooltip(
-                attachment::action(icon::x().size(12).selectable(false))
-                    .on_press(Message::Remove("sales-dashboard.pdf")),
-                "Cancel upload",
-            )),
+            .action(action("sales-dashboard.pdf", "Cancel upload")),
         attachment("message_renderer.rs")
             .media(icon::file_code().size(16).selectable(false))
             .description("Rust · 12 KB")
-            .action(tooltip(
-                attachment::action(icon::x().size(12).selectable(false))
-                    .on_press(Message::Remove("message_renderer.rs")),
+            .action(action(
+                "message_renderer.rs",
                 "Remove message_renderer.rs",
             )),
     ]

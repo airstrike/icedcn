@@ -10,52 +10,37 @@ enum Entry {
 }
 
 const FILE_TREE: &[Entry] = &[
-    Entry::Folder(
-        "components",
-        &[
-            Entry::Folder(
-                "ui",
-                &[
-                    Entry::File("button.rs"),
-                    Entry::File("card.rs"),
-                    Entry::File("dialog.rs"),
-                    Entry::File("input.rs"),
-                    Entry::File("select.rs"),
-                    Entry::File("table.rs"),
-                ],
-            ),
-            Entry::File("login_form.rs"),
-            Entry::File("register_form.rs"),
-        ],
-    ),
-    Entry::Folder(
-        "lib",
-        &[
-            Entry::File("util.rs"),
-            Entry::File("style.rs"),
-            Entry::File("api.rs"),
-        ],
-    ),
-    Entry::Folder(
-        "state",
-        &[
-            Entry::File("window_size.rs"),
-            Entry::File("debounce.rs"),
-            Entry::File("storage.rs"),
-        ],
-    ),
-    Entry::Folder(
-        "types",
-        &[Entry::File("types.rs"), Entry::File("request.rs")],
-    ),
-    Entry::Folder(
-        "public",
-        &[
-            Entry::File("favicon.ico"),
-            Entry::File("logo.svg"),
-            Entry::File("images"),
-        ],
-    ),
+    Entry::Folder("components", &[
+        Entry::Folder("ui", &[
+            Entry::File("button.rs"),
+            Entry::File("card.rs"),
+            Entry::File("dialog.rs"),
+            Entry::File("input.rs"),
+            Entry::File("select.rs"),
+            Entry::File("table.rs"),
+        ]),
+        Entry::File("login_form.rs"),
+        Entry::File("register_form.rs"),
+    ]),
+    Entry::Folder("lib", &[
+        Entry::File("util.rs"),
+        Entry::File("style.rs"),
+        Entry::File("api.rs"),
+    ]),
+    Entry::Folder("state", &[
+        Entry::File("window_size.rs"),
+        Entry::File("debounce.rs"),
+        Entry::File("storage.rs"),
+    ]),
+    Entry::Folder("types", &[
+        Entry::File("types.rs"),
+        Entry::File("request.rs"),
+    ]),
+    Entry::Folder("public", &[
+        Entry::File("favicon.ico"),
+        Entry::File("logo.svg"),
+        Entry::File("images"),
+    ]),
     Entry::File("main.rs"),
     Entry::File("layout.rs"),
     Entry::File("theme.rs"),

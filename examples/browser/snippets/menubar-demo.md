@@ -10,14 +10,11 @@ menubar([
                 menu::item("New Incognito Window").disabled(true),
             ],
             menu::separator(),
-            menu::group![menu::sub![
-                "Share",
-                menu::group![
-                    menu::item("Email link"),
-                    menu::item("Messages"),
-                    menu::item("Notes"),
-                ]
-            ]],
+            menu::group![menu::sub!["Share", menu::group![
+                menu::item("Email link"),
+                menu::item("Messages"),
+                menu::item("Notes"),
+            ]]],
             menu::separator(),
             menu::group![menu::item("Print...").shortcut("⌘P")],
         ]

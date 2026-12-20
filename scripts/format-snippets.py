@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Format the Rust fences in the browser's snippets exactly as `cargo fmt` would.
 
-The snippets' `rustfmt.toml` sets the width of a code panel and merges imports
-from the same module; everything else is rustfmt's defaults, as in the
-workspace.
+The snippets' `rustfmt.toml` sets the width of a code panel, merges imports
+from the same module and lets a trailing closure or macro stay on its call's
+line; everything else is rustfmt's defaults.
 """
 
 import argparse
