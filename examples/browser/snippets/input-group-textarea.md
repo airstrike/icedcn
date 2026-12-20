@@ -1,9 +1,8 @@
 ```rust
 use crate::icon;
-use icedcn::View;
 use icedcn::widget::input_group::{Align, addon};
 use icedcn::widget::{button, container, input_group, row, space, textarea};
-use icedcn::{Fill, Font, Size};
+use icedcn::{Fill, Font, Size, View};
 
 fn editor<'a, Message: Clone + 'a>(size: f32) -> View<'a, Message> {
     container(

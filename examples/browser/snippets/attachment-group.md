@@ -1,10 +1,7 @@
 ```rust
 use crate::icon;
-use icedcn::oklch;
-use icedcn::widget::{Widget, container, image};
-use icedcn::widget::{attachment, tooltip};
-use icedcn::{Color, Theme};
-use icedcn::{ContentFit, Fill, View};
+use icedcn::widget::{Widget, attachment, container, image, tooltip};
+use icedcn::{Color, ContentFit, Fill, Theme, View, oklch};
 
 fn canvas(theme: &Theme) -> Color {
     if theme.neutral.is_dark {

@@ -1,7 +1,6 @@
 ```rust
 use icedcn::View;
-use icedcn::widget::{Field, Input};
-use icedcn::widget::{button, field};
+use icedcn::widget::{Field, Input, button, field};
 
 fn profile<'a, Message: Clone + 'a>(
     name: Field<Input<'a, Message>>,

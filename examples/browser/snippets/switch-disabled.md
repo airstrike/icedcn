@@ -1,5 +1,6 @@
 ```rust
-use icedcn::theme::{alpha, text::Foreground};
+use icedcn::theme::alpha;
+use icedcn::theme::text::Foreground;
 use icedcn::widget::{field, switch};
 use icedcn::{Horizontal, View};
 

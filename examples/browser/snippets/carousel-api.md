@@ -1,6 +1,7 @@
 ```rust
-use icedcn::widget::{Component, Widget, column, component, responsive};
-use icedcn::widget::{carousel, container, text};
+use icedcn::widget::{
+    Component, Widget, carousel, column, component, container, responsive, text,
+};
 use icedcn::{Element, Fill, Pixels, Renderer, Shrink, Theme, View, card};
 
 fn slide<'a, Message: 'a>(

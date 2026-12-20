@@ -3,8 +3,7 @@ use crate::icon;
 use icedcn::theme::Bg;
 use icedcn::widget::text::LineHeight;
 use icedcn::widget::{button, collapsible, column, container, space, text};
-use icedcn::{Fill, theme};
-use icedcn::{Size, View, card, radius};
+use icedcn::{Fill, Size, View, card, radius, theme};
 
 fn basic<'a, Message: Clone + 'static>() -> View<'a, Message> {
     card(

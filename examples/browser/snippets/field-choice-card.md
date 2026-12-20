@@ -1,7 +1,6 @@
 ```rust
-use icedcn::View;
 use icedcn::widget::{field, radio_group};
-use icedcn::{Fill, Horizontal};
+use icedcn::{Fill, Horizontal, View};
 
 fn environment<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let environments = [

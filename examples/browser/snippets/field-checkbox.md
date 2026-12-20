@@ -1,7 +1,6 @@
 ```rust
-use icedcn::Horizontal;
-use icedcn::View;
 use icedcn::widget::{checkbox, field, separator, text};
+use icedcn::{Horizontal, View};
 
 fn devices<'a, Message: Clone + 'a>() -> View<'a, Message> {
     let devices = [

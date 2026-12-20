@@ -1,8 +1,6 @@
 ```rust
-use icedcn::{
-    View,
-    widget::{button, kbd, row, text, tooltip},
-};
+use icedcn::View;
+use icedcn::widget::{button, kbd, row, text, tooltip};
 
 pub fn view<'a>() -> View<'a> {
     button::group![

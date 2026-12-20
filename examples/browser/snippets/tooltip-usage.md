@@ -3,10 +3,8 @@
 Pass a trigger widget and a hint to `tooltip`. A focusable trigger opens its hint on keyboard focus. Escape dismisses the hint and keeps focus on the trigger.
 
 ```rust
-use icedcn::{
-    View,
-    widget::{button, tooltip},
-};
+use icedcn::View;
+use icedcn::widget::{button, tooltip};
 
 pub fn view<'a>() -> View<'a> {
     tooltip(button("Hover").style(button::Outline), "Add to library").into()

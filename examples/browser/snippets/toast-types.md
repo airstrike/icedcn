@@ -1,9 +1,8 @@
 ```rust
 use iced::Task;
-use icedcn::{
-    View,
-    widget::{button, row::Row, toast},
-};
+use icedcn::View;
+use icedcn::widget::row::Row;
+use icedcn::widget::{button, toast};
 use toast::Kind::*;
 
 #[derive(Clone)]

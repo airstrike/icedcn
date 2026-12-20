@@ -3,10 +3,8 @@
 Pass a trigger and a content closure to `sheet`. The sheet opens at the right edge by default.
 
 ```rust
-use icedcn::{
-    View,
-    widget::{button, sheet},
-};
+use icedcn::View;
+use icedcn::widget::{button, sheet};
 
 pub fn view<'a>() -> View<'a> {
     sheet(

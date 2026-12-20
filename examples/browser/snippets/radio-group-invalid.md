@@ -1,7 +1,6 @@
 ```rust
-use icedcn::theme;
 use icedcn::widget::{field, radio_group, text};
-use icedcn::{Horizontal, View};
+use icedcn::{Horizontal, View, theme};
 
 fn notifications<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let choices = radio_group(|g| {

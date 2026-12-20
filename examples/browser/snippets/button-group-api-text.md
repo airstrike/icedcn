@@ -7,11 +7,9 @@ button::group::text(content: impl Into<View>) -> group::Text
 ```
 
 ```rust
+use icedcn::View;
 use icedcn::widget::button::group;
-use icedcn::{
-    View,
-    widget::{button, input, text},
-};
+use icedcn::widget::{button, input, text};
 
 pub fn actions<'a>() -> View<'a> {
     button::group![group::text("Text"), button("Button")].into()

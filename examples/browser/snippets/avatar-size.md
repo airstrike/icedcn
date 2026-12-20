@@ -1,6 +1,5 @@
 ```rust
-use icedcn::widget::row;
-use icedcn::widget::{avatar, image};
+use icedcn::widget::{avatar, image, row};
 use icedcn::{Center, View};
 
 fn view(portrait: &image::Handle) -> View<'static> {

@@ -1,8 +1,7 @@
 ```rust
-use icedcn::Size;
-use icedcn::View;
 use icedcn::theme::{Fg, hover};
 use icedcn::widget::{breadcrumb, button, dropdown_menu, menu};
+use icedcn::{Size, View};
 
 #[derive(Debug, Clone)]
 enum Message {

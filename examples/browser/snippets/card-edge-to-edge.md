@@ -1,11 +1,10 @@
 ```rust
-use icedcn::Padding;
 use icedcn::theme::container::Transparent;
 use icedcn::theme::{Bg, alpha};
 use icedcn::widget::{
     button, column, container, row, scroll_area, separator, space, text,
 };
-use icedcn::{Fill, View, card};
+use icedcn::{Fill, Padding, View, card};
 
 fn terms() -> View<'static> {
     const TERMS: [&str; 4] = [

@@ -1,2 +1,4 @@
 # Snippets are shown in code panels that fit 80 columns.
 max_width = 80
+# Merge imports from the same module, as a reader of a code panel expects.
+imports_granularity = "Module"

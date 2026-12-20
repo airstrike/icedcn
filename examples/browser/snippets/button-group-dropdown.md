@@ -1,9 +1,8 @@
 ```rust
 use crate::icon;
 use iced::widget::Text;
-use icedcn::Padding;
 use icedcn::widget::{button, dropdown_menu, menu};
-use icedcn::{Theme, View};
+use icedcn::{Padding, Theme, View};
 
 pub fn view<'a>() -> View<'a> {
     dropdown_menu(

@@ -230,7 +230,8 @@ A theme `Token` may be set as the color of each `Span`. The token is resolved ag
 ```rust
 use icedcn::rich_text;
 use icedcn::theme::Token;
-use icedcn::widget::{rich_text::span, text};
+use icedcn::widget::rich_text::span;
+use icedcn::widget::text;
 
 rich_text![
     span("Required Field ")

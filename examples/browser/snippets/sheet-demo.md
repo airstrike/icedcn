@@ -1,9 +1,6 @@
 ```rust
-use icedcn::Fill;
-use icedcn::{
-    View,
-    widget::{button, field, input, sheet, text},
-};
+use icedcn::widget::{button, field, input, sheet, text};
+use icedcn::{Fill, View};
 const DESCRIPTION: &str =
     "Make changes to your profile here. Click save when you're done.";
 pub fn view<'a>() -> View<'a> {

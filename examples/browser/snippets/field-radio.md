@@ -1,7 +1,6 @@
 ```rust
-use icedcn::Horizontal;
-use icedcn::View;
 use icedcn::widget::{field, radio_group, text};
+use icedcn::{Horizontal, View};
 
 fn plans<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let plans = [

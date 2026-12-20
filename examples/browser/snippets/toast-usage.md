@@ -3,10 +3,8 @@
 Place the application's content inside a toaster. A button can raise a toast directly.
 
 ```rust
-use icedcn::{
-    View,
-    widget::{button, toast, toaster},
-};
+use icedcn::View;
+use icedcn::widget::{button, toast, toaster};
 
 fn view<'a>() -> View<'a> {
     let save = toast::trigger(button("Save"), toast::toast("Saved"));

@@ -17,7 +17,8 @@ button::group![child: impl Into<View>, ..] -> button::Group
 ```
 
 ```rust
-use icedcn::{View, widget::button};
+use icedcn::View;
+use icedcn::widget::button;
 
 pub fn actions<'a>() -> View<'a> {
     button::group![button("Button 1"), button("Button 2")].into()

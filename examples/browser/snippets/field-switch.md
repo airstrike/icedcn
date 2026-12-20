@@ -1,7 +1,6 @@
 ```rust
-use icedcn::Horizontal;
-use icedcn::View;
 use icedcn::widget::{field, switch};
+use icedcn::{Horizontal, View};
 
 fn authentication<'a, Message: Clone + 'a>() -> View<'a, Message> {
     field(switch())

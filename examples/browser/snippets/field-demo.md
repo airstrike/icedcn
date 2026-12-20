@@ -1,10 +1,9 @@
 ```rust
-use icedcn::View;
-use icedcn::widget::{Field, Input};
 use icedcn::widget::{
-    button, checkbox, column, field, row, select, separator, text, textarea,
+    Field, Input, button, checkbox, column, field, row, select, separator,
+    text, textarea,
 };
-use icedcn::{Fill, Horizontal};
+use icedcn::{Fill, Horizontal, View};
 
 fn payment<'a, Message: Clone + 'static>(
     required: impl Fn(&'static str, &'static str) -> Field<Input<'a, Message>>,

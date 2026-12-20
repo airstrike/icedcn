@@ -1,8 +1,6 @@
 ```rust
-use icedcn::{
-    View,
-    widget::{button, toast},
-};
+use icedcn::View;
+use icedcn::widget::{button, toast};
 
 #[derive(Clone)]
 enum Message {

@@ -1,10 +1,9 @@
 ```rust
-use icedcn::View;
 use icedcn::theme::text::Muted;
 use icedcn::widget::{
     checkbox, column, field, rich_text, separator, span, text,
 };
-use icedcn::{Fill, Horizontal};
+use icedcn::{Fill, Horizontal, View};
 
 fn notifications<'a, Message: Clone + 'a>(
     manage: Message,

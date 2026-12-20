@@ -1,9 +1,8 @@
 ```rust
 use crate::icon;
-use icedcn::View;
 use icedcn::widget::bubble::Secondary;
 use icedcn::widget::{bubble, button, column, container, tooltip};
-use icedcn::{Bottom, Fill, Right, Size};
+use icedcn::{Bottom, Fill, Right, Size, View};
 
 fn example<'a>() -> View<'a> {
     frame(

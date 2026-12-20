@@ -1,9 +1,7 @@
 ```rust
-use icedcn::Center;
-use icedcn::{
-    View,
-    widget::{button, row::Row, toast},
-};
+use icedcn::widget::row::Row;
+use icedcn::widget::{button, toast};
+use icedcn::{Center, View};
 use toast::Position::*;
 
 fn positions<'a>() -> View<'a> {

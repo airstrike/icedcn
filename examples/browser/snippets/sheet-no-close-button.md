@@ -1,8 +1,6 @@
 ```rust
-use icedcn::{
-    View,
-    widget::{button, sheet},
-};
+use icedcn::View;
+use icedcn::widget::{button, sheet};
 pub fn view<'a>() -> View<'a> {
     sheet(
         |s| s.trigger(button("Open Sheet").style(button::Outline)),

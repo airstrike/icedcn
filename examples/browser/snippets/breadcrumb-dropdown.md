@@ -1,10 +1,9 @@
 ```rust
 use crate::icon;
-use icedcn::View;
-use icedcn::Weight;
 use icedcn::theme::text::muted;
 use icedcn::theme::{Fg, bg};
 use icedcn::widget::{breadcrumb, button, dropdown_menu, menu, row};
+use icedcn::{View, Weight};
 
 #[derive(Debug, Clone)]
 enum Message {

@@ -5,8 +5,7 @@ use icedcn::widget::text::LineHeight;
 use icedcn::widget::{
     button, collapsible, column, container, row, space, text,
 };
-use icedcn::{Center, Fill, Padding, theme};
-use icedcn::{View, radius};
+use icedcn::{Center, Fill, Padding, View, radius, theme};
 
 fn bordered<'a, Message: 'a>(
     content: impl Into<View<'a, Message>>,

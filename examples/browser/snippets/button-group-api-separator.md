@@ -9,8 +9,9 @@ button::group::separator() -> group::Separator
 ```
 
 ```rust
+use icedcn::View;
+use icedcn::widget::button;
 use icedcn::widget::button::group;
-use icedcn::{View, widget::button};
 
 pub fn actions<'a>() -> View<'a> {
     button::group![button("Button 1"), group::separator(), button("Button 2")]

@@ -1,7 +1,6 @@
 ```rust
 use crate::icon;
-use icedcn::theme::text::Muted;
-use icedcn::theme::text::destructive;
+use icedcn::theme::text::{Muted, destructive};
 use icedcn::widget::text::LineHeight;
 use icedcn::widget::{alert_dialog, button, column, rich_text, span};
 use icedcn::{Center, Fill, Size};
