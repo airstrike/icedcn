@@ -3,67 +3,59 @@ const os = require("os");
 const path = require("path");
 const vscode = require("vscode");
 
-const THEME = "icedcn dark";
 const FONT = "Geist";
 const FILES = ["Geist-Variable.ttf", "Geist-Italic-Variable.ttf"];
+const CUSTOM_UI_STYLE = "subframe7536.custom-ui-style";
 const SETTING = "custom-ui-style.font.sansSerif";
-const DECLINED = "geist.declined";
 
 function activate(context) {
-  const apply = () => {
-    if (vscode.workspace.getConfiguration("workbench").get("colorTheme") === THEME) {
-      setup(context).catch((error) => console.error("icedcn:", error));
-    }
-  };
-  apply();
   context.subscriptions.push(
-    vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("workbench.colorTheme")) apply();
-    }),
+    vscode.commands.registerCommand("icedcn.installGeist", () => installGeist(context)),
+    vscode.commands.registerCommand("icedcn.useGeist", useGeist),
   );
-}
-
-async function setup(context) {
-  installFonts(context);
-  if (vscode.workspace.getConfiguration().get(SETTING) || context.globalState.get(DECLINED)) {
-    return;
-  }
-  const choice = await vscode.window.showInformationMessage(
-    "Use Geist for the VS Code interface, like the icedcn browser?",
-    "Use Geist",
-    "Not now",
-  );
-  if (choice === "Use Geist") {
-    await vscode.workspace
-      .getConfiguration()
-      .update(SETTING, FONT, vscode.ConfigurationTarget.Global);
-  } else if (choice === "Not now") {
-    await context.globalState.update(DECLINED, true);
-  }
 }
 
 // Windows only registers fonts through its installer, so it opens the files instead.
-function installFonts(context) {
+async function installGeist(context) {
   const dir = {
     darwin: path.join(os.homedir(), "Library", "Fonts"),
     linux: path.join(os.homedir(), ".local", "share", "fonts"),
   }[process.platform];
   const source = (file) => path.join(context.extensionPath, "fonts", file);
   if (!dir) {
-    if (!context.globalState.get("geist.opened")) {
-      FILES.forEach((file) => vscode.env.openExternal(vscode.Uri.file(source(file))));
-      context.globalState.update("geist.opened", true);
-    }
+    FILES.forEach((file) => vscode.env.openExternal(vscode.Uri.file(source(file))));
     return;
   }
   fs.mkdirSync(dir, { recursive: true });
   const installed = fs.readdirSync(dir).filter((file) => /^Geist[-_[]/i.test(file));
-  const upright = installed.some((file) => !/italic/i.test(file));
-  const italic = installed.some((file) => /italic/i.test(file));
-  for (const file of FILES) {
-    if (/italic/i.test(file) ? italic : upright) continue;
-    fs.copyFileSync(source(file), path.join(dir, file));
+  const has = (italic) => installed.some((file) => /italic/i.test(file) === italic);
+  const missing = FILES.filter((file) => !has(/italic/i.test(file)));
+  missing.forEach((file) => fs.copyFileSync(source(file), path.join(dir, file)));
+  vscode.window.showInformationMessage(
+    missing.length
+      ? `Installed ${missing.join(" and ")} in ${dir}. Restart VS Code to use it.`
+      : `Geist is already installed in ${dir}.`,
+  );
+}
+
+async function useGeist() {
+  if (!vscode.extensions.getExtension(CUSTOM_UI_STYLE)) {
+    const choice = await vscode.window.showInformationMessage(
+      "VS Code needs Custom UI Style to change its interface font.",
+      "Install Custom UI Style",
+    );
+    if (choice) {
+      await vscode.commands.executeCommand("workbench.extensions.installExtension", CUSTOM_UI_STYLE);
+      vscode.window.showInformationMessage(
+        "Run “icedcn: Use Geist for the Interface” again once Custom UI Style has loaded.",
+      );
+    }
+    return;
   }
+  await vscode.workspace.getConfiguration().update(SETTING, FONT, vscode.ConfigurationTarget.Global);
+  vscode.window.showInformationMessage(
+    "Set the interface font to Geist. Run “Custom UI Style: Reload” if VS Code doesn't restart.",
+  );
 }
 
 module.exports = { activate };
