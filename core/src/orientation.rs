@@ -1,7 +1,7 @@
 //! Layout orientation primitive shared across icedcn widgets.
 //!
 //! Used by every widget that has a "horizontal vs. vertical" axis prop —
-//! `Field`, `button::group::ButtonGroup`, etc. Living in the core crate
+//! `Field`, `button::Group`, etc. Living in the core crate
 //! (rather than per-widget) means each widget's `.orientation()` builder
 //! takes the SAME type, so callers can pass `Vertical` / `Horizontal` from
 //! a single bare-variant import (`use icedcn::{Vertical, Horizontal};`)
@@ -18,6 +18,6 @@
 pub enum Orientation {
     /// Stacked top-to-bottom (Field's default).
     Vertical,
-    /// Laid out left-to-right (ButtonGroup's default).
+    /// Laid out left-to-right (the default for `button::Group`).
     Horizontal,
 }

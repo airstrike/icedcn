@@ -14,7 +14,7 @@ pub use separator::Separator;
 pub use text::Text;
 
 /// A row or column of joined controls, or spaced nested groups.
-pub struct ButtonGroup<W> {
+pub struct Group<W> {
     children: Vec<W>,
     orientation: Orientation,
     width: Length,
@@ -22,8 +22,8 @@ pub struct ButtonGroup<W> {
 }
 
 /// Group related controls. Use [`button::group!`](crate::button::group!) for mixed child types.
-pub fn group<W>(children: impl IntoIterator<Item = W>) -> ButtonGroup<W> {
-    ButtonGroup {
+pub fn group<W>(children: impl IntoIterator<Item = W>) -> Group<W> {
+    Group {
         children: children.into_iter().collect(),
         orientation: Horizontal,
         width: Length::Shrink,
@@ -39,7 +39,7 @@ pub fn text<W>(content: W) -> Text<W> {
     Text::new(content)
 }
 
-impl<W> ButtonGroup<W> {
+impl<W> Group<W> {
     /// Set the group axis; horizontal by default.
     pub fn orientation(mut self, orientation: impl Into<Orientation>) -> Self {
         self.orientation = orientation.into();
@@ -51,7 +51,7 @@ impl<W> ButtonGroup<W> {
         self
     }
 }
-impl<Message, W: Compose<Message>> Compose<Message> for ButtonGroup<W> {
+impl<Message, W: Compose<Message>> Compose<Message> for Group<W> {
     fn is_button_group(&self) -> bool {
         true
     }
@@ -87,7 +87,7 @@ impl<Message, W: Compose<Message>> Compose<Message> for ButtonGroup<W> {
         widget::Group::new(children, orientation, self.width, spacing).boxed()
     }
 }
-crate::compose::from_list!(ButtonGroup {
+crate::compose::from_list!(Group {
     children,
     orientation,
     width,

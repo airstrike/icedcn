@@ -112,7 +112,6 @@ pub use badge::Badge;
 pub use breadcrumb::Breadcrumb;
 pub use bubble::bubble;
 pub use button::Button;
-pub use button::ButtonGroup;
 pub use calendar::{Calendar, calendar};
 pub use carousel::carousel;
 #[cfg(feature = "chart")]

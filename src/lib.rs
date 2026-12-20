@@ -42,7 +42,7 @@ pub use icedcn_core::{
 };
 pub use icedcn_core::{font_size, height, icon_size, oklch, radius, spacing};
 
-// Layout-axis primitive shared across widgets (Field, ButtonGroup, ...).
+// Layout-axis primitive shared across widgets (Field, button::Group, ...).
 // Re-exported at the crate root with the bare variants so callers reach
 // for `use icedcn::{Vertical, Horizontal};` and pass them directly into
 // any `.orientation()` builder, no FQN dance per-widget.

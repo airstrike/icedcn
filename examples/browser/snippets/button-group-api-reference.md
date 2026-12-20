@@ -1,13 +1,13 @@
-### ButtonGroup
+### Group
 
 ```api
 /// Groups controls of one type and joins their borders.
 button::group(
     children: impl IntoIterator<Item = impl Into<View>>,
-) -> ButtonGroup
+) -> button::Group
 
 /// Groups controls of different types.
-button::group![child: impl Into<View>, ..] -> ButtonGroup
+button::group![child: impl Into<View>, ..] -> button::Group
 
 /// Sets the axis: `Horizontal` or `Vertical`. The default is `Horizontal`.
 .orientation(orientation: impl Into<Orientation>)
