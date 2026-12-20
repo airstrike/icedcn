@@ -27,9 +27,9 @@ select(entries: impl IntoIterator<Item = select::Entry>) -> Select
 /// disabled ancestor also disables it.
 .disabled(disabled: bool)
 
-/// Sets the placement of the list. `Position::ItemAligned` aligns the
-/// selected item with the trigger. `Position::Popper` places the list beside
-/// the trigger. The default is `Position::ItemAligned`.
+/// Sets the placement of the list. With `Position::ItemAligned` the selected
+/// item is aligned with the trigger. With `Position::Popper` the list is placed
+/// beside the trigger. The default is `Position::ItemAligned`.
 .position(position: select::Position)
 
 /// Sets the preferred side of a `Position::Popper` list. The default is
