@@ -9,7 +9,7 @@ card::footer(child: impl Into<View>) -> card::Footer
 /// Sets the padding on all sides.
 .spacing(spacing: impl Into<Pixels>)
 
-/// Creates a footer that places its children in a row 8px apart.
+/// Creates a footer with its children in a row 8px apart.
 card::footer::row(
     children: impl IntoIterator<Item = impl Into<View>>,
 ) -> card::Footer
