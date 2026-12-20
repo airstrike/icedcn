@@ -51,12 +51,12 @@ fn badge_and_group_rings_paint_above_loaded_portraits() {
     let red = solid(&renderer, [255, 0, 0, 255]);
     let blue = solid(&renderer, [0, 0, 255, 255]);
     for theme in [Theme::light(), Theme::dark()] {
-        let badge = avatar::badge(avatar(Some(red.clone())), avatar::dot()).badge_style(|_| {
+        let badge = avatar(Some(red.clone())).badge(avatar::badge(avatar::dot()).style(|_| {
             container::Style {
                 background: Some(icedcn::Color::from_srgb(Color::from_rgb8(0, 166, 62)).into()),
                 ..Default::default()
             }
-        });
+        }));
         let dot = pixels(badge.into(), &mut renderer, &theme);
         let center = pixel(&dot, 27, 27);
         assert!(

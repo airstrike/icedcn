@@ -11,8 +11,9 @@ fn view(
 ) -> View<'static> {
     row![
         avatar(portrait.clone()).fallback("AT"),
-        avatar::badge(avatar(hecrj.clone()).fallback("HR"), avatar::dot(),)
-            .badge_style(badge::presence),
+        avatar(hecrj.clone())
+            .fallback("HR")
+            .badge(avatar::badge(avatar::dot()).style(badge::presence)),
         avatar::group![
             avatar(portrait).fallback("AT"),
             avatar(hecrj).fallback("HR"),

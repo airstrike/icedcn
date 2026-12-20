@@ -1,11 +1,15 @@
-### AvatarBadge
+### Badge
 
-| Rust API | Type | Default | Behavior |
+| API | Type | Default | Description |
 | --- | --- | --- | --- |
-| `avatar::badge(avatar, content)` | `Avatar`, `impl Into<View>` | no badge | Returns the Avatar with a retained badge, usable in a group. |
-| `.badge_style(style)` | `Fn(&Theme) -> container::Style` | primary | Styles the badge while retaining its 2px outer background ring. |
-| `avatar::badge::presence` | style function | green | Uses a green status fill that adapts to the theme. |
-| `avatar::dot()` | empty `Space` | — | Presence-dot content. |
+| `.badge(badge)` | `impl Into<avatar::Badge>` | no badge | Places the badge at the bottom right. A `Space`, a `Text` or a `View` converts on its own. |
+| `avatar::badge(content)` | `impl Into<View>` | — | Wraps the content so its surface can be styled. |
+| `.style(style)` | `impl Fn(&Theme) -> container::Style` | primary | Styles the badge while keeping its 2px outer background ring. |
+
+| API | Signature | Description |
+| --- | --- | --- |
+| `avatar::dot()` | `fn() -> Space` | Empty content for a presence dot. |
+| `avatar::badge::presence` | `fn(&Theme) -> container::Style` | Green status fill, darker in dark themes. |
 
 The badge disk is 8/10/12px for small/default/large. Small avatars hide the inner content. Compose-aware content inherits 8px; use `.size(8).line_height(1.0)` for a Lucide glyph.
 
@@ -17,12 +21,12 @@ use icedcn::widget::avatar::badge;
 
 fn view() -> View<'static> {
     avatar::group![
-        avatar::badge(avatar(None).fallback("HR"), avatar::dot())
-            .badge_style(badge::presence),
-        avatar::badge(
-            avatar(None).fallback("IC"),
-            icon::plus().size(8).line_height(1.0),
-        ),
+        avatar(None)
+            .fallback("HR")
+            .badge(avatar::badge(avatar::dot()).style(badge::presence)),
+        avatar(None)
+            .fallback("IC")
+            .badge(icon::plus().size(8).line_height(1.0)),
     ]
     .into()
 }

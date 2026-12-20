@@ -95,16 +95,14 @@ pub static BLOCKS: &[page::Block] = &[
     page::Block::Example {
         id: "badge",
         title: "Badge",
-        description: Some(
-            "Place a status dot at the lower right with `avatar::badge(avatar, avatar::dot())`.",
-        ),
+        description: Some("Place a status dot at the lower right with `.badge(avatar::dot())`."),
         snippet: "examples/browser/snippets/avatar-badge.md",
     },
     page::Block::Md("examples/browser/snippets/avatar-badge-customization.md"),
     page::Block::Example {
         id: "badge-icon",
         title: "Badge with Icon",
-        description: Some("Pass an icon as the second argument to `avatar::badge(...)`."),
+        description: Some("Pass an icon to `.badge(...)`."),
         snippet: "examples/browser/snippets/avatar-badge-icon.md",
     },
     page::Block::Example {
@@ -207,8 +205,9 @@ impl page::Page for AvatarPage {
             // The viewport sets the gap. The available content width controls wrapping.
             "demo" => row![
                 avatar(airstrike_handle()).fallback("AT"),
-                avatar::badge(avatar(hecrj_handle()).fallback("HR"), avatar::dot(),)
-                    .badge_style(badge::presence),
+                avatar(hecrj_handle())
+                    .fallback("HR")
+                    .badge(avatar::badge(avatar::dot()).style(badge::presence)),
                 avatar::group![
                     avatar(airstrike_handle()).fallback("AT"),
                     avatar(hecrj_handle()).fallback("HR"),
@@ -223,15 +222,15 @@ impl page::Page for AvatarPage {
 
             "basic" => avatar(airstrike_handle()).fallback("AT").into(),
 
-            "badge" => avatar::badge(avatar(hecrj_handle()).fallback("HR"), avatar::dot())
-                .badge_style(badge::presence)
+            "badge" => avatar(hecrj_handle())
+                .fallback("HR")
+                .badge(avatar::badge(avatar::dot()).style(badge::presence))
                 .into(),
 
-            "badge-icon" => avatar::badge(
-                avatar(iced_handle()).fallback("IC"),
-                icon::plus().size(8).line_height(1.0),
-            )
-            .into(),
+            "badge-icon" => avatar(iced_handle())
+                .fallback("IC")
+                .badge(icon::plus().size(8).line_height(1.0))
+                .into(),
 
             "group" => avatar::group![
                 avatar(airstrike_handle()).fallback("AT"),

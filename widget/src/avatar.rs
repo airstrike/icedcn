@@ -1,7 +1,7 @@
 //! Avatar — circular image with text fallback.
 //!
 //! Three sizes (`Sm` 24px, `Default` 32px, `Lg` 40px), an optional corner
-//! [`badge`], and a [`group`] constructor for negative-space overlap with an
+//! [`Badge`], and a [`group`] constructor for negative-space overlap with an
 //! optional trailing count chip via [`group::Group::count`].
 //!
 //! # Example
@@ -19,7 +19,7 @@
 //! avatar(None).fallback("ER").size(avatar::Lg)
 //!
 //! // Corner badge (presence dot).
-//! avatar::badge(avatar(None).fallback("CN"), avatar::dot())
+//! avatar(None).fallback("CN").badge(avatar::dot())
 //!
 //! // Group with three avatars and a `+3` count.
 //! avatar::group([
@@ -41,7 +41,6 @@ use iced_core::Length::Fill;
 use iced_core::image::Handle;
 use iced_widget::{Renderer, Space, Widget};
 use icedcn_core::Theme;
-use icedcn_core::theme::avatar::badge_style;
 use icedcn_core::theme::container::{Style, StyleFn};
 
 use crate::compose::{Compose, Inherited, View};
@@ -49,7 +48,7 @@ use crate::container::widget::Container;
 
 pub use crate::__avatar_group as group;
 #[doc(inline)]
-pub use badge::{badge, dot};
+pub use badge::{Badge, badge, dot};
 #[doc(inline)]
 pub use group::group;
 
@@ -122,9 +121,8 @@ pub struct Avatar<'a, F = &'a str, B = Space> {
     /// overlapping avatars look visually separated. Stand-alone avatars
     /// leave this `false`.
     ring: bool,
-    badge: Option<B>,
+    badge: Option<Badge<'a, B>>,
     style: Option<StyleFn<'a, Theme>>,
-    badge_style: StyleFn<'a, Theme>,
     inherited: Inherited,
 }
 
@@ -140,11 +138,6 @@ pub fn avatar<'a>(image: impl Into<Option<Handle>>) -> Avatar<'a> {
         ring: false,
         badge: None,
         style: None,
-        badge_style: Box::new(|theme| {
-            let mut style = badge_style(theme);
-            style.border.width = 0.0;
-            style
-        }),
         inherited: Inherited::default(),
     }
 }
@@ -167,7 +160,7 @@ impl<'a, F, B> Avatar<'a, F, B> {
     fn map<T, U>(
         self,
         fallback: impl FnOnce(F) -> T,
-        badge: impl FnOnce(Option<B>) -> Option<U>,
+        badge: impl FnOnce(Option<Badge<'a, B>>) -> Option<Badge<'a, U>>,
     ) -> Avatar<'a, T, U> {
         Avatar {
             image: self.image,
@@ -176,7 +169,6 @@ impl<'a, F, B> Avatar<'a, F, B> {
             size: self.size,
             ring: self.ring,
             style: self.style,
-            badge_style: self.badge_style,
             inherited: self.inherited,
         }
     }
@@ -193,15 +185,16 @@ impl<'a, F, B> Avatar<'a, F, B> {
         self
     }
 
-    /// Customize the badge surface and text color, keeping its outer ring.
-    pub fn badge_style(mut self, style: impl Fn(&Theme) -> Style + 'a) -> Self {
-        self.badge_style = Box::new(style);
-        self
+    /// Add a badge at the avatar's bottom right without changing its footprint.
+    ///
+    /// Plain content converts on its own (`.badge(avatar::dot())`); wrap it in
+    /// [`badge`] to style its surface.
+    pub fn badge<W>(self, badge: impl Into<Badge<'a, W>>) -> Avatar<'a, F, W> {
+        self.map(|fallback| fallback, |_| Some(badge.into()))
     }
 
-    /// Resolved geometry for this avatar — exposed so [`badge`] and
-    /// [`group`] can compose the corner badge / count chip at the right
-    /// dimensions without re-parsing the size.
+    /// Resolved geometry for this avatar — exposed so [`group`] can compose
+    /// the count chip at the right dimensions without re-parsing the size.
     pub fn geometry(&self) -> Geometry {
         self.size.geometry()
     }
@@ -251,7 +244,6 @@ impl<Message, F: Compose<Message>, B: Compose<Message>> Compose<Message> for Ava
             ring,
             badge,
             style,
-            badge_style,
             inherited,
         } = *self;
         let geometry = size.geometry();
@@ -267,21 +259,23 @@ impl<Message, F: Compose<Message>, B: Compose<Message>> Compose<Message> for Ava
                 .or(inherited),
         );
         let mut children = vec![Container::new(Box::new(fallback).compose()).center(Fill)];
-        if let Some(mut badge) = badge {
+        let mut badge_style = None;
+        if let Some(Badge { mut content, style }) = badge {
             let icon = if geometry.badge_icon_size == 0.0 {
                 // Keep the dot, but do not compose an invisible glyph.
                 Space::new().boxed()
             } else {
-                badge.inherit(
+                content.inherit(
                     &Inherited::default()
                         .with_size(crate::Size::Custom(geometry.badge_icon_size))
                         .with_line_height(iced_core::Pixels(geometry.badge_icon_size))
                         .with_selectable(false)
                         .or(inherited),
                 );
-                Box::new(badge).compose()
+                Box::new(content).compose()
             };
             children.push(Container::new(icon).center(Fill));
+            badge_style = Some(style);
         }
         widget::Avatar {
             handle: image,

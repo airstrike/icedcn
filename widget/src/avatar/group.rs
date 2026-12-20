@@ -36,7 +36,9 @@ where
     F: Into<View<'a, Message>>,
     B: Into<View<'a, Message>>,
 {
-    avatar.into().map(Into::into, |badge| badge.map(Into::into))
+    avatar
+        .into()
+        .map(Into::into, |badge| badge.map(|badge| badge.map(Into::into)))
 }
 
 /// A group of avatars, including avatars with badges.

@@ -62,7 +62,7 @@ fn count_follows_any_named_member_and_small_wins() {
 #[test]
 fn badged_group_keeps_footprint_and_eight_pixel_overlap() {
     let mut ui = simulator(Element::<(), Theme, Renderer>::from(
-        avatar::group([avatar::badge(avatar(None), avatar::dot()), avatar(None)]).count("+3"),
+        avatar::group([avatar(None).badge(avatar::dot()), avatar(None)]).count("+3"),
     ));
     let mut bounds = Bounds::default();
     ui.operate(&mut bounds);
@@ -109,10 +109,9 @@ fn probe(received: &Rc<RefCell<Vec<Inherited>>>, explicit: Inherited) -> View<'s
 #[test]
 fn group_badge_and_count_receive_props_without_overriding_explicit_children() {
     let received = Rc::new(RefCell::new(Vec::new()));
-    let mut group: View<'_> = avatar::group([avatar::badge(
-        avatar(None).fallback(probe(&received, Inherited::default().with_size(19.0))),
-        probe(&received, Inherited::default()),
-    )])
+    let mut group: View<'_> = avatar::group([avatar(None)
+        .fallback(probe(&received, Inherited::default().with_size(19.0)))
+        .badge(probe(&received, Inherited::default()))])
     .count(probe(&received, Inherited::default()))
     .into();
     group.inherit(
@@ -139,10 +138,9 @@ fn group_badge_and_count_receive_props_without_overriding_explicit_children() {
 #[test]
 fn small_badge_hides_content_without_shrinking_its_dot() {
     let received = Rc::new(RefCell::new(Vec::new()));
-    let avatar = avatar::badge(
-        avatar(None).size(avatar::Sm),
-        probe(&received, Inherited::default()),
-    );
+    let avatar = avatar(None)
+        .size(avatar::Sm)
+        .badge(probe(&received, Inherited::default()));
     let mut ui = simulator(Element::from(avatar));
     assert!(received.borrow().is_empty());
     let mut bounds = Bounds::default();
@@ -223,12 +221,12 @@ fn avatars_can_borrow_styles_and_replace_both_slots() {
         let person = avatar(None)
             .fallback("A")
             .fallback(text::small(name.as_str()));
-        let badged = avatar::badge(person, button("Old").on_press(1));
-        avatar::badge(badged, avatar::dot()).badge_style(|theme| {
+        let badged = person.badge(avatar::badge(button("Old").on_press(1)));
+        badged.badge(avatar::badge(avatar::dot()).style(|theme| {
             let mut style = badge::presence(theme);
             style.border.width = radius;
             style
-        })
+        }))
     };
     let _: View<'_, bool> = portrait().into();
     let _: View<'_, String> = portrait().into();

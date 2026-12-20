@@ -20,7 +20,7 @@ pub(super) struct Avatar<'a, W> {
     pub geometry: Geometry,
     pub ring: bool,
     pub style: Option<StyleFn<'a, Theme>>,
-    pub badge_style: StyleFn<'a, Theme>,
+    pub badge_style: Option<StyleFn<'a, Theme>>,
 }
 
 impl<W> Avatar<'_, W> {
@@ -145,10 +145,12 @@ impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Render
         renderer.start_layer(*viewport);
         // Paint the inset edge above the portrait.
         surface(renderer, &style, bounds, true);
-        if let Some((child_layout, child_tree)) = children.next() {
+        if let Some(badge_style) = &self.badge_style
+            && let Some((child_layout, child_tree)) = children.next()
+        {
             let bounds = child_layout.bounds();
             ring(renderer, theme, bounds);
-            let style = (self.badge_style)(theme);
+            let style = badge_style(theme);
             surface(renderer, &style, bounds, false);
             self.children[1].draw(
                 child_tree,
