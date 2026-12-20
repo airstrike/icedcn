@@ -54,8 +54,8 @@ button![child: impl Into<View>, ..] -> Button
 /// with `.on_press(Message::OpenUrl(..))` and open it in `update`.
 .anchor()
 
-/// Draws the destructive border and ring, with the dark theme treatment. The
-/// button remains enabled.
+/// Draws the destructive border and ring. The dark theme uses its own shades.
+/// The button remains enabled.
 .invalid(invalid: bool)
 
 /// Applies the expanded look of a popup trigger to `button::Outline`,
