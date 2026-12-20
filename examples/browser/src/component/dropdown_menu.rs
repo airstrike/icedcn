@@ -276,7 +276,7 @@ fn destructive<'a>() -> View<'a, Message> {
     .into()
 }
 
-fn avatar_menu<'a>(photo: image::Handle) -> View<'a, Message> {
+fn avatar_menu<'a>(photo: &'a image::Handle) -> View<'a, Message> {
     let caption = |glyph: Text<'a, Theme>, label: &'a str| {
         menu::caption(glyph.size(16).line_height(1.0), label)
     };
@@ -284,7 +284,7 @@ fn avatar_menu<'a>(photo: image::Handle) -> View<'a, Message> {
     dropdown_menu(
         move |m| {
             m.trigger(
-                button(avatar(Some(photo.clone())).fallback("LR"))
+                button(avatar(photo).fallback("LR"))
                     .square()
                     .rounded()
                     .translate(false)

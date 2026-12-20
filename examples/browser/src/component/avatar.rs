@@ -12,64 +12,46 @@ use icedcn::{Center, Element, Fill, Theme};
 use crate::Message;
 use crate::{icon, page};
 
-pub(crate) fn alex_handle() -> image::Handle {
+pub(crate) fn alex_handle() -> &'static image::Handle {
     static IMAGE: OnceLock<image::Handle> = OnceLock::new();
-    IMAGE
-        .get_or_init(|| {
-            image::Handle::from_bytes(include_bytes!("../../assets/avatars/02.png").as_slice())
-        })
-        .clone()
+    IMAGE.get_or_init(|| {
+        image::Handle::from_bytes(include_bytes!("../../assets/avatars/02.png").as_slice())
+    })
 }
 
-pub(crate) fn maxleiter_handle() -> image::Handle {
+pub(crate) fn maxleiter_handle() -> &'static image::Handle {
     static IMAGE: OnceLock<image::Handle> = OnceLock::new();
-    IMAGE
-        .get_or_init(|| {
-            image::Handle::from_bytes(
-                include_bytes!("../../assets/avatars/maxleiter.png").as_slice(),
-            )
-        })
-        .clone()
+    IMAGE.get_or_init(|| {
+        image::Handle::from_bytes(include_bytes!("../../assets/avatars/maxleiter.png").as_slice())
+    })
 }
 
-pub(crate) fn evilrabbit_handle() -> image::Handle {
+pub(crate) fn evilrabbit_handle() -> &'static image::Handle {
     static IMAGE: OnceLock<image::Handle> = OnceLock::new();
-    IMAGE
-        .get_or_init(|| {
-            image::Handle::from_bytes(
-                include_bytes!("../../assets/avatars/evilrabbit.png").as_slice(),
-            )
-        })
-        .clone()
+    IMAGE.get_or_init(|| {
+        image::Handle::from_bytes(include_bytes!("../../assets/avatars/evilrabbit.png").as_slice())
+    })
 }
 
-fn airstrike_handle() -> image::Handle {
+fn airstrike_handle() -> &'static image::Handle {
     static IMAGE: OnceLock<image::Handle> = OnceLock::new();
-    IMAGE
-        .get_or_init(|| {
-            image::Handle::from_bytes(
-                include_bytes!("../../assets/avatars/airstrike.png").as_slice(),
-            )
-        })
-        .clone()
+    IMAGE.get_or_init(|| {
+        image::Handle::from_bytes(include_bytes!("../../assets/avatars/airstrike.png").as_slice())
+    })
 }
 
-fn hecrj_handle() -> image::Handle {
+fn hecrj_handle() -> &'static image::Handle {
     static IMAGE: OnceLock<image::Handle> = OnceLock::new();
-    IMAGE
-        .get_or_init(|| {
-            image::Handle::from_bytes(include_bytes!("../../assets/avatars/hecrj.png").as_slice())
-        })
-        .clone()
+    IMAGE.get_or_init(|| {
+        image::Handle::from_bytes(include_bytes!("../../assets/avatars/hecrj.png").as_slice())
+    })
 }
 
-fn iced_handle() -> image::Handle {
+fn iced_handle() -> &'static image::Handle {
     static IMAGE: OnceLock<image::Handle> = OnceLock::new();
-    IMAGE
-        .get_or_init(|| {
-            image::Handle::from_bytes(include_bytes!("../../assets/avatars/iced.png").as_slice())
-        })
-        .clone()
+    IMAGE.get_or_init(|| {
+        image::Handle::from_bytes(include_bytes!("../../assets/avatars/iced.png").as_slice())
+    })
 }
 
 pub static META: page::Meta = page::Meta {
@@ -207,7 +189,7 @@ impl page::Page for AvatarPage {
                 avatar(airstrike_handle()).fallback("AT"),
                 avatar(hecrj_handle())
                     .fallback("HR")
-                    .badge(avatar::badge(avatar::dot()).style(badge::presence)),
+                    .badge(badge(avatar::dot()).style(badge::presence)),
                 avatar::group![
                     avatar(airstrike_handle()).fallback("AT"),
                     avatar(hecrj_handle()).fallback("HR"),
@@ -224,7 +206,7 @@ impl page::Page for AvatarPage {
 
             "badge" => avatar(hecrj_handle())
                 .fallback("HR")
-                .badge(avatar::badge(avatar::dot()).style(badge::presence))
+                .badge(badge(avatar::dot()).style(badge::presence))
                 .into(),
 
             "badge-icon" => avatar(iced_handle())

@@ -130,9 +130,9 @@ pub struct Avatar<'a, F = &'a str, B = Space> {
 ///
 /// Pass `None` to always render the fallback content; pass a handle
 /// to render the image (clipped to a circle).
-pub fn avatar<'a>(image: impl Into<Option<Handle>>) -> Avatar<'a> {
+pub fn avatar<'a, 'h>(image: impl Into<Option<&'h Handle>>) -> Avatar<'a> {
     Avatar {
-        image: image.into(),
+        image: image.into().cloned(),
         fallback: "",
         size: Size::default(),
         ring: false,
@@ -142,8 +142,8 @@ pub fn avatar<'a>(image: impl Into<Option<Handle>>) -> Avatar<'a> {
     }
 }
 
-impl From<Handle> for Avatar<'_> {
-    fn from(image: Handle) -> Self {
+impl From<&Handle> for Avatar<'_> {
+    fn from(image: &Handle) -> Self {
         avatar(image)
     }
 }

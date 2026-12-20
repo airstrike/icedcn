@@ -6,7 +6,7 @@ use icedcn::{Fill, Size};
 column![
     item![
         item::media(
-            avatar(Some(evilrabbit_handle()))
+            avatar(evilrabbit_handle())
                 .fallback("ER")
                 .size(avatar::Lg),
         ),
@@ -23,9 +23,9 @@ column![
     .style(item::Outline),
     item![
         item::media(avatar::group([
-            avatar(Some(alex_handle())).fallback("AC"),
-            avatar(Some(maxleiter_handle())).fallback("LR"),
-            avatar(Some(evilrabbit_handle())).fallback("ER"),
+            avatar(alex_handle()).fallback("AC"),
+            avatar(maxleiter_handle()).fallback("LR"),
+            avatar(evilrabbit_handle()).fallback("ER"),
         ])),
         item::content![
             item::title("No Team Members"),

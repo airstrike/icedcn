@@ -4,9 +4,7 @@ use icedcn::widget::{avatar, button, empty};
 
 empty::empty()
     .media(empty::media(
-        avatar(Some(alex_handle()))
-            .fallback("AC")
-            .size(48.0),
+        avatar(alex_handle()).fallback("AC").size(48.0),
     ))
     .title("User Offline")
     .description(

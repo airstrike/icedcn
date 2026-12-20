@@ -2,7 +2,11 @@
 use crate::icon;
 use icedcn::widget::{avatar, button, dropdown_menu, image, item, menu};
 
-fn people() -> [(&'static str, &'static str, image::Handle); 3] {
+fn people() -> [(
+    &'static str,
+    &'static str,
+    &'static image::Handle,
+); 3] {
     [
         ("Alex Chen", "alex@example.com", alex_handle()),
         (
@@ -29,7 +33,7 @@ dropdown_menu(
             menu::item(
                 item![
                     item::media(
-                        avatar(Some(portrait))
+                        avatar(portrait)
                             .fallback(&name[..1])
                             .size(26.0),
                     ),

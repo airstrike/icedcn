@@ -12,7 +12,7 @@ use super::{Avatar, Geometry, Size, avatar};
 /// Construct a group from avatars or image handles, each converted on its own.
 ///
 /// ```ignore
-/// avatar::group![avatar(portrait).fallback("AT"), another_portrait].count("+3")
+/// avatar::group![avatar(&portrait).fallback("AT"), &another_portrait].count("+3")
 /// ```
 #[doc(hidden)]
 #[macro_export]

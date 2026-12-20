@@ -210,12 +210,12 @@ impl page::Page for EmptyPage {
     .content(button![icon::refresh_ccw(), "Refresh"].style(button::Outline))).width(Fill)
     .style(|theme: &Theme| Style { background: Some(theme.muted.base.alpha(0.3).into()), ..Style::default() }).into(),
 
-            "avatar" => empty::empty().media(empty::media(avatar(Some(alex_handle())).fallback("AC").size(48.0)))
+            "avatar" => empty::empty().media(empty::media(avatar(alex_handle()).fallback("AC").size(48.0)))
     .title("User Offline").description("This user is currently offline. You can leave a message to notify them or try again later.")
     .content(button("Leave Message").size(Size::Sm)).into(),
 
             "avatar-group" => empty::empty().media(empty::media(avatar::group([
-    avatar(Some(alex_handle())).fallback("AC").size(48.0), avatar(Some(maxleiter_handle())).fallback("LR").size(48.0), avatar(Some(evilrabbit_handle())).fallback("ER").size(48.0)])))
+    avatar(alex_handle()).fallback("AC").size(48.0), avatar(maxleiter_handle()).fallback("LR").size(48.0), avatar(evilrabbit_handle()).fallback("ER").size(48.0)])))
     .title("No Team Members").description("Invite your team to collaborate on this project.")
     .content(button![icon::plus(), "Invite Members"].size(Size::Sm)).into(),
 

@@ -86,9 +86,7 @@ fn portrait(number: usize, fallback: &'static str) -> View<'static, Message> {
             image::Handle::from_bytes(include_bytes!("../../assets/avatars/10.png").as_slice()),
         ]
     });
-    avatar(Some(AVATARS[number].clone()))
-        .fallback(fallback)
-        .into()
+    avatar(&AVATARS[number]).fallback(fallback).into()
 }
 
 fn demo_example() -> View<'static, Message> {

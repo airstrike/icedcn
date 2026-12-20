@@ -5,13 +5,11 @@ use icedcn::widget::{avatar, button, empty};
 
 empty::empty()
     .media(empty::media(avatar::group([
-        avatar(Some(alex_handle()))
-            .fallback("AC")
-            .size(48.0),
-        avatar(Some(maxleiter_handle()))
+        avatar(alex_handle()).fallback("AC").size(48.0),
+        avatar(maxleiter_handle())
             .fallback("LR")
             .size(48.0),
-        avatar(Some(evilrabbit_handle()))
+        avatar(evilrabbit_handle())
             .fallback("ER")
             .size(48.0),
     ])))

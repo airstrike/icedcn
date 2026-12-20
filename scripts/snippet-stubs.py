@@ -51,9 +51,9 @@ pub enum Choice { Check(&'static str, bool), User(&'static str), Theme(&'static 
 pub struct Preferences { pub checked: BTreeSet<&'static str>, pub user: &'static str, pub theme: &'static str }
 ''',
 'avatar.rs': r'''
-pub fn alex_handle() -> image::Handle { todo!() }
-pub fn maxleiter_handle() -> image::Handle { todo!() }
-pub fn evilrabbit_handle() -> image::Handle { todo!() }
+pub fn alex_handle() -> &'static image::Handle { todo!() }
+pub fn maxleiter_handle() -> &'static image::Handle { todo!() }
+pub fn evilrabbit_handle() -> &'static image::Handle { todo!() }
 ''',
 'toggle_group.rs': r'''
 use icedcn::widget::toggle_group;

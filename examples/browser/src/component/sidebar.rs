@@ -363,7 +363,7 @@ fn projects(selected: Option<&'static str>, mobile: bool) -> View<'static, Choic
     sidebar::group([heading("Projects"), sidebar::menu(items).into()]).into()
 }
 fn identity(compact: bool) -> View<'static, Choice> {
-    let face = avatar(Some(alex_handle())).fallback("AC");
+    let face = avatar(alex_handle()).fallback("AC");
     if compact {
         return face.into();
     }

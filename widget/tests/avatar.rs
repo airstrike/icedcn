@@ -27,9 +27,9 @@ impl Operation for Bounds {
 #[test]
 fn group_converts_image_handles_and_accepts_mixed_macro_children() {
     let image = Handle::from_rgba(1, 1, vec![255, 0, 0, 255]);
-    let from_images = avatar::group([image.clone()]);
+    let from_images = avatar::group([&image]);
     assert_eq!(from_images.count_geometry().diameter, 32.0);
-    let mixed = avatar::group![image.clone(), avatar(image).size(avatar::Lg)];
+    let mixed = avatar::group![&image, avatar(Some(&image)).size(avatar::Lg)];
     assert_eq!(mixed.count_geometry().diameter, 40.0);
     let _: View<'_> = mixed.into();
     let empty = avatar::group![];

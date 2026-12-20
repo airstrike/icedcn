@@ -4,13 +4,13 @@ use icedcn::widget::{
     DropdownMenu, avatar, button, column, dropdown_menu, image, menu,
 };
 
-fn view<Message: Clone + 'static>(
-    portrait: image::Handle,
-) -> DropdownMenu<'static, Message> {
+fn view<'a, Message: Clone + 'static>(
+    portrait: &'a image::Handle,
+) -> DropdownMenu<'a, Message> {
     dropdown_menu(
         move |menu| {
             menu.trigger(
-                button(avatar(portrait.clone()).fallback("AT"))
+                button(avatar(portrait).fallback("AT"))
                     .style(button::Ghost)
                     .square()
                     .rounded(),

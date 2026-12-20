@@ -3,9 +3,9 @@ use icedcn::View;
 use icedcn::widget::{avatar, image};
 
 fn view(
-    portrait: image::Handle,
-    hecrj: image::Handle,
-    iced_logo: image::Handle,
+    portrait: &image::Handle,
+    hecrj: &image::Handle,
+    iced_logo: &image::Handle,
 ) -> View<'static> {
     avatar::group![
         avatar(portrait).fallback("AT"),

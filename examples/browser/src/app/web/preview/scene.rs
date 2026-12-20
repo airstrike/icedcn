@@ -44,7 +44,7 @@ pub(super) fn view<'a>(
         "message" => {
             let photo = image::Handle::from_bytes(include_bytes!("../../../../assets/avatars/02.png").as_slice());
             return message(bubble("Alright, let me take a look.").style(bubble::Muted).reactions("👍", Right, Bottom))
-                .avatar(avatar(photo)).header("Oliver").into();
+                .avatar(avatar(&photo)).header("Oliver").into();
         }
         "message-scroller" => "previous-context",
         "marker" => return column![

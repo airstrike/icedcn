@@ -51,11 +51,9 @@ fn badge_and_group_rings_paint_above_loaded_portraits() {
     let red = solid(&renderer, [255, 0, 0, 255]);
     let blue = solid(&renderer, [0, 0, 255, 255]);
     for theme in [Theme::light(), Theme::dark()] {
-        let badge = avatar(Some(red.clone())).badge(avatar::badge(avatar::dot()).style(|_| {
-            container::Style {
-                background: Some(icedcn::Color::from_srgb(Color::from_rgb8(0, 166, 62)).into()),
-                ..Default::default()
-            }
+        let badge = avatar(&red).badge(avatar::badge(avatar::dot()).style(|_| container::Style {
+            background: Some(icedcn::Color::from_srgb(Color::from_rgb8(0, 166, 62)).into()),
+            ..Default::default()
         }));
         let dot = pixels(badge.into(), &mut renderer, &theme);
         let center = pixel(&dot, 27, 27);
@@ -70,7 +68,7 @@ fn badge_and_group_rings_paint_above_loaded_portraits() {
             "badge outer ring must cover the portrait"
         );
         let group = pixels(
-            avatar::group([avatar(Some(red.clone())), avatar(Some(blue.clone()))]).into(),
+            avatar::group([avatar(&red), avatar(&blue)]).into(),
             &mut renderer,
             &theme,
         );
@@ -91,7 +89,7 @@ fn fallback_edge_matches_border_token_and_dark_portrait_uses_white_overlay() {
     assert!(renderer.load_image(&invalid).is_err());
     for theme in [Theme::light(), Theme::dark()] {
         let fallback = pixels(avatar(None).into(), &mut renderer, &theme);
-        let failed = pixels(avatar(Some(invalid.clone())).into(), &mut renderer, &theme);
+        let failed = pixels(avatar(&invalid).into(), &mut renderer, &theme);
         assert_eq!(fallback, failed, "failed images must retain the same edge");
         let border = Color::from(theme.neutral.border);
         let background = Color::from(theme.muted.base);
@@ -106,7 +104,7 @@ fn fallback_edge_matches_border_token_and_dark_portrait_uses_white_overlay() {
 
     let black = solid(&renderer, [0, 0, 0, 255]);
     let portrait = pixels(
-        avatar(Some(black)).size(33.0).into(),
+        avatar(&black).size(33.0).into(),
         &mut renderer,
         &Theme::dark(),
     );
@@ -128,7 +126,7 @@ fn loaded_portraits_replace_the_fallback_surface_and_preserve_transparency() {
     let translucent = solid(&renderer, [255, 0, 0, 128]);
     for theme in [Theme::light(), Theme::dark()] {
         let clear = pixels(
-            avatar(Some(transparent.clone())).fallback("AC").into(),
+            avatar(&transparent).fallback("AC").into(),
             &mut renderer,
             &theme,
         );
@@ -138,11 +136,7 @@ fn loaded_portraits_replace_the_fallback_surface_and_preserve_transparency() {
             "a loaded image must replace the fallback surface as well as its text"
         );
 
-        let half = pixels(
-            avatar(Some(translucent.clone())).into(),
-            &mut renderer,
-            &theme,
-        );
+        let half = pixels(avatar(&translucent).into(), &mut renderer, &theme);
         let background = pixel(&half, 60, 20);
         for (channel, foreground) in [255.0, 0.0, 0.0].into_iter().enumerate() {
             let expected =
@@ -154,7 +148,7 @@ fn loaded_portraits_replace_the_fallback_surface_and_preserve_transparency() {
         }
 
         let styled = pixels(
-            avatar(Some(transparent.clone()))
+            avatar(&transparent)
                 .style(|_| container::Style {
                     background: Some(icedcn::Color::from_srgb(Color::from_rgb8(0, 255, 0)).into()),
                     ..Default::default()
@@ -174,7 +168,7 @@ fn group_rings_leave_transparent_portrait_interiors_open() {
     let transparent = solid(&renderer, [0, 0, 0, 0]);
     for theme in [Theme::light(), Theme::dark()] {
         let group = pixels(
-            avatar::group([avatar(Some(red.clone())), avatar(Some(transparent.clone()))]).into(),
+            avatar::group([avatar(&red), avatar(&transparent)]).into(),
             &mut renderer,
             &theme,
         );
@@ -194,7 +188,7 @@ fn a_real_one_pixel_image_does_not_use_the_failed_image_fallback() {
     let one_pixel = image::Handle::from_rgba(1, 1, [255, 0, 0, 255].to_vec());
     renderer.load_image(&one_pixel).expect("decode one pixel");
     let portrait = pixels(
-        avatar(Some(one_pixel)).fallback("AC").into(),
+        avatar(&one_pixel).fallback("AC").into(),
         &mut renderer,
         &Theme::light(),
     );

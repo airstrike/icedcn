@@ -23,7 +23,7 @@ fn view() -> View<'static> {
     avatar::group![
         avatar(None)
             .fallback("HR")
-            .badge(avatar::badge(avatar::dot()).style(badge::presence)),
+            .badge(badge(avatar::dot()).style(badge::presence)),
         avatar(None)
             .fallback("IC")
             .badge(icon::plus().size(8).line_height(1.0)),

@@ -3,7 +3,7 @@
 ```rust
 use icedcn::widget::{Avatar, avatar, image};
 
-fn view(image: image::Handle) -> Avatar<'static> {
+fn view(image: &image::Handle) -> Avatar<'static> {
     avatar(image).fallback("AT")
 }
 ```

@@ -115,7 +115,7 @@ fn stack<'a>(items: impl IntoIterator<Item = View<'a, Message>>) -> Element<'a, 
         .into()
 }
 
-fn people() -> [(&'static str, &'static str, image::Handle); 3] {
+fn people() -> [(&'static str, &'static str, &'static image::Handle); 3] {
     [
         ("Alex Chen", "alex@example.com", alex_handle()),
         ("maxleiter", "maxleiter@example.com", maxleiter_handle()),
@@ -228,11 +228,7 @@ impl page::Page for ItemPage {
 
             "avatar" => stack([
                 item![
-                    item::media(
-                        avatar(Some(evilrabbit_handle()))
-                            .fallback("ER")
-                            .size(avatar::Lg),
-                    ),
+                    item::media(avatar(evilrabbit_handle()).fallback("ER").size(avatar::Lg)),
                     item::content![
                         item::title("Evil Rabbit"),
                         item::description("Last seen 5 months ago"),
@@ -247,9 +243,9 @@ impl page::Page for ItemPage {
                 .into(),
                 item![
                     item::media(avatar::group([
-                        avatar(Some(alex_handle())).fallback("AC"),
-                        avatar(Some(maxleiter_handle())).fallback("LR"),
-                        avatar(Some(evilrabbit_handle())).fallback("ER"),
+                        avatar(alex_handle()).fallback("AC"),
+                        avatar(maxleiter_handle()).fallback("LR"),
+                        avatar(evilrabbit_handle()).fallback("ER"),
                     ])),
                     item::content![
                         item::title("No Team Members"),
@@ -310,7 +306,7 @@ impl page::Page for ItemPage {
 
             "group" => column(people().map(|(name, email, portrait)| {
                 item![
-                    item::media(avatar(Some(portrait)).fallback(&name[..1])),
+                    item::media(avatar(portrait).fallback(&name[..1])),
                     item::content![item::title(name), item::description(email)].spacing(4),
                     item::actions([button(icon::plus()).style(button::Ghost).square().rounded()]),
                 ]
@@ -385,7 +381,7 @@ impl page::Page for ItemPage {
                     menu::group(people().map(|(name, email, portrait)| {
                         menu::item(
                             item![
-                                item::media(avatar(Some(portrait)).fallback(&name[..1]).size(26.0)),
+                                item::media(avatar(portrait).fallback(&name[..1]).size(26.0)),
                                 item::content![item::title(name), item::description(email),]
                                     .spacing(0),
                             ]
