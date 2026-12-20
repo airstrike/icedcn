@@ -1,25 +1,25 @@
 ### Badge
 
 ```api
-/// Places the badge at the bottom right. A `Space`, a `Text` or a `View`
-/// converts on its own.
+/// Sets the badge at the bottom right of the avatar. A `Space`, a `Text` or a
+/// `View` converts into a badge without a wrapper.
 .badge(badge: impl Into<avatar::Badge>)
 
-/// Wraps the content so its surface can be styled.
+/// Wraps content in a badge so that its style can be set.
 avatar::badge(content: impl Into<View>) -> avatar::Badge
 
-/// Styles the badge, keeping its 2px outer ring. Without it, the badge is
-/// filled with the primary color.
+/// Sets the badge style. The 2px outer ring is kept. The default fills the
+/// badge with the primary color.
 .style(style: impl Fn(&Theme) -> container::Style)
 
-/// Empty content for a presence dot.
+/// Returns an empty `Space` for a presence dot.
 avatar::dot() -> Space
 
-/// Green status fill, darker in dark themes.
+/// A green status fill. The shade is darker in dark themes.
 avatar::badge::presence(theme: &Theme) -> container::Style
 ```
 
-The badge disk is 8/10/12px for small/default/large. Small avatars hide the inner content. Compose-aware content inherits 8px; use `.size(8).line_height(1.0)` for a Lucide glyph.
+The badge is 8, 10 or 12px across on small, default and large avatars. On small avatars the content is hidden and only the dot is drawn. Content that implements `Compose` is given an 8px size; a Lucide glyph needs `.size(8).line_height(1.0)`.
 
 ```rust
 use crate::icon;
