@@ -65,6 +65,7 @@ pub static BLOCKS: &[page::Block] = &[
         description: None,
         snippet: "examples/browser/snippets/chart-tooltip.md",
     },
+    page::Block::Md("examples/browser/snippets/chart-legend.md"),
     page::Block::Md("examples/browser/snippets/chart-api-reference.md"),
     page::Block::Md("examples/browser/snippets/chart-guide-accessibility.md"),
 ];

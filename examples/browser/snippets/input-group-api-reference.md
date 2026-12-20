@@ -1,23 +1,52 @@
 ## API Reference
 
-### `input_group()`
+### `input_group(control)`
 
-`input_group(control)` puts an `input(..)` or a `textarea(..)` and its addons in one bordered field. The group paints the Input's border, background and focus ring (the ring shows while the control is focused) and strips the control's own.
+```api
+/// Creates one bordered field from an `input(..)` or a `textarea(..)` and its
+/// addons. The border, background and focus ring of the input are drawn on the
+/// group and removed from the control. The ring is drawn while the control has
+/// focus.
+input_group(control: impl Into<input_group::Control>) -> InputGroup
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `.addon(addon)` | `input_group::Addon<W>` | - | Add an addon. |
-| `.disabled(disabled)` | `bool` | `false` | Disable the control and dim the group. |
-| `.style(style)` | `impl Into<text_input::StyleFn>` | `text_input::Default` | `text_input::Invalid` paints the invalid surface. |
+/// Adds an addon. Addons with the same alignment remain in order.
+.addon(addon: input_group::Addon<impl Into<View>>)
+
+/// Disables the control and dims the group.
+.disabled(disabled: bool)
+
+/// Sets the style of the group surface. `theme::text_input::Invalid` draws the
+/// invalid surface. The default is `theme::text_input::Default`.
+.style(style: impl Into<theme::text_input::StyleFn>)
+```
 
 ### `input_group::addon(content)`
 
-`InputGroupAddon`: muted 14px medium-weight content, icons at 16px. `.align(..)` places it: `InlineStart` (default), `InlineEnd`, `BlockStart` or `BlockEnd`. Use `.divider()` on a block addon to give an editor toolbar a full-width separator.
+```api
+/// Creates an addon in muted, medium-weight 14px text with 16px icons.
+input_group::addon(content: impl Into<View>) -> input_group::Addon
 
-### `input_group::text(..)` / `input_group::button(..)`
+/// Sets the position: `Align::InlineStart` before the control,
+/// `Align::InlineEnd` after it, `Align::BlockStart` above it or
+/// `Align::BlockEnd` below it. The default is `Align::InlineStart`.
+.align(align: input_group::Align)
 
-`InputGroupText` (muted 14px text) and `InputGroupButton` (a ghost `Xs` button; chain `.square()` for a square icon button).
+/// Draws a full-width divider between a block addon and the control, as for an
+/// editor toolbar.
+.divider()
+```
 
-### Input and textarea controls
+### Addon content
 
-Use `input_group(input(placeholder))` for one line and `input_group(textarea(placeholder))` for multiline text. Both accept uncontrolled defaults or an application-owned value with an input handler. Set the control’s text size with `.text_size(..)`. A textarea grows with its text and accepts `.min_height(..)`. The grouped surface owns the shared border and focus ring.
+```api
+/// Returns muted 14px text for an addon.
+input_group::text(content: impl IntoFragment) -> Text
+
+/// Returns a ghost button of size `Xs` for an addon. `.square()` makes it a
+/// square icon button.
+input_group::button(content: impl Into<View>) -> Button
+```
+
+### Controls
+
+Use `input_group(input(placeholder))` for one line of text and `input_group(textarea(placeholder))` for several. Both accept an uncontrolled default or a value owned by the app with an input message. `.text_size(..)` on the control sets its text size. A textarea grows as text is entered and accepts `.min_height(..)`.

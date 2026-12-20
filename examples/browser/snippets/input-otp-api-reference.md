@@ -1,12 +1,35 @@
 ## API Reference
 
-| Builder | Purpose |
-| --- | --- |
-| `input_otp(length)` | Set the maximum code length. |
-| `.group_size(count)` | Separate equal runs of slots with dashes. |
-| `.pattern(Pattern::Digits)` | Accept digits only. Use `Alphanumeric` for letters and digits. |
-| `.default_value(value)` | Seed an uncontrolled code. |
-| `.value(value).on_value_change(f)` | Display the code from application state and publish a message with the full code on each edit. |
-| `.disabled(true)` | Disable input, paste and keyboard focus. |
-| `.invalid(true)` | Display an invalid border and focus ring. |
-| `.cell_size(width,height)` | Set individual slot dimensions. |
+### `input_otp(length)`
+
+```api
+/// Creates a code input of `length` slots. The minimum is 1.
+input_otp(length: usize) -> InputOtp
+
+/// Separates runs of `count` slots with a dash. By default the slots form one
+/// run.
+.group_size(count: usize)
+
+/// Sets the characters accepted: `Pattern::Digits` for digits and
+/// `Pattern::Alphanumeric` for letters and digits. The default is
+/// `Pattern::Any`, printable ASCII.
+.pattern(pattern: input_otp::Pattern)
+
+/// Sets the code of an uncontrolled input when it is mounted.
+.default_value(value: impl Into<String>)
+
+/// Sets the code of a controlled input.
+.value(value: impl Into<String>)
+
+/// Sets the message published with the full code after each edit.
+.on_value_change(on_change: impl Fn(String) -> Message)
+
+/// Disables typing, pasting and keyboard focus.
+.disabled(disabled: bool)
+
+/// Draws the invalid border and focus ring.
+.invalid(invalid: bool)
+
+/// Sets the width and height of each slot in pixels. The default is 32 by 32.
+.cell_size(width: f32, height: f32)
+```

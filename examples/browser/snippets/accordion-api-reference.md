@@ -1,43 +1,112 @@
 ## API Reference
 
-### Construction
+### `accordion(items)`
 
-Use `accordion![(trigger, body), ...]` for fixed items and `accordion(items)` for an iterator. Both assign zero-based positions. A tuple accepts any trigger and body that convert to `View`. Use `accordion::item(trigger, body)` to add item-specific properties.
+```api
+/// Creates an accordion with its items at zero-based positions. An item is an
+/// `accordion::item(..)` or a `(trigger, body)` pair whose parts convert into
+/// `View`.
+accordion(
+    items: impl IntoIterator<Item = impl Into<accordion::Slot>>,
+) -> Accordion
 
-`.push(item)` appends one positional item. `.extend(items)` appends an iterator. `accordion![]` creates an empty accordion.
+/// Creates an accordion from items of different types. `accordion![]` creates
+/// an empty accordion.
+accordion![item: impl Into<accordion::Slot>, ..] -> Accordion
 
-Use `accordion::keyed([(key, item), ...])` for records that can move, be inserted, or be removed. Keys retain their concrete Rust type and must be unique. The open selection, input contents, focus and animation follow each key. Keyed builders accept `.push(key, item)` and `.extend(keyed_items)`.
+/// Creates an accordion whose selection and child state are associated with
+/// each key. Keys must be unique.
+accordion::keyed(
+    items: impl IntoIterator<Item = (Key, impl Into<accordion::Slot>)>,
+) -> Accordion
 
-### Selection
+/// Appends an item at the next position.
+.push(item: impl Into<accordion::Slot>)
 
-An accordion starts closed and owns its selection by default. Single selection allows at most one item open. Use `.multiple()` before selection builders to allow several open items.
+/// Appends items in order.
+.extend(items: impl IntoIterator<Item = impl Into<accordion::Slot>>)
 
-| Builder | Single selection | Multiple selection |
-| --- | --- | --- |
-| `.default_value(...)` | One `Key` | `IntoIterator<Item = Key>` |
-| `.value(...)` | `Option<Key>` | `IntoIterator<Item = Key>` |
-| `.on_value_change(...)` | `Fn(Option<Key>) -> Message` | `Fn(Vec<Key>) -> Message` |
-| `.collapsible(false)` | Prevent clicking the open trigger closed | Available only on single selection |
+/// Appends an item to a keyed accordion.
+.push(key: Key, item: impl Into<accordion::Slot>)
 
-`Key` is `usize` for positional items and the caller's key type for keyed items. A controlled accordion displays the supplied value and publishes the proposed change. An uncontrolled accordion seeds its default only on mount and retains subsequent user interaction across rebuilds. Missing keys and repeated multiple-selection values are ignored. Removed items lose their child state. Reintroduced keys start with fresh controls.
+/// Appends `(key, item)` pairs to a keyed accordion in order.
+.extend(items: impl IntoIterator<Item = (Key, impl Into<accordion::Slot>)>)
 
-Call `.multiple()` before setting its change handler. It keeps the current value and defaults, and clears a previously configured single-selection handler.
+/// Sets the style: `theme::accordion::Default`, `theme::accordion::Card` or a
+/// tweaked `theme::accordion::Spec`. The default is
+/// `theme::accordion::Default`.
+.style(style: impl Into<theme::accordion::StyleFn>)
 
-### Appearance
+/// Sets the padding around the items. The default is zero.
+.padding(padding: impl Into<Padding>)
+```
 
-| Builder | Description |
-| --- | --- |
-| `.style(style)` | Accepts a `theme::accordion` variant, `Spec` or style function. |
-| `.padding(padding)` | Adds space around the accordion's items. |
+`Key` is `usize` for positional items and the key type for keyed items. Removed items lose their child state. Controls are reset when a removed key is added again. On a keyed accordion the open selection, input contents, focus and animation are associated with each key.
 
-### Item properties
+### Single selection
 
-| Builder | Description |
-| --- | --- |
-| `.disabled(bool)` | Disables the trigger. Its already-open body remains usable. |
-| `.inset(pixels)` | Insets trigger and body horizontally while the divider keeps its full width. |
-| `.chevron_closed(icon)` | Replaces the closed-state indicator. |
-| `.chevron_open(icon)` | Replaces the open-state indicator. |
-| `.content(body)` | Replaces the body supplied to the item constructor. |
+At most one item is open. The accordion starts closed and its selection is uncontrolled.
 
-The trigger and body participate in the parent’s `Compose` inheritance. Explicit child properties take precedence.
+```api
+/// Sets the item that is open when an uncontrolled accordion is mounted.
+.default_value(value: Key)
+
+/// Sets the open item of a controlled accordion. `None` closes every item.
+.value(value: Option<Key>)
+
+/// Sets the message published with the new open item, or `None` when the open
+/// item closes.
+.on_value_change(on_change: impl Fn(Option<Key>) -> Message)
+
+/// Sets whether pressing the open trigger closes it. The default is `true`.
+.collapsible(collapsible: bool)
+
+/// Allows several items to be open. The value and defaults are kept, and a
+/// single-selection message is cleared.
+.multiple() -> Accordion
+```
+
+### Multiple selection
+
+`.multiple()` comes before these builders.
+
+```api
+/// Sets the items that are open when an uncontrolled accordion is mounted.
+.default_value(value: impl IntoIterator<Item = Key>)
+
+/// Sets the open items of a controlled accordion. Repeated keys are ignored.
+.value(value: impl IntoIterator<Item = Key>)
+
+/// Sets the message published with the complete new set of open items.
+.on_value_change(on_change: impl Fn(Vec<Key>) -> Message)
+```
+
+The open items of a controlled accordion are always those of the app's value. Pressing a trigger publishes the change only. The default of an uncontrolled accordion is applied once, and later changes are kept across rebuilds. Keys that match no item are ignored.
+
+### `accordion::item(trigger, body)`
+
+```api
+/// Creates an item from a trigger and a body.
+accordion::item(
+    trigger: impl Into<View>,
+    body: impl Into<View>,
+) -> accordion::Item
+
+/// Disables the trigger. An open body remains enabled.
+.disabled(disabled: bool)
+
+/// Insets the trigger and the body horizontally by `pixels`. The divider
+/// remains full width.
+.inset(pixels: f32)
+
+/// Replaces the indicator drawn while the item is closed.
+.chevron_closed(icon: impl Into<View>)
+
+/// Replaces the indicator drawn while the item is open.
+.chevron_open(icon: impl Into<View>)
+
+/// Replaces the body.
+.content(body: impl Into<View>)
+```
+
+Inherited settings are passed on to the trigger and the body. Settings made on a child take precedence.

@@ -2,11 +2,23 @@
 
 ### `context_menu(trigger, content)`
 
-An iced `Component`: a right press inside the area `trigger` builds opens the menu `content` builds, 2px to the right of the pointer with its top level with it, flipping and shifting to stay in the window. Build the menu from the same `menu::` parts as the Dropdown Menu; selecting an item closes it. The menu is modal: any press outside it, and `Escape`, close it.
+```api
+/// Creates a menu opened by a right press inside the trigger area. Both
+/// closures receive a `popover::Handle`. The menu content is composed from the
+/// same `menu::` parts as the Dropdown Menu.
+context_menu(
+    trigger: impl Fn(&popover::Handle) -> impl Into<View>,
+    content: impl Fn(&popover::Handle) -> impl Into<View>,
+) -> ContextMenu
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `.width(px)` | `f32` | fits its items, min 144 | Width of the menu in logical pixels. |
-| `.on_open_change(f)` | `Fn(bool) -> Message` | `None` | Publish a message with the new open state. |
+/// Sets a fixed width for the menu. By default the menu is as wide as its items
+/// and at least 144px wide.
+.width(width: impl Into<Pixels>)
 
-No long-press on touch, no keyboard navigation; a right press while the menu is open closes it rather than moving it.
+/// Sets the message published with the new open state.
+.on_open_change(on_change: impl Fn(bool) -> Message)
+```
+
+The menu opens 2px to the right of the pointer with its top edge level with the pointer. It is flipped and shifted to stay inside the window. Selecting an item closes the menu. The menu is modal, and a press outside it or Escape closes it.
+
+There is no long press on touch and no keyboard navigation. A right press while the menu is open closes it.

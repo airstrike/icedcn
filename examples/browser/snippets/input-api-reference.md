@@ -1,23 +1,68 @@
 ## API Reference
 
-### `input()`
+### `input(placeholder)`
 
-`input(placeholder)` starts empty and keeps the text the user enters. The placeholder and value can be owned or borrowed.
+```api
+/// Creates an empty, uncontrolled input. The text typed by the user is kept in
+/// the widget tree. The placeholder can be owned or borrowed.
+input(placeholder: impl IntoFragment) -> Input
 
-| Builder | Type | Default | Description |
-| --- | --- | --- | --- |
-| `.size(size)` | `impl Into<Size>` | `Size::Default` | Set the control height and text size. |
-| `.text_size(px)` | `f32` | size-dependent | Set text size independently of control height. |
-| `.width(width)` | `impl Into<Length>` | `Length::Shrink` | Input width. Set `Fill` to fill the parent. |
-| `.default_value(value)` | `impl IntoFragment` | `""` | Initial text of an uncontrolled input. |
-| `.value(value)` | `impl IntoFragment` | uncontrolled | Display text from application state. Handle edits in `update` to change the value. Without `.on_input(...)`, the controlled input is read-only. |
-| `.on_input(f)` | `Fn(String) -> Message` | `None` | Publish a message with the full text after each edit, in either mode. |
-| `.secure(bool)` | `bool` | `false` | Mask the displayed characters, as in a password field. The `.on_input` message carries the unmasked text. |
-| `.disabled(bool)` | `bool` | `false` | Disable the input. A disabled ancestor (a disabled field) disables it too. |
-| `.on_submit(message)` | `Message` | `None` | Publish `message` when the user presses Enter. |
-| `.on_focus(message)` | `Message` | `None` | Publish `message` when the input gains focus. |
-| `.on_blur(message)` | `Message` | `None` | Publish `message` when the input loses focus. |
-| `.style(style)` | `impl Into<text_input::StyleFn>` | `theme::text_input::Default` | Override the style — variant unit structs (`Default`, `Invalid`) or a hand-rolled `Spec`. |
+/// Sets the height and text size. The default is `Size::Default`.
+.size(size: impl Into<Size>)
+
+/// Sets the text size independently of the height. The default depends on the
+/// size.
+.text_size(size: f32)
+
+/// Sets the width. The default is `Shrink`. `Fill` sets the width to that of
+/// the parent.
+.width(width: impl Into<Length>)
+
+/// Sets the padding around the text. It takes precedence over the size and
+/// group defaults.
+.padding(padding: impl Into<Padding>)
+
+/// Sets the horizontal alignment of the text. The default is left.
+.align_x(alignment: impl Into<Horizontal>)
+
+/// Sets the text of an uncontrolled input when it is mounted. The default is
+/// empty.
+.default_value(value: impl IntoFragment)
+
+/// Sets the text of a controlled input. Edits publish the message from
+/// `.on_input(..)` without changing the text. Without `.on_input(..)` the input
+/// is read-only.
+.value(value: impl IntoFragment)
+
+/// Sets the message published with the full text after each edit, in either
+/// mode.
+.on_input(on_input: impl Fn(String) -> Message)
+
+/// Masks the characters, as in a password field. The message from
+/// `.on_input(..)` contains the unmasked text. The default is `false`.
+.secure(secure: bool)
+
+/// Disables the input. A disabled ancestor, such as a disabled field, disables
+/// it too.
+.disabled(disabled: bool)
+
+/// Sets the message published when Enter is pressed.
+.on_submit(message: Message)
+
+/// Sets the message published when the input gains focus.
+.on_focus(message: Message)
+
+/// Sets the message published when the input loses focus.
+.on_blur(message: Message)
+
+/// Sets the widget ID used by focus operations.
+.id(id: impl Into<Id>)
+
+/// Sets the style: `theme::text_input::Default`, `theme::text_input::Invalid`
+/// or a tweaked `theme::text_input::Spec`. The default is
+/// `theme::text_input::Default`.
+.style(style: impl Into<theme::text_input::StyleFn>)
+```
 
 ### `Size`
 
@@ -30,6 +75,6 @@
 
 ### Validation
 
-Apply `theme::text_input::Invalid` with `.style(...)` to show the destructive border and ring, including when the input is unfocused.
+`.style(theme::text_input::Invalid)` draws the destructive border and ring even when the input is not focused.
 
-File inputs still require a separate file picker. Wrap the input in `field(input(...)).label(...)` to focus it when the user presses the label.
+A file input still requires a separate file picker. In `field(input(...)).label(...)` a press on the label focuses the input.
