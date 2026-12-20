@@ -1,17 +1,17 @@
 # icedcn for VS Code
 
-The icedcn dark code theme, with the same token colors as the snippets in the
-component browser.
+The icedcn dark and light themes, with the same token colors as the snippets
+in the component browser.
 
 ## Install
 
 ```sh
 cd editors/vscode
 npx @vscode/vsce package --allow-missing-repository --skip-license
-code --install-extension icedcn-theme-0.2.1.vsix --force
+code --install-extension icedcn-theme-0.3.7.vsix --force
 ```
 
-Pick **icedcn dark** in *Preferences: Color Theme*.
+Pick **icedcn dark** or **icedcn light** in *Preferences: Color Theme*.
 
 ## Geist
 
@@ -52,10 +52,11 @@ settings:
 
 ## Rebuild
 
-`themes/icedcn-dark-color-theme.json` is generated from
-`examples/browser/themes/icedcn-dark.json`:
+Both themes are generated from `examples/browser/themes/icedcn-dark.json`.
+Light keeps each dark color's hue and chroma and takes the lightness whose
+APCA contrast on white matches the dark color's on the dark editor:
 
 ```sh
-python3 editors/vscode/build.py examples/browser/themes/icedcn-dark.json \
-  editors/vscode/themes/icedcn-dark-color-theme.json
+python3 editors/vscode/build.py        # both
+python3 editors/vscode/build.py light  # one
 ```

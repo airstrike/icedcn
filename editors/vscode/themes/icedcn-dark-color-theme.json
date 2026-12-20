@@ -40,7 +40,15 @@
     "activityBar.foreground": "#fafafa",
     "activityBar.inactiveForeground": "#737373",
     "activityBar.activeBorder": "#fafafa",
+    "activityBar.activeBackground": "#262626",
+    "modernActivityBarItem.activeBackground": "#262626",
     "activityBar.border": "#00000000",
+    "surface.border": "#00000000",
+    "modernActivityBar.border": "#00000000",
+    "modernSideBar.border": "#00000000",
+    "modernPanel.border": "#00000000",
+    "sideBarTitle.connectedTabsBorder": "#00000000",
+    "editor.border": "#00000000",
     "activityBarBadge.background": "#e5e5e5",
     "activityBarBadge.foreground": "#171717",
     "badge.background": "#262626",
@@ -133,6 +141,7 @@
     "peekViewEditor.background": "#161616",
     "peekViewEditor.matchHighlightBackground": "#ffd33d33",
     "peekViewResult.background": "#171717",
+    "peekViewResult.selectionBackground": "#262626",
     "peekViewResult.matchHighlightBackground": "#ffd33d33",
     "peekViewTitle.background": "#171717",
     "diffEditor.insertedTextBackground": "#85e89d1a",
@@ -1232,10 +1241,18 @@
       }
     },
     {
-      "name": "self and mut",
+      "name": "self",
       "scope": [
         "variable.language",
-        "variable.language.self",
+        "variable.language.self"
+      ],
+      "settings": {
+        "foreground": "#f97583"
+      }
+    },
+    {
+      "name": "mut",
+      "scope": [
         "storage.modifier.mut"
       ],
       "settings": {

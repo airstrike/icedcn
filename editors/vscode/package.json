@@ -1,8 +1,8 @@
 {
   "name": "icedcn-theme",
   "displayName": "icedcn",
-  "description": "The icedcn dark theme, with Geist for the interface.",
-  "version": "0.2.1",
+  "description": "The icedcn dark and light themes, with Geist for the interface.",
+  "version": "0.3.7",
   "publisher": "icedcn",
   "license": "MIT",
   "engines": {
@@ -18,6 +18,11 @@
         "label": "icedcn dark",
         "uiTheme": "vs-dark",
         "path": "./themes/icedcn-dark-color-theme.json"
+      },
+      {
+        "label": "icedcn light",
+        "uiTheme": "vs",
+        "path": "./themes/icedcn-light-color-theme.json"
       }
     ],
     "commands": [
