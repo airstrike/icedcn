@@ -19,6 +19,8 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT=ROOT+'/examples/browser/tests/snippets.rs'
 SNIP=ROOT+'/examples/browser/snippets'
 FENCE=re.compile(r"(?m)^```rust[^\n]*\n(.*?)^```",re.S)
+# API listings are laid out at the same width as code.
+WIDE=re.compile(r"(?m)^```(?:rust|api)[^\n]*\n(.*?)^```",re.S)
 NS={'ROOT': ROOT}
 exec(open(ROOT+'/scripts/snippet-stubs.py').read(),NS)
 OV=NS['OV']; PAGES=NS['PAGES']
@@ -259,7 +261,7 @@ if __name__=='__main__':
     long=[]
     for p in sorted(glob.glob(SNIP+'/*.md')):
         s=open(p).read()
-        for m in FENCE.finditer(s):
+        for m in WIDE.finditer(s):
             first=s[:m.start(1)].count('\n')+1
             # A raw string's lines are sample text a code block shows, such as the
             # long clippy line the wrap toggle exists for.

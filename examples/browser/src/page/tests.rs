@@ -1,4 +1,4 @@
-use super::{SnippetViewer, heading_for, snippet};
+use super::{SnippetViewer, api, heading_for, snippet};
 use iced::widget::column;
 use iced_test::Simulator;
 use icedcn::Theme;
@@ -50,4 +50,22 @@ fn article_and_example_headings_share_the_responsive_type_scale() {
             );
         }
     }
+}
+
+#[test]
+fn api_blocks_keep_one_line_per_description_path_and_signature_line() {
+    let items: Vec<_> = markdown::parse(include_str!("../../snippets/avatar-api-image.md"))
+        .map(api::prepare)
+        .collect();
+    let Some(markdown::Item::CodeBlock {
+        language, lines, ..
+    }) = items
+        .iter()
+        .find(|item| matches!(item, markdown::Item::CodeBlock { .. }))
+    else {
+        panic!("no api block");
+    };
+    assert_eq!(language.as_deref(), Some(api::LANGUAGE));
+    // Four descriptions, three `image::Handle::` paths, 1 + 1 + 1 + 5 signature lines.
+    assert_eq!(lines.len(), 4 + 3 + 8);
 }

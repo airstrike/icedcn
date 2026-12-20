@@ -1,15 +1,23 @@
 ### Badge
 
-| API | Type | Default | Description |
-| --- | --- | --- | --- |
-| `.badge(badge)` | `impl Into<avatar::Badge>` | no badge | Places the badge at the bottom right. A `Space`, a `Text` or a `View` converts on its own. |
-| `avatar::badge(content)` | `impl Into<View>` | — | Wraps the content so its surface can be styled. |
-| `.style(style)` | `impl Fn(&Theme) -> container::Style` | primary | Styles the badge while keeping its 2px outer background ring. |
+```api
+/// Places the badge at the bottom right. A `Space`, a `Text` or a `View`
+/// converts on its own.
+.badge(badge: impl Into<avatar::Badge>)
 
-| API | Signature | Description |
-| --- | --- | --- |
-| `avatar::dot()` | `fn() -> Space` | Empty content for a presence dot. |
-| `avatar::badge::presence` | `fn(&Theme) -> container::Style` | Green status fill, darker in dark themes. |
+/// Wraps the content so its surface can be styled.
+avatar::badge(content: impl Into<View>) -> avatar::Badge
+
+/// Styles the badge, keeping its 2px outer ring. Without it, the badge is
+/// filled with the primary color.
+.style(style: impl Fn(&Theme) -> container::Style)
+
+/// Empty content for a presence dot.
+avatar::dot() -> Space
+
+/// Green status fill, darker in dark themes.
+avatar::badge::presence(theme: &Theme) -> container::Style
+```
 
 The badge disk is 8/10/12px for small/default/large. Small avatars hide the inner content. Compose-aware content inherits 8px; use `.size(8).line_height(1.0)` for a Lucide glyph.
 

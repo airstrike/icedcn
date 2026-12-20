@@ -1,3 +1,4 @@
+mod api;
 mod heading;
 #[allow(
     dead_code,
@@ -867,6 +868,11 @@ fn columns(items: &[markdown::Item]) -> usize {
     items
         .iter()
         .filter_map(|item| match item {
+            markdown::Item::CodeBlock { language, code, .. }
+                if language.as_deref() == Some(api::LANGUAGE) =>
+            {
+                api::columns(code)
+            }
             markdown::Item::CodeBlock { code, .. } => code.lines().map(|l| l.chars().count()).max(),
             _ => None,
         })
@@ -1222,6 +1228,10 @@ impl<'a> markdown::Viewer<'a, Snippet, Theme> for SnippetViewer {
     ) -> Element<'a, Snippet, Theme> {
         use icedcn::widget::scrollable;
 
+        if language == Some(api::LANGUAGE) {
+            return self.api(settings, code, lines);
+        }
+
         // Span construction clones every highlighted token. Reuse the selectable
         // paragraph while only the viewport or the active heading has changed.
         let key = (
@@ -1415,8 +1425,10 @@ impl State {
                         self.md_titles.insert(path, title);
                     }
                     self.md_raw.insert(path, content.clone());
-                    self.md_items
-                        .insert(path, Some(markdown::parse(body).collect()));
+                    self.md_items.insert(
+                        path,
+                        Some(markdown::parse(body).map(api::prepare).collect()),
+                    );
                 }
                 match self.load.replace(Load::Ready) {
                     Load::Loading { section: Some(i) } => {
