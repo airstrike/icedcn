@@ -7,7 +7,7 @@ out = sys.argv[2]
 
 # Token colors as the snippet highlighter resolves them from icedcn-dark.json.
 comment = "#6a737d"
-keyword = "#827b75"
+keyword = "#b8bfc6"
 red = "#f97583"        # mut, self
 constant = "#79b8ff"   # consts, statics, booleans, chars, escapes
 number = "#ffab70"     # numbers, parameters
@@ -18,7 +18,7 @@ namespace = "#488fe1"
 symbol = "#a8dcf0"     # brackets, symbol operators, ->, &, lifetime quote
 punct = "#959da5"      # , . : :: ;
 string = "#85e89d"
-variable = "#b8bfc6"   # locals, fields
+variable = "#ece4d8"   # locals, fields (Coconut)
 invalid = "#fdaeb7"
 
 # icedcn dark surfaces (core/src/design.rs, OKLCH grays).
@@ -60,20 +60,29 @@ colors = {
     "titleBar.inactiveBackground": background,
     "titleBar.inactiveForeground": ring,
     "titleBar.border": border,
+    # The header's search button: card fill, no border, half alpha on hover.
+    "commandCenter.background": card,
+    "commandCenter.foreground": fg,
+    "commandCenter.activeBackground": card + "80",
+    "commandCenter.activeForeground": fg,
+    "commandCenter.inactiveForeground": ring,
+    "commandCenter.border": "#00000000",
+    "commandCenter.activeBorder": "#00000000",
+    "commandCenter.inactiveBorder": "#00000000",
     "activityBar.background": background,
     "activityBar.foreground": fg,
     "activityBar.inactiveForeground": ring,
     "activityBar.activeBorder": fg,
-    "activityBar.border": border,
+    "activityBar.border": "#00000000",
     "activityBarBadge.background": primary,
     "activityBarBadge.foreground": card,
     "badge.background": muted,
     "badge.foreground": fg,
-    "sideBar.background": card,
+    "sideBar.background": background,
     "sideBar.foreground": muted_fg,
     "sideBar.border": border,
     "sideBarTitle.foreground": fg,
-    "sideBarSectionHeader.background": card,
+    "sideBarSectionHeader.background": background,
     "sideBarSectionHeader.foreground": fg,
     "sideBarSectionHeader.border": border,
     "statusBar.background": background,
@@ -86,18 +95,21 @@ colors = {
     "statusBarItem.remoteBackground": background,
     "statusBarItem.remoteForeground": fg,
     "statusBarItem.prominentBackground": muted,
+    "statusBarItem.warningForeground": "#000000",
+    "statusBarItem.warningHoverForeground": "#000000",
 
     "editorGroup.border": border,
-    "editorGroupHeader.tabsBackground": card,
-    "editorGroupHeader.tabsBorder": border,
+    "editorGroupHeader.tabsBackground": background,
+    "editorGroupHeader.tabsBorder": "#00000000",
+    "editorGroupHeader.border": "#00000000",
     "tab.activeBackground": code,
     "tab.activeForeground": fg,
     "tab.activeBorder": code,
     "tab.activeBorderTop": fg,
-    "tab.inactiveBackground": card,
+    "tab.inactiveBackground": background,
     "tab.inactiveForeground": ring,
     "tab.hoverBackground": code,
-    "tab.border": border,
+    "tab.border": "#00000000",
     "tab.unfocusedActiveBorder": code,
     "tab.unfocusedActiveBorderTop": accent,
     "tab.unfocusedHoverBackground": code,
@@ -166,7 +178,7 @@ colors = {
     "scrollbarSlider.hoverBackground": "#ffffff1f",
     "scrollbarSlider.activeBackground": "#ffffff29",
 
-    "panel.background": card,
+    "panel.background": background,
     "panel.border": border,
     "panelTitle.activeBorder": fg,
     "panelTitle.activeForeground": fg,

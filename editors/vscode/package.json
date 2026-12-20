@@ -2,7 +2,7 @@
   "name": "icedcn-theme",
   "displayName": "icedcn",
   "description": "The icedcn dark code theme.",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "publisher": "icedcn",
   "license": "MIT",
   "engines": {

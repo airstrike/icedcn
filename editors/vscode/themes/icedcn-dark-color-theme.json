@@ -28,20 +28,28 @@
     "titleBar.inactiveBackground": "#0a0a0a",
     "titleBar.inactiveForeground": "#737373",
     "titleBar.border": "#ffffff1a",
+    "commandCenter.background": "#171717",
+    "commandCenter.foreground": "#fafafa",
+    "commandCenter.activeBackground": "#17171780",
+    "commandCenter.activeForeground": "#fafafa",
+    "commandCenter.inactiveForeground": "#737373",
+    "commandCenter.border": "#00000000",
+    "commandCenter.activeBorder": "#00000000",
+    "commandCenter.inactiveBorder": "#00000000",
     "activityBar.background": "#0a0a0a",
     "activityBar.foreground": "#fafafa",
     "activityBar.inactiveForeground": "#737373",
     "activityBar.activeBorder": "#fafafa",
-    "activityBar.border": "#ffffff1a",
+    "activityBar.border": "#00000000",
     "activityBarBadge.background": "#e5e5e5",
     "activityBarBadge.foreground": "#171717",
     "badge.background": "#262626",
     "badge.foreground": "#fafafa",
-    "sideBar.background": "#171717",
+    "sideBar.background": "#0a0a0a",
     "sideBar.foreground": "#a1a1a1",
     "sideBar.border": "#ffffff1a",
     "sideBarTitle.foreground": "#fafafa",
-    "sideBarSectionHeader.background": "#171717",
+    "sideBarSectionHeader.background": "#0a0a0a",
     "sideBarSectionHeader.foreground": "#fafafa",
     "sideBarSectionHeader.border": "#ffffff1a",
     "statusBar.background": "#0a0a0a",
@@ -54,17 +62,20 @@
     "statusBarItem.remoteBackground": "#0a0a0a",
     "statusBarItem.remoteForeground": "#fafafa",
     "statusBarItem.prominentBackground": "#262626",
+    "statusBarItem.warningForeground": "#000000",
+    "statusBarItem.warningHoverForeground": "#000000",
     "editorGroup.border": "#ffffff1a",
-    "editorGroupHeader.tabsBackground": "#171717",
-    "editorGroupHeader.tabsBorder": "#ffffff1a",
+    "editorGroupHeader.tabsBackground": "#0a0a0a",
+    "editorGroupHeader.tabsBorder": "#00000000",
+    "editorGroupHeader.border": "#00000000",
     "tab.activeBackground": "#161616",
     "tab.activeForeground": "#fafafa",
     "tab.activeBorder": "#161616",
     "tab.activeBorderTop": "#fafafa",
-    "tab.inactiveBackground": "#171717",
+    "tab.inactiveBackground": "#0a0a0a",
     "tab.inactiveForeground": "#737373",
     "tab.hoverBackground": "#161616",
-    "tab.border": "#ffffff1a",
+    "tab.border": "#00000000",
     "tab.unfocusedActiveBorder": "#161616",
     "tab.unfocusedActiveBorderTop": "#404040",
     "tab.unfocusedHoverBackground": "#161616",
@@ -131,7 +142,7 @@
     "scrollbarSlider.background": "#ffffff14",
     "scrollbarSlider.hoverBackground": "#ffffff1f",
     "scrollbarSlider.activeBackground": "#ffffff29",
-    "panel.background": "#171717",
+    "panel.background": "#0a0a0a",
     "panel.border": "#ffffff1a",
     "panelTitle.activeBorder": "#fafafa",
     "panelTitle.activeForeground": "#fafafa",
@@ -256,10 +267,10 @@
       "foreground": "#ffab70"
     },
     "variable": {
-      "foreground": "#b8bfc6"
+      "foreground": "#ece4d8"
     },
     "property": {
-      "foreground": "#b8bfc6"
+      "foreground": "#ece4d8"
     },
     "function": {
       "foreground": "#9ecbff"
@@ -274,10 +285,10 @@
       "foreground": "#b392f0"
     },
     "keyword": {
-      "foreground": "#827b75"
+      "foreground": "#b8bfc6"
     },
     "modifier": {
-      "foreground": "#827b75"
+      "foreground": "#b8bfc6"
     },
     "comment": {
       "foreground": "#6a737d"
@@ -295,7 +306,7 @@
       "foreground": "#a8dcf0"
     },
     "event": {
-      "foreground": "#b8bfc6"
+      "foreground": "#ece4d8"
     },
     "angle": {
       "foreground": "#a8dcf0"
@@ -410,16 +421,16 @@
       "underline": false
     },
     "keyword.controlFlow": {
-      "foreground": "#827b75"
+      "foreground": "#b8bfc6"
     },
     "keyword.async": {
-      "foreground": "#827b75"
+      "foreground": "#b8bfc6"
     },
     "keyword.unsafe": {
-      "foreground": "#827b75"
+      "foreground": "#b8bfc6"
     },
     "operator.controlFlow": {
-      "foreground": "#827b75"
+      "foreground": "#b8bfc6"
     },
     "operator.unsafe": {
       "foreground": "#a8dcf0"
@@ -512,19 +523,19 @@
       "foreground": "#ffffff"
     },
     "variable.declaration": {
-      "foreground": "#b8bfc6"
+      "foreground": "#ece4d8"
     },
     "variable.mutable": {
-      "foreground": "#b8bfc6"
+      "foreground": "#ece4d8"
     },
     "variable.reference": {
-      "foreground": "#b8bfc6"
+      "foreground": "#ece4d8"
     },
     "variable.consuming": {
-      "foreground": "#b8bfc6"
+      "foreground": "#ece4d8"
     },
     "variable.callable": {
-      "foreground": "#b8bfc6"
+      "foreground": "#ece4d8"
     },
     "variable.constant": {
       "foreground": "#79b8ff"
@@ -533,7 +544,7 @@
       "foreground": "#79b8ff"
     },
     "variable.unsafe": {
-      "foreground": "#b8bfc6"
+      "foreground": "#ece4d8"
     },
     "parameter.declaration": {
       "foreground": "#ffab70"
@@ -551,13 +562,13 @@
       "foreground": "#ffab70"
     },
     "property.declaration": {
-      "foreground": "#b8bfc6"
+      "foreground": "#ece4d8"
     },
     "property.trait": {
-      "foreground": "#b8bfc6"
+      "foreground": "#ece4d8"
     },
     "property.unsafe": {
-      "foreground": "#b8bfc6"
+      "foreground": "#ece4d8"
     },
     "selfKeyword.mutable": {
       "foreground": "#f97583"
@@ -630,7 +641,7 @@
     {
       "scope": "keyword",
       "settings": {
-        "foreground": "#827b75"
+        "foreground": "#b8bfc6"
       }
     },
     {
@@ -639,7 +650,7 @@
         "storage.type"
       ],
       "settings": {
-        "foreground": "#827b75"
+        "foreground": "#b8bfc6"
       }
     },
     {
@@ -681,9 +692,10 @@
       }
     },
     {
+      "name": "Coconut",
       "scope": "variable.other",
       "settings": {
-        "foreground": "#b8bfc6"
+        "foreground": "#ece4d8"
       }
     },
     {
@@ -971,7 +983,7 @@
         "variable.other.property"
       ],
       "settings": {
-        "foreground": "#b8bfc6"
+        "foreground": "#ece4d8"
       }
     },
     {
@@ -1070,7 +1082,7 @@
         "keyword.operator.question"
       ],
       "settings": {
-        "foreground": "#827b75"
+        "foreground": "#b8bfc6"
       }
     },
     {
@@ -1216,7 +1228,7 @@
         "variable.other.member"
       ],
       "settings": {
-        "foreground": "#b8bfc6"
+        "foreground": "#ece4d8"
       }
     },
     {

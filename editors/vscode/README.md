@@ -8,7 +8,7 @@ component browser.
 ```sh
 cd editors/vscode
 npx @vscode/vsce package --allow-missing-repository --skip-license
-code --install-extension icedcn-theme-0.1.0.vsix --force
+code --install-extension icedcn-theme-0.1.3.vsix --force
 ```
 
 Pick **icedcn dark** in *Preferences: Color Theme*.
