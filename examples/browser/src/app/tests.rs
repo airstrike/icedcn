@@ -237,3 +237,113 @@ fn system_appearance_tracks_os_until_host_override_and_fixed_create_stays_fixed(
         "system policy uses the current host mode"
     );
 }
+
+#[test]
+fn every_page_has_unique_anchors_that_survive_loading() {
+    use crate::page::{self, Block, Place, flatten};
+    use std::fs;
+    use std::path::Path;
+
+    let (browser, _) = Browser::new();
+    let mut app = browser.app;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    for index in 0..app.pages.len() {
+        let page = &app.pages[index];
+        let title = page.meta().title;
+        let cold = page.state().anchors.clone();
+        let ids: HashSet<_> = cold.iter().map(|anchor| anchor.id.as_str()).collect();
+        assert_eq!(ids.len(), cold.len(), "{title}: {cold:?}");
+        let sources = flatten(page.blocks())
+            .into_iter()
+            .filter_map(|(block, _)| match block {
+                Block::Md(path) => Some((*path, fs::read_to_string(root.join(path)).ok()?)),
+                _ => None,
+            })
+            .collect();
+        let _ = app.update(Message::Page(index, page::Message::Loaded(sources)));
+        assert_eq!(app.pages[index].state().anchors, cold, "{title}");
+    }
+
+    let find = |title: &str, id: &str| {
+        let page = app.pages.iter().find(|page| page.meta().title == title);
+        let anchor = page.and_then(|page| page.state().anchor(id)).cloned();
+        anchor.map(|anchor| (anchor.id, anchor.place))
+    };
+    let title = |id: &str| Some((id.to_owned(), Place::Title));
+    assert_eq!(find("Avatar", "api-badge"), title("api-badge"));
+    assert_eq!(find("Avatar", "badge"), title("badge"));
+    assert_eq!(find("Avatar", "badge-with-icon"), title("badge-icon"));
+    assert_eq!(
+        find("Accordion", "api-item"),
+        Some(("api-item".into(), Place::Body(3)))
+    );
+    assert_eq!(
+        find("Code Block", "trace"),
+        Some(("trace".into(), Place::Card))
+    );
+    assert_eq!(find("Code Block", "trace-1"), title("trace-1"));
+}
+
+#[test]
+fn a_cold_page_opens_at_a_heading_in_a_markdown_body_once_loaded() {
+    use crate::page;
+    use iced::futures::StreamExt;
+    use iced_test::runtime::{Action, task};
+    use tokio::runtime::Builder;
+
+    let (browser, _) = Browser::new();
+    let mut app = browser.app;
+    let index = app
+        .pages
+        .iter()
+        .position(|page| page.meta().title == "Accordion")
+        .unwrap();
+    assert!(app.pages[index].state().unvisited());
+    let open = app.update(Message::History("/components/accordion#api-item".into()));
+    assert_eq!(app.route(), Route::Page(index));
+    assert_eq!(
+        app.location().as_deref(),
+        Some("/components/accordion#api-item")
+    );
+
+    let runtime = Builder::new_current_thread().enable_all().build().unwrap();
+    let revealed = runtime.block_on(async {
+        let mut outputs = task::into_stream(open).unwrap();
+        let mut revealed = Vec::new();
+        while let Some(action) = outputs.next().await {
+            let Action::Output(message) = action else {
+                continue;
+            };
+            if matches!(message, Message::Page(_, page::Message::Reveal(_))) {
+                revealed.push(message.clone());
+            }
+            let mut follow = match task::into_stream(app.update(message)) {
+                Some(follow) => follow,
+                None => continue,
+            };
+            while let Some(action) = follow.next().await {
+                if let Action::Output(message) = action {
+                    revealed.push(message);
+                }
+            }
+        }
+        revealed
+    });
+    // The jump waits for the article: the first `Reveal` is held, and the
+    // load publishes it again.
+    assert!(
+        matches!(
+            revealed.as_slice(),
+            [
+                Message::Page(a, page::Message::Reveal(first)),
+                Message::Page(b, page::Message::Reveal(second)),
+            ] if *a == index && *b == index && first == "api-item" && second == "api-item"
+        ),
+        "{revealed:?}"
+    );
+    assert!(!app.pages[index].state().md_items.is_empty());
+    assert!(
+        app.update(revealed[1].clone()).units() > 0,
+        "the loaded page scrolls"
+    );
+}

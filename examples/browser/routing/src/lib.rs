@@ -61,7 +61,8 @@ fn normalize(path: &str) -> &str {
     }
 }
 
-/// Read the current browser pathname; native applications have no location.
+/// Read the current browser pathname and fragment, such as
+/// `/components/avatar#api-badge`; native applications have no location.
 pub fn location() -> Option<String> {
     #[cfg(target_arch = "wasm32")]
     return history::location();
@@ -69,12 +70,29 @@ pub fn location() -> Option<String> {
     None
 }
 
-/// Add a history entry without reloading the app; a no-op on native.
-pub fn push(path: &str) {
+/// How a new location is recorded in the browser history.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Entry {
+    /// Add an entry, so Back returns to the previous location.
+    Push,
+    /// Overwrite the current entry.
+    Replace,
+}
+
+/// Show `path` in the address bar without reloading the app; a no-op on native.
+pub fn record(entry: Entry, path: &str) {
     #[cfg(target_arch = "wasm32")]
-    history::push(path);
+    history::record(entry, path);
     #[cfg(not(target_arch = "wasm32"))]
-    let _ = path;
+    let _ = (entry, path);
+}
+
+/// Split a location into its path and its fragment, if it has one.
+pub fn split(location: &str) -> (&str, Option<&str>) {
+    match location.split_once('#') {
+        Some((path, fragment)) => (path, Some(fragment)),
+        None => (location, None),
+    }
 }
 
 /// Update the browser tab title; native window titles are owned by iced.

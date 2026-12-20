@@ -1,5 +1,7 @@
+mod anchor;
 mod api;
 mod heading;
+pub mod permalink;
 #[allow(
     dead_code,
     reason = "the fields, radios, checkboxes and switches wait for a Rhea Home"
@@ -14,7 +16,7 @@ use iced::mouse::Interaction;
 use iced::widget::{column, lazy, stack, themer};
 use iced::{Subscription, Task};
 use icedcn::Alignment::*;
-use std::cell::{Cell, OnceCell};
+use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 #[cfg(not(target_arch = "wasm32"))]
@@ -47,6 +49,9 @@ use crate::component::code_block;
 use crate::font;
 use crate::icon;
 use icedcn::widget::scroller;
+
+pub use anchor::{Anchor, Place};
+use heading::Outline;
 
 /// Height for preview containers, in logical pixels. Per-example
 /// cards stay at this fixed height; tall content (the typography
@@ -217,11 +222,11 @@ pub(crate) fn flatten(blocks: &'static [Block]) -> Vec<(&'static Block, u8)> {
 
 /// A searchable TOC destination.
 pub(crate) struct Section<'a> {
-    /// Flat block index, the same key as the scroll targets.
-    pub index: usize,
     /// Title of the group the block is nested in.
     pub group: Option<&'a str>,
     pub title: &'a str,
+    /// The fragment of the section's heading.
+    pub anchor: &'a str,
 }
 
 /// Searchable TOC destinations, in page order.
@@ -231,15 +236,16 @@ pub(crate) fn sections(page: &dyn Page) -> impl Iterator<Item = Section<'_>> {
     (0..blocks.len()).filter_map(move |index| {
         let (block, depth) = blocks[index];
         let title = block.toc_title(state)?;
+        let anchor = state.heading(index, Place::Title)?;
         // In visit order, a block's group is the nearest earlier block one level up.
         let group = depth
             .checked_sub(1)
             .and_then(|parent| blocks[..index].iter().rev().find(|(_, d)| *d == parent))
             .and_then(|(group, _)| group.toc_title(state));
         Some(Section {
-            index,
             group,
             title,
+            anchor,
         })
     })
 }
@@ -255,7 +261,10 @@ pub enum Message {
     CodeBlock(code_block::Event),
     FileSelected(Option<String>),
     VisibleSections(BTreeSet<usize>),
+    /// Scroll to a flat block index.
     ScrollTo(usize),
+    /// Scroll to the heading or card with this anchor id.
+    Reveal(String),
     ScrollTranscript(Id, scroller::Target, scroller::Animation),
     ExpandCode(usize),
     CopyCode(usize),
@@ -399,18 +408,62 @@ fn heading_metrics(body: f32, level: HeadingLevel) -> (f32, f32) {
     }
 }
 
-fn heading_for<'a>(body: f32, depth: u8, title: &'a str) -> Element<'a, super::Message, Theme> {
-    let level = if depth == 0 {
+fn heading_level(depth: u8) -> HeadingLevel {
+    if depth == 0 {
         HeadingLevel::H2
     } else {
         HeadingLevel::H3
-    };
-    let (size, leading) = heading_metrics(body, level);
+    }
+}
+
+fn heading_for<'a>(body: f32, depth: u8, title: &'a str) -> Element<'a, super::Message, Theme> {
+    let (size, leading) = heading_metrics(body, heading_level(depth));
     text(title)
         .size(size)
         .line_height(leading)
         .semibold()
         .into()
+}
+
+/// The heading of the block at flat index `block`, with its link.
+fn title<'a>(
+    page_index: usize,
+    block: usize,
+    depth: u8,
+    title: &'a str,
+    st: &'a State,
+    viewer: &'a SnippetViewer,
+) -> Element<'a, super::Message, Theme> {
+    let body = viewer.settings.text_size.0;
+    anchored(
+        page_index,
+        st.heading(block, Place::Title),
+        heading_metrics(body, heading_level(depth)),
+        viewer,
+        heading_for(body, depth, title),
+    )
+}
+
+/// `heading` with a link to `anchor` beside it under the pointer.
+fn anchored<'a>(
+    page_index: usize,
+    anchor: Option<&str>,
+    (size, leading): (f32, f32),
+    viewer: &SnippetViewer,
+    heading: Element<'a, super::Message, Theme>,
+) -> Element<'a, super::Message, Theme> {
+    match anchor {
+        Some(anchor) => permalink::Permalink {
+            content: heading,
+            id: permalink::id(anchor),
+            on_press: super::Message::Anchor(page_index, anchor.to_owned()),
+            size,
+            leading,
+            font: viewer.settings.style.font,
+        }
+        .boxed(),
+        None => heading,
+    }
 }
 
 fn render_blocks<'a>(
@@ -452,7 +505,7 @@ fn walk_blocks<'a>(
         let block_id = st.block_ids[i].clone();
 
         let body: Element<'_, super::Message, Theme> = match block {
-            Block::Md(path) => render_md(pi, depth, path, st, viewer),
+            Block::Md(path) => render_md(pi, i, depth, path, st, viewer),
             Block::Example {
                 id,
                 title,
@@ -475,9 +528,7 @@ fn walk_blocks<'a>(
                 render_example(pi, i, depth, id, "", None, snippet, true, st, viewer, page)
             }
             Block::Inline { id } => prose(page.themed_preview(id, &viewer.theme)),
-            Block::Group { title, .. } => {
-                prose(heading_for(viewer.settings.text_size.0, depth, title))
-            }
+            Block::Group { title: heading, .. } => prose(title(pi, i, depth, heading, st, viewer)),
         };
 
         items.push(container(body).id(block_id).width(Fill).into());
@@ -490,6 +541,7 @@ fn walk_blocks<'a>(
 
 fn render_md<'a>(
     page_index: usize,
+    block: usize,
     depth: u8,
     path: &'static str,
     st: &'a State,
@@ -498,11 +550,18 @@ fn render_md<'a>(
     let size = viewer.settings.text_size.0;
     let mut col = column![].spacing(size).width(Fill);
     if let Some(t) = st.title(path) {
-        col = col.push(prose(heading_for(size, depth, t)));
+        col = col.push(prose(title(page_index, block, depth, t, st, viewer)));
     }
     match st.md_items.get(path) {
         Some(Some(items)) if !items.is_empty() => {
-            col = col.push(article(page_index, items, viewer));
+            let anchors = st.anchors.iter().filter(|anchor| anchor.block == block);
+            let headings = anchors
+                .filter_map(|anchor| match anchor.place {
+                    Place::Body(_) => Some(anchor.id.as_str()),
+                    Place::Card | Place::Title => None,
+                })
+                .collect();
+            col = col.push(article(page_index, items, headings, viewer));
         }
         Some(Some(_)) => {
             // Body is empty (heading-only file) — nothing to render below.
@@ -554,10 +613,11 @@ fn render_example<'a>(
         .get(snippet_path)
         .and_then(|items| items.as_deref())
         .map_or(0, columns);
+    let heading = (!title.is_empty())
+        .then(|| prose(self::title(page_index, block_pos, depth, title, st, viewer)));
     let example = framed_example(
         viewer.settings.text_size.0,
-        depth,
-        title,
+        heading,
         description,
         page.docs_preview(id, &viewer.theme),
         code,
@@ -589,8 +649,7 @@ pub fn example_card<'a>(
     });
     framed_example(
         BODY,
-        depth,
-        title,
+        (!title.is_empty()).then(|| prose(heading_for(BODY, depth, title))),
         description,
         preview,
         code,
@@ -600,8 +659,7 @@ pub fn example_card<'a>(
 
 fn framed_example<'a>(
     size: f32,
-    depth: u8,
-    title: &'a str,
+    heading: Option<Element<'a, super::Message, Theme>>,
     description: Option<Element<'a, super::Message, Theme>>,
     preview: Element<'a, super::Message, Theme>,
     code: Option<Element<'a, super::Message, Theme>>,
@@ -626,12 +684,12 @@ fn framed_example<'a>(
         .into();
 
     // Hero: no h3, no description, just the card.
-    if title.is_empty() {
+    let Some(heading) = heading else {
         return card_el;
-    }
+    };
 
     let mut col = column![].spacing(size).width(Fill);
-    col = col.push(prose(heading_for(size, depth, title)));
+    col = col.push(heading);
     if let Some(d) = description {
         col = col.push(prose(d));
     }
@@ -807,7 +865,10 @@ pub fn toc<'a>(page: &'a dyn Page) -> View<'a, super::Message> {
             .translate(false)
             .style(toc_style)
             .interaction(Interaction::Pointer)
-            .on_press(super::Message::Page(pi, Message::ScrollTo(i)))
+            .on_press(match st.heading(i, Place::Title) {
+                Some(anchor) => super::Message::Navigate(pi, Some(anchor.to_owned())),
+                None => super::Message::Page(pi, Message::ScrollTo(i)),
+            })
             .into();
         let row: Element<'_, super::Message, Theme> = container(entry)
             .width(Fill)
@@ -901,17 +962,29 @@ pub fn prose<'a>(
 }
 
 /// A markdown article at [`PROSE`] width, with each code block as wide as its
-/// longest line needs, up to [`WIDE`].
+/// longest line needs, up to [`WIDE`]. Its headings link to `anchors`, in order.
 fn article<'a>(
     page_index: usize,
     items: &'a [markdown::Item],
+    anchors: Vec<&str>,
     viewer: &'a SnippetViewer,
 ) -> Element<'a, super::Message, Theme> {
     let settings = &viewer.settings;
-    let blocks = items.iter().enumerate().map(|(index, item)| {
+    let mut anchors = anchors.into_iter();
+    let blocks = items.iter().enumerate().map(move |(index, item)| {
         let block = markdown::item(viewer, settings.clone(), item, index)
             .map(move |event: Snippet| event.route(page_index))
             .boxed();
+        let block = match item {
+            markdown::Item::Heading(level, _) => anchored(
+                page_index,
+                anchors.next(),
+                heading_metrics(settings.text_size.0, *level),
+                viewer,
+                block,
+            ),
+            _ => block,
+        };
         let width = BLOCK + columns(std::slice::from_ref(item)) as f32 * CHAR;
         fit(block, width)
     });
@@ -1261,7 +1334,7 @@ impl<'a> markdown::Viewer<'a, Snippet, Theme> for SnippetViewer {
 /// expanding a child example's code block doesn't ripple to siblings.
 pub struct State {
     pub page_index: usize,
-    load: Cell<Load>,
+    load: RefCell<Load>,
     descriptions: OnceCell<HashMap<&'static str, Vec<markdown::Item>>>,
     /// Parsed markdown items keyed by path. For `Block::Example`, this is
     /// the code-snippet body. For `Block::Md`, this is the body with the
@@ -1280,22 +1353,29 @@ pub struct State {
     pub scrollable_id: Id,
     /// FLAT block positions whose code block is expanded.
     pub code_expanded: BTreeSet<usize>,
+    /// The page's anchors, from the loaded Markdown or the bundled outlines.
+    pub anchors: Vec<Anchor>,
     blocks: &'static [Block],
 }
 
-#[derive(Clone, Copy)]
 enum Load {
     Unvisited,
-    Loading { section: Option<usize> },
+    Loading { pending: Option<Target> },
     Ready,
+}
+
+/// Where to scroll once the page's Markdown has loaded.
+enum Target {
+    Block(usize),
+    Anchor(String),
 }
 
 impl State {
     pub fn new(page_index: usize, blocks: &'static [Block]) -> Self {
         let flat_count = flatten(blocks).len();
-        Self {
+        let mut state = Self {
             page_index,
-            load: Cell::new(Load::Unvisited),
+            load: RefCell::new(Load::Unvisited),
             descriptions: OnceCell::new(),
             md_items: HashMap::new(),
             md_raw: HashMap::new(),
@@ -1304,7 +1384,75 @@ impl State {
             block_ids: (0..flat_count).map(|_| Id::unique()).collect(),
             scrollable_id: Id::unique(),
             code_expanded: BTreeSet::new(),
+            anchors: Vec::new(),
             blocks,
+        };
+        let anchors = anchor::anchors(&flatten(blocks), |path| state.outline(path));
+        state.anchors = anchors;
+        state
+    }
+
+    /// The headings of the Markdown at `path`: loaded, or bundled at build time.
+    fn outline(&self, path: &'static str) -> Outline<'_> {
+        if let Some(source) = self.md_raw.get(path) {
+            return heading::outline(source);
+        }
+        bundled::OUTLINES
+            .binary_search_by_key(&path, |&(key, ..)| key)
+            .map_or(
+                Outline {
+                    title: None,
+                    body: Vec::new(),
+                },
+                |i| Outline {
+                    title: bundled::OUTLINES[i].1,
+                    body: bundled::OUTLINES[i].2.to_vec(),
+                },
+            )
+    }
+
+    /// The anchor id of the heading at `place` in the block at flat index `block`.
+    pub(crate) fn heading(&self, block: usize, place: Place) -> Option<&str> {
+        self.anchors
+            .iter()
+            .find(|anchor| anchor.block == block && anchor.place == place)
+            .map(|anchor| anchor.id.as_str())
+    }
+
+    /// Resolve a URL fragment to an anchor. A fragment may also name a
+    /// section by the slug of its title or by the end of its file's name.
+    pub(crate) fn anchor(&self, fragment: &str) -> Option<&Anchor> {
+        if let Some(anchor) = self.anchors.iter().find(|anchor| anchor.id == fragment) {
+            return Some(anchor);
+        }
+        let block = flatten(self.blocks).iter().position(|(block, _)| {
+            if block
+                .toc_title(self)
+                .is_some_and(|title| anchor::slug(title) == fragment)
+            {
+                return true;
+            }
+            match block {
+                Block::Md(path) => Path::new(path)
+                    .file_stem()
+                    .and_then(|stem| stem.to_str())
+                    .is_some_and(|stem| {
+                        stem.strip_suffix(fragment)
+                            .is_some_and(|p| p.ends_with('-'))
+                    }),
+                _ => false,
+            }
+        })?;
+        self.anchors.iter().find(|anchor| {
+            anchor.block == block && matches!(anchor.place, Place::Card | Place::Title)
+        })
+    }
+
+    /// The widget to scroll to for `anchor`.
+    fn target(&self, anchor: &Anchor) -> Option<Id> {
+        match anchor.place {
+            Place::Card => self.block_ids.get(anchor.block).cloned(),
+            Place::Title | Place::Body(_) => Some(permalink::id(&anchor.id)),
         }
     }
 
@@ -1327,54 +1475,33 @@ impl State {
         if let Some(loaded) = self.md_titles.get(path) {
             return loaded.as_deref().filter(|s| !s.is_empty());
         }
-        let i = bundled::HEADINGS
-            .binary_search_by_key(&path, |&(key, _)| key)
+        let i = bundled::OUTLINES
+            .binary_search_by_key(&path, |&(key, ..)| key)
             .ok()?;
-        Some(bundled::HEADINGS[i].1)
+        bundled::OUTLINES[i].1.map(|(_, title)| title)
     }
 
     pub(crate) fn unvisited(&self) -> bool {
-        matches!(self.load.get(), Load::Unvisited)
+        matches!(*self.load.borrow(), Load::Unvisited)
+    }
+
+    fn loading(&self) -> bool {
+        matches!(*self.load.borrow(), Load::Loading { .. })
     }
 
     /// Collapse the code panels and forget any pending section jump when leaving.
     pub fn reset_volatile(&mut self) {
         self.code_expanded.clear();
-        if matches!(self.load.get(), Load::Loading { .. }) {
-            self.load.set(Load::Loading { section: None });
+        if self.loading() {
+            self.load.replace(Load::Loading { pending: None });
         }
-    }
-
-    pub(crate) fn section(&self, fragment: &str) -> Option<usize> {
-        if fragment.is_empty() {
-            return Some(0);
-        }
-        flatten(self.blocks).iter().position(|(block, _)| {
-            if block
-                .toc_title(self)
-                .is_some_and(|title| slug(title) == fragment)
-            {
-                return true;
-            }
-            match block {
-                Block::Example { id, .. } | Block::Expanded { id, .. } => *id == fragment,
-                Block::Md(path) => Path::new(path)
-                    .file_stem()
-                    .and_then(|stem| stem.to_str())
-                    .is_some_and(|stem| {
-                        stem.strip_suffix(fragment)
-                            .is_some_and(|p| p.ends_with('-'))
-                    }),
-                _ => false,
-            }
-        })
     }
 
     pub fn init(&self) -> Task<super::Message> {
         if !self.unvisited() {
             return Task::none();
         }
-        self.load.set(Load::Loading { section: None });
+        self.load.replace(Load::Loading { pending: None });
         self.descriptions();
         let page = self.page_index;
         let mut paths = Vec::new();
@@ -1414,7 +1541,7 @@ impl State {
                     let path = *path;
                     let mut body = content.as_str();
                     if articles.contains(path) {
-                        let title = heading::split(content).map(|(title, remainder)| {
+                        let title = heading::split(content).map(|(_, title, remainder)| {
                             body = remainder;
                             title.to_owned()
                         });
@@ -1426,12 +1553,18 @@ impl State {
                         Some(markdown::parse(body).map(api::prepare).collect()),
                     );
                 }
-                match self.load.replace(Load::Ready) {
-                    Load::Loading { section: Some(i) } => {
-                        Task::done(super::Message::Page(self.page_index, Message::ScrollTo(i)))
-                    }
-                    _ => Task::none(),
-                }
+                let anchors = anchor::anchors(&flatten(self.blocks), |path| self.outline(path));
+                self.anchors = anchors;
+                let message = match self.load.replace(Load::Ready) {
+                    Load::Loading {
+                        pending: Some(Target::Block(i)),
+                    } => Message::ScrollTo(i),
+                    Load::Loading {
+                        pending: Some(Target::Anchor(id)),
+                    } => Message::Reveal(id),
+                    _ => return Task::none(),
+                };
+                Task::done(super::Message::Page(self.page_index, message))
             }
             Message::ScrollTranscript(id, target, animation) => {
                 scroller::scroll_to(id.clone(), *target, *animation)
@@ -1452,24 +1585,37 @@ impl State {
                 )
             }
             Message::FileSelected(_) | Message::CodeBlock(_) => Task::none(),
-            Message::LinkClicked(url) => {
-                if let Some(fragment) = url.strip_prefix('#') {
-                    return self
-                        .section(fragment)
-                        .map_or_else(Task::none, |index| self.update(&Message::ScrollTo(index)));
-                }
-                open_link(url)
-            }
+            Message::LinkClicked(url) => match url.strip_prefix('#') {
+                Some("") => self.update(&Message::ScrollTo(0)),
+                Some(fragment) => self.anchor(fragment).map_or_else(Task::none, |anchor| {
+                    Task::done(super::Message::Navigate(
+                        self.page_index,
+                        Some(anchor.id.clone()),
+                    ))
+                }),
+                None => open_link(url),
+            },
             Message::VisibleSections(indices) => {
                 self.visible.clone_from(indices);
                 Task::none()
             }
-            Message::ScrollTo(idx) if matches!(self.load.get(), Load::Loading { .. }) => {
-                self.load.set(Load::Loading {
-                    section: Some(*idx),
+            Message::ScrollTo(idx) if self.loading() => {
+                self.load.replace(Load::Loading {
+                    pending: Some(Target::Block(*idx)),
                 });
                 Task::none()
             }
+            Message::Reveal(id) if self.loading() => {
+                self.load.replace(Load::Loading {
+                    pending: Some(Target::Anchor(id.clone())),
+                });
+                Task::none()
+            }
+            Message::Reveal(id) => self
+                .anchor(id)
+                .and_then(|anchor| self.target(anchor))
+                .map(|target| scroll::scroll_into_view(self.scrollable_id.clone(), target))
+                .unwrap_or_else(Task::none),
             Message::ScrollTo(idx) => self
                 .block_ids
                 .get(*idx)
@@ -1524,6 +1670,7 @@ async fn load_snippet(path: &str) -> Result<String, String> {
         .ok_or_else(|| format!("Unknown snippet: {path}"))
 }
 
+/// The path segment of a page title.
 pub(crate) fn slug(title: &str) -> String {
     title.to_lowercase().replace(' ', "-")
 }

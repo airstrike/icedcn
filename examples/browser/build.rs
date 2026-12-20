@@ -67,7 +67,10 @@ fn bundle_snippets(output: PathBuf) -> io::Result<()> {
 
     let mut bundle = fs::File::create(output.join("snippets.rs"))?;
     let mut headings = fs::File::create(output.join("headings.rs"))?;
-    writeln!(headings, "pub(super) const HEADINGS: &[(&str, &str)] = &[")?;
+    writeln!(
+        headings,
+        "pub(super) const OUTLINES: &[(&str, Option<(u8, &str)>, &[(u8, &str)])] = &["
+    )?;
     writeln!(
         bundle,
         "pub(super) fn snippet(path: &str) -> Option<&'static str> {{ match path {{"
@@ -82,11 +85,9 @@ fn bundle_snippets(output: PathBuf) -> io::Result<()> {
             let key = format!("examples/browser/{file}");
             let include = format!("/{file}");
             let source = fs::read_to_string(path)?;
-            if let Some((title, _)) = heading::split(&source)
-                && !title.is_empty()
-            {
-                writeln!(headings, "({key:?}, {title:?}),")?;
-            }
+            let outline = heading::outline(&source);
+            let (title, body) = (outline.title, outline.body);
+            writeln!(headings, "({key:?}, {title:?}, &{body:?}),")?;
             writeln!(
                 bundle,
                 "{key:?} => Some(include_str!(concat!(env!(\"CARGO_MANIFEST_DIR\"), {include:?}))),"

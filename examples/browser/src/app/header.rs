@@ -330,7 +330,7 @@ impl App {
                     None => format!("{component} › {title}"),
                 })
                 .group("Sections")
-                .on_select(Message::Navigate(i, Some(section.index)))
+                .on_select(Message::Navigate(i, Some(section.anchor.to_owned())))
             })
         });
         let links = NAVIGATION.iter().map(|&(label, url)| {
@@ -484,7 +484,7 @@ mod tests {
     fn documentation_links_work_before_the_markdown_finishes_loading() {
         let mut app = app();
         for page in app.pages.iter().take(app.component_count) {
-            assert!(page.state().section("installation").is_none());
+            assert!(page.state().anchor("installation").is_none());
         }
         for &(_, url) in NAVIGATION.iter().chain(GUIDES) {
             if let Some(target) = url
@@ -495,13 +495,14 @@ mod tests {
                 let current = &app.pages[app.current_page];
                 let (name, fragment) = target.split_once('#').unwrap_or((target, ""));
                 assert_eq!(page::slug(current.meta().title), name);
-                assert!(current.state().section(fragment).is_some());
+                assert!(fragment.is_empty() || current.state().anchor(fragment).is_some());
             }
         }
         let _ = app.update(Message::OpenComponent("installation#icons".into()));
         let current = &app.pages[app.current_page];
         assert_eq!(current.meta().title, "Installation");
-        assert!(current.state().section("icons").is_some());
+        assert!(current.state().anchor("icons").is_some());
+        assert_eq!(app.location().as_deref(), Some("/docs/installation#icons"));
         assert_eq!(
             app.pages
                 .iter()
@@ -512,7 +513,7 @@ mod tests {
         let _ = app.update(Message::OpenComponent("attachment#trigger".into()));
         let current = &app.pages[app.current_page];
         assert_eq!(current.meta().title, "Attachment");
-        assert!(current.state().section("trigger").is_some());
+        assert!(current.state().anchor("trigger").is_some());
         let _ = app.update(Message::OpenComponent("missing".into()));
         assert_eq!(app.pages[app.current_page].meta().title, "Attachment");
     }
@@ -538,17 +539,17 @@ mod tests {
         let target = ui
             .into_messages()
             .find_map(|m| match m {
-                Message::Navigate(page, Some(section)) => Some((page, section)),
+                Message::Navigate(page, Some(anchor)) => Some((page, anchor)),
                 _ => None,
             })
             .expect("Enter chooses the matching example");
         assert_eq!(app.pages[target.0].meta().title, "Message Scroller");
         assert!(
-            page::sections(&*app.pages[target.0]).any(
-                |section| section.index == target.1 && section.title == "Opening Saved Threads"
-            )
+            page::sections(&*app.pages[target.0])
+                .any(|section| section.anchor == target.1
+                    && section.title == "Opening Saved Threads")
         );
-        let _ = app.update(Message::Navigate(target.0, Some(target.1)));
+        let _ = app.update(Message::Navigate(target.0, Some(target.1.clone())));
         assert_eq!(app.current_page, target.0);
         assert!(!app.search);
     }
@@ -569,21 +570,23 @@ mod tests {
         assert!(page.state().unvisited());
         assert!(page.state().md_raw.is_empty());
         let cold: Vec<_> = page::sections(&**page)
-            .map(|section| (section.index, section.title.to_owned()))
+            .map(|section| (section.anchor.to_owned(), section.title.to_owned()))
             .collect();
         let path = "examples/browser/snippets/button-group-api-text.md";
         let heading = include_str!("../../snippets/button-group-api-text.md")
             .lines()
             .find_map(|line| line.strip_prefix("### "))
             .unwrap();
-        let target = page
+        let anchor = page
             .state()
-            .section(&page::slug(heading))
-            .expect("unloaded file has its actual heading");
+            .anchor(&format!("api-{}", heading.to_lowercase()))
+            .expect("unloaded file has its actual heading")
+            .clone();
+        let target = anchor.block;
         assert!(matches!(page::flatten(page.blocks())[target].0, page::Block::Md(p) if *p == path));
         assert!(
             cold.iter()
-                .any(|(i, title)| *i == target && title == heading)
+                .any(|(id, title)| *id == anchor.id && title == heading)
         );
         assert_eq!(
             app.pages
@@ -609,7 +612,7 @@ mod tests {
         let loaded = &app.pages[index];
         assert!(!loaded.state().md_items.is_empty());
         let after: Vec<_> = page::sections(&**loaded)
-            .map(|section| (section.index, section.title.to_owned()))
+            .map(|section| (section.anchor.to_owned(), section.title.to_owned()))
             .collect();
         assert_eq!(
             cold, after,
@@ -628,18 +631,19 @@ mod tests {
             .find(|page| page.meta().title == "Avatar")
             .unwrap();
         let blocks = page::flatten(avatar.blocks());
-        let api = avatar.state().section("api-badge").unwrap();
+        let api = avatar.state().anchor("api-badge").unwrap();
         assert!(matches!(
-            blocks[api].0,
+            blocks[api.block].0,
             page::Block::Md("examples/browser/snippets/avatar-api-badge.md")
         ));
-        let example = avatar.state().section("badge").unwrap();
+        assert_eq!(api.place, page::Place::Title);
+        let example = avatar.state().anchor("badge").unwrap();
         assert!(matches!(
-            blocks[example].0,
+            blocks[example.block].0,
             page::Block::Example { id: "badge", .. }
         ));
         assert!(page::sections(&**avatar).any(|section| {
-            section.index == api
+            section.anchor == "api-badge"
                 && section.group == Some("API Reference")
                 && section.title == "Badge"
         }));

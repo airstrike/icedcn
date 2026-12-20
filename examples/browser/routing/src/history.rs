@@ -7,6 +7,8 @@ use wasm_bindgen::closure::Closure;
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{Event, Window, console};
 
+use super::Entry;
+
 struct Listener {
     window: Window,
     callback: Closure<dyn FnMut(Event)>,
@@ -22,16 +24,20 @@ impl Drop for Listener {
 }
 
 pub(super) fn location() -> Option<String> {
-    web_sys::window()?.location().pathname().ok()
+    let location = web_sys::window()?.location();
+    let path = location.pathname().ok()?;
+    let hash = location.hash().unwrap_or_default();
+    Some(path + &hash)
 }
 
-pub(super) fn push(path: &str) {
+pub(super) fn record(entry: Entry, path: &str) {
     let Some(window) = web_sys::window() else {
         return;
     };
-    let result = window
-        .history()
-        .and_then(|history| history.push_state_with_url(&JsValue::NULL, "", Some(path)));
+    let result = window.history().and_then(|history| match entry {
+        Entry::Push => history.push_state_with_url(&JsValue::NULL, "", Some(path)),
+        Entry::Replace => history.replace_state_with_url(&JsValue::NULL, "", Some(path)),
+    });
     if let Err(error) = result {
         console::error_2(&"Could not update browser history".into(), &error);
     }

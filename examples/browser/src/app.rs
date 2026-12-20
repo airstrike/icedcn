@@ -10,10 +10,11 @@ mod tests;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod web;
 
-use browser_routing::{Route as _, Router};
+use browser_routing::{Entry, Route as _, Router};
 use iced::font::set_defaults;
 use iced::mouse::Interaction;
 use iced::theme::Mode;
+use iced::widget::operation::scrollable::{RelativeOffset, snap_to};
 use iced::widget::{column, keyed_column, operation, row, space, stack};
 use iced::{Subscription, Task, clipboard, system, window};
 use icedcn::Alignment::Start;
@@ -44,6 +45,8 @@ pub struct App {
     dark_mode: bool,
     manual_mode: bool,
     destination: Route,
+    /// The fragment of the address, on the current page.
+    fragment: Option<String>,
     create: palette::State,
     routes: Router<route::Definition>,
     examples: examples::State,
@@ -80,7 +83,8 @@ pub enum Message {
     Escape,
     Width(f32),
     SelectPage(usize),
-    /// Restore a browser history entry without creating another entry.
+    /// Restore a browser history entry, a path with an optional fragment,
+    /// without creating another entry.
     History(String),
     /// Navigate to a registered site path.
     GoTo(&'static str),
@@ -103,7 +107,10 @@ pub enum Message {
     /// Rebuild the current page from scratch, like a browser's reload.
     Reload,
     Fonts(bool),
-    Navigate(usize, Option<usize>),
+    /// Open a page, at an anchor if one is given, and add a history entry.
+    Navigate(usize, Option<String>),
+    /// Scroll a page to an anchor and replace the history entry with it.
+    Anchor(usize, String),
     Stars(Option<u64>),
     /// `App` ignores; `Browser` intercepts the `value == 100` case to dismiss
     /// the splash so it stays up until the bar visibly reaches the right edge.
@@ -294,6 +301,7 @@ impl App {
             dark_mode,
             manual_mode: false,
             destination: Route::Home,
+            fragment: None,
             create,
             routes,
             examples: examples::State::default(),
@@ -316,10 +324,11 @@ impl App {
             current_font: default_font,
             cpu_renderer: crate::cpu_renderer(),
         };
-        let initial = browser_routing::location()
-            .map(|path| Route::parse(&path, &app.routes))
-            .unwrap_or(Route::Home);
-        tasks.push(app.restore(initial));
+        if let Some(location) = browser_routing::location() {
+            tasks.push(app.open(&location));
+        } else {
+            tasks.push(app.restore(Route::Home));
+        }
         (app, Task::batch(tasks))
     }
 
@@ -366,26 +375,31 @@ impl App {
     }
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
-        if let Message::History(path) = message {
-            let destination = Route::parse(&path, &self.routes);
-            return self.restore(destination);
+        if let Message::History(location) = message {
+            return self.open(&location);
         }
         if let Message::GoTo(path) = message {
             let destination = Route::parse(path, &self.routes);
             let changed = destination != self.route();
             let task = self.restore(destination);
             if changed {
-                browser_routing::push(path);
+                browser_routing::record(Entry::Push, path);
             }
             return task;
         }
-        let previous = self.route();
+        let entry = match message {
+            Message::Anchor(..) => Entry::Replace,
+            _ => Entry::Push,
+        };
+        let previous = (self.route(), self.location());
         let task = self.update_inner(message);
-        let destination = self.route();
-        if destination != previous {
-            if let Some(path) = destination.path(&self.routes) {
-                browser_routing::push(path);
-            }
+        let location = self.location();
+        if location != previous.1
+            && let Some(location) = location
+        {
+            browser_routing::record(entry, &location);
+        }
+        if self.route() != previous.0 {
             browser_routing::set_title(&self.title());
         }
         task
@@ -393,6 +407,41 @@ impl App {
 
     fn route(&self) -> Route {
         self.destination.clone()
+    }
+
+    /// The address of the current destination, with its fragment.
+    pub fn location(&self) -> Option<String> {
+        let path = self.destination.path(&self.routes)?;
+        Some(match (&self.destination, &self.fragment) {
+            (Route::Page(_), Some(fragment)) => format!("{path}#{fragment}"),
+            _ => path.to_owned(),
+        })
+    }
+
+    /// Show the destination at `location`, a path with an optional fragment,
+    /// as Back and Forward do: without adding a history entry.
+    fn open(&mut self, location: &str) -> Task<Message> {
+        let (path, fragment) = browser_routing::split(location);
+        let previous = self.route();
+        let task = self.restore(Route::parse(path, &self.routes));
+        let Route::Page(index) = self.destination else {
+            return task;
+        };
+        self.fragment = fragment.map(str::to_owned);
+        let reveal = match fragment {
+            Some(fragment) => {
+                let page = &self.pages[index];
+                let anchor = page.state().anchor(fragment).map(|a| a.id.clone());
+                anchor.map(|id| Task::done(Message::Page(index, page::Message::Reveal(id))))
+            }
+            None if previous == self.destination => Some(snap_to(
+                self.pages[index].scrollable_id(),
+                RelativeOffset::START,
+                operation::Animation::Instant,
+            )),
+            None => None,
+        };
+        Task::batch([task, reveal.unwrap_or_else(Task::none)])
     }
 
     fn showing_examples(&self) -> bool {
@@ -403,6 +452,7 @@ impl App {
     }
 
     fn restore(&mut self, destination: Route) -> Task<Message> {
+        self.fragment = None;
         self.search = false;
         self.fonts_open = false;
         let message = match destination {
@@ -533,8 +583,10 @@ impl App {
                 else {
                     return Task::none();
                 };
-                let section = fragment.and_then(|id| self.pages[index].state().section(id));
-                self.update_inner(Message::Navigate(index, section))
+                let anchor = fragment
+                    .and_then(|id| self.pages[index].state().anchor(id))
+                    .map(|anchor| anchor.id.clone());
+                self.update_inner(Message::Navigate(index, anchor))
             }
             Message::CopyText(value) => clipboard::write(value).discard(),
             Message::CreateEvent => toast::promise::<_, Message, _, _>(
@@ -588,7 +640,16 @@ impl App {
                 page.window_width(self.width);
                 self.pages[index] = page;
                 self.generation += 1;
-                self.update_inner(Message::SelectPage(index))
+                let fragment = self.fragment.clone();
+                let select = self.update_inner(Message::SelectPage(index));
+                let Some(id) = fragment else {
+                    return select;
+                };
+                self.fragment = Some(id.clone());
+                Task::batch([
+                    select,
+                    Task::done(Message::Page(index, page::Message::Reveal(id))),
+                ])
             }
             Message::SelectPage(page) => {
                 if page >= self.pages.len() {
@@ -601,6 +662,7 @@ impl App {
                 }
                 self.destination = Route::Page(page);
                 self.current_page = page;
+                self.fragment = None;
                 // The bar stays open across pages and finds from the top of
                 // the new one once it is laid out.
                 let refind = self.refind();
@@ -623,7 +685,11 @@ impl App {
                     task.map(Message::Font)
                 }
             }
-            Message::Page(i, page::Message::ScrollTo(_)) if i != self.current_page => Task::none(),
+            Message::Page(i, page::Message::ScrollTo(_) | page::Message::Reveal(_))
+                if i != self.current_page =>
+            {
+                Task::none()
+            }
             Message::Page(i, message) => {
                 if let Some(page) = self.pages.get_mut(i) {
                     page.update(message)
@@ -673,17 +739,29 @@ impl App {
                 self.cpu_renderer = false;
                 Task::none()
             }
-            Message::Navigate(page, section) => {
+            Message::Navigate(page, anchor) => {
                 self.search = false;
-                let activate = self.update_inner(Message::SelectPage(page));
-                match section {
-                    Some(index) => Task::batch([
-                        activate,
-                        Task::done(Message::Page(page, page::Message::ScrollTo(index))),
-                    ]),
+                let activate = if self.destination == Route::Page(page) {
+                    Task::none()
+                } else {
+                    self.update_inner(Message::SelectPage(page))
+                };
+                match anchor {
+                    Some(id) => {
+                        self.fragment = Some(id.clone());
+                        Task::batch([
+                            activate,
+                            Task::done(Message::Page(page, page::Message::Reveal(id))),
+                        ])
+                    }
                     None => activate,
                 }
             }
+            Message::Anchor(page, id) if self.destination == Route::Page(page) => {
+                self.fragment = Some(id.clone());
+                self.pages[page].update(page::Message::Reveal(id))
+            }
+            Message::Anchor(..) => Task::none(),
             Message::SplashIdle(_) => Task::none(),
             Message::Font(msg) => match msg {
                 fonts::Message::SystemFontsLoaded(families) => {
