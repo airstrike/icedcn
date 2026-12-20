@@ -14,7 +14,7 @@ pub fn group<W>(children: impl IntoIterator<Item = W>) -> Column<W> {
 }
 
 /// Create a sidebar group label with small, medium-weight muted text.
-pub fn group_label<'a>(label: impl iced_core::text::IntoFragment<'a>) -> Text<'a> {
+pub fn label<'a>(label: impl iced_core::text::IntoFragment<'a>) -> Text<'a> {
     Text::new(label)
         .size(12.0)
         .medium()
@@ -24,6 +24,6 @@ pub fn group_label<'a>(label: impl iced_core::text::IntoFragment<'a>) -> Text<'a
 /// Create sidebar group content.
 ///
 /// A simple column wrapper with full width for the group's children.
-pub fn group_content<W>(children: impl IntoIterator<Item = W>) -> Column<W> {
+pub fn content<W>(children: impl IntoIterator<Item = W>) -> Column<W> {
     Column::with_children(children).width(Fill)
 }

@@ -1,5 +1,6 @@
 use crate::{Message, icon, page};
 use iced::Task;
+use icedcn::widget::menu::item;
 use icedcn::widget::{Component, Id, Widget, component, menu, menubar, row, text};
 use icedcn::{Center, Element, Renderer, Theme, View};
 use std::collections::BTreeSet;
@@ -170,10 +171,10 @@ fn demo(state: &Preferences) -> Element<'static, Choice, Theme> {
             move || {
                 menu::group![
                     menu::group![
-                        menu::checkbox_item("Bookmarks Bar", bookmarks_bar, |v| {
+                        item::checkbox("Bookmarks Bar", bookmarks_bar, |v| {
                             Choice::Check("Bookmarks Bar", v)
                         }),
-                        menu::checkbox_item("Full URLs", full_urls, |v| {
+                        item::checkbox("Full URLs", full_urls, |v| {
                             Choice::Check("Full URLs", v)
                         }),
                     ],
@@ -198,9 +199,9 @@ fn demo(state: &Preferences) -> Element<'static, Choice, Theme> {
             move || {
                 menu::group![
                     menu::group![
-                        menu::radio_item("Andy", "andy", Some(user), Choice::User),
-                        menu::radio_item("Benoit", "benoit", Some(user), Choice::User),
-                        menu::radio_item("Luis", "Luis", Some(user), Choice::User),
+                        item::radio("Andy", "andy", Some(user), Choice::User),
+                        item::radio("Benoit", "benoit", Some(user), Choice::User),
+                        item::radio("Luis", "Luis", Some(user), Choice::User),
                     ],
                     menu::separator(),
                     menu::group![menu::item("Edit...").inset(true)],
@@ -220,12 +221,12 @@ fn checkbox(state: &Preferences) -> Element<'static, Choice, Theme> {
             let always_show_full_urls = state.checked.contains(&"Always Show Full URLs");
             move || {
                 menu::group![
-                    menu::checkbox_item(
+                    item::checkbox(
                         "Always Show Bookmarks Bar",
                         always_show_bookmarks_bar,
                         |v| Choice::Check("Always Show Bookmarks Bar", v),
                     ),
-                    menu::checkbox_item("Always Show Full URLs", always_show_full_urls, |v| {
+                    item::checkbox("Always Show Full URLs", always_show_full_urls, |v| {
                         Choice::Check("Always Show Full URLs", v)
                     }),
                     menu::separator(),
@@ -244,11 +245,11 @@ fn checkbox(state: &Preferences) -> Element<'static, Choice, Theme> {
             let superscript = state.checked.contains(&"Superscript");
             move || {
                 menu::group![
-                    menu::checkbox_item("Strikethrough", strikethrough, |v| {
+                    item::checkbox("Strikethrough", strikethrough, |v| {
                         Choice::Check("Strikethrough", v)
                     }),
-                    menu::checkbox_item("Code", code, |v| Choice::Check("Code", v)),
-                    menu::checkbox_item("Superscript", superscript, |v| {
+                    item::checkbox("Code", code, |v| Choice::Check("Code", v)),
+                    item::checkbox("Superscript", superscript, |v| {
                         Choice::Check("Superscript", v)
                     }),
                 ]
@@ -265,9 +266,9 @@ fn radio(state: &Preferences) -> Element<'static, Choice, Theme> {
             move || {
                 menu::group![
                     menu::group![
-                        menu::radio_item("Andy", "andy", Some(user), Choice::User),
-                        menu::radio_item("Benoit", "benoit", Some(user), Choice::User),
-                        menu::radio_item("Luis", "luis", Some(user), Choice::User),
+                        item::radio("Andy", "andy", Some(user), Choice::User),
+                        item::radio("Benoit", "benoit", Some(user), Choice::User),
+                        item::radio("Luis", "luis", Some(user), Choice::User),
                     ],
                     menu::separator(),
                     menu::item("Edit...").inset(true),
@@ -279,9 +280,9 @@ fn radio(state: &Preferences) -> Element<'static, Choice, Theme> {
             let theme = state.theme;
             move || {
                 menu::group![menu::group![
-                    menu::radio_item("Light", "light", Some(theme), Choice::Theme),
-                    menu::radio_item("Dark", "dark", Some(theme), Choice::Theme),
-                    menu::radio_item("System", "system", Some(theme), Choice::Theme),
+                    item::radio("Light", "light", Some(theme), Choice::Theme),
+                    item::radio("Dark", "dark", Some(theme), Choice::Theme),
+                    item::radio("System", "system", Some(theme), Choice::Theme),
                 ]]
             }
         }),

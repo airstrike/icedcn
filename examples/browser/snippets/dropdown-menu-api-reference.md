@@ -19,8 +19,8 @@ A `Popover` holding a menu: as wide as its trigger (at least 128px) unless given
 | Part | Description |
 | --- | --- |
 | `menu::item(content)` | `DropdownMenuItem`: `.on_select(message)`, `.shortcut(str)`, `.disabled(bool)`, `.inset(bool)`, `.style(menu::Destructive)`. Selecting it closes the menu. |
-| `menu::checkbox_item(content, checked, on_checked_change)` | `DropdownMenuCheckboxItem`, with a trailing check. |
-| `menu::radio_item(content, value, selected, on_select)` | `DropdownMenuRadioItem`, checked while `selected` holds `value`. |
+| `menu::item::checkbox(content, checked, on_checked_change)` | `DropdownMenuCheckboxItem`, with a trailing check. |
+| `menu::item::radio(content, value, selected, on_select)` | `DropdownMenuRadioItem`, checked while `selected` holds `value`. |
 | `menu::label(text)` | `DropdownMenuLabel`. |
 | `menu::separator()` | `DropdownMenuSeparator`. |
 | `menu::group(children)` | `DropdownMenuGroup`. |

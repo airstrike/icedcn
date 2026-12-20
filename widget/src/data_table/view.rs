@@ -4,8 +4,8 @@ use crate::icon::Icon;
 use crate::scrollable::{Direction, Visibility, scrollbar};
 use crate::table::Track;
 use crate::{
-    Size, button, checkbox, column, container, dropdown_menu, input, menu, row, scrollable, table,
-    text,
+    Size, button, checkbox, column, container, dropdown_menu, input, menu::item, row, scrollable,
+    table, text,
 };
 use iced_core::Length::Fill;
 use iced_core::alignment::Horizontal;
@@ -46,7 +46,7 @@ impl<'a, T: 'a, K: Ord + Clone + 'static, M: Clone + 'static> Table<'a, T, K, M>
             },
             move |_| {
                 column(toggles.iter().map(|&(label, shown)| {
-                    menu::checkbox_item(label, shown, move |show| Event::Visible(label, show))
+                    item::checkbox(label, shown, move |show| Event::Visible(label, show))
                 }))
                 .width(Fill)
             },

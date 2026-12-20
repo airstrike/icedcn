@@ -605,6 +605,7 @@ mod tests {
     use super::*;
     use crate::badge::badge;
     use crate::button::button;
+    use crate::sidebar::menu;
     use iced_core::Pixels;
 
     // Observe the actual Text configuration after its parent has composed it.
@@ -668,9 +669,7 @@ mod tests {
                 },
             };
             let _: iced_core::Element<'_, (), Theme, Renderer> =
-                crate::sidebar::menu_button(View::new(label))
-                    .active(true)
-                    .into();
+                menu::button(View::new(label)).active(true).into();
         }
     }
 

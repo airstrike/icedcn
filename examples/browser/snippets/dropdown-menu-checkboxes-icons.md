@@ -18,17 +18,17 @@ pub fn view<'a>(checked: [bool; 3]) -> View<'a, [bool; 3]> {
         move |_| {
             menu::group![
                 menu::label("Notification Preferences"),
-                menu::checkbox_item(
+                menu::item::checkbox(
                     caption(icon::mail(), "Email notifications"),
                     checked[0],
                     |v| toggle(0, v)
                 ),
-                menu::checkbox_item(
+                menu::item::checkbox(
                     caption(icon::message_square(), "SMS notifications"),
                     checked[1],
                     |v| toggle(1, v)
                 ),
-                menu::checkbox_item(
+                menu::item::checkbox(
                     caption(icon::bell(), "Push notifications"),
                     checked[2],
                     |v| toggle(2, v)

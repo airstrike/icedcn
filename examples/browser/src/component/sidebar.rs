@@ -41,9 +41,7 @@ pub static BLOCKS: &[page::Block] = &[
     page::Block::Example {
         id: "group",
         title: "Group example",
-        description: Some(
-            "Use sidebar::group and sidebar::group_label to create labeled sections.",
-        ),
+        description: Some("Use sidebar::group and group::label to create labeled sections."),
         snippet: "examples/browser/snippets/sidebar-group.md",
     },
     page::Block::Md("examples/browser/snippets/sidebar-guide-menu.md"),
@@ -77,6 +75,8 @@ impl SidebarPage {
 use crate::component::avatar::alex_handle;
 use crate::icon;
 use icedcn::theme::container::Style;
+use icedcn::widget::sidebar::menu::{action, button, sub};
+use icedcn::widget::sidebar::{group, rail};
 use icedcn::widget::{avatar, collapsible, container, dropdown_menu, menu, scrollable};
 
 type Glyph = fn() -> Text<'static, Theme>;
@@ -158,7 +158,7 @@ impl<'a> Component<'a, crate::Message, Theme> for Projects {
                     if mobile {
                         Space::new().into()
                     } else {
-                        sidebar::rail_trigger()
+                        rail::trigger()
                     },
                     sidebar::main(
                         container(sidebar::trigger())
@@ -228,8 +228,8 @@ fn teams(i: usize, compact: bool, mobile: bool) -> View<'static, Choice> {
                 .into()
             };
             m.trigger(
-                sidebar::menu_button(body)
-                    .size(sidebar::MenuButtonSize::Lg)
+                button(body)
+                    .size(button::Size::Lg)
                     .active(m.is_open())
                     .collapsed(compact),
             )
@@ -282,17 +282,17 @@ fn platform(compact: bool, selected: Option<&'static str>) -> View<'static, Choi
                 .spacing(8)
                 .into()
             };
-            let trigger = c.trigger(sidebar::menu_button(label).collapsed(compact).tooltip(name));
+            let trigger = c.trigger(button(label).collapsed(compact).tooltip(name));
             if compact {
                 return View::from(trigger);
             }
             let children = links.iter().map(move |&link| {
-                sidebar::submenu_item([sidebar::menu_button(text(link).size(14))
-                    .size(sidebar::MenuButtonSize::Sm)
+                sub::item([button(text(link).size(14))
+                    .size(button::Size::Sm)
                     .active(selected == Some(link))
                     .on_press(Choice::Nav(link))])
             });
-            column![trigger, c.content(sidebar::submenu(children))]
+            column![trigger, c.content(sub(children))]
                 .width(Fill)
                 .into()
         })
@@ -307,7 +307,7 @@ fn platform(compact: bool, selected: Option<&'static str>) -> View<'static, Choi
     sidebar::group([label, sidebar::menu(items).into()]).into()
 }
 fn heading<'a, Message: 'a>(label: &'a str) -> View<'a, Message> {
-    container(sidebar::group_label(label))
+    container(group::label(label))
         .center_y(32)
         .padding([0, 8])
         .into()
@@ -318,7 +318,7 @@ fn projects(selected: Option<&'static str>, mobile: bool) -> View<'static, Choic
         .iter()
         .map(|&(name, glyph)| {
             let more = dropdown_menu(
-                |d| d.trigger(sidebar::menu_action(icon::ellipsis().size(16))),
+                |d| d.trigger(action(icon::ellipsis().size(16))),
                 move |_| {
                     menu::group![
                         menu::item(line("View Project", icon::folder)).on_select(Choice::Nav(name)),
@@ -340,7 +340,7 @@ fn projects(selected: Option<&'static str>, mobile: bool) -> View<'static, Choic
             })
             .width(192);
             let primary = Element::from(
-                sidebar::menu_button(line(name, glyph))
+                button(line(name, glyph))
                     .active(selected == Some(name))
                     .on_press(Choice::Nav(name)),
             );
@@ -359,7 +359,7 @@ fn projects(selected: Option<&'static str>, mobile: bool) -> View<'static, Choic
             View::from(row)
         })
         .collect();
-    items.push(sidebar::menu_button(line("More", icon::ellipsis)).into());
+    items.push(button(line("More", icon::ellipsis)).into());
     sidebar::group([heading("Projects"), sidebar::menu(items).into()]).into()
 }
 fn identity(compact: bool) -> View<'static, Choice> {
@@ -385,8 +385,8 @@ fn account(compact: bool, mobile: bool) -> View<'static, Choice> {
     dropdown_menu(
         move |d| {
             d.trigger(
-                sidebar::menu_button(identity(compact))
-                    .size(sidebar::MenuButtonSize::Lg)
+                button(identity(compact))
+                    .size(button::Size::Lg)
                     .active(d.is_open())
                     .collapsed(compact),
             )
@@ -418,9 +418,9 @@ fn account(compact: bool, mobile: bool) -> View<'static, Choice> {
 fn group_example<'a, Message: Clone + 'static>() -> View<'a, Message> {
     sidebar::floating(
         collapsible(|c| {
-            let links = ["Support", "Feedback"].map(|name| sidebar::menu_button(name));
+            let links = ["Support", "Feedback"].map(|name| button(name));
             sidebar::group([
-                c.trigger(sidebar::menu_button(
+                c.trigger(button(
                     row![
                         text("Help").width(Fill),
                         if c.is_open() {
@@ -447,7 +447,7 @@ fn group_example<'a, Message: Clone + 'static>() -> View<'a, Message> {
 fn header_example<'a, Message: Clone + 'static>() -> View<'a, Message> {
     let switcher = dropdown_menu(
         |m| {
-            m.trigger(sidebar::menu_button(
+            m.trigger(button(
                 row![
                     text("Select Workspace").width(Fill),
                     icon::chevron_down().size(16)

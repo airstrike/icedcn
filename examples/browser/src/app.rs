@@ -24,7 +24,7 @@ use std::time::Duration;
 use icedcn::theme::Bg;
 use icedcn::widget::container;
 use icedcn::widget::markdown::highlighter::Map;
-use icedcn::widget::sidebar::MenuButtonSize;
+use icedcn::widget::sidebar::menu::button::Size::Docs;
 
 use icedcn::widget::{alert, button, context_menu, rule, sidebar, text, toast, toaster};
 use icedcn::{Element, Fill, Font, Padding, Pixels, Shrink, Size, Theme, Weight, theme};
@@ -738,6 +738,8 @@ impl App {
     /// The docs sidebar: `--sidebar-width` (288px) inside the window's `px-2`,
     /// `top-[calc(var(--header-height)+0.6rem)]` and `h-[calc(100svh-10rem)]`.
     fn sidebar(&self) -> Element<'_, Message, Theme> {
+        use icedcn::widget::sidebar::menu::button;
+
         // `SidebarGroupLabel` is `h-8 px-2`; the menu button's 1px inset below
         // it supplies the label's last pixel.
         let label = |title: &'static str| {
@@ -755,9 +757,9 @@ impl App {
         // `gap-1` between the sections' 30px items, `gap-0.5` between the components'.
         let sections = column(header::GUIDES.iter().map(|&(label, url)| {
             Element::from(
-                sidebar::menu_button(label)
+                button(label)
                     .active(url.rsplit('/').next() == Some(current_slug.as_str()))
-                    .size(MenuButtonSize::Docs)
+                    .size(Docs)
                     .inset(1)
                     .on_press(Message::OpenUrl(url)),
             )
@@ -770,8 +772,8 @@ impl App {
                 .enumerate()
                 .map(|(i, page)| {
                     Element::from(
-                        sidebar::menu_button(page.meta().title)
-                            .size(MenuButtonSize::Docs)
+                        button(page.meta().title)
+                            .size(Docs)
                             .inset(1)
                             .active(i == self.current_page)
                             .on_press(Message::SelectPage(i)),

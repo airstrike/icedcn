@@ -4,7 +4,7 @@ use icedcn::{Fill, View};
 
 pub fn workspace_header<'a>() -> View<'a> {
     let switcher = dropdown_menu(
-        |m| m.trigger(sidebar::menu_button("Select Workspace")),
+        |m| m.trigger(sidebar::menu::button("Select Workspace")),
         |_| menu::group![menu::item("Acme Inc")],
     )
     .align(dropdown_menu::Align::Start)

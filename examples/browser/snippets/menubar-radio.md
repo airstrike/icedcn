@@ -7,14 +7,14 @@ menubar([
         move || {
             menu::group![
                 menu::group![
-                    menu::radio_item("Andy", "andy", Some(user), Choice::User),
-                    menu::radio_item(
+                    menu::item::radio("Andy", "andy", Some(user), Choice::User),
+                    menu::item::radio(
                         "Benoit",
                         "benoit",
                         Some(user),
                         Choice::User,
                     ),
-                    menu::radio_item("Luis", "luis", Some(user), Choice::User),
+                    menu::item::radio("Luis", "luis", Some(user), Choice::User),
                 ],
                 menu::separator(),
                 menu::item("Edit...").inset(true),
@@ -26,9 +26,9 @@ menubar([
         let theme = state.theme;
         move || {
             menu::group![menu::group![
-                menu::radio_item("Light", "light", Some(theme), Choice::Theme),
-                menu::radio_item("Dark", "dark", Some(theme), Choice::Theme),
-                menu::radio_item(
+                menu::item::radio("Light", "light", Some(theme), Choice::Theme),
+                menu::item::radio("Dark", "dark", Some(theme), Choice::Theme),
+                menu::item::radio(
                     "System",
                     "system",
                     Some(theme),

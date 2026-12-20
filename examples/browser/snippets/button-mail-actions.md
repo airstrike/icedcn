@@ -40,7 +40,7 @@ pub fn view<'a>(
                 menu::sub(
                     caption(icon::tag(), "Label As..."),
                     ["Personal", "Work", "Other"].map(|label| {
-                        menu::radio_item(
+                        menu::item::radio(
                             label,
                             label,
                             Some(selected),

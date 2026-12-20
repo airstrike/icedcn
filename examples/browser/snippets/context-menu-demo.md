@@ -38,12 +38,12 @@ fn view<'a>(
                 ],
                 menu::separator(),
                 menu::group![
-                    menu::checkbox_item(
+                    menu::item::checkbox(
                         "Show Bookmarks",
                         bookmarks,
                         Message::Bookmarks
                     ),
-                    menu::checkbox_item(
+                    menu::item::checkbox(
                         "Show Full URLs",
                         full_urls,
                         Message::FullUrls
@@ -52,13 +52,13 @@ fn view<'a>(
                 menu::separator(),
                 menu::group![
                     menu::label("People"),
-                    menu::radio_item(
+                    menu::item::radio(
                         "Pedro Duarte",
                         "pedro",
                         Some(person),
                         Message::Person
                     ),
-                    menu::radio_item(
+                    menu::item::radio(
                         "Colm Tuite",
                         "colm",
                         Some(person),

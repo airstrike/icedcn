@@ -1,18 +1,18 @@
-//! SidebarMenuButton — interactive sidebar menu item
+//! An interactive sidebar menu item
 //!
 //! Uses our raw button widget with `translate(false)` — NO press-down effect.
 //!
 //! # Example
 //!
 //! ```ignore
-//! use icedcn::widget::sidebar;
+//! use icedcn::widget::sidebar::menu::button;
 //!
-//! sidebar::menu_button("Dashboard")
+//! button("Dashboard")
 //!     .active(true)
 //!     .on_press(Message::Navigate)
 //!
-//! sidebar::menu_button("Settings")
-//!     .size(MenuButtonSize::Sm)
+//! button("Settings")
+//!     .size(button::Size::Sm)
 //!     .on_press(Message::Settings)
 //! ```
 
@@ -24,7 +24,6 @@ use iced_widget::Widget;
 use iced_widget::button::Status;
 use iced_widget::tooltip::Position;
 
-use crate::Size;
 use crate::button::widget;
 use crate::compose::{Compose, Inherited, View};
 use icedcn_core::Theme;
@@ -32,7 +31,7 @@ use icedcn_core::theme::button;
 
 /// Menu button size
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum MenuButtonSize {
+pub enum Size {
     #[default]
     Default, // h-8 = 32px, text-sm
     Sm, // h-7 = 28px, text-xs
@@ -41,7 +40,7 @@ pub enum MenuButtonSize {
     Docs,
 }
 
-impl MenuButtonSize {
+impl Size {
     pub fn height(&self) -> f32 {
         match self {
             Self::Default | Self::Docs => 32.0,
@@ -52,11 +51,11 @@ impl MenuButtonSize {
 
     /// The label's `text-*` size. Docs' `text-[0.8rem]` keeps the
     /// `text-sm` leading (20px at 14px, 18.3px at 12.8px).
-    pub fn text(&self) -> Size {
+    pub fn text(&self) -> crate::Size {
         match self {
-            Self::Default | Self::Lg => Size::Default,
-            Self::Sm => Size::Xs,
-            Self::Docs => Size::Text {
+            Self::Default | Self::Lg => crate::Size::Default,
+            Self::Sm => crate::Size::Xs,
+            Self::Docs => crate::Size::Text {
                 size: 12.8,
                 leading: 1.25 / 0.875,
             },
@@ -87,9 +86,9 @@ impl MenuButtonSize {
 ///
 /// Uses our raw button widget with `translate(false)` so there is no
 /// 1px press-down effect. Supports active state, collapsed mode, and tooltips.
-pub struct SidebarMenuButton<Message, W> {
+pub struct Button<Message, W> {
     content: W,
-    size: MenuButtonSize,
+    size: Size,
     active: bool,
     collapsed: bool,
     inset: Padding,
@@ -98,10 +97,10 @@ pub struct SidebarMenuButton<Message, W> {
 }
 
 /// Create a sidebar menu button with default size.
-pub fn menu_button<Message, W>(content: W) -> SidebarMenuButton<Message, W> {
-    SidebarMenuButton {
+pub fn button<Message, W>(content: W) -> Button<Message, W> {
+    Button {
         content,
-        size: MenuButtonSize::Default,
+        size: Size::Default,
         active: false,
         collapsed: false,
         inset: Padding::ZERO,
@@ -110,9 +109,9 @@ pub fn menu_button<Message, W>(content: W) -> SidebarMenuButton<Message, W> {
     }
 }
 
-impl<Message, W> SidebarMenuButton<Message, W> {
+impl<Message, W> Button<Message, W> {
     /// Set the button size.
-    pub fn size(mut self, size: MenuButtonSize) -> Self {
+    pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
     }
@@ -134,7 +133,7 @@ impl<Message, W> SidebarMenuButton<Message, W> {
     /// `spacing(0)` so adjacent items share boundaries (continuous hover,
     /// no dead-zone gap) while the visible fills sit apart by
     /// `inset.top + inset.bottom`. The docs-sidebar override pairs
-    /// `inset(1)` with [`MenuButtonSize::Docs`] to mirror the canonical
+    /// `inset(1)` with [`Size::Docs`] to mirror the canonical
     /// `border border-transparent` 1px halo.
     pub fn inset(mut self, inset: impl Into<Padding>) -> Self {
         self.inset = inset.into();
@@ -156,7 +155,7 @@ impl<Message, W> SidebarMenuButton<Message, W> {
 
 // -- From impls ---------------------------------------------------------------
 
-crate::compose::from_slots!([W; Clone] SidebarMenuButton<Message, W>, |widget| SidebarMenuButton {
+crate::compose::from_slots!([W; Clone] Button<Message, W>, |widget| Button {
     content: widget.content.into(),
     size: widget.size,
     active: widget.active,
@@ -165,14 +164,14 @@ crate::compose::from_slots!([W; Clone] SidebarMenuButton<Message, W>, |widget| S
     tooltip: widget.tooltip,
     on_press: widget.on_press,
 });
-impl<'a, Message: Clone + 'a> Compose<Message> for SidebarMenuButton<Message, View<'a, Message>> {
+impl<'a, Message: Clone + 'a> Compose<Message> for Button<Message, View<'a, Message>> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,
     {
         let btn = *self;
 
-        let docs = btn.size == MenuButtonSize::Docs;
+        let docs = btn.size == Size::Docs;
         let mut child = btn.content;
         child.inherit(
             &Inherited::default()

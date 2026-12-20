@@ -8,13 +8,13 @@ context_menu(
             menu::group![
                 menu::label("People"),
                 menu::group![
-                    menu::radio_item(
+                    menu::item::radio(
                         "Pedro Duarte",
                         "pedro",
                         Some(state.person),
                         Choice::Person,
                     ),
-                    menu::radio_item(
+                    menu::item::radio(
                         "Colm Tuite",
                         "colm",
                         Some(state.person),
@@ -26,19 +26,19 @@ context_menu(
             menu::group![
                 menu::label("Theme"),
                 menu::group![
-                    menu::radio_item(
+                    menu::item::radio(
                         "Light",
                         "light",
                         Some(state.theme),
                         Choice::Theme,
                     ),
-                    menu::radio_item(
+                    menu::item::radio(
                         "Dark",
                         "dark",
                         Some(state.theme),
                         Choice::Theme,
                     ),
-                    menu::radio_item(
+                    menu::item::radio(
                         "System",
                         "system",
                         Some(state.theme),

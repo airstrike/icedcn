@@ -4,6 +4,7 @@ use browser::{Message, docs, page};
 use iced::Size;
 use iced_test::Simulator;
 use iced_test::core::Settings;
+use icedcn::card::footer;
 use icedcn::widget::{button, text};
 use icedcn::{Compose, Element, Fill, Inherited, Theme, View, card};
 
@@ -137,7 +138,7 @@ fn root_and_content_preserve_disabled_state_through_mapped_slots() {
     let mut root: View<'_, u16> = card(column![
         card::header("Title").action(button("Action").on_press(2u16)),
         body.map(u16::from),
-        card::footer_row([button("Save").on_press(3u16)]),
+        footer::row([button("Save").on_press(3u16)]),
     ])
     .width(300)
     .into();
@@ -273,7 +274,7 @@ fn explicit_part_and_column_overrides_win_over_root_spacing() {
         column![
             card::header(card::title("Custom").size(18)).inset(7.),
             card::content(container(text::small("Body")).id(body_id.clone())).padding([0, 5]),
-            card::footer_with_spacing(container(text::small("Foot")).id(foot_id.clone()), 9.),
+            card::footer(container(text::small("Foot")).id(foot_id.clone())).spacing(9.),
         ]
         .spacing(3)
         .width(Fill),
@@ -393,7 +394,7 @@ fn card_sections_can_share_borrowed_content_across_message_types() {
     };
     let _: View<'_, String> = content().into();
     let _: View<'_, u16> = content().into();
-    let actions = || card::footer_row([title.as_str(), "Back"]);
+    let actions = || footer::row([title.as_str(), "Back"]);
     let _: View<'_, String> = actions().into();
     let _: View<'_, u16> = actions().into();
 }

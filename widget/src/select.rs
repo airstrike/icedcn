@@ -39,6 +39,7 @@ use crate::combobox::keys::Keys;
 use crate::compose::{Compose, Inherited, View};
 use crate::container::Container;
 use crate::icon::Icon;
+use crate::menu::item::checkbox;
 use crate::menu::list::{Initial, List, Search};
 use crate::{Size, column, menu, row, scrollable, text};
 use iced_core::keyboard::{Key, key::Named};
@@ -409,7 +410,7 @@ impl<'a, Message> Select<'a, Message> {
                     let value = value.clone();
 
                     View::from(
-                        menu::checkbox_item(content, chosen, move |_| {
+                        checkbox(content, chosen, move |_| {
                             Event::Choose(value.clone().into_owned())
                         })
                         .disabled(*disabled)

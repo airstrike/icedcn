@@ -8,6 +8,7 @@ use icedcn::Theme;
 use icedcn::core::{Border, Color, Design, oklch};
 use icedcn::theme::container::Style;
 use icedcn::theme::text::Muted;
+use icedcn::widget::menu::item;
 use icedcn::widget::{View, button, column, container, dropdown_menu, menu, row, scrollable, text};
 
 use crate::customize::Target;
@@ -217,7 +218,7 @@ fn picker(
         move |menu| menu.trigger(trigger(label, selected, mark)),
         move |_| {
             column(choices.iter().map(|value| {
-                menu::radio_item(option(*value), *value, Some(selected), |value| {
+                item::radio(option(*value), *value, Some(selected), |value| {
                     on_change(value.to_owned())
                 })
             }))
@@ -247,7 +248,7 @@ fn color_picker(state: &State, target: Target) -> View<'static, Message> {
         move |menu| menu.trigger(trigger(label, selected, Mark::Swatch(selected))),
         move |_| {
             column(choices.iter().map(|value| {
-                menu::radio_item(option(*value), *value, Some(selected), |value| {
+                item::radio(option(*value), *value, Some(selected), |value| {
                     on_change(value.to_owned())
                 })
                 .on_focus(Message::Preview(Some((target, *value))))

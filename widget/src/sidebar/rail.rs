@@ -27,7 +27,7 @@ use icedcn_core::theme::button;
 pub const RAIL_WIDTH: f32 = 16.0;
 
 /// A thin click-target rail that toggles the sidebar.
-pub struct SidebarRail<Message> {
+pub struct Rail<Message> {
     on_press: Option<Message>,
 }
 
@@ -35,15 +35,15 @@ pub struct SidebarRail<Message> {
 ///
 /// Emits `on_press` when clicked. Renders as a 16px-wide button spanning
 /// the full sidebar height with a horizontal-resize cursor.
-pub fn rail<Message: Clone>(on_press: Message) -> SidebarRail<Message> {
-    SidebarRail {
+pub fn rail<Message: Clone>(on_press: Message) -> Rail<Message> {
+    Rail {
         on_press: Some(on_press),
     }
 }
 
 /// A resize rail linked to its enclosing sidebar provider.
-pub fn rail_trigger<'a, Message: Clone + 'a>() -> View<'a, Message> {
-    let rail = SidebarRail { on_press: None };
+pub fn trigger<'a, Message: Clone + 'a>() -> View<'a, Message> {
+    let rail = Rail { on_press: None };
     let element: iced_core::Element<'a, Message, Theme, Renderer> = rail.into();
     {
         let element: iced_core::Element<'a, Message, Theme, Renderer> =
@@ -54,10 +54,10 @@ pub fn rail_trigger<'a, Message: Clone + 'a>() -> View<'a, Message> {
 
 // -- From impls ---------------------------------------------------------------
 
-impl<'a, Message: Clone + 'a> From<SidebarRail<Message>>
+impl<'a, Message: Clone + 'a> From<Rail<Message>>
     for iced_core::Element<'a, Message, Theme, Renderer>
 {
-    fn from(rail: SidebarRail<Message>) -> Self {
+    fn from(rail: Rail<Message>) -> Self {
         // Show the sidebar border color when the pointer is over the rail.
         let style: widget::StyleFn<'a, Theme> = Box::new(|t, s: widget::Status| {
             let status: Status = s.into();
@@ -88,13 +88,13 @@ impl<'a, Message: Clone + 'a> From<SidebarRail<Message>>
     }
 }
 
-impl<'a, Message: Clone + 'a> From<SidebarRail<Message>> for crate::View<'a, Message> {
-    fn from(widget: SidebarRail<Message>) -> Self {
+impl<'a, Message: Clone + 'a> From<Rail<Message>> for crate::View<'a, Message> {
+    fn from(widget: Rail<Message>) -> Self {
         crate::View::new(widget)
     }
 }
 
-impl<Message: Clone> Compose<Message> for SidebarRail<Message> {
+impl<Message: Clone> Compose<Message> for Rail<Message> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,

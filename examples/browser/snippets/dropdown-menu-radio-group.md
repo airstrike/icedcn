@@ -8,9 +8,9 @@ pub fn view<'a>(selected: &'static str) -> View<'a, &'static str> {
         move |_| {
             menu::group![
                 menu::label("Panel Position"),
-                menu::radio_item("Top", "top", Some(selected), |v| v),
-                menu::radio_item("Bottom", "bottom", Some(selected), |v| v),
-                menu::radio_item("Right", "right", Some(selected), |v| v),
+                menu::item::radio("Top", "top", Some(selected), |v| v),
+                menu::item::radio("Bottom", "bottom", Some(selected), |v| v),
+                menu::item::radio("Right", "right", Some(selected), |v| v),
             ]
         },
     )

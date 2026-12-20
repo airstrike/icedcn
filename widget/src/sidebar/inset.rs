@@ -1,11 +1,10 @@
 //! SidebarInset — main content area paired with a sidebar.
 //!
-//! Use [`main`] for content alongside a fixed or floating sidebar. [`main_styled`] adds the
-//! rounded surface used with an [`inset`](super::inset) sidebar.
+//! Use [`main`] for content alongside a sidebar. Styled with `container::SidebarInset`, it
+//! takes the rounded surface used with an [`inset`](super::inset) sidebar.
 
 use crate::container::Container;
 use iced_core::Length::Fill;
-use icedcn_core::theme::container;
 
 /// Create a sidebar inset content area (baseline).
 ///
@@ -14,16 +13,4 @@ use icedcn_core::theme::container;
 /// `fixed` and `floating` sidebars.
 pub fn main<W>(content: W) -> Container<W> {
     Container::new(content).width(Fill).height(Fill)
-}
-
-/// Create a sidebar inset content area styled for the Inset sidebar variant.
-///
-/// Adds the inset-variant chrome (`rounded-xl border shadow-sm`) so the
-/// content area reads as a card floating against the sidebar background.
-/// Pair with [`super::inset`] for the matching sidebar.
-pub fn main_styled<W>(content: W) -> Container<W> {
-    Container::new(content)
-        .width(Fill)
-        .height(Fill)
-        .style(container::SidebarInset)
 }

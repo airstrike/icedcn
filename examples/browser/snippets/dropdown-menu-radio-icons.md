@@ -13,19 +13,19 @@ pub fn view<'a>(selected: &'static str) -> View<'a, &'static str> {
         move |_| {
             menu::group![
                 menu::label("Select Payment Method"),
-                menu::radio_item(
+                menu::item::radio(
                     caption(icon::credit_card(), "Credit Card"),
                     "card",
                     Some(selected),
                     |v| v
                 ),
-                menu::radio_item(
+                menu::item::radio(
                     caption(icon::wallet(), "PayPal"),
                     "paypal",
                     Some(selected),
                     |v| v
                 ),
-                menu::radio_item(
+                menu::item::radio(
                     caption(icon::building_2(), "Bank Transfer"),
                     "bank",
                     Some(selected),

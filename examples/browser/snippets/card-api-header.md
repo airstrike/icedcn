@@ -7,5 +7,3 @@
 | `.description(content)` | `impl IntoDescription` | absent |
 | `.action(content)` | `impl Into<View>` | absent |
 | `.inset(pixels)` | `f32` | root spacing; 16 outside a Card |
-
-`card::header_simple(title)` is equivalent to `card::header(title)`.

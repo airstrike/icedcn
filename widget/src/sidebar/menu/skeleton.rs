@@ -12,7 +12,7 @@ use icedcn_core::{Border, Theme};
 /// A loading placeholder with h-8 (32px) height, rounded-md corners,
 /// and muted background. Used as a shimmer/placeholder while menu
 /// items are loading.
-pub fn menu_skeleton() -> Container<Space> {
+pub fn skeleton() -> Container<Space> {
     Container::new(space::horizontal())
         .width(Fill)
         .height(32)

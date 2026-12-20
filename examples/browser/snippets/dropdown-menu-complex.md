@@ -35,7 +35,7 @@ pub fn view<'a>(p: Preferences) -> View<'a, Preferences> {
                 item(icon::folder_search(), "Browse...")
             ];
             let theme = |g, label, value| {
-                menu::radio_item(
+                menu::item::radio(
                     caption(g, label),
                     value,
                     Some(p.theme),
@@ -52,12 +52,12 @@ pub fn view<'a>(p: Preferences) -> View<'a, Preferences> {
             let notifications = menu::sub![
                 caption(icon::bell(), "Notifications"),
                 menu::label("Notification Types"),
-                menu::checkbox_item(
+                menu::item::checkbox(
                     caption(icon::bell(), "Push Notifications"),
                     p.push,
                     |push| Preferences { push, ..p }
                 ),
-                menu::checkbox_item(
+                menu::item::checkbox(
                     caption(icon::mail(), "Email Notifications"),
                     p.email,
                     |email| Preferences { email, ..p }
@@ -82,12 +82,12 @@ pub fn view<'a>(p: Preferences) -> View<'a, Preferences> {
                 item(icon::download(), "Export").shortcut("⇧⌘E"),
                 menu::separator(),
                 menu::label("View"),
-                menu::checkbox_item(
+                menu::item::checkbox(
                     caption(icon::eye(), "Show Sidebar"),
                     p.email,
                     |email| { Preferences { email, ..p } }
                 ),
-                menu::checkbox_item(
+                menu::item::checkbox(
                     caption(icon::panels_top_left(), "Show Status Bar"),
                     p.sms,
                     |sms| Preferences { sms, ..p }

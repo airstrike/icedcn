@@ -5,9 +5,9 @@ use icedcn::{Fill, View};
 pub fn help<'a>() -> View<'a> {
     let group = collapsible(|c| {
         let links =
-            ["Support", "Feedback"].map(|name| sidebar::menu_button(name));
+            ["Support", "Feedback"].map(|name| sidebar::menu::button(name));
         sidebar::group([
-            c.trigger(sidebar::menu_button("Help")).into(),
+            c.trigger(sidebar::menu::button("Help")).into(),
             c.content(sidebar::menu(links)),
         ])
     })

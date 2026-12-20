@@ -10,12 +10,12 @@ menubar([
             state.checked.contains(&"Always Show Full URLs");
         move || {
             menu::group![
-                menu::checkbox_item(
+                menu::item::checkbox(
                     "Always Show Bookmarks Bar",
                     always_show_bookmarks_bar,
                     |v| Choice::Check("Always Show Bookmarks Bar", v),
                 ),
-                menu::checkbox_item(
+                menu::item::checkbox(
                     "Always Show Full URLs",
                     always_show_full_urls,
                     |v| Choice::Check("Always Show Full URLs", v),
@@ -36,11 +36,13 @@ menubar([
         let superscript = state.checked.contains(&"Superscript");
         move || {
             menu::group![
-                menu::checkbox_item("Strikethrough", strikethrough, |v| {
+                menu::item::checkbox("Strikethrough", strikethrough, |v| {
                     Choice::Check("Strikethrough", v)
                 }),
-                menu::checkbox_item("Code", code, |v| Choice::Check("Code", v)),
-                menu::checkbox_item("Superscript", superscript, |v| {
+                menu::item::checkbox("Code", code, |v| Choice::Check(
+                    "Code", v
+                )),
+                menu::item::checkbox("Superscript", superscript, |v| {
                     Choice::Check("Superscript", v)
                 }),
             ]

@@ -1,6 +1,7 @@
 //! Sidebar nav card.
 
 use iced::Fill;
+use icedcn::widget::sidebar::menu;
 use icedcn::widget::{column, row, sidebar, text};
 use icedcn::{Theme, View, card};
 
@@ -66,9 +67,11 @@ fn group<const N: usize>(
     label: &'static str,
     items: [View<'static, Message>; N],
 ) -> View<'static, Message> {
+    use icedcn::widget::sidebar::group;
+
     sidebar::group([
-        View::from(sidebar::group_label(label)),
-        sidebar::group_content(items).into(),
+        View::from(group::label(label)),
+        group::content(items).into(),
     ])
     .into()
 }
@@ -79,9 +82,7 @@ fn nav_item(
     active: bool,
 ) -> View<'static, Message> {
     let content = row![icon, text::small(label)].spacing(8).width(Fill);
-    let button = sidebar::menu_button(content)
-        .active(active)
-        .on_press(Message::Noop);
+    let button = menu::button(content).active(active).on_press(Message::Noop);
 
-    sidebar::menu_item([button]).into()
+    menu::item([button]).into()
 }

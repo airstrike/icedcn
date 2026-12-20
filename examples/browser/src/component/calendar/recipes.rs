@@ -156,7 +156,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme> for Presets {
             card(
                 column![
                     container(picker).padding(12).center_x(Fill),
-                    card::footer_with_spacing(column(actions).spacing(8), 12.),
+                    card::footer(column(actions).spacing(8)).spacing(12.),
                 ]
                 .spacing(0)
                 .width(300),

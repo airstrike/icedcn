@@ -32,7 +32,7 @@ pub fn view(selected: &str) -> View<'_, &'static str> {
                 };
                 let item = |glyph, label| menu::item(caption(glyph, label));
                 let labels = ["Personal", "Work", "Other"].map(|label| {
-                    menu::radio_item(label, label, Some(selected), move |_| {
+                    menu::item::radio(label, label, Some(selected), move |_| {
                         label
                     })
                 });

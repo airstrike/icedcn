@@ -9,7 +9,7 @@ dropdown_menu(trigger, content)
     ├── menu::label(label)
     ├── menu::item(label)
     ├── menu::separator()
-    ├── menu::checkbox_item(label, checked, on_toggle)
-    ├── menu::radio_item(label, value, selected, on_select)
+    ├── menu::item::checkbox(label, checked, on_toggle)
+    ├── menu::item::radio(label, value, selected, on_select)
     └── menu::sub![label, ...]
 ```

@@ -53,10 +53,10 @@ menubar([
         move || {
             menu::group![
                 menu::group![
-                    menu::checkbox_item("Bookmarks Bar", bookmarks_bar, |v| {
+                    menu::item::checkbox("Bookmarks Bar", bookmarks_bar, |v| {
                         Choice::Check("Bookmarks Bar", v)
                     }),
-                    menu::checkbox_item("Full URLs", full_urls, |v| {
+                    menu::item::checkbox("Full URLs", full_urls, |v| {
                         Choice::Check("Full URLs", v)
                     }),
                 ],
@@ -81,14 +81,14 @@ menubar([
         move || {
             menu::group![
                 menu::group![
-                    menu::radio_item("Andy", "andy", Some(user), Choice::User),
-                    menu::radio_item(
+                    menu::item::radio("Andy", "andy", Some(user), Choice::User),
+                    menu::item::radio(
                         "Benoit",
                         "benoit",
                         Some(user),
                         Choice::User,
                     ),
-                    menu::radio_item("Luis", "Luis", Some(user), Choice::User),
+                    menu::item::radio("Luis", "Luis", Some(user), Choice::User),
                 ],
                 menu::separator(),
                 menu::group![menu::item("Edit...").inset(true)],

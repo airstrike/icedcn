@@ -2,6 +2,7 @@ use iced::Task;
 use iced::widget::Text;
 // RTL is outside the supported examples.
 
+use icedcn::widget::menu::item;
 use icedcn::widget::{
     Component, Id, Widget, avatar, button, component, dropdown_menu, image, menu,
 };
@@ -54,7 +55,7 @@ pub static BLOCKS: &[page::Block] = &[
     page::Block::Example {
         id: "checkboxes",
         title: "Checkboxes",
-        description: Some("Use `menu::checkbox_item` for toggles."),
+        description: Some("Use `item::checkbox` for toggles."),
         snippet: "examples/browser/snippets/dropdown-menu-checkboxes.md",
     },
     page::Block::Example {
@@ -66,7 +67,7 @@ pub static BLOCKS: &[page::Block] = &[
     page::Block::Example {
         id: "radio-group",
         title: "Radio Group",
-        description: Some("Use `menu::radio_item` for exclusive choices."),
+        description: Some("Use `item::radio` for exclusive choices."),
         snippet: "examples/browser/snippets/dropdown-menu-radio-group.md",
     },
     page::Block::Example {
@@ -315,9 +316,9 @@ fn checkboxes(checked: [bool; 3]) -> View<'static, [bool; 3]> {
         move |_| {
             menu::group![
                 menu::label("Appearance"),
-                menu::checkbox_item("Status Bar", checked[0], |v| toggle(0, v)),
-                menu::checkbox_item("Activity Bar", checked[1], |v| toggle(1, v)).disabled(true),
-                menu::checkbox_item("Panel", checked[2], |v| toggle(2, v)),
+                item::checkbox("Status Bar", checked[0], |v| toggle(0, v)),
+                item::checkbox("Activity Bar", checked[1], |v| toggle(1, v)).disabled(true),
+                item::checkbox("Panel", checked[2], |v| toggle(2, v)),
             ]
         },
     )
@@ -339,17 +340,17 @@ fn checkboxes_icons<'a>(checked: [bool; 3]) -> View<'a, [bool; 3]> {
         move |_| {
             menu::group![
                 menu::label("Notification Preferences"),
-                menu::checkbox_item(
+                item::checkbox(
                     caption(icon::mail(), "Email notifications"),
                     checked[0],
                     |v| toggle(0, v)
                 ),
-                menu::checkbox_item(
+                item::checkbox(
                     caption(icon::message_square(), "SMS notifications"),
                     checked[1],
                     |v| toggle(1, v)
                 ),
-                menu::checkbox_item(
+                item::checkbox(
                     caption(icon::bell(), "Push notifications"),
                     checked[2],
                     |v| toggle(2, v)
@@ -367,9 +368,9 @@ fn radio_group<'a>(selected: &'static str) -> View<'a, &'static str> {
         move |_| {
             menu::group![
                 menu::label("Panel Position"),
-                menu::radio_item("Top", "top", Some(selected), |v| v),
-                menu::radio_item("Bottom", "bottom", Some(selected), |v| v),
-                menu::radio_item("Right", "right", Some(selected), |v| v),
+                item::radio("Top", "top", Some(selected), |v| v),
+                item::radio("Bottom", "bottom", Some(selected), |v| v),
+                item::radio("Right", "right", Some(selected), |v| v),
             ]
         },
     )
@@ -386,19 +387,19 @@ fn radio_icons<'a>(selected: &'static str) -> View<'a, &'static str> {
         move |_| {
             menu::group![
                 menu::label("Select Payment Method"),
-                menu::radio_item(
+                item::radio(
                     caption(icon::credit_card(), "Credit Card"),
                     "card",
                     Some(selected),
                     |v| v
                 ),
-                menu::radio_item(
+                item::radio(
                     caption(icon::wallet(), "PayPal"),
                     "paypal",
                     Some(selected),
                     |v| v
                 ),
-                menu::radio_item(
+                item::radio(
                     caption(icon::building_2(), "Bank Transfer"),
                     "bank",
                     Some(selected),
@@ -434,7 +435,7 @@ fn complex<'a>(p: Preferences) -> View<'a, Preferences> {
                 item(icon::folder_search(), "Browse...")
             ];
             let theme = |g, label, value| {
-                menu::radio_item(caption(g, label), value, Some(p.theme), |theme| {
+                item::radio(caption(g, label), value, Some(p.theme), |theme| {
                     Preferences { theme, ..p }
                 })
             };
@@ -448,12 +449,12 @@ fn complex<'a>(p: Preferences) -> View<'a, Preferences> {
             let notifications = menu::sub![
                 caption(icon::bell(), "Notifications"),
                 menu::label("Notification Types"),
-                menu::checkbox_item(
+                item::checkbox(
                     caption(icon::bell(), "Push Notifications"),
                     p.push,
                     |push| Preferences { push, ..p }
                 ),
-                menu::checkbox_item(
+                item::checkbox(
                     caption(icon::mail(), "Email Notifications"),
                     p.email,
                     |email| Preferences { email, ..p }
@@ -478,10 +479,10 @@ fn complex<'a>(p: Preferences) -> View<'a, Preferences> {
                 item(icon::download(), "Export").shortcut("⇧⌘E"),
                 menu::separator(),
                 menu::label("View"),
-                menu::checkbox_item(caption(icon::eye(), "Show Sidebar"), p.email, |email| {
+                item::checkbox(caption(icon::eye(), "Show Sidebar"), p.email, |email| {
                     Preferences { email, ..p }
                 }),
-                menu::checkbox_item(
+                item::checkbox(
                     caption(icon::panels_top_left(), "Show Status Bar"),
                     p.sms,
                     |sms| Preferences { sms, ..p }

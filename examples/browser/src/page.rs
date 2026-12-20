@@ -33,7 +33,7 @@ use icedcn::theme::container::{
 use icedcn::theme::opaque;
 use icedcn::widget::markdown::widget::{Column, Highlight, Row};
 use icedcn::widget::markdown::{HeadingLevel, LineHeight};
-use icedcn::widget::sidebar::MenuButtonSize;
+use icedcn::widget::sidebar::menu::button::Size::Docs;
 use icedcn::widget::{Id, Widget, markdown};
 use icedcn::widget::{Text, button, rule, text};
 use icedcn::widget::{container, toast};
@@ -777,7 +777,7 @@ pub fn toc<'a>(page: &'a dyn Page) -> View<'a, super::Message> {
             Weight::Normal
         };
         let entry: View<'_, super::Message> = button(Text::new(title).width(Fill))
-            .size(MenuButtonSize::Docs.text())
+            .size(Docs.text())
             .height(Shrink)
             .padding(0)
             .width(Fill)

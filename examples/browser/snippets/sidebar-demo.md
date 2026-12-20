@@ -23,7 +23,7 @@ pub fn workspace<'a, Message: Clone + 'static>(
         let rail = if s.is_mobile() {
             space().into()
         } else {
-            sidebar::rail_trigger()
+            sidebar::rail::trigger()
         };
         row![
             s.sidebar(panel),

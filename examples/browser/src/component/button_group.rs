@@ -6,6 +6,7 @@ use iced::widget::Text;
 use icedcn::theme::{Fg, Token, bg, fg, hover, text_input};
 use icedcn::widget::button::group;
 use icedcn::widget::input_group::Align;
+use icedcn::widget::menu::item;
 use icedcn::widget::{
     Component, Id, Widget, button, column, component, container, dropdown_menu, field, input,
     input_group, menu, popover, responsive, row, select, text, textarea, tooltip,
@@ -199,7 +200,7 @@ fn mail_actions<'a>(wide: bool, selected: &'static str) -> View<'a, &'static str
             };
             let item = |glyph, label| menu::item(caption(glyph, label));
             let labels = ["Personal", "Work", "Other"]
-                .map(|label| menu::radio_item(label, label, Some(selected), |value| value));
+                .map(|label| item::radio(label, label, Some(selected), |value| value));
             menu::group![
                 item(icon::mail_check(), "Mark as Read"),
                 item(icon::archive(), "Archive"),

@@ -12,6 +12,7 @@ use iced::widget::Text;
 
 use icedcn::core::Border;
 use icedcn::theme::container::Style;
+use icedcn::widget::menu::item;
 use icedcn::widget::{
     Component, Id, Widget, column, component, container, context_menu, menu, row, text,
 };
@@ -74,14 +75,14 @@ pub static BLOCKS: &[page::Block] = &[
                 id: "checkboxes",
                 title: "Checkboxes",
                 description: Some(
-                    "Use `menu::checkbox_item(...)` for choices that toggle independently.",
+                    "Use `item::checkbox(...)` for choices that toggle independently.",
                 ),
                 snippet: "examples/browser/snippets/context-menu-checkboxes.md",
             },
             page::Block::Example {
                 id: "radio",
                 title: "Radio",
-                description: Some("Use `menu::radio_item(...)` for mutually exclusive choices."),
+                description: Some("Use `item::radio(...)` for mutually exclusive choices."),
                 snippet: "examples/browser/snippets/context-menu-radio.md",
             },
             page::Block::Example {
@@ -215,14 +216,14 @@ impl<'a> Component<'a, Message, Theme> for Demo {
                         ],
                         menu::separator(),
                         menu::group![
-                            menu::checkbox_item("Show Bookmarks", bookmarks, Choice::Bookmarks),
-                            menu::checkbox_item("Show Full URLs", full_urls, Choice::FullUrls),
+                            item::checkbox("Show Bookmarks", bookmarks, Choice::Bookmarks),
+                            item::checkbox("Show Full URLs", full_urls, Choice::FullUrls),
                         ],
                         menu::separator(),
                         menu::group![
                             menu::label("People"),
-                            menu::radio_item("Pedro Duarte", "pedro", Some(person), Choice::Person),
-                            menu::radio_item("Colm Tuite", "colm", Some(person), Choice::Person),
+                            item::radio("Pedro Duarte", "pedro", Some(person), Choice::Person),
+                            item::radio("Colm Tuite", "colm", Some(person), Choice::Person),
                         ],
                     ]
                     .width(Fill)
@@ -337,13 +338,13 @@ fn checkboxes(state: Preferences) -> Element<'static, Choice, Theme> {
         |_| area(),
         move |_| {
             menu::group![menu::group![
-                menu::checkbox_item("Show Bookmarks Bar", state.checked[0], |v| {
+                item::checkbox("Show Bookmarks Bar", state.checked[0], |v| {
                     Choice::Checked(0, v)
                 }),
-                menu::checkbox_item("Show Full URLs", state.checked[1], |v| {
+                item::checkbox("Show Full URLs", state.checked[1], |v| {
                     Choice::Checked(1, v)
                 }),
-                menu::checkbox_item("Show Developer Tools", state.checked[2], |v| {
+                item::checkbox("Show Developer Tools", state.checked[2], |v| {
                     Choice::Checked(2, v)
                 }),
             ]]
@@ -360,22 +361,17 @@ fn radio(state: Preferences) -> Element<'static, Choice, Theme> {
                 menu::group![
                     menu::label("People"),
                     menu::group![
-                        menu::radio_item(
-                            "Pedro Duarte",
-                            "pedro",
-                            Some(state.person),
-                            Choice::Person,
-                        ),
-                        menu::radio_item("Colm Tuite", "colm", Some(state.person), Choice::Person),
+                        item::radio("Pedro Duarte", "pedro", Some(state.person), Choice::Person,),
+                        item::radio("Colm Tuite", "colm", Some(state.person), Choice::Person),
                     ],
                 ],
                 menu::separator(),
                 menu::group![
                     menu::label("Theme"),
                     menu::group![
-                        menu::radio_item("Light", "light", Some(state.theme), Choice::Theme),
-                        menu::radio_item("Dark", "dark", Some(state.theme), Choice::Theme),
-                        menu::radio_item("System", "system", Some(state.theme), Choice::Theme),
+                        item::radio("Light", "light", Some(state.theme), Choice::Theme),
+                        item::radio("Dark", "dark", Some(state.theme), Choice::Theme),
+                        item::radio("System", "system", Some(state.theme), Choice::Theme),
                     ],
                 ],
             ]

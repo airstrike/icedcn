@@ -1,4 +1,4 @@
-//! SidebarMenuAction — ghost-style action button for sidebar menu items
+//! Ghost-style action button for sidebar menu items
 //!
 //! A small ghost button intended for inline actions on menu items
 //! (e.g. a "..." or "+" button next to a menu item label).
@@ -6,9 +6,9 @@
 //! # Example
 //!
 //! ```ignore
-//! use icedcn::widget::sidebar;
+//! use icedcn::widget::sidebar::menu;
 //!
-//! sidebar::menu_action(icon::plus())
+//! menu::action(icon::plus())
 //!     .on_press(Message::AddItem)
 //! ```
 
@@ -23,20 +23,20 @@ use icedcn_core::theme::button;
 /// A ghost-style action button for sidebar menu items.
 ///
 /// Small (20x20), ghost styling, centered content.
-pub struct SidebarMenuAction<Message, W> {
+pub struct Action<Message, W> {
     content: W,
     on_press: Option<Message>,
 }
 
 /// Create a sidebar menu action button (ghost-style, 20x20).
-pub fn menu_action<Message, W>(content: W) -> SidebarMenuAction<Message, W> {
-    SidebarMenuAction {
+pub fn action<Message, W>(content: W) -> Action<Message, W> {
+    Action {
         content,
         on_press: None,
     }
 }
 
-impl<Message, W> SidebarMenuAction<Message, W> {
+impl<Message, W> Action<Message, W> {
     /// Set the message to emit on press.
     pub fn on_press(mut self, message: Message) -> Self {
         self.on_press = Some(message);
@@ -44,11 +44,11 @@ impl<Message, W> SidebarMenuAction<Message, W> {
     }
 }
 
-crate::compose::from_slots!([W; Clone] SidebarMenuAction<Message, W>, |widget| SidebarMenuAction {
+crate::compose::from_slots!([W; Clone] Action<Message, W>, |widget| Action {
     content: widget.content.into(),
     on_press: widget.on_press,
 });
-impl<'a, Message: Clone + 'a> Compose<Message> for SidebarMenuAction<Message, View<'a, Message>> {
+impl<'a, Message: Clone + 'a> Compose<Message> for Action<Message, View<'a, Message>> {
     fn compose<'b>(self: Box<Self>) -> iced_core::Element<'b, Message, Theme, Renderer>
     where
         Self: 'b,

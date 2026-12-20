@@ -8,6 +8,7 @@ use icedcn::theme::container::Style;
 use icedcn::theme::text::{Foreground, Muted};
 use icedcn::theme::{alpha, hover};
 use icedcn::widget::button::widget;
+use icedcn::widget::menu::item;
 use icedcn::widget::scroller::{Position, Target};
 use icedcn::widget::slider::Catalog;
 use icedcn::widget::text::{Ellipsis, LineHeight};
@@ -148,7 +149,7 @@ impl Demo {
                     let label = container(label).width(Fill).padding(2);
                     let key = i as u64;
                     let item = if outline {
-                        menu::radio_item(label, key, current, |key| Event::Jump(Target::Item(key)))
+                        item::radio(label, key, current, |key| Event::Jump(Target::Item(key)))
                     } else {
                         menu::item(label).on_select(Event::Jump(Target::Item(key)))
                     };

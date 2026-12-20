@@ -10,7 +10,7 @@ use iced_widget::Widget;
 use icedcn_core::Theme;
 
 /// Create a nested sidebar list with indentation and a left border.
-pub fn submenu<'a, Message: 'a, W: Into<View<'a, Message>>>(
+pub fn sub<'a, Message: 'a, W: Into<View<'a, Message>>>(
     children: impl IntoIterator<Item = W>,
 ) -> Row<View<'a, Message>> {
     // Left border indicator
@@ -43,12 +43,12 @@ pub fn submenu<'a, Message: 'a, W: Into<View<'a, Message>>>(
 /// Create a sidebar submenu item.
 ///
 /// A simple row wrapper for submenu content.
-pub fn submenu_item<W>(children: impl IntoIterator<Item = W>) -> Row<W> {
+pub fn item<W>(children: impl IntoIterator<Item = W>) -> Row<W> {
     Row::with_children(children).width(Fill)
 }
 
 /// A 28px-high submenu slot. Pass an interactive menu button as its content
 /// when a destination should publish a navigation message.
-pub fn submenu_button<W>(content: W) -> Container<W> {
+pub fn button<W>(content: W) -> Container<W> {
     Container::new(content).width(Fill).height(28)
 }

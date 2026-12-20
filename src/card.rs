@@ -8,7 +8,7 @@
 //! # Example
 //!
 //! ```ignore
-//! use icedcn::card;
+//! use icedcn::card::{self, footer};
 //! use icedcn::widget::{button, column};
 //!
 //! card(column![
@@ -16,7 +16,7 @@
 //!         .description("Enter your email below to login to your account")
 //!         .action(button("Sign Up").style(button::Link).on_press(Message::SignUp)),
 //!     card::content(my_form),
-//!     card::footer_row([
+//!     footer::row([
 //!         button("Login").on_press(Message::Submit),
 //!         button("Login with Google").style(button::Outline),
 //!     ]),
@@ -35,14 +35,14 @@ use iced_widget::{Renderer, Widget};
 use crate::Gap;
 use crate::Size;
 use crate::Theme;
-use crate::core::{Border, Radius};
-use crate::radius;
 use crate::theme;
 use crate::theme::container;
-use crate::theme::container::Style;
-use crate::widget::rule;
 use crate::widget::text;
-use crate::widget::{self, Compose, Inherited, View};
+use crate::widget::{Compose, Inherited, View};
+
+pub mod footer;
+
+pub use footer::{Footer, footer};
 
 /// The boxed element a card slot holds.
 type Element<'a, Message> = iced_core::Element<'a, Message, Theme, Renderer>;
@@ -431,16 +431,6 @@ impl<'a, Message: 'a> IntoDescription<'a, Message> for View<'a, Message> {
     }
 }
 
-/// Card header with title only (no description, no action). Convenience for
-/// the most common shape.
-///
-/// Equivalent to `card::header(title)` — both flow through the same
-/// rendering path. Kept as a named export so call sites that don't need
-/// the builder shape stay terse.
-pub fn header_simple<T>(title: T) -> Header<T> {
-    header(title)
-}
-
 /// Card body with a lazy child and a horizontal inset from its root.
 pub struct Content<W> {
     child: W,
@@ -528,104 +518,4 @@ impl<'a, Message: 'a, W: Into<View<'a, Message>>> From<Content<W>> for Element<'
     fn from(widget: Content<W>) -> Self {
         View::from(widget).compose()
     }
-}
-
-/// A Card footer that receives its inset before composing its controls.
-pub struct Footer<W> {
-    child: W,
-    spacing: Option<f32>,
-    inherited: Inherited,
-}
-
-/// Card footer section with a top border and Nova's muted surface.
-pub fn footer<W>(child: W) -> Footer<W> {
-    Footer {
-        child,
-        spacing: None,
-        inherited: Inherited::default(),
-    }
-}
-
-/// A footer with an explicit inset overriding the root's spacing.
-pub fn footer_with_spacing<W>(child: W, spacing: f32) -> Footer<W> {
-    Footer {
-        spacing: Some(spacing.max(0.0)),
-        ..footer(child)
-    }
-}
-
-impl<Message, W: Compose<Message>> Compose<Message> for Footer<W> {
-    fn has_card_footer(&self) -> bool {
-        true
-    }
-
-    fn inherit(&mut self, from: &Inherited) {
-        self.inherited = self.inherited.or(*from);
-    }
-
-    fn compose<'b>(self: Box<Self>) -> Element<'b, Message>
-    where
-        Self: 'b,
-        Message: 'b,
-    {
-        let Footer {
-            mut child,
-            spacing,
-            inherited,
-        } = *self;
-        let spacing = spacing.or(inherited.card_spacing()).unwrap_or(16.0);
-        child.inherit(&inherited.without_card_gap());
-        let line: Element<'b, Message> = rule::horizontal(1).style(footer_rule_style()).boxed();
-        let body = widget::container(child)
-            .padding(spacing)
-            .width(Fill)
-            .style(footer_style);
-        widget::column![line, Box::new(body).compose()]
-            .spacing(0)
-            .width(Fill)
-            .into()
-    }
-}
-
-impl<'a, Message: 'a, W: Into<View<'a, Message>>> From<Footer<W>> for View<'a, Message> {
-    fn from(widget: Footer<W>) -> Self {
-        Self::new(Footer {
-            child: widget.child.into(),
-            spacing: widget.spacing,
-            inherited: widget.inherited,
-        })
-    }
-}
-
-impl<'a, Message: 'a, W: Into<View<'a, Message>>> From<Footer<W>> for Element<'a, Message> {
-    fn from(widget: Footer<W>) -> Self {
-        View::from(widget).compose()
-    }
-}
-
-/// A footer with an eight-pixel gap between controls.
-pub fn footer_row<W>(children: impl IntoIterator<Item = W>) -> Footer<widget::Row<W>> {
-    footer(widget::row(children).spacing(Gap::G2))
-}
-
-fn footer_style(theme: &Theme) -> Style {
-    Style {
-        background: Some(theme.muted.base.alpha(0.50).into()),
-        border: Border {
-            radius: Radius {
-                bottom_right: theme.card_radius(radius::XL),
-                bottom_left: theme.card_radius(radius::XL),
-                ..Radius::default()
-            },
-            ..Border::default()
-        },
-        ..Style::default()
-    }
-}
-
-fn footer_rule_style() -> rule::StyleFn<'static, Theme> {
-    Box::new(|theme| rule::Style {
-        background: theme.neutral.border.into(),
-        ..rule::Style::default()
-    })
 }

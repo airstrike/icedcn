@@ -137,7 +137,7 @@ impl page::Page for SeparatorPage {
                 let wide = self.wide;
                 responsive(move |bounds| {
                     let cramped = wide && bounds.width < 355.0;
-                    let menu_item = |title, description, portion| {
+                    let item = |title, description, portion| {
                         column![
                             text::small(title).medium().line_height(Pixels(20.0)),
                             text::xs(description)
@@ -153,9 +153,9 @@ impl page::Page for SeparatorPage {
                         })
                     };
                     let mut items = row![
-                        menu_item("Settings", "Manage preferences", 6),
+                        item("Settings", "Manage preferences", 6),
                         separator().orientation(Vertical),
-                        menu_item("Account", "Profile & security", 5),
+                        item("Account", "Profile & security", 5),
                     ]
                     .spacing(if wide { 16 } else { 8 })
                     .width(if cramped { Fill } else { Shrink })
@@ -163,7 +163,7 @@ impl page::Page for SeparatorPage {
                     if wide {
                         items = items
                             .push(separator().orientation(Vertical).into())
-                            .push(menu_item("Help", "Support & docs", 4).into());
+                            .push(item("Help", "Support & docs", 4).into());
                     }
                     Element::from(container(items).center_x(Fill))
                 })

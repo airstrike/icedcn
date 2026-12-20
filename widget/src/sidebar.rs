@@ -2,39 +2,29 @@
 
 mod content;
 mod footer;
-mod group;
+pub mod group;
 mod header;
 mod input;
 mod inset;
-mod menu;
-mod menu_action;
-mod menu_badge;
-mod menu_button;
-mod menu_skeleton;
+pub mod menu;
 mod provider;
-mod rail;
+pub mod rail;
 mod separator;
 mod state;
-mod submenu;
 mod trigger;
 pub(crate) mod viewport;
 
 pub use content::content;
 pub use footer::footer;
-pub use group::{group, group_content, group_label};
+pub use group::group;
 pub use header::header;
 pub use input::input;
-pub use inset::{main, main_styled};
-pub use menu::{menu, menu_item};
-pub use menu_action::{SidebarMenuAction, menu_action};
-pub use menu_badge::menu_badge;
-pub use menu_button::{MenuButtonSize, SidebarMenuButton, menu_button};
-pub use menu_skeleton::menu_skeleton;
+pub use inset::main;
+pub use menu::menu;
 pub use provider::{Handle, Provider, provider};
-pub use rail::{RAIL_WIDTH, SidebarRail, rail, rail_trigger};
+pub use rail::{RAIL_WIDTH, Rail, rail};
 pub use separator::separator;
 pub use state::{Collapsible, Side, WIDTH, WIDTH_ICON, WIDTH_MOBILE};
-pub use submenu::{submenu, submenu_button, submenu_item};
 pub use trigger::trigger;
 
 use crate::container::Container;
@@ -55,7 +45,8 @@ pub fn floating<W>(content: W) -> Container<W> {
 }
 
 /// An inset sidebar — no border on the sidebar itself; the content area
-/// (paired via [`main_styled`]) carries the rounded/border/shadow chrome.
+/// ([`main`] styled with `container::SidebarInset`) carries the
+/// rounded/border/shadow chrome.
 pub fn inset<W>(content: W) -> Container<W> {
     Container::new(content).style(sidebar::inset)
 }

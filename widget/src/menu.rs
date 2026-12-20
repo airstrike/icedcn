@@ -22,6 +22,7 @@
 use crate::tooltip::interaction::{Interaction, Mode};
 use std::time::Duration;
 
+pub mod item;
 pub(crate) mod list;
 
 use iced_core::Length::Fill;
@@ -29,7 +30,7 @@ use iced_core::text::{IntoFragment, LineHeight};
 use iced_core::{Alignment, Element, Padding, mouse};
 use iced_widget::{Renderer, Space, Widget, anchored};
 use icedcn_core::Theme;
-use icedcn_core::theme::menu::item;
+use icedcn_core::theme::menu::item::style;
 use icedcn_core::theme::popover::content;
 
 use crate::button::widget::{self, Button};
@@ -87,38 +88,6 @@ pub fn item<'a, Message, W>(content: W) -> Item<'a, Message, W> {
         indicator: Indicator::None,
         closes: true,
         anchor: false,
-    }
-}
-
-/// A `MenuCheckboxItem`: shows a check while `checked`; selecting it
-/// publishes `on_checked_change` with the flipped value.
-pub fn checkbox_item<'a, Message, W>(
-    content: W,
-    checked: bool,
-    on_checked_change: impl Fn(bool) -> Message,
-) -> Item<'a, Message, W> {
-    Item {
-        on_select: Some(on_checked_change(!checked)),
-        indicator: Indicator::Check(checked),
-        ..item(content)
-    }
-}
-
-/// A `MenuRadioItem` for `value`: shows a check while `selected` holds it;
-/// selecting it publishes `on_select(value)`.
-pub fn radio_item<'a, Message, V, W>(
-    content: W,
-    value: V,
-    selected: Option<V>,
-    on_select: impl Fn(V) -> Message,
-) -> Item<'a, Message, W>
-where
-    V: Eq + Copy,
-{
-    Item {
-        on_select: Some(on_select(value)),
-        indicator: Indicator::Check(selected == Some(value)),
-        ..item(content)
     }
 }
 
@@ -290,7 +259,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Item<'a, Message, View<'a, Me
                 } else {
                     status
                 };
-                item::style(theme, status.into(), variant).into()
+                style(theme, status.into(), variant).into()
             });
 
         let mut button = Button::new(View::from(line).compose())

@@ -1,6 +1,6 @@
 ## Sidebar
 
-Choose `sidebar::fixed` for an edge-to-edge panel, `sidebar::floating` for a rounded surface, or `sidebar::inset` alongside `sidebar::main_styled`.
+Choose `sidebar::fixed` for an edge-to-edge panel, `sidebar::floating` for a rounded surface, or `sidebar::inset` alongside `sidebar::main(content).style(container::SidebarInset)`.
 
 ### Props
 
