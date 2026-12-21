@@ -118,8 +118,10 @@ pub use operation::scrollable::{AbsoluteOffset, RelativeOffset};
 ///
 /// # Keyboard
 ///
-/// A vertical [`Scrollable`] under the pointer scrolls with the keys of a web
-/// page when no widget inside it takes them: `Space` and `Page Down` (one page
+/// A vertical [`Scrollable`] scrolls with the keys of a web page after a left
+/// press inside it that its content left uncaptured, or a press on its
+/// scrollbar, and stops at the next press elsewhere. Keys a widget inside it
+/// takes do not reach it. The keys are `Space` and `Page Down` (one page
 /// down), `Shift`+`Space` and `Page Up` (one page up), `Home`, `End` and the
 /// up and down arrows. A page is seven eighths of the viewport, like the rail
 /// press. The keys animate like a wheel scroll when [`Self::smooth_scroll`] is
@@ -361,12 +363,11 @@ where
         self
     }
 
-    /// Sets whether the [`Scrollable`] takes the scroll keys when the pointer
-    /// is over no [`Scrollable`] that takes them, like a web page's main
-    /// scroller.
+    /// Sets whether the [`Scrollable`] takes the scroll keys no other
+    /// [`Scrollable`] took, like a web page's main scroller.
     ///
     /// The keys reach it only after the widgets before it in event order,
-    /// so a [`Scrollable`] under the pointer wins when it is inside this one,
+    /// so a pressed [`Scrollable`] wins when it is inside this one,
     /// on a layer above it, or before it in its row or column.
     ///
     /// By default, it is disabled.
@@ -871,6 +872,15 @@ where
             shell.request_redraw();
         }
 
+        if interact.stop
+            && matches!(
+                event,
+                Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
+            )
+        {
+            state.keyed = cursor_over_scrollable.is_some() && mouse_over_scrollbar.is_some();
+        }
+
         if !interact.stop {
             if let Some(Content { cursor }) = interact.content {
                 let had_input_method = shell.input_method().is_enabled();
@@ -921,6 +931,13 @@ where
                 }
             }
 
+            if matches!(
+                event,
+                Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
+            ) {
+                state.keyed = cursor_over_scrollable.is_some()
+                    && (mouse_over_scrollbar.is_some() || !shell.is_event_captured());
+            }
             if self.focus_group
                 && matches!(
                     event,
@@ -1520,6 +1537,9 @@ struct Update {
 #[derive(Debug, Clone)]
 struct State {
     focus: focus::State,
+    /// Whether the last left press landed inside, on the scrollbar or on content
+    /// that left it uncaptured; it then takes the scroll keys.
+    keyed: bool,
     focused_child: Option<(widget::Id, Rectangle)>,
     offset_y: Offset,
     offset_x: Offset,
@@ -1778,6 +1798,7 @@ impl Default for State {
     fn default() -> Self {
         Self {
             focus: focus::State::default(),
+            keyed: false,
             focused_child: None,
             offset_y: Offset::Absolute(0.0),
             offset_x: Offset::Absolute(0.0),
@@ -3707,7 +3728,7 @@ impl State {
                 update.request_redraw = self.target.is_some();
             }
             Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
-                if keyboard_default || cursor.land().is_over(bounds) =>
+                if keyboard_default || self.keyed =>
             {
                 let Some(y) = Self::key_step(key, *modifiers, bounds.height, content.height) else {
                     return update;

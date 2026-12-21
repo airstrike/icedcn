@@ -1,5 +1,5 @@
-//! A scrollable takes the scroll keys a web page takes: the one under the pointer first, then
-//! the one marked as the keyboard default, and never a key a focused input took.
+//! A scrollable takes the scroll keys a web page takes: the one last pressed on blank space
+//! first, then the one marked as the keyboard default, and never a key a focused input took.
 use iced_core::keyboard::key::Named;
 use iced_core::keyboard::{self, Key, Modifiers};
 use iced_core::time::{Duration, Instant};
@@ -8,12 +8,13 @@ use iced_core::{Element, Event, Point, Rectangle, Size, Vector, window};
 use iced_test::simulator::{self, simulator};
 use iced_widget::{Renderer, Space};
 use icedcn_core::Theme;
-use icedcn_widget::{View, column, input, scrollable};
+use icedcn_widget::{View, button, column, input, row, scrollable};
 
 type Simulator<'a> = iced_test::Simulator<'a, Message, Theme, Renderer>;
 
 const OUTER: Id = Id::new("outer");
 const INNER: Id = Id::new("inner");
+const SIDE: Id = Id::new("side");
 
 /// A 200px viewport pages by seven eighths of itself.
 const PAGE: f32 = 175.0;
@@ -21,6 +22,7 @@ const PAGE: f32 = 175.0;
 #[derive(Debug, Clone, PartialEq)]
 enum Message {
     Text(String),
+    Link,
 }
 
 fn block<'a>(width: f32, height: f32) -> View<'a, Message> {
@@ -152,7 +154,7 @@ fn a_focused_input_keeps_space() {
 }
 
 #[test]
-fn the_hovered_inner_scrollable_wins_until_it_reaches_its_end() {
+fn the_pressed_inner_scrollable_wins_until_it_reaches_its_end() {
     let inner = scrollable::scrollable(block(100.0, 500.0))
         .id(INNER)
         .height(100);
@@ -163,6 +165,14 @@ fn the_hovered_inner_scrollable_wins_until_it_reaches_its_end() {
 
     press(&mut ui, Named::PageDown, Modifiers::empty());
     settle(&mut ui);
+    assert_eq!(offset(&mut ui, &INNER), 0.0, "hovering alone takes no keys");
+    assert_eq!(offset(&mut ui, &OUTER), PAGE);
+
+    press(&mut ui, Named::Home, Modifiers::empty());
+    settle(&mut ui);
+    let _ = ui.simulate(simulator::click());
+    press(&mut ui, Named::PageDown, Modifiers::empty());
+    settle(&mut ui);
     assert_eq!(offset(&mut ui, &INNER), 87.5);
     assert_eq!(offset(&mut ui, &OUTER), 0.0);
 
@@ -170,6 +180,45 @@ fn the_hovered_inner_scrollable_wins_until_it_reaches_its_end() {
     press(&mut ui, Named::PageDown, Modifiers::empty());
     settle(&mut ui);
     assert_eq!(offset(&mut ui, &INNER), 400.0);
+    assert_eq!(offset(&mut ui, &OUTER), PAGE);
+}
+
+#[test]
+fn a_press_on_blank_sidebar_space_takes_the_keys_and_a_link_does_not() {
+    let side = || {
+        scrollable::scrollable(column![
+            button(block(100.0, 20.0)).on_press(Message::Link),
+            block(100.0, 1000.0),
+        ])
+        .id(SIDE)
+        .width(100)
+        .height(200)
+    };
+    let view = |side| -> Element<'_, Message, Theme, Renderer> {
+        row![side, page(block(100.0, 1000.0)).width(100)].into()
+    };
+
+    let mut ui = simulator(view(side()));
+    ui.point_at(Point::new(10.0, 10.0));
+    let _ = ui.simulate(simulator::click());
+    press(&mut ui, Named::PageDown, Modifiers::empty());
+    settle(&mut ui);
+    assert_eq!(offset(&mut ui, &SIDE), 0.0, "after the link");
+    assert_eq!(offset(&mut ui, &OUTER), PAGE);
+
+    let mut ui = simulator(view(side()));
+    ui.point_at(Point::new(10.0, 100.0));
+    let _ = ui.simulate(simulator::click());
+    press(&mut ui, Named::PageDown, Modifiers::empty());
+    settle(&mut ui);
+    assert_eq!(offset(&mut ui, &SIDE), PAGE, "after blank space");
+    assert_eq!(offset(&mut ui, &OUTER), 0.0);
+
+    ui.point_at(Point::new(150.0, 100.0));
+    let _ = ui.simulate(simulator::click());
+    press(&mut ui, Named::PageDown, Modifiers::empty());
+    settle(&mut ui);
+    assert_eq!(offset(&mut ui, &SIDE), PAGE, "after a press on the page");
     assert_eq!(offset(&mut ui, &OUTER), PAGE);
 }
 
