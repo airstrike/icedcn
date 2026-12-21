@@ -535,6 +535,7 @@ compose_widget!(iced_widget::Scrollable<'a, Message, El<'a, Message>, Theme> whe
 compose_widget!(iced_widget::Sensor<'a, (), Message, El<'a, Message>> where + Clone);
 compose_widget!(iced_widget::Space);
 compose_widget!(iced_widget::Stack<El<'a, Message>> where + Clone);
+compose_widget!(crate::sticky::Sticky<El<'a, Message>> where + Clone);
 #[cfg(feature = "svg")]
 compose_widget!(iced_widget::Svg<'a, Theme>);
 compose_widget!(iced_widget::Text<'a, Theme>);
