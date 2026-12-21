@@ -1035,7 +1035,7 @@ impl App {
 
         // `max-w-160 px-4 py-6 md:px-0 lg:py-8` below `--top-spacing` (16px at `lg`).
         let gutter = if width >= 768.0 { 0.0 } else { 16.0 };
-        let (top, bottom) = if desktop { (48.0, 32.0) } else { (24.0, 24.0) };
+        let (top, bottom): (f32, f32) = if desktop { (48.0, 32.0) } else { (24.0, 24.0) };
         // Room for the last heading to scroll up under the header, so On This
         // Page can mark it.
         let bottom = bottom.max(window.height - header - top);
