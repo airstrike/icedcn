@@ -662,3 +662,60 @@ fn a_borrowed_row_can_be_used_with_different_reader_messages() {
         .on_reader_change(|reader| reader.can_scroll_down)
         .into();
 }
+
+/// The pane is 10px taller than its viewport; the article holds it.
+fn overscroll(overscroll: icedcn_widget::scrollable::Overscroll) -> Nested {
+    use icedcn_widget::{column, scrollable};
+    let pane = scrollable(Space::new().width(160).height(82))
+        .id("snippet")
+        .height(72)
+        .width(160)
+        .overscroll(overscroll);
+    let article = scrollable(column![pane, Space::new().width(160).height(500)])
+        .id("article")
+        .width(160)
+        .height(150);
+    simulator(Element::from(article))
+}
+
+fn wheel(ui: &mut Nested, y: f32) {
+    ui.point_at(Point::new(50., 30.));
+    let _ = ui.simulate([Event::Mouse(mouse::Event::WheelScrolled {
+        delta: mouse::ScrollDelta::Pixels { x: 0., y: -y },
+    })]);
+    let _ = ui.simulate([Event::Window(
+        window::Event::RedrawRequested(Instant::now()),
+    )]);
+}
+
+#[test]
+fn a_contained_pane_keeps_the_wheel_at_its_end() {
+    use icedcn_widget::scrollable::Overscroll;
+    for (overscroll, article) in [(Overscroll::Auto, 30.), (Overscroll::Contain, 0.)] {
+        let mut ui = self::overscroll(overscroll);
+        wheel(&mut ui, 10.);
+        wheel(&mut ui, 30.);
+        let _ = offsets(&mut ui);
+        let mut offsets = NestedOffsets::default();
+        ui.operate(&mut offsets);
+        assert_eq!(
+            (offsets.snippet_y, offsets.article),
+            (10., article),
+            "{overscroll:?}"
+        );
+    }
+}
+
+#[test]
+fn a_contained_pane_keeps_a_touch_drag_at_its_end() {
+    use icedcn_widget::scrollable::Overscroll;
+    for (overscroll, article) in [(Overscroll::Auto, 22.), (Overscroll::Contain, 0.)] {
+        let mut ui = self::overscroll(overscroll);
+        press(&mut ui, 50., 60.);
+        drag(&mut ui, 50., 28.);
+        lift(&mut ui, 50., 28.);
+        press(&mut ui, 50., 60.);
+        drag(&mut ui, 50., 38.);
+        assert_eq!(offsets(&mut ui).1, article, "{overscroll:?}");
+    }
+}

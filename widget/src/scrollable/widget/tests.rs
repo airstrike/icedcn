@@ -1,5 +1,6 @@
 use super::{
-    Axis, Direction, Interaction, Offset, Scrollbar, Scrollbars, Source, State, Swipe, Target,
+    Axis, Direction, Interaction, Offset, Overscroll, Scrollbar, Scrollbars, Source, State, Swipe,
+    Target,
 };
 use iced_core::time::{Duration, Instant};
 use iced_core::{Event, Point, Rectangle, Size, Vector, mouse, touch};
@@ -30,7 +31,18 @@ fn event(state: &mut State, touch: touch::Event, visible: bool) {
         &event, VIEW, CONTENT, cursor, over, &rails, None, direction, true, false,
     );
     state.update(
-        &event, VIEW, CONTENT, cursor, over, None, direction, true, false, false, false,
+        &event,
+        VIEW,
+        CONTENT,
+        cursor,
+        over,
+        None,
+        direction,
+        true,
+        false,
+        false,
+        Overscroll::Auto,
+        false,
     );
 }
 
@@ -418,6 +430,7 @@ fn an_interrupted_parent_at_its_edge_does_not_preempt_the_child() {
         true,
         false,
         false,
+        Overscroll::Auto,
         false,
     );
     assert!(!update.capture);

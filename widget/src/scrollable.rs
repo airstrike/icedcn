@@ -3,8 +3,8 @@ mod element;
 pub mod widget;
 
 pub use widget::{
-    AbsoluteOffset, Anchor, AutoScroll, Direction, FADE, HIDE_DELAY, Rail, RelativeOffset,
-    Scrollbar, Scroller, Status, Style, StyleFn, Viewport, Visibility,
+    AbsoluteOffset, Anchor, AutoScroll, Direction, FADE, HIDE_DELAY, Overscroll, Rail,
+    RelativeOffset, Scrollbar, Scroller, Status, Style, StyleFn, Viewport, Visibility,
 };
 
 use crate::compose::{Compose, Inherited, View};
@@ -51,6 +51,7 @@ pub struct Scrollable<'a, Message, W> {
     auto_scroll: bool,
     focus_group: bool,
     keyboard_default: bool,
+    overscroll: Overscroll,
     visibility: Visibility,
     hide_delay: Duration,
     fade: Duration,
@@ -71,6 +72,7 @@ impl<'a, Message, W> Scrollable<'a, Message, W> {
             auto_scroll: false,
             focus_group: false,
             keyboard_default: false,
+            overscroll: Overscroll::Auto,
             visibility: Visibility::Always,
             hide_delay: HIDE_DELAY,
             fade: Duration::ZERO,
@@ -174,6 +176,14 @@ impl<'a, Message, W> Scrollable<'a, Message, W> {
         self
     }
 
+    /// What a wheel or touch scroll that starts over this scrollable does once it reaches
+    /// the end, like CSS's `overscroll-behavior`: [`Overscroll::Auto`] passes it on to the
+    /// scrollables around it, [`Overscroll::Contain`] keeps it. Auto by default.
+    pub fn overscroll(mut self, overscroll: Overscroll) -> Self {
+        self.overscroll = overscroll;
+        self
+    }
+
     /// Whether middle-click should trigger auto-scrolling. Off by default.
     pub fn auto_scroll(mut self, auto_scroll: bool) -> Self {
         self.auto_scroll = auto_scroll;
@@ -247,6 +257,7 @@ impl<'a, Message: 'a, W> Scrollable<'a, Message, W> {
             auto_scroll: self.auto_scroll,
             focus_group: self.focus_group,
             keyboard_default: self.keyboard_default,
+            overscroll: self.overscroll,
             visibility: self.visibility,
             hide_delay: self.hide_delay,
             fade: self.fade,
@@ -264,6 +275,7 @@ impl<'a, Message: 'a, W> Scrollable<'a, Message, W> {
             .hide_delay(self.hide_delay)
             .fade(self.fade)
             .keyboard_default(self.keyboard_default)
+            .overscroll(self.overscroll)
             .focus_group(self.focus_group);
 
         if let Some(id) = self.id {

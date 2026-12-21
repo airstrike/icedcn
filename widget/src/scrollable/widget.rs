@@ -145,6 +145,7 @@ pub struct Scrollable<
     smooth_scroll: bool,
     click_to_scroll: bool,
     keyboard_default: bool,
+    overscroll: Overscroll,
     visibility: Visibility,
     hide_delay: Duration,
     fade: Duration,
@@ -174,6 +175,7 @@ where
             smooth_scroll: true,
             click_to_scroll: false,
             keyboard_default: false,
+            overscroll: Overscroll::Auto,
             visibility: Visibility::Always,
             hide_delay: HIDE_DELAY,
             fade: Duration::ZERO,
@@ -378,6 +380,17 @@ where
         self
     }
 
+    /// Sets what happens to a wheel or touch scroll that starts over the
+    /// [`Scrollable`] once it reaches its end, like CSS's
+    /// `overscroll-behavior`: [`Overscroll::Auto`] passes it on to the
+    /// scrollables around it, [`Overscroll::Contain`] keeps it.
+    ///
+    /// By default, it is [`Overscroll::Auto`].
+    pub fn overscroll(mut self, overscroll: Overscroll) -> Self {
+        self.overscroll = overscroll;
+        self
+    }
+
     /// Sets when the scrollbars are shown. [`Visibility::Always`] by default.
     pub fn visibility(mut self, visibility: impl Into<Visibility>) -> Self {
         self.visibility = visibility.into();
@@ -567,6 +580,17 @@ pub enum Anchor {
     Start,
     /// Content is aligned to the end of the [`Viewport`].
     End,
+}
+
+/// What a [`Scrollable`] does with a wheel or touch scroll that starts over
+/// it once it reaches its end, like CSS's `overscroll-behavior`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Overscroll {
+    /// The scroll passes on to the scrollables around it.
+    #[default]
+    Auto,
+    /// The scroll stops at the end and goes no further.
+    Contain,
 }
 
 impl<Message, W, Theme> widget::Meta for Scrollable<'_, Message, W, Theme> where Theme: Catalog {}
@@ -962,6 +986,7 @@ where
                 self.smooth_scroll,
                 self.auto_scroll,
                 self.keyboard_default,
+                self.overscroll,
                 shell.is_event_captured(),
             );
 
@@ -3559,6 +3584,7 @@ impl State {
         smooth_scroll: bool,
         auto_scroll: bool,
         keyboard_default: bool,
+        overscroll: Overscroll,
         is_event_captured: bool,
     ) -> Update {
         let mut update = Update::default();
@@ -3604,7 +3630,9 @@ impl State {
                                 self.interaction = Interaction::TouchPending(swipe);
                                 return update;
                             }
-                            if !self.can_scroll(direction, delta, bounds, content, None) {
+                            if overscroll == Overscroll::Auto
+                                && !self.can_scroll(direction, delta, bounds, content, None)
+                            {
                                 self.interaction = Interaction::None;
                                 return update;
                             }
@@ -3713,6 +3741,7 @@ impl State {
                     None
                 };
                 if !self.can_scroll(direction, delta, bounds, content, target) {
+                    update.capture = overscroll == Overscroll::Contain;
                     return update;
                 }
                 if self.source == Some(Source::Touch) {

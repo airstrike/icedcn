@@ -888,7 +888,8 @@ impl App {
             .width(Fill)
             .height(Fill)
             .visibility(scrollable::Visibility::Scroll)
-            .fade(scrollable::FADE);
+            .fade(scrollable::FADE)
+            .overscroll(scrollable::Overscroll::Contain);
 
         sidebar::fixed(row![
             fade::fade(menu, |theme| theme.neutral.base.into()),
@@ -1112,13 +1113,15 @@ fn divider<'a>(sidebar: iced::Size) -> Element<'a, Message, Theme> {
 /// top-[calc(var(--header-height)+1px)] h-[90svh] w-(--sidebar-width) gap-4
 /// pb-8` after `--top-spacing`, with the links in a `px-8 scroll-fade
 /// scrollbar-none` region. Its thin scrollbar shows only while it scrolls, the
-/// sidebar's way.
+/// sidebar's way. Like nova's `overflow-hidden overscroll-none` column, a
+/// wheel over any of it stays with it.
 fn toc<'a>(page: &'a dyn page::Page, window: iced::Size) -> Element<'a, Message, Theme> {
     let links = scrollable::scrollable(container(page::toc(page)).width(Fill).padding([0, 32]))
         .width(Fill)
-        .height(Shrink)
+        .height(Fill)
         .visibility(scrollable::Visibility::Scroll)
-        .fade(scrollable::FADE);
+        .fade(scrollable::FADE)
+        .overscroll(scrollable::Overscroll::Contain);
     let column = container(fade::fade(links, |theme| theme.neutral.base.into()))
         .padding(Padding::ZERO.top(33).bottom(32))
         .width(288)
