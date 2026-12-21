@@ -108,7 +108,11 @@ impl State {
         }
     }
 
-    pub fn view(&self, width: f32) -> Element<'_, Message, Theme> {
+    pub fn view<'a>(
+        &'a self,
+        width: f32,
+        header: Element<'a, Message, Theme>,
+    ) -> Element<'a, Message, Theme> {
         if let Some(open) = self.open {
             let (title, max_width, example) = match open {
                 Open::Glyphs => (
@@ -137,6 +141,7 @@ impl State {
                 ),
             };
             return column![
+                header,
                 container(
                     button("← All examples")
                         .anchor()
@@ -150,13 +155,14 @@ impl State {
             .height(Fill)
             .into();
         }
-        gallery::view(&self.glyphs.sample, width, self.platform)
+        gallery::view(&self.glyphs.sample, width, self.platform, header)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use iced::widget::Space;
     use iced_test::core::Settings;
     use iced_test::core::widget::Operation;
     use iced_test::core::widget::operation::{Scrollable, TextInput};
@@ -165,6 +171,11 @@ mod tests {
     use icedcn::widget::Id;
     use icedcn::{Rectangle, Vector};
 
+    /// The gallery alone, without the app's header.
+    fn no_header<'a>() -> Element<'a, Message, Theme> {
+        Space::new().boxed()
+    }
+
     #[test]
     fn gallery_centers_the_previews_and_stacks_them_on_narrow_screens() {
         let state = State::default();
@@ -172,7 +183,7 @@ mod tests {
             let mut ui = Simulator::with_size(
                 Settings::default(),
                 iced::Size::new(width, 1500.),
-                state.view(width),
+                state.view(width, no_header()),
             );
             let heading = ui.find("Examples").unwrap().bounds();
             let first = ui.find("Glyphs").unwrap().bounds();
@@ -204,7 +215,7 @@ mod tests {
             let mut ui = Simulator::with_size(
                 Settings::default(),
                 iced::Size::new(1200., 800.),
-                state.view(1200.),
+                state.view(1200., no_header()),
             );
             let title = ui.find(label).unwrap().bounds();
             ui.point_at([title.x + 145., title.y - 130.]);
@@ -223,7 +234,7 @@ mod tests {
         let mut ui = Simulator::with_size(
             Settings::default(),
             iced::Size::new(1200., 800.),
-            state.view(1200.),
+            state.view(1200., no_header()),
         );
         ui.click("Shaders").unwrap();
         ui.click("Navigation").unwrap();
@@ -245,7 +256,7 @@ mod tests {
         let mut ui = Simulator::with_size(
             Settings::default(),
             iced::Size::new(1200., 800.),
-            state.view(1200.),
+            state.view(1200., no_header()),
         );
         ui.click("View source").unwrap();
         let mut messages = ui.into_messages();
@@ -264,7 +275,7 @@ mod tests {
         let mut ui = Simulator::with_size(
             Settings::default(),
             iced::Size::new(1200., 800.),
-            state.view(1200.),
+            state.view(1200., no_header()),
         );
         for _ in 0..6 {
             let mut next = focusable::focus_next::<()>();
@@ -291,14 +302,16 @@ mod tests {
         for width in [390., 1440.] {
             let mut state = State::default();
             let size = iced::Size::new(width, 900.);
-            let mut ui = Simulator::with_size(Settings::default(), size, state.view(width));
+            let mut ui =
+                Simulator::with_size(Settings::default(), size, state.view(width, no_header()));
             ui.click("Glyphs").unwrap();
             let Some(Message::Example(event)) = ui.into_messages().next() else {
                 panic!("the card should open Glyphs");
             };
             let _ = state.update(event);
             assert_eq!(state.open(), Some(Open::Glyphs));
-            let mut ui = Simulator::with_size(Settings::default(), size, state.view(width));
+            let mut ui =
+                Simulator::with_size(Settings::default(), size, state.view(width, no_header()));
             ui.click("Choose image").unwrap();
             assert!(matches!(
                 ui.into_messages().next(),
@@ -313,7 +326,7 @@ mod tests {
         let mut ui = Simulator::with_size(
             Settings::default(),
             iced::Size::new(1440., 1200.),
-            state.view(1440.),
+            state.view(1440., no_header()),
         );
         ui.click("Playground").unwrap();
         let Some(Message::Example(event)) = ui.into_messages().next() else {
@@ -337,7 +350,7 @@ mod tests {
             let mut ui = Simulator::with_size(
                 Settings::default(),
                 iced::Size::new(width, 1200.),
-                state.view(width),
+                state.view(width, no_header()),
             );
             let mut editors = Editors::default();
             ui.operate(&mut editors);
@@ -410,7 +423,7 @@ mod tests {
         let mut ui = Simulator::with_size(
             Settings::default(),
             iced::Size::new(1440., 900.),
-            state.view(1440.),
+            state.view(1440., no_header()),
         );
         let frame = ui.find(Id::from("example-window")).unwrap().bounds();
         let back = ui.find("← All examples").unwrap().bounds();
@@ -424,7 +437,7 @@ mod tests {
         let mut ui = Simulator::with_size(
             Settings::default(),
             iced::Size::new(1440., 900.),
-            state.view(1440.),
+            state.view(1440., no_header()),
         );
         ui.find(state.receipts.title()).unwrap();
         ui.find("Save").unwrap();

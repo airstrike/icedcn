@@ -20,7 +20,10 @@ use crate::icon;
 #[cfg(test)]
 mod tests;
 
-pub(super) fn view<'a>(width: f32) -> Element<'a, Message, Theme> {
+pub(super) fn view<'a>(
+    header: Element<'a, Message, Theme>,
+    width: f32,
+) -> Element<'a, Message, Theme> {
     let desktop = width >= 1280.;
     let mobile = width < 720.;
     let hero = column![
@@ -92,30 +95,29 @@ pub(super) fn view<'a>(width: f32) -> Element<'a, Message, Theme> {
             .into()
     };
 
-    scrollable(
-        container(
-            column![
-                container(hero)
-                    .padding(
-                        Padding::ZERO
-                            .top(if mobile { 40. } else { 72. })
-                            .bottom(if mobile { 40. } else { 64. })
-                    )
-                    .width(Fill),
-                gallery,
-                container(footer).padding([32, 0]),
-            ]
-            .width(Fill)
-            .max_width(1552.),
-        )
-        .padding([0, if mobile { 16 } else { 24 }])
-        .center_x(Fill),
+    let page = container(
+        column![
+            container(hero)
+                .padding(
+                    Padding::ZERO
+                        .top(if mobile { 40. } else { 72. })
+                        .bottom(if mobile { 40. } else { 64. })
+                )
+                .width(Fill),
+            gallery,
+            container(footer).padding([32, 0]),
+        ]
+        .width(Fill)
+        .max_width(1552.),
     )
-    .id("home-gallery")
-    .keyboard_default(true)
-    .height(Fill)
-    .width(Fill)
-    .into()
+    .padding([0, if mobile { 16 } else { 24 }])
+    .center_x(Fill);
+    scrollable(column![header, page].width(Fill))
+        .id("home-gallery")
+        .keyboard_default(true)
+        .height(Fill)
+        .width(Fill)
+        .into()
 }
 
 fn panel<'a, Message: 'a>(content: impl Into<View<'a, Message>>) -> View<'a, Message> {

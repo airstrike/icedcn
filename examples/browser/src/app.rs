@@ -15,10 +15,10 @@ use iced::font::set_defaults;
 use iced::mouse::Interaction;
 use iced::theme::Mode;
 use iced::widget::operation::scrollable::{RelativeOffset, snap_to};
-use iced::widget::{column, keyed_column, operation, row, space, stack};
+use iced::widget::{Id, column, keyed_column, operation, row, space, stack};
 use iced::{Subscription, Task, clipboard, system, window};
 use icedcn::Alignment::Start;
-use icedcn::widget::{Widget, responsive, scrollable};
+use icedcn::widget::{Widget, responsive, scrollable, sticky};
 use route::Route;
 use std::time::Duration;
 
@@ -40,6 +40,17 @@ use crate::sleep;
 use crate::{font, fonts};
 
 const PINNED_FONTS: &[&str] = &["Geist", "Inter"];
+
+/// The sticky header of a component page, which anchors scroll clear of.
+pub const HEADER: Id = Id::new("header");
+
+/// The article column of a component page, for Select All.
+const ARTICLE: Id = Id::new("article");
+
+/// The header's height: `--header-height`, 64px from `lg` and 56px below.
+pub fn header_height(width: f32) -> f32 {
+    if width >= 1024.0 { 64.0 } else { 56.0 }
+}
 
 pub struct App {
     dark_mode: bool,
@@ -707,7 +718,7 @@ impl App {
                 if self.search || self.fonts_open || !matches!(self.destination, Route::Page(_)) {
                     Task::none()
                 } else {
-                    select_all(self.pages[self.current_page].scrollable_id())
+                    select_all(ARTICLE)
                 }
             }
             Message::FocusNext if self.showing_examples() && !self.search && !self.fonts_open => {
@@ -815,7 +826,7 @@ impl App {
 
     /// The docs sidebar: `--sidebar-width` (288px) inside the window's `px-2`,
     /// `top-[calc(var(--header-height)+0.6rem)]` and `h-[calc(100svh-10rem)]`.
-    fn sidebar(&self) -> Element<'_, Message, Theme> {
+    fn sidebar(&self, height: f32) -> Element<'_, Message, Theme> {
         use icedcn::widget::sidebar::menu::button;
 
         // `SidebarGroupLabel` is `h-8 px-2`; the menu button's 1px inset below
@@ -885,7 +896,7 @@ impl App {
         ])
         .padding(Padding::ZERO.top(9.6).right(8).bottom(86.4).left(8))
         .width(296)
-        .height(Fill)
+        .height(height)
         .style(theme::sidebar::Default + Bg::Background)
         .into()
     }
@@ -926,25 +937,20 @@ impl App {
 
     fn content(&self) -> Element<'_, Message, Theme> {
         let width = self.width;
-        let header = self.header(width);
-
         if let Route::NotFound(path) = &self.destination {
-            return column![header, not_found::view(path)]
+            return column![self.header(width), not_found::view(path)]
                 .width(Fill)
                 .height(Fill)
                 .boxed();
         }
 
         if self.destination == Route::Home {
-            return column![header, home::view(width)]
-                .width(Fill)
-                .height(Fill)
-                .boxed();
+            return home::view(self.top_bar(width), width);
         }
 
         if self.destination == Route::Create {
             return column![
-                header,
+                self.header(width),
                 self.create.view_embedded(width).map(Message::Create)
             ]
             .width(Fill)
@@ -953,16 +959,31 @@ impl App {
         }
 
         if self.showing_examples() {
-            return toaster(
-                column![header, self.examples.view(width)]
-                    .width(Fill)
-                    .height(Fill)
-                    .boxed(),
-            )
-            .position(toast::Position::TopCenter)
-            .into();
+            return toaster(self.examples.view(width, self.top_bar(width)))
+                .position(toast::Position::TopCenter)
+                .into();
         }
 
+        toaster(responsive(move |window| self.docs(header_height(width), window)).boxed())
+            .position(toast::Position::TopCenter)
+            .into()
+    }
+
+    /// The header as nova's `sticky top-0` bar: on the page's background, held
+    /// at the top of the page scroller it opens.
+    fn top_bar(&self, width: f32) -> Element<'_, Message, Theme> {
+        let bar = container(self.header(width))
+            .id(HEADER)
+            .width(Fill)
+            .style(theme::container::PageBackground);
+        sticky(bar, 0).boxed()
+    }
+
+    /// A component page, laid out like nova's docs: the page scroller holds
+    /// the whole page, with the header, the sidebar and On This Page sticky
+    /// in it, so keys and the wheel reach it wherever its children leave them.
+    fn docs(&self, header: f32, window: iced::Size) -> Element<'_, Message, Theme> {
+        let width = self.width;
         let current = &*self.pages[self.current_page];
         let meta = current.meta();
         let title = text::h1(meta.title);
@@ -1024,37 +1045,34 @@ impl App {
             left: gutter,
         })
         .width(Fill.max(page::WIDE));
-        // The column scrolls to the window's edge, like the page, and keeps the
-        // `px-2` gutter and the table of contents' `--sidebar-width` clear.
-        let content = container(article).center_x(Fill).padding(
+        // `px-2` gutter below `lg`; from `xl` On This Page takes the right side.
+        let content = container(article.id(ARTICLE)).center_x(Fill).padding(
             Padding::ZERO
-                .right(if wide { 296.0 } else { 8.0 })
+                .right(if wide { 0.0 } else { 8.0 })
                 .left(if desktop { 0.0 } else { 8.0 }),
         );
-        let main = scrollable::scrollable(content)
+
+        let mut columns = row![].width(Fill).align_y(Start);
+        if desktop {
+            columns = columns.push(sticky(self.sidebar(window.height - header), header).boxed());
+        }
+        columns = columns.push(Element::from(content));
+        if wide && page::has_toc(current) {
+            columns = columns
+                .push(sticky(toc(current, window), header).boxed())
+                .push(space().width(8).boxed());
+        }
+        let main = scrollable::scrollable(column![self.top_bar(width), columns.boxed()])
             .width(Fill)
             .height(Fill)
             .keyboard_default(true)
             .id(current.scrollable_id());
 
-        let mut docs = stack![Element::from(main)].width(Fill).height(Fill);
-        if wide && page::has_toc(current) {
-            docs = docs.push(responsive(move |area| toc(current, area)).boxed());
-        }
+        let mut page = stack![Element::from(main)].width(Fill).height(Fill);
         if let Some(bar) = self.find_bar(width) {
-            docs = docs.push(bar);
+            page = page.push(bar);
         }
-        let mut body = row![].width(Fill).height(Fill);
-        if desktop {
-            body = body.push(self.sidebar());
-        }
-        body = body.push(docs.boxed());
-
-        let layout = column![header, body].width(Fill).height(Fill);
-
-        toaster(layout.boxed())
-            .position(toast::Position::TopCenter)
-            .into()
+        page.boxed()
     }
 }
 
@@ -1094,8 +1112,8 @@ fn divider<'a>(sidebar: iced::Size) -> Element<'a, Message, Theme> {
 /// top-[calc(var(--header-height)+1px)] h-[90svh] w-(--sidebar-width) gap-4
 /// pb-8` after `--top-spacing`, with the links in a `px-8 scroll-fade
 /// scrollbar-none` region. Its thin scrollbar shows only while it scrolls, the
-/// sidebar's way. `area` is the window below the 64px header.
-fn toc<'a>(page: &'a dyn page::Page, area: iced::Size) -> Element<'a, Message, Theme> {
+/// sidebar's way.
+fn toc<'a>(page: &'a dyn page::Page, window: iced::Size) -> Element<'a, Message, Theme> {
     let links = scrollable::scrollable(container(page::toc(page)).width(Fill).padding([0, 32]))
         .width(Fill)
         .height(Shrink)
@@ -1104,6 +1122,6 @@ fn toc<'a>(page: &'a dyn page::Page, area: iced::Size) -> Element<'a, Message, T
     let column = container(fade::fade(links, |theme| theme.neutral.base.into()))
         .padding(Padding::ZERO.top(33).bottom(32))
         .width(288)
-        .height(1.0 + 0.9 * (area.height + 64.0));
-    row![space::horizontal(), Element::from(column), space().width(8)].boxed()
+        .height(1.0 + 0.9 * window.height);
+    column.into()
 }

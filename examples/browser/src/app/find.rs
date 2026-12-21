@@ -222,8 +222,8 @@ impl App {
                 ..Style::default()
             });
 
-        // The article column's centering and gutters, so the bar sits at its
-        // right edge.
+        // The article column's centering and gutters, below the header and
+        // clear of the sidebar, so the bar sits at its right edge.
         let wide = width >= 1280.0;
         let desktop = width >= 1024.0;
         let placed = container(bar)
@@ -236,9 +236,9 @@ impl App {
                 .center_x(Fill)
                 .padding(
                     Padding::ZERO
-                        .top(12.0)
+                        .top(super::header_height(width) + 12.0)
                         .right(if wide { 296.0 } else { 8.0 } + gutter)
-                        .left(if desktop { 0.0 } else { 8.0 } + gutter),
+                        .left(if desktop { 296.0 } else { 8.0 } + gutter),
                 )
                 .into(),
         )

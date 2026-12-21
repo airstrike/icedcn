@@ -4,10 +4,12 @@ use std::time::Instant;
 use super::route::Route;
 use browser_routing::Route as _;
 use iced::advanced::widget::operation::{Animation, scrollable};
+use iced::widget::Space;
 use iced::widget::scrollable::AbsoluteOffset;
 use iced::{Event, window};
 use iced_test::core::Settings;
 use iced_test::simulator::Simulator;
+use icedcn::widget::Widget;
 
 use super::not_found;
 use crate::{Browser, Message, examples};
@@ -173,7 +175,7 @@ fn home_actions_route_at_desktop_and_mobile_widths() {
             let mut ui = Simulator::with_size(
                 Settings::default(),
                 iced::Size::new(width, 1000.),
-                super::home::view(width),
+                super::home::view(Space::new().boxed(), width),
             );
             let bounds = ui.find(label).unwrap().bounds();
             assert!(bounds.x >= 0. && bounds.x + bounds.width <= width);

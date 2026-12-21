@@ -1523,8 +1523,6 @@ impl State {
     }
 
     pub fn update(&mut self, event: &Message) -> Task<super::Message> {
-        use icedcn::widget::operation::scroll;
-
         match event {
             Message::Loaded(sources) => {
                 let articles: BTreeSet<_> = flatten(self.blocks)
@@ -1614,13 +1612,13 @@ impl State {
             Message::Reveal(id) => self
                 .anchor(id)
                 .and_then(|anchor| self.target(anchor))
-                .map(|target| scroll::scroll_into_view(self.scrollable_id.clone(), target))
+                .map(|target| reveal(self.scrollable_id.clone(), target))
                 .unwrap_or_else(Task::none),
             Message::ScrollTo(idx) => self
                 .block_ids
                 .get(*idx)
                 .cloned()
-                .map(|id| scroll::scroll_into_view(self.scrollable_id.clone(), id))
+                .map(|id| reveal(self.scrollable_id.clone(), id))
                 .unwrap_or_else(Task::none),
             Message::ExpandCode(idx) => {
                 self.code_expanded.insert(*idx);
@@ -1730,4 +1728,29 @@ pub fn extract_code_from_markdown(raw: &str) -> String {
     } else {
         out.join("\n")
     }
+}
+
+/// Scroll the page so `child` sits just below the sticky header, as nova's
+/// `scroll-m` keeps a heading clear of it.
+fn reveal<T: Send + 'static>(page: Id, child: Id) -> Task<T> {
+    use iced::widget::operation::Animation;
+    use iced::widget::operation::scrollable::{AbsoluteOffset, scroll_to};
+    use iced::widget::selector::find;
+
+    find(page.clone()).and_then(move |scroller| {
+        let (page, child) = (page.clone(), child.clone());
+        find(crate::app::HEADER).and_then(move |header| {
+            let (page, top) = (page.clone(), scroller.bounds().y + header.bounds().height);
+            find(child.clone()).and_then(move |child| {
+                scroll_to(
+                    page.clone(),
+                    AbsoluteOffset {
+                        x: None,
+                        y: Some(child.bounds().y - top),
+                    },
+                    Animation::Instant,
+                )
+            })
+        })
+    })
 }

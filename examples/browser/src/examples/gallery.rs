@@ -18,7 +18,12 @@ pub(crate) const RECEIPTS: &str =
 pub(crate) const PLAYGROUND: &str =
     "Edit a Rust program and see its output or errors alongside the code as you type.";
 
-pub(super) fn view(image: &Source, width: f32, platform: Platform) -> Element<'_, Message, Theme> {
+pub(super) fn view<'a>(
+    image: &'a Source,
+    width: f32,
+    platform: Platform,
+    header: Element<'a, Message, Theme>,
+) -> Element<'a, Message, Theme> {
     let nebula = glyphs(image)
         .content_fit(ContentFit::Cover)
         .filter(Filter {
@@ -77,15 +82,14 @@ pub(super) fn view(image: &Source, width: f32, platform: Platform) -> Element<'_
         .spacing(28)
         .width(Fill)
         .max_width(1100.);
-    scrollable::scrollable(
-        container(content)
-            .padding(if width < 680. { 16 } else { 32 })
-            .center_x(Fill),
-    )
-    .keyboard_default(true)
-    .height(Fill)
-    .width(Fill)
-    .into()
+    let page = container(content)
+        .padding(if width < 680. { 16 } else { 32 })
+        .center_x(Fill);
+    scrollable::scrollable(column![header, page].width(Fill))
+        .keyboard_default(true)
+        .height(Fill)
+        .width(Fill)
+        .into()
 }
 
 fn tile<'a>(
