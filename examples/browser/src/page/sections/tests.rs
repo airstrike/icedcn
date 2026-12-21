@@ -38,7 +38,7 @@ fn a_hidden_toc_resumes_at_the_current_viewport_and_reports_each_change_once() {
         );
         bus.drain()
             .map(|(m, _)| match m {
-                Message::Page(7, page::Message::VisibleSections(indices)) => indices,
+                Message::Page(7, page::Message::VisibleSections(indices, _)) => indices,
                 _ => panic!("unexpected section message"),
             })
             .collect::<Vec<_>>()

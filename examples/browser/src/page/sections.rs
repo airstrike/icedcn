@@ -51,16 +51,27 @@ impl<'a> Sections<'a> {
                 .min(viewport.distance(position + Vector::from(child.size)))
                 <= 50.
         });
-        if last.report.as_ref().is_some_and(|(page, indices)| {
-            *page == self.page_index && indices.iter().copied().eq(visible.clone())
+        // The reading line sits as far down the viewport as the viewport sits
+        // down the column: at the top of the viewport before the column is
+        // scrolled, at the bottom once its end is in view.
+        let above = top.max(0.);
+        let below = (layout.bounds().height - end).max(0.);
+        let line = top + viewport.height * (above / (above + below).max(f32::EPSILON));
+        let reading = children
+            .partition_point(|row| row.translation.y <= line)
+            .saturating_sub(1);
+        if last.report.as_ref().is_some_and(|(page, indices, block)| {
+            *page == self.page_index
+                && *block == reading
+                && indices.iter().copied().eq(visible.clone())
         }) {
             return;
         }
         let indices: BTreeSet<_> = visible.collect();
-        last.report = Some((self.page_index, indices.clone()));
+        last.report = Some((self.page_index, indices.clone(), reading));
         shell.publish(Message::Page(
             self.page_index,
-            page::Message::VisibleSections(indices),
+            page::Message::VisibleSections(indices, reading),
         ));
     }
 }
@@ -97,7 +108,7 @@ struct Visibility {
     layout: flex::Cache,
     buttons: HashSet<mouse::Button>,
     fingers: HashSet<touch::Finger>,
-    report: Option<(usize, BTreeSet<usize>)>,
+    report: Option<(usize, BTreeSet<usize>, usize)>,
 }
 
 impl Meta for Sections<'_> {}

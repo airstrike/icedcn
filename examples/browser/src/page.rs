@@ -260,7 +260,8 @@ pub enum Message {
     Notice(String, String),
     CodeBlock(code_block::Event),
     FileSelected(Option<String>),
-    VisibleSections(BTreeSet<usize>),
+    /// The blocks in view, and the block under the reading line.
+    VisibleSections(BTreeSet<usize>, usize),
     /// Scroll to a flat block index.
     ScrollTo(usize),
     /// Scroll to the heading or card with this anchor id.
@@ -811,15 +812,15 @@ pub fn toc<'a>(page: &'a dyn Page) -> View<'a, super::Message> {
         1.0 - (1.0 - TOC_ALPHA_FLOOR) * distance
     };
 
-    // The "active" TOC entry mirrors docs-toc: whichever entry currently
-    // sits at rank-center of the sensor-visible set is the one the
-    // reader is reading. Empty-visible-set pages have no active entry.
-    let active_index: Option<usize> = if toc_count == 0 {
-        None
-    } else {
-        let center = (toc_count - 1) / 2;
-        visible_in_toc.get(center).copied()
-    };
+    // The active entry is the section holding the reading line. Blocks
+    // before the first entry belong to it.
+    let active_index = entries
+        .get(
+            entries
+                .partition_point(|(i, _, _)| *i <= st.reading)
+                .saturating_sub(1),
+        )
+        .map(|(i, _, _)| *i);
 
     use iced_widget::button::StyleFn;
     use theme::button::{Status, Style};
@@ -1347,6 +1348,8 @@ pub struct State {
     pub md_titles: HashMap<&'static str, Option<String>>,
     /// Sections in the last mounted table of contents, indexed by flat block position.
     pub visible: BTreeSet<usize>,
+    /// The flat block under the reading line.
+    pub reading: usize,
     /// Per-flat-block widget ids for `scroll_into_view` and sensors.
     /// `block_ids.len() == flatten(blocks).len()`.
     pub block_ids: Vec<Id>,
@@ -1381,6 +1384,7 @@ impl State {
             md_raw: HashMap::new(),
             md_titles: HashMap::new(),
             visible: BTreeSet::new(),
+            reading: 0,
             block_ids: (0..flat_count).map(|_| Id::unique()).collect(),
             scrollable_id: Id::unique(),
             code_expanded: BTreeSet::new(),
@@ -1593,8 +1597,9 @@ impl State {
                 }),
                 None => open_link(url),
             },
-            Message::VisibleSections(indices) => {
+            Message::VisibleSections(indices, reading) => {
                 self.visible.clone_from(indices);
+                self.reading = *reading;
                 Task::none()
             }
             Message::ScrollTo(idx) if self.loading() => {
