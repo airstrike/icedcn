@@ -162,12 +162,13 @@ impl<'a, Message, W> Scrollable<'a, Message, W> {
     }
 
     /// Take the scroll keys (`Space`, `Page Up` / `Page Down`, `Home` / `End`, the arrows)
-    /// that no other scrollable took, like a web page's main scroller. Set it on an app's
-    /// main content. Off by default.
+    /// that no other scrollable took, like a web page's main scroller. Off by default.
     ///
     /// Any scrollable takes the keys after a press inside it that its content left
     /// uncaptured. It wins over this one only when it gets the key first: inside this one,
-    /// on a layer above it, or before it in its row or column.
+    /// on a layer above it, or before it in its row or column. Set it on the scrollable that
+    /// holds the whole page, as a web page's document does, with the header and sidebars
+    /// `sticky` inside it, and every other scrollable is inside this one.
     pub fn keyboard_default(mut self, keyboard_default: bool) -> Self {
         self.keyboard_default = keyboard_default;
         self

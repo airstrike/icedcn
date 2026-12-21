@@ -368,7 +368,9 @@ where
     ///
     /// The keys reach it only after the widgets before it in event order,
     /// so a pressed [`Scrollable`] wins when it is inside this one,
-    /// on a layer above it, or before it in its row or column.
+    /// on a layer above it, or before it in its row or column. Set it on the
+    /// [`Scrollable`] that holds the whole page, as a web page's document
+    /// does, and every other one is inside it.
     ///
     /// By default, it is disabled.
     pub fn keyboard_default(mut self, keyboard_default: bool) -> Self {
