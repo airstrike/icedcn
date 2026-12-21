@@ -84,6 +84,7 @@ pub mod slider;
 #[cfg(feature = "spinner")]
 pub mod spinner;
 mod status_shimmer;
+pub mod sticky;
 pub mod switch;
 pub mod table;
 pub mod tabs;
@@ -356,6 +357,8 @@ pub use tabs::tabs;
 pub use dialog::dialog;
 
 pub use sheet::sheet;
+
+pub use sticky::sticky;
 
 /// Create a [`Progress`] bar with the given value (0..=100).
 pub fn progress<'a, Message: 'a>(value: f32) -> Progress<'a, Message> {
