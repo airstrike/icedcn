@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use iced_core::animation::Easing;
 use iced_core::time::Instant;
-use iced_core::{Animation, Background, Color};
+use iced_core::{Animation, Background};
 
 /// How long a popover or hover card fades: nova's `duration-100` on
 /// `cn-popover-content` and `cn-hover-card-content`.
@@ -16,10 +16,8 @@ pub const POPOVER: Duration = Duration::from_millis(100);
 /// duration, so tw-animate-css's `animate-in` default, 150 ms, applies.
 pub const TOOLTIP: Duration = Duration::from_millis(150);
 
-/// The background between `off` and `on` as `animation` runs. Colors blend as in CSS, each
-/// weighed by its alpha: otherwise a faint light color would show at half strength on its way
-/// in, as a flash. A gradient has nothing to blend with, so the background is the one the
-/// animation is heading for.
+/// The background between `off` and `on` as `animation` runs. Colors blend. A gradient has
+/// nothing to blend with, so the background is the one the animation is heading for.
 pub(crate) fn background(
     animation: &Animation<bool>,
     off: Background,
@@ -28,27 +26,10 @@ pub(crate) fn background(
 ) -> Background {
     match (off, on) {
         (Background::Color(off), Background::Color(on)) => {
-            let progress = animation.interpolate(0.0, 1.0, now);
-            premultiplied(off, on, progress).into()
+            animation.interpolate(off, on, now).into()
         }
         (_, on) if animation.value() => on,
         (off, _) => off,
-    }
-}
-
-/// Mix two colors in sRGB with their channels premultiplied by alpha.
-fn premultiplied(from: Color, to: Color, progress: f32) -> Color {
-    let (before, after) = (from.a * (1.0 - progress), to.a * progress);
-    let alpha = before + after;
-    if alpha <= 0.0 {
-        return Color { a: 0.0, ..to };
-    }
-    let channel = |from: f32, to: f32| (from * before + to * after) / alpha;
-    Color {
-        r: channel(from.r, to.r),
-        g: channel(from.g, to.g),
-        b: channel(from.b, to.b),
-        a: alpha,
     }
 }
 
@@ -160,7 +141,7 @@ impl Fade {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use iced_core::gradient;
+    use iced_core::{Color, gradient};
 
     #[test]
     fn a_fade_runs_from_hidden_to_shown_and_back() {
@@ -231,23 +212,5 @@ mod tests {
             panic!("not a color: {blend:?}");
         };
         assert!(gray.r > 0.1 && gray.r < 0.9, "{gray:?}");
-    }
-
-    #[test]
-    fn a_faint_color_never_shows_stronger_than_it_ends() {
-        let page = Color::from_rgb(0.08, 0.08, 0.1);
-        let faint = Color::WHITE.scale_alpha(0.12);
-        let shown = |color: Color| color.r * color.a + page.r * (1.0 - color.a);
-        let mut last = shown(page);
-        for step in 0..=20 {
-            let now = shown(premultiplied(page, faint, step as f32 / 20.0));
-            assert!(
-                now >= last - 1e-4 && now <= shown(faint) + 1e-4,
-                "{step}: {now}"
-            );
-            last = now;
-        }
-        assert_eq!(premultiplied(Color::TRANSPARENT, faint, 0.5).r, 1.0);
-        assert_eq!(premultiplied(faint, Color::TRANSPARENT, 1.0).a, 0.0);
     }
 }
