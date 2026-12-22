@@ -4,9 +4,9 @@
 
 use std::time::Duration;
 
-use iced_core::Animation;
 use iced_core::animation::Easing;
 use iced_core::time::Instant;
+use iced_core::{Animation, Background};
 
 /// How long a popover or hover card fades: nova's `duration-100` on
 /// `cn-popover-content` and `cn-hover-card-content`.
@@ -15,6 +15,23 @@ pub const POPOVER: Duration = Duration::from_millis(100);
 /// How long a tooltip fades: nova's `cn-tooltip-content` names no
 /// duration, so tw-animate-css's `animate-in` default, 150 ms, applies.
 pub const TOOLTIP: Duration = Duration::from_millis(150);
+
+/// The background between `off` and `on` as `animation` runs. Colors blend. A gradient has
+/// nothing to blend with, so the background is the one the animation is heading for.
+pub(crate) fn background(
+    animation: &Animation<bool>,
+    off: Background,
+    on: Background,
+    now: Instant,
+) -> Background {
+    match (off, on) {
+        (Background::Color(off), Background::Color(on)) => {
+            animation.interpolate(off, on, now).into()
+        }
+        (_, on) if animation.value() => on,
+        (off, _) => off,
+    }
+}
 
 /// Evaluate a cubic-bezier curve at parameter `x`.
 ///
@@ -124,6 +141,7 @@ impl Fade {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use iced_core::{Color, gradient};
 
     #[test]
     fn a_fade_runs_from_hidden_to_shown_and_back() {
@@ -157,5 +175,42 @@ mod tests {
         assert_eq!(ease(1.0), 1.0);
         // CSS `ease` is ahead of linear at its midpoint.
         assert!(ease(0.5) > 0.75, "{}", ease(0.5));
+    }
+
+    /// A transition that starts now, and the middle of it.
+    fn halfway(from: bool) -> (Animation<bool>, Instant) {
+        let start = Instant::now();
+        let animation = Animation::new(from).duration(TOOLTIP).go(!from, start);
+        (animation, start + TOOLTIP / 2)
+    }
+
+    #[test]
+    fn a_gradient_stays_while_a_background_fades() {
+        let gradient = |color| {
+            let linear = gradient::Linear::new(0.0).add_stop(0.0, color);
+            Background::from(linear)
+        };
+        let (off, on) = (gradient(Color::BLACK), gradient(Color::WHITE));
+        let color = Background::Color(Color::WHITE);
+        for (off, on) in [(&off, &off), (&off, &on), (&color, &on), (&off, &color)] {
+            for (from, target) in [(false, on), (true, off)] {
+                let (animation, now) = halfway(from);
+                assert!(animation.is_animating(now));
+                assert_eq!(
+                    &background(&animation, off.clone(), on.clone(), now),
+                    target
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn colors_blend_while_a_background_fades() {
+        let (animation, now) = halfway(false);
+        let blend = background(&animation, Color::BLACK.into(), Color::WHITE.into(), now);
+        let Background::Color(gray) = blend else {
+            panic!("not a color: {blend:?}");
+        };
+        assert!(gray.r > 0.1 && gray.r < 0.9, "{gray:?}");
     }
 }

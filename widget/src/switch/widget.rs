@@ -12,6 +12,7 @@
 //!   impl on `iced_core::Theme` (sweeten's stock fallback) keeps working.
 //!
 //! [`toggler`]: https://docs.iced.rs/iced/widget/toggler/
+use crate::animation;
 use crate::core::alignment;
 use crate::core::animation::Easing;
 use crate::core::border;
@@ -662,23 +663,18 @@ where
                 let off = theme.style(&self.class, track_status.with_toggled(false));
                 let on = theme.style(&self.class, track_status.with_toggled(true));
 
-                // Only `Background::Color` is interpolable here; fall back to
-                // transparent for gradients so the draw code stays simple.
-                let bg_color = |bg: &Background| match bg {
-                    Background::Color(c) => *c,
-                    Background::Gradient(_) => Color::TRANSPARENT,
-                };
-
-                let background = Background::Color(state.animation.interpolate(
-                    bg_color(&off.background),
-                    bg_color(&on.background),
+                let background = animation::background(
+                    &state.animation,
+                    off.background.clone(),
+                    on.background.clone(),
                     now,
-                ));
-                let foreground = Background::Color(state.animation.interpolate(
-                    bg_color(&off.foreground),
-                    bg_color(&on.foreground),
+                );
+                let foreground = animation::background(
+                    &state.animation,
+                    off.foreground.clone(),
+                    on.foreground.clone(),
                     now,
-                ));
+                );
 
                 // Snap non-color fields to the animation's current target —
                 // interpolating border widths/radius/padding shimmers.

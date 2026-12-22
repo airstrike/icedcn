@@ -32,6 +32,7 @@
 use super::group::{Join, join};
 use std::time::Duration;
 
+use crate::animation;
 use crate::core::Animation;
 use crate::core::animation::Easing;
 use crate::core::border::{self, Border};
@@ -384,7 +385,7 @@ impl Default for State {
 fn transition() -> Animation<bool> {
     Animation::new(false)
         .easing(Easing::Custom(|t| {
-            crate::animation::cubic_bezier(0.4, 0.0, 0.2, 1.0, t)
+            animation::cubic_bezier(0.4, 0.0, 0.2, 1.0, t)
         }))
         .duration(Duration::from_millis(150))
 }
@@ -706,28 +707,22 @@ where
                 )
             };
 
-            fn bg_color(style: &Style) -> Option<Color> {
-                style.background.as_ref().map(|b| match b {
-                    Background::Color(c) => *c,
-                    _ => Color::TRANSPARENT,
-                })
-            }
-
-            let hovered_bg = bg_color(&hovered).unwrap_or(Color::TRANSPARENT);
-            // For active bg: if None (transparent), use the hovered color with 0 alpha
-            // so we interpolate the alpha channel cleanly without color shift
-            let active_bg = bg_color(&active).unwrap_or(Color {
-                a: 0.0,
-                ..hovered_bg
-            });
-
-            let bg = state.hover.interpolate(active_bg, hovered_bg, now);
+            // Without a background, a color fades from its own hue, as black would show.
+            let clear = |other: &Option<Background>| match other {
+                Some(Background::Color(color)) => Color { a: 0.0, ..*color }.into(),
+                _ => Color::TRANSPARENT.into(),
+            };
+            let off = active.background.clone();
+            let off = off.unwrap_or_else(|| clear(&hovered.background));
+            let on = hovered.background.clone();
+            let on = on.unwrap_or_else(|| clear(&active.background));
+            let background = Some(animation::background(&state.hover, off, on, now));
             let text = state
                 .hover
                 .interpolate(active.text_color, hovered.text_color, now);
 
             Style {
-                background: Some(Background::Color(bg)),
+                background,
                 text_color: text,
                 border: if state.hover.value() {
                     hovered.border

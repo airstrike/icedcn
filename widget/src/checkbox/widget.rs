@@ -10,7 +10,7 @@
 //!   ring follows keyboard modality; disabled controls leave focus traversal.
 //!
 //! [`checkbox`]: https://docs.iced.rs/iced/widget/checkbox/
-use crate::animation::cubic_bezier;
+use crate::animation::{self, cubic_bezier};
 use crate::core::alignment;
 use crate::core::animation::Easing;
 use crate::core::font;
@@ -611,19 +611,12 @@ where
                 let off = theme.style(&self.class, current_status.with_checked(false));
                 let on = theme.style(&self.class, current_status.with_checked(true));
 
-                // Only `Background::Color` is interpolable here; fall back
-                // to transparent for gradients so the draw code stays
-                // simple.
-                let bg_color = |bg: &Background| match bg {
-                    Background::Color(c) => *c,
-                    _ => Color::TRANSPARENT,
-                };
-
-                let background = Background::Color(internal.animation.interpolate(
-                    bg_color(&off.background),
-                    bg_color(&on.background),
+                let background = animation::background(
+                    &internal.animation,
+                    off.background.clone(),
+                    on.background.clone(),
                     now,
-                ));
+                );
 
                 // Snap border width and radius — interpolating them looks
                 // jittery — but interpolate the color along with the fill.
