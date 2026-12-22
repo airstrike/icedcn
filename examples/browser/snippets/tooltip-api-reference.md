@@ -43,8 +43,8 @@ tooltip(trigger: impl Into<View>, content: impl Into<View>) -> Tooltip
 /// hover or dismissal.
 .on_open_change(on_change: impl Fn(bool) -> Message)
 
-/// Sets the style of the panel. The default is a rounded panel in the
-/// foreground color.
+/// Sets the style of the panel. The arrow continues its background and its
+/// border. The default is a rounded panel in the foreground color.
 .style(style: fn(&Theme) -> container::Style)
 ```
 

@@ -17,6 +17,7 @@
 //!     .side(tooltip::Side::Left)
 //! ```
 
+mod bubble;
 pub(crate) mod interaction;
 use interaction::{Interaction, Mode};
 use std::time::Duration;
@@ -92,7 +93,8 @@ impl<'a, Message, T, C> Tooltip<'a, Message, T, C> {
     }
 
     /// Set the hint panel's appearance (nova's `rounded-md
-    /// bg-foreground text-background` by default).
+    /// bg-foreground text-background` by default). The arrow continues its
+    /// background and its border.
     pub fn style(mut self, style: fn(&Theme) -> Style) -> Self {
         self.style = style;
         self
@@ -145,10 +147,11 @@ impl<'a, Message: 'a> Compose<Message>
         self.content
             .inherit(&Inherited::default().with_size(Size::Xs));
 
+        let style = self.style;
         let panel = crate::container(self.content)
             .padding(self.padding)
             .width(Shrink.max(320))
-            .style(self.style);
+            .style(move |theme: &Theme| bubble::panel(style(theme)));
 
         Interaction::new(
             self.trigger.compose(),
@@ -159,6 +162,7 @@ impl<'a, Message: 'a> Compose<Message>
             self.open,
             self.on_open_change,
         )
+        .arrow(style)
         .default_open(self.default_open)
         .show_on_focus(self.show_on_focus)
         .boxed()

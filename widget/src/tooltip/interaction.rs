@@ -2,6 +2,7 @@
 //! Placement, clipping, escape, and pointer travel between layers stay in iced.
 //! Hints and revealed surfaces fade in and out on nova's timings; the fade
 //! advances on redraws and drawing only reads its opacity.
+use super::bubble::{self, Bubble};
 use crate::animation::{self, Fade};
 use crate::operation::focus;
 use iced_core::keyboard::{self, Key, key::Named};
@@ -13,12 +14,14 @@ use iced_core::widget::{
     tree::{self, Tree},
 };
 use iced_core::{
-    Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
+    Color, Event, Layout, Length, Rectangle, Shell, Size, Vector, Widget, layout, mouse, overlay,
     renderer, window,
 };
 use iced_widget::{Anchored, Renderer, anchored};
 use icedcn_core::Theme;
+use icedcn_core::theme::container::Style;
 use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 use std::time::Duration;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -50,6 +53,8 @@ enum Input<Message> {
 struct Content<M, W> {
     child: W,
     map: fn(M) -> Input<M>,
+    /// Painted around the child, once a hint is placed.
+    bubble: Rc<Cell<Option<Bubble>>>,
 }
 impl<M, W> Meta for Content<M, W> {}
 impl<M, W: Widget<M, Theme, Renderer>> Widget<Input<M>, Theme, Renderer> for Content<M, W> {
@@ -88,7 +93,11 @@ impl<M, W: Widget<M, Theme, Renderer>> Widget<Input<M>, Theme, Renderer> for Con
         c: mouse::Cursor,
         v: &Rectangle,
     ) {
-        self.child.draw(t, r, theme, s, l, c, v)
+        let draw = |r: &mut Renderer| self.child.draw(t, r, theme, s, l, c, v);
+        match self.bubble.get() {
+            Some(bubble) => bubble.draw(r, theme, l.bounds(), draw),
+            None => draw(r),
+        }
     }
     fn update(
         &mut self,
@@ -136,6 +145,9 @@ type Anchor<'a, M, T, P> = Anchored<'a, Content<M, T>, Content<M, P>, Input<M>, 
 pub(crate) struct Interaction<'a, Message, T, P> {
     inner: Option<Anchor<'a, Message, T, P>>,
     mode: Mode,
+    position: anchored::Position,
+    style: Option<fn(&Theme) -> Style>,
+    bubble: Rc<Cell<Option<Bubble>>>,
     controlled: Option<bool>,
     default_open: bool,
     show_on_focus: bool,
@@ -174,14 +186,17 @@ impl<'a, M: 'a, T: Widget<M, Theme, Renderer> + 'a, P: Widget<M, Theme, Renderer
         controlled: Option<bool>,
         on_change: Option<Box<dyn Fn(bool) -> M + 'a>>,
     ) -> Self {
+        let bubble = Rc::default();
         let mut inner = anchored(
             Content {
                 child: trigger,
                 map: Input::App,
+                bubble: Rc::default(),
             },
             Content {
                 child: panel,
                 map: Input::App,
+                bubble: Rc::clone(&bubble),
             },
         )
         .position(position)
@@ -189,9 +204,8 @@ impl<'a, M: 'a, T: Widget<M, Theme, Renderer> + 'a, P: Widget<M, Theme, Renderer
         .on_toggle(Input::Toggle)
         .open(false);
         inner = match mode {
-            Mode::Hint => inner.arrow([10., 5.], |theme: &Theme| theme.neutral.foreground.into()),
             Mode::Submenu => inner.min_width(96),
-            Mode::Reveal => inner,
+            Mode::Hint | Mode::Reveal => inner,
         };
         Self {
             inner: Some(inner),
@@ -200,7 +214,22 @@ impl<'a, M: 'a, T: Widget<M, Theme, Renderer> + 'a, P: Widget<M, Theme, Renderer
             show_on_focus: true,
             on_change,
             mode,
+            position,
+            style: None,
+            bubble,
         }
+    }
+    /// Give the panel an arrow, and paint both in this style. The panel's own
+    /// container draws what [`bubble::panel`] leaves of it.
+    pub(crate) fn arrow(mut self, style: fn(&Theme) -> Style) -> Self {
+        self.inner = self.inner.take().map(|inner| {
+            inner.arrow(bubble::ARROW, move |theme: &Theme| {
+                bubble::solid(&style(theme)).unwrap_or(Color::TRANSPARENT)
+            })
+        });
+        self.position = self.position.arrow(bubble::ARROW.width);
+        self.style = Some(style);
+        self
     }
     pub(crate) fn default_open(mut self, open: bool) -> Self {
         self.default_open = open;
@@ -469,6 +498,12 @@ impl<'a, M: 'a, T: Widget<M, Theme, Renderer> + 'a, P: Widget<M, Theme, Renderer
         let mut state = cell.get();
         let fade = &memory.fade;
         self.sync(state, fade.borrow().is_visible());
+        self.bubble.set(self.style.map(|style| Bubble {
+            style,
+            position: self.position,
+            anchor: layout.bounds() + translation,
+            window,
+        }));
         let Some(inner) = self.inner.as_mut() else {
             return Vec::new();
         };
