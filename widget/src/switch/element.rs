@@ -27,7 +27,7 @@ use super::widget;
 /// The core renderer's default opacity-group operation is a no-op. Use the
 /// ordinary disabled style when WGPU falls back to its software renderer.
 #[cfg(feature = "wgpu")]
-pub(super) fn supports_opacity(renderer: &iced_widget::Renderer) -> bool {
+pub(crate) fn supports_opacity(renderer: &iced_widget::Renderer) -> bool {
     trait IsWgpu {
         fn is_wgpu(&self) -> bool;
     }

@@ -28,6 +28,8 @@ use icedcn_core::Theme;
 use icedcn_core::theme;
 
 use self::element::from_core;
+#[cfg(feature = "wgpu")]
+pub(crate) use self::element::supports_opacity;
 
 /// Nova switch track dimensions.
 #[derive(Default, Debug, Clone, Copy)]
@@ -152,7 +154,7 @@ impl<'a, Message: 'a> From<Switch<'a, Message>>
         let mut tg = tg.width(s.width).disabled(s.disabled);
         #[cfg(feature = "wgpu")]
         if let Some(opacity) = s.disabled_opacity {
-            tg.disabled_opacity = Some((opacity, element::supports_opacity));
+            tg.disabled_opacity = Some((opacity, supports_opacity));
         }
         if let Size::Sm = s.size {
             tg = tg.track_size(24., 14.);

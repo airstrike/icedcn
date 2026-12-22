@@ -50,6 +50,10 @@ scroller(items: impl IntoIterator<Item = scroller::Item>) -> Scroller
     press: Message,
 )
 
+/// Shows your own control in place of the end button, at its own size and with
+/// its own presses. The scroller places it and fades it in and out.
+.end_control(visible: bool, control: impl Into<View>)
+
 /// Fades the bottom of the viewport into a solid background while more content
 /// follows.
 .fade_to(background: fn(&Theme) -> Color)

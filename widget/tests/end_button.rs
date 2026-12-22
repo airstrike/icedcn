@@ -1,6 +1,7 @@
 //! The control above the end of a transcript, frame by frame.
 #![cfg(feature = "wgpu")]
 
+use iced_core::keyboard::{self, key::Named};
 use iced_core::renderer::{Headless, Settings, Style};
 use iced_core::shell::{Bus, Waker};
 use iced_core::time::{Duration, Instant};
@@ -8,8 +9,8 @@ use iced_core::{Color, Element, Event, Point, Size, mouse, window};
 use iced_runtime::user_interface::{Cache, UserInterface};
 use iced_test::futures::futures::executor::block_on;
 use iced_widget::{Renderer, Space, Widget};
-use icedcn_core::{Design, Theme, oklch_alpha};
-use icedcn_widget::scroller;
+use icedcn_core::{Design, Theme, oklch, oklch_alpha};
+use icedcn_widget::{button, container, row, scroller, text};
 
 const SIZE: Size<u32> = Size::new(240, 120);
 /// The middle of the round button at rest.
@@ -27,6 +28,7 @@ const BACKENDS: &[&str] = &[
 
 #[derive(Debug, Clone, PartialEq)]
 enum Message {
+    Row,
     End,
 }
 
@@ -84,6 +86,14 @@ impl Stage {
             frames.push(self.send(view(), &[redraw]).1);
         }
         frames
+    }
+
+    fn click(&mut self, view: impl Fn() -> View) -> Vec<Message> {
+        let events = [
+            mouse::Event::ButtonPressed(mouse::Button::Left),
+            mouse::Event::ButtonReleased(mouse::Button::Left),
+        ];
+        self.send(view(), &events.map(Event::Mouse)).0
     }
 }
 
@@ -143,4 +153,152 @@ fn the_button_never_outshines_the_color_it_settles_on() {
             }
         }
     }
+}
+
+#[test]
+fn the_button_hides_the_rows_below_it() {
+    let over = |row: Color, visible| -> View {
+        let row = container(Space::new())
+            .width(240)
+            .height(400)
+            .style(move |_: &Theme| icedcn_core::theme::container::Style {
+                background: Some(icedcn_core::Color::from(row).into()),
+                ..Default::default()
+            });
+        scroller([scroller::item(0, row)])
+            .padding(0.0)
+            .end_button(visible, |_| Space::new().boxed(), Message::End)
+            .into()
+    };
+    for backend in BACKENDS {
+        for is_dark in [true, false] {
+            let away = mouse::Cursor::Unavailable;
+            let on = mouse::Cursor::Available(ON_BUTTON);
+            for (cursor, is_pressed) in [(away, false), (on, false), (on, true)] {
+                let [black, white] = [Color::BLACK, Color::WHITE].map(|row| {
+                    let mut stage = Stage::new(backend, theme(is_dark, true));
+                    stage.cursor = cursor;
+                    stage.frames(|| over(row, true), 24);
+                    if is_pressed {
+                        let press = mouse::Event::ButtonPressed(mouse::Button::Left);
+                        stage.send(over(row, true), &[Event::Mouse(press)]);
+                    }
+                    stage.frames(|| over(row, true), 24).pop().unwrap()
+                });
+                // Down the middle, from the upper border to the lower one, whose
+                // antialiased curves let a little through.
+                for y in 76..104 {
+                    let leak = if (77..103).contains(&y) { 0 } else { 16 };
+                    let pixel = (y * SIZE.width as usize + 120) * 4;
+                    assert!(
+                        black[pixel].abs_diff(white[pixel]) <= leak,
+                        "{backend}, dark={is_dark}, {cursor:?}, pressed={is_pressed}, y={y}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// A wide control with words, a button of its own and a color no theme knows.
+fn pill(visible: bool) -> View {
+    let below = button("").width(240).height(400).on_press(Message::Row);
+    let style = |_: &Theme| icedcn_core::theme::container::Style {
+        background: Some(oklch(0.3, 0.0, 0.0).into()),
+        ..Default::default()
+    };
+    let white: iced_widget::text::StyleFn<'_, Theme> = Box::new(|_| iced_widget::text::Style {
+        color: Some(Color::WHITE),
+        ..Default::default()
+    });
+    let words = text("Older Messages").size(12).style(white);
+    let jump = button("Jump").width(60).height(28).on_press(Message::End);
+    let content = row![words, jump].width(200).padding(8).spacing(8);
+    scroller([scroller::item(
+        0,
+        below.style(icedcn_core::theme::button::Ghost),
+    )])
+    .padding(0.0)
+    .end_control(visible, container(content).style(style))
+    .into()
+}
+
+#[test]
+fn a_callers_control_sits_above_the_end_and_fades_whole() {
+    for backend in BACKENDS {
+        let mut stage = Stage::new(backend, Theme::dark());
+        let hidden = stage.frames(|| pill(false), 2).pop().unwrap();
+        assert_eq!(peak(&hidden), 0);
+
+        let shown = stage.frames(|| pill(true), 24).pop().unwrap();
+        let page = &shown[..3];
+        let filled = |x: usize, y: usize| {
+            let pixel = (y * SIZE.width as usize + x) * 4;
+            &shown[pixel..pixel + 3] != page
+        };
+        // 200 by 44 pixels, centered, 16 pixels above the end.
+        for (x, y) in [(21, 61), (218, 61), (21, 102), (218, 102)] {
+            assert!(filled(x, y), "{backend}: {x}, {y}");
+        }
+        for (x, y) in [(18, 80), (221, 80), (120, 58), (120, 105)] {
+            assert!(!filled(x, y), "{backend}: {x}, {y}");
+        }
+
+        // The software renderer fades only what takes its color from the theme.
+        if *backend == "wgpu" {
+            let frames = stage.frames(|| pill(false), 30);
+            let peaks: Vec<i32> = frames.iter().map(|frame| peak(frame)).collect();
+            assert!(peaks.is_sorted_by(|a, b| *a >= b - 1), "{peaks:?}");
+            assert!(peaks[0] > 200, "the words are white: {peaks:?}");
+            assert!(peaks.iter().any(|p| (40..160).contains(p)), "{peaks:?}");
+            assert_eq!(peaks[29], 0, "{peaks:?}");
+        }
+    }
+}
+
+#[test]
+fn a_callers_control_takes_presses_only_while_it_is_visible() {
+    let on_button = mouse::Cursor::Available(Point::new(180.0, 82.0));
+    let on_words = mouse::Cursor::Available(Point::new(40.0, 98.0));
+
+    let mut stage = Stage::new(BACKENDS[0], Theme::dark());
+    stage.cursor = on_button;
+    stage.frames(|| pill(false), 2);
+    assert_eq!(stage.click(|| pill(false)), [Message::Row]);
+
+    stage.frames(|| pill(true), 24);
+    assert_eq!(stage.click(|| pill(true)), [Message::End]);
+    stage.cursor = on_words;
+    assert_eq!(stage.click(|| pill(true)), []);
+
+    // Fading out, it is still in the picture.
+    stage.cursor = on_button;
+    let fading = stage.frames(|| pill(false), 4).pop().unwrap();
+    assert!(peak(&fading) > 0);
+    assert_eq!(stage.click(|| pill(false)), [Message::Row]);
+}
+
+#[test]
+fn a_callers_control_loses_the_keyboard_when_it_hides() {
+    let enter = || {
+        Event::Keyboard(keyboard::Event::KeyPressed {
+            key: Named::Enter.into(),
+            modified_key: Named::Enter.into(),
+            physical_key: keyboard::key::Physical::Code(keyboard::key::Code::Enter),
+            location: keyboard::Location::Standard,
+            modifiers: keyboard::Modifiers::empty(),
+            text: None,
+            repeat: false,
+        })
+    };
+    let mut stage = Stage::new(BACKENDS[0], Theme::dark());
+    stage.frames(|| pill(true), 24);
+    stage.cursor = mouse::Cursor::Available(Point::new(180.0, 82.0));
+    assert_eq!(stage.click(|| pill(true)), [Message::End]);
+    assert_eq!(stage.send(pill(true), &[enter()]).0, [Message::End]);
+
+    stage.frames(|| pill(false), 1);
+    assert_eq!(stage.send(pill(false), &[enter()]).0, []);
+    stage.frames(|| pill(true), 24);
+    assert_eq!(stage.send(pill(true), &[enter()]).0, []);
 }

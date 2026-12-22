@@ -1,6 +1,7 @@
 //! A transcript viewport with keyed rows, turn anchoring, live-edge following
 //! and stable scroll position when earlier history is inserted.
 mod button;
+mod end;
 mod viewport;
 use crate::{Compose, Inherited, View, scroll_area};
 use iced_core::Length::Fill;
@@ -76,7 +77,7 @@ pub struct Scroller<'a, Message, W> {
     spacing: f32,
     padding: f32,
     options: viewport::Options,
-    end: Option<Element<'a, Message, Theme, Renderer>>,
+    end: Option<end::End<'a, Message>>,
     id: Option<Id>,
     on_reader: Option<Box<dyn Fn(Reader) -> Message + 'a>>,
 }
@@ -137,7 +138,7 @@ impl<'a, Message, W> Scroller<'a, Message, W> {
     /// Show a floating end button while the reader can scroll down.
     /// Supply the icon and handle its press in `update` with [`scroll_to`].
     pub fn end_button<Icon: Into<View<'a, Message>> + 'a>(
-        mut self,
+        self,
         visible: bool,
         icon: impl Fn(f32) -> Icon + 'a,
         press: Message,
@@ -145,7 +146,17 @@ impl<'a, Message, W> Scroller<'a, Message, W> {
     where
         Message: Clone + 'a,
     {
-        self.end = Some(button::end(visible, icon, press));
+        self.end_control(visible, button::end(icon, press))
+    }
+    /// Show your own control in the place of the [`end_button`](Self::end_button).
+    /// It keeps its size and handles its own presses. The scroller places it
+    /// above the end and fades it in and out with `visible`. Without WGPU, only
+    /// colors from the theme and inherited text fade.
+    pub fn end_control(mut self, visible: bool, control: impl Into<View<'a, Message>>) -> Self {
+        self.end = Some(end::End {
+            visible,
+            control: control.into(),
+        });
         self
     }
     /// Identify this scroller for [`scroll_to`] and focus operations.
@@ -186,8 +197,9 @@ impl<'a, Message: 'a, W: Into<View<'a, Message>> + 'a> Compose<Message>
             on_reader: self.on_reader,
         }
         .boxed();
-        if let Some(end) = self.end {
-            let layers = iced_widget::stack([viewport, end])
+        if let Some(mut end) = self.end {
+            end.control.inherit(&self.inherited);
+            let layers = iced_widget::stack([viewport, end.compose()])
                 .width(Fill)
                 .height(self.height);
             iced_widget::container(layers).clip(true).boxed()
