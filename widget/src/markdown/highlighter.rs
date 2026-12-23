@@ -2,7 +2,7 @@
 //!
 //! Capture names from tree-sitter queries map to a
 //! [`Theme`] at draw time. Bundled queries come from the Helix editor
-//! (MIT-licensed, vendored under `queries/<lang>/`) — they're the
+//! (MPL-2.0, see `queries/Helix-LICENSE`, vendored under `queries/<lang>/`) — they're the
 //! highest-quality public tree-sitter queries available and use a
 //! comprehensive capture taxonomy (`@namespace`, `@function.macro`,
 //! `@variable.other.member`, …).

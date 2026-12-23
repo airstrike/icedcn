@@ -253,4 +253,5 @@ cargo test -p icedcn_core
 
 ## License
 
-MIT. Bundled assets retain their own license notices.
+[MIT](LICENSE). Bundled assets retain their own license notices.
+The syntax queries come from [Helix](https://github.com/helix-editor/helix) under the [MPL-2.0](widget/src/markdown/queries/Helix-LICENSE).
