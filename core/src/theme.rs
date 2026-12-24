@@ -30,6 +30,7 @@ pub mod markdown;
 pub mod media;
 pub mod menu;
 pub mod native_select;
+pub mod pane_grid;
 pub mod pick_list;
 pub mod popover;
 pub mod progress_bar;
