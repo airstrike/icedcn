@@ -492,13 +492,11 @@ macro_rules! from_list {
 pub(crate) use from_list;
 
 /// Implement [`Compose`] and `From<_> for View` for a stock iced widget: no
-/// props to receive, boxed on compose.
+/// props to receive, boxed on compose. A widget with more type parameters
+/// lists all of them, `Message` included, in brackets before its type.
 macro_rules! compose_widget {
-    ($ty:ty) => {
-        compose_widget!($ty where);
-    };
-    ($ty:ty where $($bounds:tt)*) => {
-        impl<'a, Message: 'a $($bounds)*> Compose<Message> for $ty {
+    ([$($generics:tt)*] $ty:ty) => {
+        impl<'a, $($generics)*> Compose<Message> for $ty {
             fn compose<'b>(self: Box<Self>) -> Element<'b, Message, Theme, Renderer>
             where
                 Self: 'b,
@@ -507,11 +505,17 @@ macro_rules! compose_widget {
             }
         }
 
-        impl<'a, Message: 'a $($bounds)*> From<$ty> for View<'a, Message> {
+        impl<'a, $($generics)*> From<$ty> for View<'a, Message> {
             fn from(widget: $ty) -> Self {
                 View::new(widget)
             }
         }
+    };
+    ($ty:ty) => {
+        compose_widget!([Message: 'a] $ty);
+    };
+    ($ty:ty where $($bounds:tt)*) => {
+        compose_widget!([Message: 'a $($bounds)*] $ty);
     };
 }
 
@@ -532,7 +536,10 @@ compose_widget!(iced_widget::Radio<'a, Message, Theme> where + Clone);
 compose_widget!(iced_widget::Row<El<'a, Message>> where + Clone);
 compose_widget!(iced_widget::Rule<'a, Theme>);
 compose_widget!(iced_widget::Scrollable<'a, Message, El<'a, Message>, Theme> where + Clone);
-compose_widget!(iced_widget::Sensor<'a, (), Message, El<'a, Message>> where + Clone);
+compose_widget!(
+    [Message: 'a, K: iced_widget::sensor::Key + 'a]
+    iced_widget::Sensor<'a, K, Message, El<'a, Message>>
+);
 compose_widget!(iced_widget::Space);
 compose_widget!(iced_widget::Stack<El<'a, Message>> where + Clone);
 compose_widget!(crate::sticky::Sticky<El<'a, Message>> where + Clone);
@@ -542,7 +549,72 @@ compose_widget!(iced_widget::Text<'a, Theme>);
 compose_widget!(iced_widget::TextInput<'a, Message, Theme> where + Clone);
 compose_widget!(iced_widget::Toggler<'a, Message, Theme> where + Clone);
 compose_widget!(iced_widget::Tooltip<El<'a, Message>, El<'a, Message>> where + Clone);
+// With any link type, text without links would need a type annotation.
 compose_widget!(iced_widget::text::Rich<'a, Message, Message, Theme> where + Clone);
+
+compose_widget!(iced_widget::Hover<El<'a, Message>, El<'a, Message>>);
+compose_widget!(iced_widget::Opaque<El<'a, Message>>);
+compose_widget!(iced_widget::Responsive<'a, El<'a, Message>>);
+compose_widget!(iced_widget::Sticky<El<'a, Message>>);
+compose_widget!(iced_widget::Void);
+compose_widget!(iced_widget::image::Viewer<iced_widget::image::Handle>);
+compose_widget!(iced_widget::row::Wrapping<El<'a, Message>>);
+compose_widget!(iced_widget::table::Table<'a, Message, Theme, Renderer>);
+compose_widget!(iced_widget::Anchored<'a, El<'a, Message>, El<'a, Message>, Message, Theme>);
+// `iced_widget::popover` wraps its popup in iced's Opaque.
+compose_widget!(
+    [Message: Clone + 'a, V: iced_core::Widget<Message, Theme, Renderer> + 'a]
+    iced_widget::Popover<El<'a, Message>, V, Message>
+);
+compose_widget!(
+    [Message: 'a, T: iced_core::theme::Base + 'a]
+    iced_widget::Themer<'a, Message, T, Renderer>
+);
+// Lazy keeps its content between views.
+compose_widget!(
+    [Message: 'static, D: std::hash::Hash + 'a]
+    iced_widget::Lazy<'a, El<'static, Message>, D>
+);
+compose_widget!(
+    [Message: 'a, P: iced_widget::transition::Program]
+    iced_widget::transition::Transition<'a, Message, El<'a, Message>, P>
+);
+compose_widget!(
+    [Message: 'a, K: Copy + PartialEq + 'static]
+    iced_widget::keyed::Column<K, El<'a, Message>>
+);
+// A pane without a title bar has Void as its title.
+compose_widget!(
+    [Message: 'a, T: iced_core::Widget<Message, Theme, Renderer> + 'a]
+    iced_widget::PaneGrid<'a, Message, T, El<'a, Message>, Theme, Renderer>
+);
+compose_widget!(
+    [Message: 'a, P: iced_widget::canvas::Program<Message, Theme, Renderer> + 'a]
+    iced_widget::Canvas<P, Message, Theme, Renderer>
+);
+#[cfg(feature = "wgpu")]
+compose_widget!(
+    [Message: 'a, P: iced_widget::shader::Program<Message> + 'a]
+    iced_widget::Shader<Message, P>
+);
+compose_widget!(
+    [Message: Clone + 'a, T: Copy + num_traits::AsPrimitive<f64> + num_traits::FromPrimitive + 'a]
+    iced_widget::VerticalSlider<'a, T, Message, Theme>
+);
+compose_widget!(
+    [Message: 'a, Parser: iced_core::text::Parser + 'a]
+    iced_widget::TextEditor<'a, Parser, Message, Theme, Renderer>
+);
+// `Element::map` keeps the mapped widget's type.
+compose_widget!(
+    [
+        Message: 'static,
+        A: 'a,
+        W: iced_core::Widget<A, Theme, Renderer> + 'a,
+        F: Fn(A) -> Message + 'a
+    ]
+    iced_core::widget::Map<W, F, A>
+);
 
 impl<'a, T, Message> Compose<Message> for iced_widget::Slider<'a, T, Message, Theme>
 where
@@ -773,5 +845,65 @@ mod tests {
         let _ = mapped.compose();
 
         assert_eq!(seen.get(), Some(Size::Xs));
+    }
+
+    /// Every stock widget here enters a View without `.boxed()`.
+    #[test]
+    fn stock_widgets_join_a_view() {
+        use iced_core::Animation;
+        use iced_widget::{Space, canvas, keyed, pane_grid, table, text_editor};
+
+        type Content = El<'static, u8>;
+
+        struct Drawing;
+
+        impl canvas::Program<u8, Theme, Renderer> for Drawing {
+            type State = ();
+
+            fn draw(
+                &self,
+                _state: &(),
+                _renderer: &Renderer,
+                _theme: &Theme,
+                _bounds: iced_core::Rectangle,
+                _cursor: iced_core::mouse::Cursor,
+            ) -> Vec<canvas::Geometry<Renderer>> {
+                Vec::new()
+            }
+        }
+
+        #[cfg(feature = "wgpu")]
+        fn _shader<'a>(program: impl iced_widget::shader::Program<u8> + 'a) -> View<'a, u8> {
+            iced_widget::shader(program).into()
+        }
+
+        let content = || -> Content { Space::new().boxed() };
+        let key = String::from("key");
+        let editor = text_editor::Content::new();
+        let (panes, _) = pane_grid::State::new(());
+
+        let _: Vec<View<'_, u8>> = vec![
+            iced_widget::anchored(content(), content()).into(),
+            iced_widget::canvas(Drawing).into(),
+            iced_widget::hover(content(), content()).into(),
+            iced_widget::image::Viewer::new("cover.png").into(),
+            iced_widget::lazy(1, |_| content()).into(),
+            iced_widget::opaque(content()).into(),
+            iced_widget::pane_grid(&panes, |_, _, _| pane_grid::Content::new(content())).into(),
+            iced_widget::popover(content(), Some(content())).into(),
+            iced_widget::responsive(|_| content()).into(),
+            iced_widget::row([content()]).wrap().into(),
+            iced_widget::sensor(content()).key(1).into(),
+            iced_widget::sensor(content()).key_ref(&key).into(),
+            iced_widget::Sticky::new(content()).into(),
+            iced_widget::table([table::column(content(), |_: u8| content())], [1]).into(),
+            iced_widget::text_editor(&editor).into(),
+            iced_widget::themer(Some(iced_core::Theme::Dark), iced_widget::space()).into(),
+            iced_widget::transition(1.0, || Animation::new(0.0), |_, _| content()).into(),
+            iced_widget::vertical_slider(0..=10, 5, |value| value).into(),
+            iced_widget::void().into(),
+            keyed::Column::with_children([(1, content())]).into(),
+            content().map(u8::reverse_bits).into(),
+        ];
     }
 }
