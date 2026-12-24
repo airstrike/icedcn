@@ -43,6 +43,7 @@ pub mod glyphs;
 #[cfg(feature = "highlighter")]
 #[path = "markdown/highlighter.rs"]
 pub mod highlighter;
+pub mod hover;
 pub mod hover_card;
 mod icon;
 pub mod input;
@@ -57,8 +58,10 @@ pub mod menu;
 pub mod menubar;
 pub mod message;
 pub mod motion;
+pub mod mouse_area;
 pub mod native_select;
 pub mod navigation_menu;
+pub mod opaque;
 pub mod operation;
 pub mod pagination;
 pub mod popover;
@@ -83,6 +86,7 @@ pub mod skeleton;
 pub mod slider;
 #[cfg(feature = "spinner")]
 pub mod spinner;
+pub mod stack;
 mod status_shimmer;
 pub mod sticky;
 pub mod switch;
@@ -136,6 +140,7 @@ pub use empty::Empty;
 pub use field::Field;
 #[cfg(feature = "glyphs")]
 pub use glyphs::{Glyphs, glyphs};
+pub use hover::Hover;
 pub use hover_card::HoverCard;
 pub use input::Input;
 pub use input_group::InputGroup;
@@ -146,8 +151,10 @@ pub use marker::{Marker, marker};
 pub use menubar::menubar;
 pub use message::message;
 pub use motion::{Motion, motion};
+pub use mouse_area::MouseArea;
 pub use native_select::NativeSelect;
 pub use navigation_menu::navigation_menu;
+pub use opaque::Opaque;
 pub use pagination::Pagination;
 pub use popover::Popover;
 pub use progress::Progress;
@@ -163,6 +170,7 @@ pub use select::Select;
 pub use size::Size;
 pub use skeleton::Skeleton;
 pub use slider::Slider;
+pub use stack::Stack;
 pub use switch::Switch;
 pub use table::Table;
 pub use tabs::Tabs;
@@ -205,6 +213,29 @@ pub fn center<W>(content: W) -> Container<W> {
 /// Create a [`Row`] with the given children.
 pub fn row<W>(children: impl IntoIterator<Item = W>) -> Row<W> {
     Row::with_children(children)
+}
+
+/// Create a [`Stack`] of the given layers, the first at the bottom.
+pub fn stack<W>(children: impl IntoIterator<Item = W>) -> Stack<W> {
+    Stack::with_children(children)
+}
+
+/// Create an [`Opaque`] that keeps mouse presses on `content` from the
+/// layers below it.
+pub fn opaque<W>(content: W) -> Opaque<W> {
+    Opaque::new(content)
+}
+
+/// Create a [`Hover`] showing `top` over `base` while the pointer is over
+/// `base`.
+pub fn hover<W, V>(base: W, top: V) -> Hover<W, V> {
+    Hover::new(base, top)
+}
+
+/// Create a [`MouseArea`] that emits messages for the mouse events over
+/// `content`.
+pub fn mouse_area<'a, Message, W>(content: W) -> MouseArea<'a, Message, W> {
+    MouseArea::new(content)
 }
 
 /// Create an uncontrolled, nova-styled [`Slider`] over `range`.

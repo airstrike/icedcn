@@ -728,13 +728,20 @@ mod tests {
     use std::cell::Cell;
     use std::rc::Rc;
 
-    /// Records the size it inherits.
-    struct Probe(Rc<Cell<Option<Size>>>);
+    /// Records what it inherits first.
+    #[derive(Clone, Default)]
+    struct Probe(Rc<Cell<Option<Inherited>>>);
+
+    impl Probe {
+        fn size(&self) -> Option<Size> {
+            self.0.get().and_then(|inherited| inherited.size())
+        }
+    }
 
     impl<M: 'static> Compose<M> for Probe {
         fn inherit(&mut self, from: &Inherited) {
             if self.0.get().is_none() {
-                self.0.set(from.size());
+                self.0.set(Some(*from));
             }
         }
 
@@ -804,11 +811,11 @@ mod tests {
     fn keycaps_set_the_size_of_a_typed_child() {
         use crate::{container, kbd, motion};
 
-        let seen = Rc::new(Cell::new(None));
-        let mut view: View<'_, bool> = View::new(container(motion(kbd(Probe(seen.clone())))));
+        let seen = Probe::default();
+        let mut view: View<'_, bool> = View::new(container(motion(kbd(seen.clone()))));
         view.inherit(&Inherited::default().with_size(Size::Lg));
         let _ = view.compose();
-        assert_eq!(seen.get(), Some(Size::Xs));
+        assert_eq!(seen.size(), Some(Size::Xs));
     }
 
     #[test]
@@ -837,14 +844,127 @@ mod tests {
 
     #[test]
     fn mapped_slots_still_receive_the_cascade() {
-        let seen = Rc::new(Cell::new(None));
-        let slot: View<'_, u8> = View::new(Probe(seen.clone()));
+        let seen = Probe::default();
+        let slot: View<'_, u8> = View::new(seen.clone());
         let mut mapped: View<'_, u16> = slot.map(u16::from);
 
         mapped.inherit(&Inherited::default().with_size(Size::Xs));
         let _ = mapped.compose();
 
-        assert_eq!(seen.get(), Some(Size::Xs));
+        assert_eq!(seen.size(), Some(Size::Xs));
+    }
+
+    #[test]
+    fn layers_and_mouse_areas_forward_size_and_disabled_state() {
+        use crate::{container, hover, mouse_area, opaque, stack};
+
+        let probes: [Probe; 7] = Default::default();
+        let [covered, area, base, top, under, first, second] = probes.clone();
+        let views: [View<'_, u8>; 4] = [
+            View::new(container(opaque(covered))),
+            View::new(mouse_area(area).on_press(1)),
+            View::new(hover(base, top)),
+            View::new(stack([first, second]).push_under(under)),
+        ];
+        for mut view in views {
+            view.inherit(&Inherited::default().with_size(Size::Lg).with_disabled(true));
+            let _ = view.compose();
+        }
+
+        for probe in probes {
+            assert_eq!(probe.size(), Some(Size::Lg));
+            assert!(probe.0.get().is_some_and(|seen| seen.is_disabled()));
+        }
+    }
+
+    #[test]
+    fn layers_and_mouse_areas_take_any_child_and_enter_either_type() {
+        use crate::{container, hover, mouse_area, opaque, stack};
+        use iced_widget::Space;
+
+        let _: View<'_, u8> = container(opaque(container("text"))).into();
+        let _: El<'_, u8> = container(opaque(container("text"))).into();
+        let _: View<'_, u8> = container(mouse_area(hover("base", container("top")))).into();
+        let _: El<'_, u8> = container(mouse_area(hover("base", container("top")))).into();
+        let _: View<'_, u8> = stack![opaque("text"), Space::new(), stack![]].into();
+        let _: El<'_, u8> = stack([container("text")]).into();
+    }
+
+    #[test]
+    fn an_opaque_layer_blocks_presses_and_the_wheel_only_when_asked() {
+        use crate::{mouse_area, opaque, scrollable, stack};
+        use iced_core::{Event, Point, mouse};
+        use iced_test::Simulator;
+        use iced_test::simulator::click;
+        use iced_widget::Space;
+
+        #[derive(Debug, Clone, PartialEq)]
+        enum Message {
+            Press,
+            Scroll,
+        }
+
+        let page = || {
+            let tall = Space::new().width(100).height(1000);
+            scrollable(mouse_area(tall).on_press(Message::Press))
+                .on_scroll(|_| Message::Scroll)
+                .width(100)
+                .height(100)
+        };
+        let cover = |capture| opaque(Space::new().width(100).height(100)).capture_scroll(capture);
+        let layers: [(View<'_, Message>, &[Message]); 3] = [
+            (stack![page()].into(), &[Message::Press, Message::Scroll]),
+            (stack![page(), cover(false)].into(), &[Message::Scroll]),
+            (stack![page(), cover(true)].into(), &[]),
+        ];
+        for (view, expected) in layers {
+            let mut ui = Simulator::new(view.compose());
+            ui.point_at(Point::new(50.0, 50.0));
+            ui.simulate(click());
+            ui.simulate([Event::Mouse(mouse::Event::WheelScrolled {
+                delta: mouse::ScrollDelta::Pixels { x: 0.0, y: -50.0 },
+            })]);
+            let messages: Vec<Message> = ui.drain().collect();
+            assert_eq!(messages, expected);
+        }
+    }
+
+    #[test]
+    fn stacks_lay_out_void_children_as_iced_does() {
+        use crate::stack;
+        use iced_core::layout::Limits;
+        use iced_core::renderer::Headless;
+        use iced_core::widget::Tree;
+        use iced_core::{Size, Widget as _};
+        use iced_test::futures::futures::executor::block_on;
+        use iced_widget::{Space, void};
+
+        type Child = El<'static, ()>;
+
+        let renderer =
+            block_on(Renderer::new(Default::default(), None)).expect("headless renderer");
+        let sizes = |mut element: Child| -> Vec<Size> {
+            let mut tree = Tree::new(&element);
+            tree.diff(&mut element);
+            let limits = Limits::new(Size::ZERO, Size::new(100.0, 100.0));
+            element.layout(&mut tree, &renderer, &limits);
+            std::iter::once(tree.size)
+                .chain(tree.children.iter().map(|child| child.size))
+                .collect()
+        };
+
+        let space = |side: u32| -> Child { Space::new().width(side).height(side).boxed() };
+        let children = || [void().boxed(), space(20), void().boxed(), space(10)];
+        let ours = stack(children())
+            .push_under(space(5))
+            .push_under(void().boxed())
+            .push(void().boxed());
+        let iced = iced_widget::Stack::with_children(children())
+            .push_under(space(5))
+            .push_under(void().boxed())
+            .push(void().boxed());
+
+        assert_eq!(sizes(ours.into()), sizes(iced.boxed()));
     }
 
     /// Every stock widget here enters a View without `.boxed()`.
