@@ -252,9 +252,10 @@ impl<'a, M: 'a, T: Widget<M, Theme, Renderer> + 'a, P: Widget<M, Theme, Renderer
             .expect("anchor is installed between updates")
     }
     /// The open state the anchor shows: open, or still fading out.
-    fn sync(&mut self, state: State, fading: bool) {
+    fn sync(&mut self, state: State, fading: bool) -> bool {
         let open = self.controlled.unwrap_or(state.open()) || fading;
         self.inner = self.inner.take().map(|inner| inner.open(open));
+        open
     }
 
     /// Fade toward the open state, and keep frames coming while it runs.
@@ -497,7 +498,7 @@ impl<'a, M: 'a, T: Widget<M, Theme, Renderer> + 'a, P: Widget<M, Theme, Renderer
         let cell = &memory.state;
         let mut state = cell.get();
         let fade = &memory.fade;
-        self.sync(state, fade.borrow().is_visible());
+        let shown = self.sync(state, fade.borrow().is_visible());
         self.bubble.set(self.style.map(|style| Bubble {
             style,
             position: self.position,
@@ -515,23 +516,29 @@ impl<'a, M: 'a, T: Widget<M, Theme, Renderer> + 'a, P: Widget<M, Theme, Renderer
             translation,
             window,
         );
+        // Anchored appends its panel after any overlays of the trigger.
+        // Those overlays have their own focus, stacking order and lifetime.
+        let mut panel = if shown { overlays.pop() } else { None };
         if state.enter
-            && let Some(last) = overlays.last_mut()
+            && let Some(panel) = panel.as_mut()
         {
-            last.as_overlay_mut()
+            panel
+                .as_overlay_mut()
                 .operate(renderer, &mut focus::select(Some(0)));
             state.enter = false;
             cell.set(state);
         }
         overlays
             .into_iter()
-            .map(|inner| {
+            .map(|inner| (Role::Trigger, inner))
+            .chain(panel.map(|inner| (Role::Panel, inner)))
+            .map(|(role, inner)| {
                 overlay::Element::new(Box::new(Layer {
                     inner,
                     cell,
                     fade,
                     mode: self.mode,
-                    primary: true,
+                    role,
                     controlled: self.controlled,
                     change: self.on_change.as_deref(),
                 }))
@@ -539,14 +546,25 @@ impl<'a, M: 'a, T: Widget<M, Theme, Renderer> + 'a, P: Widget<M, Theme, Renderer
             .collect()
     }
 }
+#[derive(Clone, Copy, PartialEq)]
+enum Role {
+    Trigger,
+    Panel,
+    Descendant,
+}
 struct Layer<'a, M> {
     inner: overlay::Element<'a, Input<M>, Theme, Renderer>,
     cell: &'a Cell<State>,
     fade: &'a RefCell<Fade>,
     mode: Mode,
-    primary: bool,
+    role: Role,
     controlled: Option<bool>,
     change: Option<&'a dyn Fn(bool) -> M>,
+}
+impl<M> Layer<'_, M> {
+    fn active(&self) -> bool {
+        self.role == Role::Trigger || self.controlled.unwrap_or(self.cell.get().open())
+    }
 }
 impl<M> overlay::Overlay<M, Theme, Renderer> for Layer<'_, M> {
     fn draw(
@@ -557,7 +575,7 @@ impl<M> overlay::Overlay<M, Theme, Renderer> for Layer<'_, M> {
         cursor: mouse::Cursor,
     ) {
         let opacity = self.fade.borrow().opacity();
-        if opacity >= 1.0 {
+        if self.role == Role::Trigger || opacity >= 1.0 {
             self.inner.as_overlay().draw(renderer, theme, style, cursor);
             return;
         }
@@ -574,7 +592,9 @@ impl<M> overlay::Overlay<M, Theme, Renderer> for Layer<'_, M> {
             .draw(renderer, &theme.faded(opacity), &style, cursor);
     }
     fn operate(&mut self, renderer: &Renderer, op: &mut dyn Operation) {
-        self.inner.as_overlay_mut().operate(renderer, op);
+        if self.active() {
+            self.inner.as_overlay_mut().operate(renderer, op);
+        }
     }
     fn update(
         &mut self,
@@ -583,9 +603,13 @@ impl<M> overlay::Overlay<M, Theme, Renderer> for Layer<'_, M> {
         renderer: &Renderer,
         shell: &mut Shell<'_, M>,
     ) {
+        // An exiting panel still needs redraws, but must not intercept input.
+        if !self.active() && !matches!(event, Event::Window(_) | Event::Waken) {
+            return;
+        }
         let mut state = self.cell.get();
         let mut previous = state.open();
-        if self.primary
+        if self.role == Role::Panel
             && self.mode == Mode::Submenu
             && matches!(
                 event,
@@ -629,7 +653,8 @@ impl<M> overlay::Overlay<M, Theme, Renderer> for Layer<'_, M> {
         }
         // The underlying anchor receives an unavailable cursor over a nested overlay.
         // Keep its hover intent alive while the pointer is inside a descendant.
-        if self.mode == Mode::Submenu
+        if self.role != Role::Trigger
+            && self.mode == Mode::Submenu
             && matches!(event, Event::Mouse(mouse::Event::CursorMoved { .. }))
             && self.inner.as_overlay().mouse_interaction(cursor, renderer)
                 != mouse::Interaction::None
@@ -640,10 +665,19 @@ impl<M> overlay::Overlay<M, Theme, Renderer> for Layer<'_, M> {
         self.cell.set(state);
     }
     fn mouse_interaction(&self, cursor: mouse::Cursor, renderer: &Renderer) -> mouse::Interaction {
-        self.inner.as_overlay().mouse_interaction(cursor, renderer)
+        if self.active() {
+            self.inner.as_overlay().mouse_interaction(cursor, renderer)
+        } else {
+            mouse::Interaction::None
+        }
     }
     fn index(&self) -> f32 {
-        self.inner.as_overlay().index()
+        // Passive reveals sit below ordinary popovers and menus (index 1).
+        if self.role == Role::Panel && self.mode == Mode::Reveal {
+            0.0
+        } else {
+            self.inner.as_overlay().index()
+        }
     }
     fn overlay<'b>(
         &'b mut self,
@@ -659,7 +693,10 @@ impl<M> overlay::Overlay<M, Theme, Renderer> for Layer<'_, M> {
                     cell: self.cell,
                     fade: self.fade,
                     mode: self.mode,
-                    primary: false,
+                    role: match self.role {
+                        Role::Trigger => Role::Trigger,
+                        Role::Panel | Role::Descendant => Role::Descendant,
+                    },
                     controlled: self.controlled,
                     change: self.change,
                 }))
