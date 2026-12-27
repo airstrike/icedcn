@@ -580,7 +580,7 @@ compose_widget!(
     iced_widget::transition::Transition<'a, Message, El<'a, Message>, P>
 );
 compose_widget!(
-    [Message: 'a, K: Copy + PartialEq + 'static]
+    [Message: 'a, K: Clone + PartialEq + 'static]
     iced_widget::keyed::Column<K, El<'a, Message>>
 );
 // A pane without a title bar has Void as its title.

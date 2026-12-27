@@ -15,6 +15,7 @@ use iced_core::{
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
+use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Track {
@@ -23,10 +24,15 @@ pub enum Track {
     Flex(u16),
 }
 
-pub struct Grid<W> {
+pub struct Grid<W, K = ()> {
     tracks: Vec<Track>,
     groups: Vec<(Kind, Vec<Row<W>>)>,
     ruled: bool,
+    keys: Option<Box<Keys<K>>>,
+}
+struct Keys<K> {
+    rows: Vec<K>,
+    cells: Vec<K>,
 }
 #[derive(Clone, Copy, PartialEq)]
 enum Kind {
@@ -39,6 +45,7 @@ pub fn grid<W>(tracks: impl IntoIterator<Item = Track>) -> Grid<W> {
         tracks: tracks.into_iter().collect(),
         groups: Vec::new(),
         ruled: false,
+        keys: None,
     }
 }
 impl<W> Grid<W> {
@@ -60,15 +67,40 @@ impl<W> Grid<W> {
         self.groups.push((Kind::Footer, group.rows));
         self
     }
+    fn into_slots<'a, Message: 'a, K>(self, keys: Option<Keys<K>>) -> Grid<View<'a, Message>, K>
+    where
+        W: Into<View<'a, Message>>,
+    {
+        Grid {
+            tracks: self.tracks,
+            groups: self
+                .groups
+                .into_iter()
+                .map(|(kind, rows)| (kind, super::rows(rows, kind == Kind::Footer)))
+                .collect(),
+            ruled: self.ruled,
+            keys: keys.map(Box::new),
+        }
+    }
 }
 
-crate::compose::from_slots!([W] Grid<W>, |grid| Grid {
-    tracks: grid.tracks,
-    groups: grid.groups.into_iter().map(|(kind, rows)| (kind, super::rows(rows, kind == Kind::Footer))).collect(),
-    ruled: grid.ruled,
-});
+crate::compose::from_slots!([W] Grid<W>, |grid| grid.into_slots::<_, ()>(None));
 
-impl<'a, Message: 'a> Compose<Message> for Grid<View<'a, Message>> {
+impl<'a, Message: 'a> Grid<View<'a, Message>> {
+    /// Keys follow the rows and their flattened cells in display order, including headers.
+    pub(crate) fn keyed<K: Ord + Clone + 'static>(
+        self,
+        row_keys: Vec<K>,
+        cell_keys: Vec<K>,
+    ) -> View<'a, Message> {
+        View::new(self.into_slots(Some(Keys {
+            rows: row_keys,
+            cells: cell_keys,
+        })))
+    }
+}
+
+impl<'a, Message: 'a, K: Ord + Clone + 'static> Compose<Message> for Grid<View<'a, Message>, K> {
     fn inherit(&mut self, from: &Inherited) {
         for (_, rows) in &mut self.groups {
             for row in rows {
@@ -116,6 +148,10 @@ impl<'a, Message: 'a> Compose<Message> for Grid<View<'a, Message>> {
                 });
             }
         }
+        if let Some(keys) = &self.keys {
+            assert_eq!(keys.rows.len(), rows.len(), "each grid row has one key");
+            assert_eq!(keys.cells.len(), cells.len(), "each grid cell has one key");
+        }
         LayoutGrid {
             cells,
             spans,
@@ -123,6 +159,7 @@ impl<'a, Message: 'a> Compose<Message> for Grid<View<'a, Message>> {
             preferred,
             tracks,
             ruled: self.ruled,
+            keys: self.keys,
         }
         ._boxed()
     }
@@ -135,13 +172,19 @@ struct Line {
     border: bool,
     top: bool,
 }
-struct LayoutGrid<W> {
+struct LayoutGrid<W, K> {
     cells: Vec<W>,
     spans: Vec<(usize, usize)>,
     rows: Vec<Line>,
     preferred: Vec<f32>,
     tracks: Vec<Track>,
     ruled: bool,
+    keys: Option<Box<Keys<K>>>,
+}
+struct State<K> {
+    surfaces: Vec<Surface>,
+    rows: Vec<Option<K>>,
+    cells: Vec<Option<K>>,
 }
 struct Surface {
     tint: Animation<f32>,
@@ -180,28 +223,80 @@ impl Line {
     }
 }
 
-impl<W> Meta for LayoutGrid<W> {}
-impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Renderer>
-    for LayoutGrid<W>
+// A duplicate has no unique owner on either side of a diff. Leave both copies
+// unkeyed so neither can pass a press or focus to a later occurrence.
+fn reconcile<K: Ord + Clone, T>(
+    previous: &mut Vec<Option<K>>,
+    mounted: &mut Vec<T>,
+    keys: &[K],
+    fresh: impl Fn(usize) -> T,
+) {
+    if previous
+        .iter()
+        .map(Option::as_ref)
+        .eq(keys.iter().map(Some))
+    {
+        return;
+    }
+    let mut old: BTreeMap<K, T> = previous
+        .drain(..)
+        .zip(mounted.drain(..))
+        .filter_map(|(key, item)| key.map(|key| (key, item)))
+        .collect();
+    let mut positions = BTreeMap::new();
+    for (index, key) in keys.iter().enumerate() {
+        if let Some(other) = positions.insert(key, index) {
+            previous[other] = None;
+            previous.push(None);
+        } else {
+            previous.push(Some(key.clone()));
+        }
+    }
+    for (index, key) in previous.iter().enumerate() {
+        mounted.push(
+            key.as_ref()
+                .and_then(|key| old.remove(key))
+                .unwrap_or_else(|| fresh(index)),
+        );
+    }
+}
+
+impl<W, K> Meta for LayoutGrid<W, K> {}
+impl<Message, W: Widget<Message, Theme, Renderer>, K: Ord + Clone + 'static>
+    Widget<Message, Theme, Renderer> for LayoutGrid<W, K>
 {
     fn tag(&self) -> tree::Tag {
-        tree::Tag::of::<Vec<Surface>>()
+        // Switching to positional children must discard even a grid keyed by ().
+        if self.keys.is_some() {
+            tree::Tag::of::<State<K>>()
+        } else {
+            tree::Tag::of::<Vec<Surface>>()
+        }
     }
     fn state(&self) -> tree::State {
-        tree::State::new(
-            self.rows
-                .iter()
-                .map(|row| Surface::new(row.alpha(false)))
-                .collect::<Vec<_>>(),
-        )
+        tree::State::new(State::<K> {
+            surfaces: Vec::new(),
+            rows: Vec::new(),
+            cells: Vec::new(),
+        })
     }
     fn diff(&mut self, tree: &mut Tree) {
-        tree.diff_children(&mut self.cells);
-        let surfaces = tree.state.downcast_mut::<Vec<Surface>>();
-        surfaces.truncate(self.rows.len());
-        for row in self.rows.iter().skip(surfaces.len()) {
-            surfaces.push(Surface::new(row.alpha(false)));
+        let state = tree.state.downcast_mut::<State<K>>();
+        let surfaces = &mut state.surfaces;
+        if let Some(keys) = &self.keys {
+            reconcile(&mut state.rows, surfaces, &keys.rows, |i| {
+                Surface::new(self.rows[i].alpha(false))
+            });
+            reconcile(&mut state.cells, &mut tree.children, &keys.cells, |i| {
+                Tree::new(&self.cells[i])
+            });
+        } else {
+            surfaces.truncate(self.rows.len());
+            for row in self.rows.iter().skip(surfaces.len()) {
+                surfaces.push(Surface::new(row.alpha(false)));
+            }
         }
+        tree::diff_children(&mut tree.children, &mut self.cells);
         let now = Instant::now();
         for (row, surface) in self.rows.iter().zip(surfaces) {
             surface.update(row.alpha(surface.hovered), now);
@@ -358,7 +453,7 @@ impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Render
             _ => Instant::now(),
         };
         let mut y = layout.bounds().y;
-        let surfaces = tree.state.downcast_mut::<Vec<Surface>>();
+        let surfaces = &mut tree.state.downcast_mut::<State<K>>().surfaces;
         for (row, surface) in self.rows.iter().zip(surfaces) {
             y += f32::from(row.top);
             let height = tree.children[row.first..row.end]
@@ -423,7 +518,7 @@ impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Render
         viewport: &Rectangle,
     ) {
         let mut y = layout.bounds().y;
-        let surfaces = tree.state.downcast_ref::<Vec<Surface>>();
+        let surfaces = &tree.state.downcast_ref::<State<K>>().surfaces;
         for (row, surface) in self.rows.iter().zip(surfaces) {
             let height = tree.children[row.first..row.end]
                 .iter()
@@ -503,8 +598,41 @@ impl<Message, W: Widget<Message, Theme, Renderer>> Widget<Message, Theme, Render
 
 #[cfg(test)]
 mod tests {
-    use super::Surface;
+    use super::{Surface, reconcile};
     use iced_core::time::{Duration, Instant};
+
+    #[test]
+    fn row_surfaces_follow_owned_keys_through_a_permutation_and_replacement() {
+        let mut order = Vec::new();
+        let mut surfaces = Vec::new();
+        let keys = ["a", "b", "c"].map(String::from);
+        reconcile(&mut order, &mut surfaces, &keys, |_| Surface::new(0.0));
+        surfaces[1].hovered = true;
+        surfaces[2].update(1.0, Instant::now());
+
+        let keys = ["c", "d", "b"].map(String::from);
+        reconcile(&mut order, &mut surfaces, &keys, |_| Surface::new(0.0));
+        assert_eq!(surfaces[0].tint.value(), 1.0);
+        assert!(!surfaces[1].hovered);
+        assert!(surfaces[2].hovered);
+        reconcile(&mut order, &mut surfaces, &keys, |_| {
+            panic!("all rows survive")
+        });
+    }
+
+    #[test]
+    fn a_repeated_key_cannot_receive_or_pass_on_state() {
+        let mut order = vec![Some(1), Some(2)];
+        let mut mounted = vec![10, 20];
+        reconcile(&mut order, &mut mounted, &[2, 1, 1], |_| 0);
+        assert_eq!(mounted, [20, 0, 0]);
+        mounted[1] = 30;
+        reconcile(&mut order, &mut mounted, &[2, 1, 1], |_| 0);
+        assert_eq!(mounted, [20, 0, 0]);
+        mounted[2] = 40;
+        reconcile(&mut order, &mut mounted, &[1, 2], |_| 0);
+        assert_eq!(mounted, [0, 20]);
+    }
 
     #[test]
     fn row_hover_and_selection_start_after_idle_and_reverse_continuously() {

@@ -7,6 +7,7 @@ use iced_core::alignment;
 use iced_core::border;
 use iced_core::mouse;
 use iced_core::text::LineHeight;
+use iced_core::widget::Id;
 use iced_widget::Widget;
 
 use crate::Size;
@@ -57,6 +58,7 @@ where
     Theme: iced_widget::button::Catalog,
 {
     join: Option<super::group::Join>,
+    id: Option<Id>,
     content: Vec<W>,
     size: Option<Size>,
     text_size: Option<Size>,
@@ -89,6 +91,7 @@ where
 pub fn button<'a, Message, W>(content: W) -> Button<'a, Message, W> {
     Button {
         join: None,
+        id: None,
         content: vec![content],
         size: None,
         text_size: None,
@@ -302,6 +305,12 @@ impl<'a, Message, W> Button<'a, Message, W> {
         self
     }
 
+    /// Identify the native button for focus operations and interaction tests.
+    pub fn id(mut self, id: impl Into<Id>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
     /// Set the message published when the button is pressed. A button
     /// without one stays enabled and publishes nothing; use
     /// [`disabled`](Self::disabled) to disable it.
@@ -474,6 +483,9 @@ impl<'a, Message: Clone + 'a, W: Into<View<'a, Message>> + 'a> From<Button<'a, M
             (resolved.underline, resolved.ring_offset)
         });
 
+        if let Some(id) = btn.id {
+            iced_btn = iced_btn.id(id);
+        }
         if let Some(on_press) = btn.on_press {
             iced_btn = iced_btn.on_press(on_press);
         }

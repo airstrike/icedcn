@@ -12,6 +12,29 @@ use icedcn::{Point, Rectangle, Theme};
 
 type Preview<'a> = Simulator<'a, Message, Theme>;
 
+#[test]
+fn repeated_labels_can_be_focused_and_clicked_by_button_id() {
+    use icedcn::Element;
+    use icedcn::widget::{button, row};
+
+    let first = Id::unique();
+    let second = Id::unique();
+    let pair = row![
+        button("Show").id(first.clone()).on_press(1),
+        button("Show").id(second.clone()).on_press(2),
+    ];
+    let mut ui: Simulator<'_, i32, Theme> = Simulator::with_size(
+        Settings::default(),
+        Size::new(400., 96.),
+        Element::from(pair),
+    );
+    ui.operate(&mut focusable::focus::<()>(second));
+    ui.tap_key(Named::Enter);
+    assert_eq!(ui.drain().collect::<Vec<_>>(), [2]);
+    ui.click(first).unwrap();
+    assert_eq!(ui.drain().collect::<Vec<_>>(), [1]);
+}
+
 #[derive(Default)]
 struct Controls(Vec<Rectangle>);
 impl Operation for Controls {
