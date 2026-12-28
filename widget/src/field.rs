@@ -62,6 +62,7 @@ use iced_core::Length;
 use iced_core::Length::Fill;
 use iced_core::Widget as _;
 use iced_widget::Renderer;
+use icedcn_core::Padding;
 use icedcn_core::Theme;
 use icedcn_core::theme::field::Card;
 use icedcn_core::theme::field::CardActive;
@@ -98,7 +99,7 @@ pub struct Field<W, L = &'static str, D = &'static str, E = String> {
     description_above: bool,
     spacing: f32,
     disabled: bool,
-    card: bool,
+    card: Option<Padding>,
     width: Option<Length>,
 }
 
@@ -125,7 +126,7 @@ pub fn field<W>(content: W) -> Field<W> {
         description_above: false,
         spacing: 8.,
         disabled: false,
-        card: false,
+        card: None,
         width: None,
     }
 }
@@ -318,8 +319,15 @@ impl<W, L, D, E> Field<W, L, D, E> {
     /// Wrap the field in a rounded card with a one-pixel border and ten pixels of padding. The
     /// card reads its control’s checked state with a [`control`](crate::operation::control)
     /// operation and tints its border and background while checked.
-    pub fn card(mut self) -> Self {
-        self.card = true;
+    pub fn card(self) -> Self {
+        self.card_with_padding(Padding::P2_5)
+    }
+
+    /// Wrap the field in a card with custom padding inside the one-pixel border.
+    /// For example, `[7, 10]` keeps a 16-pixel control 32 pixels tall while
+    /// allowing the card to grow with a wrapped label or description.
+    pub fn card_with_padding(mut self, padding: impl Into<Padding>) -> Self {
+        self.card = Some(padding.into());
         self
     }
 
@@ -439,7 +447,7 @@ impl<'a, Message: Clone + 'a> Compose<Message>
         // label.
         let label = label.map(
             |label| -> iced_core::Element<'a, Message, Theme, Renderer> {
-                if card {
+                if card.is_some() {
                     label.compose()
                 } else {
                     signal::marker(label.compose(), widget::Label, Press::Any).into()
@@ -528,7 +536,7 @@ impl<'a, Message: Clone + 'a> Compose<Message>
                         }
                         let row = iced_widget::Row::new().spacing(spacing).align_y(align);
                         if control_last {
-                            let right = if card || width.is_some() {
+                            let right = if card.is_some() || width.is_some() {
                                 right.width(Fill)
                             } else {
                                 right
@@ -550,8 +558,8 @@ impl<'a, Message: Clone + 'a> Compose<Message>
         };
 
         let field = widget::Field::new(inner);
-        let field: iced_core::Element<'a, Message, Theme, Renderer> = if card {
-            field.card(Card.into(), CardActive.into(), 10).into()
+        let field: iced_core::Element<'a, Message, Theme, Renderer> = if let Some(padding) = card {
+            field.card(Card.into(), CardActive.into(), padding).into()
         } else {
             field.into()
         };
@@ -788,12 +796,12 @@ mod tests {
         assert_eq!(f.orientation, field::Orientation::Horizontal);
         assert!(f.label.is_some());
         assert!(f.description.is_some());
-        assert!(!f.card, "no card set by default");
+        assert!(f.card.is_none(), "no card set by default");
     }
 
     #[test]
     fn card_is_set() {
         let f = field::field("content").card();
-        assert!(f.card);
+        assert_eq!(f.card, Some(icedcn_core::Padding::all(10.0)));
     }
 }

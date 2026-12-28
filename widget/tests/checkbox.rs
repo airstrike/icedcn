@@ -309,6 +309,27 @@ fn card_and_label_overlap_with_expanded_target_never_toggle_twice() {
 }
 
 #[test]
+fn card_padding_respects_content_height() {
+    use iced_core::widget::Id;
+    use iced_widget::{Widget, container};
+
+    let field = || {
+        field(checkbox().on_checked_change(|value| value))
+            .orientation(field::Horizontal)
+            .label(View::from(Space::new().width(100).height(16)))
+    };
+    let compact = || field().card_with_padding([7, 10]);
+    let height = |content: Element<'static, bool, Theme, Renderer>| {
+        let mut ui = simulator(container(content).id("card").boxed());
+        ui.find(Id::new("card")).unwrap().bounds().height
+    };
+    assert_eq!(height(field().card().into()), 38.);
+    assert_eq!(height(compact().into()), 32.);
+    let detail = View::from(Space::new().width(100).height(16));
+    assert_eq!(height(compact().description(detail).into()), 50.);
+}
+
+#[test]
 fn complete_card_padding_activates_once_and_inherits_disabled() {
     for disabled in [false, true] {
         let mut ui = simulator(Element::from(
