@@ -1,6 +1,5 @@
 use super::{
-    Axis, Direction, Interaction, Offset, Overscroll, Scrollbar, Scrollbars, Source, State, Swipe,
-    Target,
+    Axis, Direction, Interaction, Offset, Overscroll, Scrollbar, Source, State, Swipe, Target,
 };
 use iced_core::time::{Duration, Instant};
 use iced_core::{Event, Point, Rectangle, Size, Vector, mouse, touch};
@@ -26,7 +25,7 @@ fn event(state: &mut State, touch: touch::Event, visible: bool) {
     let over = visible.then_some(Point::new(30., 50.));
     let direction = Direction::default();
     let event = Event::Touch(touch);
-    let rails = Scrollbars::new(Vector::ZERO, direction, VIEW, CONTENT);
+    let rails = state.scrollbars(direction, VIEW, CONTENT);
     state.interact(
         &event, VIEW, CONTENT, cursor, over, &rails, None, direction, true, false,
     );
@@ -401,7 +400,7 @@ fn an_interrupted_parent_at_its_edge_does_not_preempt_the_child() {
         timestamp: timestamp(110),
     });
     let direction = Direction::default();
-    let rails = Scrollbars::new(Vector::ZERO, direction, VIEW, CONTENT);
+    let rails = state.scrollbars(direction, VIEW, CONTENT);
     let cursor = mouse::Cursor::Available(Point::new(30., 40.));
     let interaction = state.interact(
         &move_event,
@@ -458,4 +457,44 @@ fn an_elapsed_fling_does_not_reserve_a_contact_before_its_final_redraw() {
         panic!("the new contact should remain pending");
     };
     assert!(swipe.continuation.is_none());
+}
+
+#[test]
+fn embedded_rails_leave_the_last_cell_reachable_after_resize() {
+    use super::Scrollable;
+    use iced_core::Widget;
+    use iced_core::layout::Limits;
+    use iced_core::widget::Tree;
+    use iced_widget::Space;
+    use icedcn_core::Theme;
+
+    let mut table = Scrollable::<(), _, Theme>::with_direction(
+        Space::new().width(155).height(220),
+        Direction::Both {
+            vertical: Scrollbar::new().width(3).scroller_width(11).margin(1),
+            horizontal: Scrollbar::new().width(8).scroller_width(8),
+        },
+    )
+    .spacing(0);
+    let mut tree = Tree::new::<(), Theme, ()>(&table);
+    tree.diff::<(), Theme, ()>(&mut table);
+    let size = VIEW.size();
+    table.layout(&mut tree, &(), &Limits::new(size, size));
+
+    // Vertical overflow reveals a horizontal overflow of eight pixels.
+    let state = tree.state.downcast_mut::<State>();
+    let viewport = state.viewport(VIEW);
+    assert_eq!(viewport.size(), Size::new(147., 92.));
+    state.offset_x = Offset::Absolute(155.);
+    state.offset_y = Offset::Absolute(220.);
+    let content = tree.children[0].size;
+    state.last_translation = state.translation(table.direction, viewport, content);
+    assert_eq!(state.last_translation, Vector::new(8., 128.));
+    let rails = state.scrollbars(table.direction, viewport, content);
+    assert_eq!(rails.y.unwrap().total_bounds.x, viewport.width);
+    assert_eq!(rails.x.unwrap().total_bounds.y, viewport.height);
+
+    let expanded = Size::new(160., 220.);
+    table.layout(&mut tree, &(), &Limits::new(expanded, expanded));
+    assert_eq!(tree.state.downcast_ref::<State>().gutter, Size::ZERO);
 }

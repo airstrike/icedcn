@@ -131,12 +131,7 @@ impl<'a, Message, W> Scrollable<'a, Message, W> {
     /// Set a spacing between the scrollbar and the contents (embeds the
     /// scrollbar so it takes layout space rather than floating on top).
     pub fn spacing(mut self, spacing: impl Into<iced_core::Pixels>) -> Self {
-        match &mut self.direction {
-            Direction::Horizontal(scrollbar) | Direction::Vertical(scrollbar) => {
-                *scrollbar = scrollbar.spacing(spacing);
-            }
-            Direction::Both { .. } => {}
-        }
+        self.direction.set_spacing(spacing.into());
         self
     }
 
