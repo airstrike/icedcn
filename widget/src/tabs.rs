@@ -287,6 +287,7 @@ impl Handle {
         }
         Trigger {
             button,
+            id: None,
             value,
             disabled: false,
             active,
@@ -312,6 +313,7 @@ impl Handle {
 /// A trigger button that records [`Select`] when pressed.
 pub struct Trigger<'a, Message, W> {
     button: crate::Button<'a, Message, W>,
+    id: Option<Id>,
     value: String,
     disabled: bool,
     active: bool,
@@ -320,6 +322,12 @@ pub struct Trigger<'a, Message, W> {
 }
 
 impl<Message, W> Trigger<'_, Message, W> {
+    /// Identify the trigger button for focus operations and interaction tests.
+    pub fn id(mut self, id: impl Into<Id>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
     /// Exclude this trigger from pointer and keyboard selection.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
@@ -360,13 +368,23 @@ impl<'a, Message: Clone + 'a, W: Into<View<'a, Message>> + 'a> Compose<Message>
     {
         let Trigger {
             button,
+            id,
             value,
             disabled,
             active,
             line,
             orientation,
         } = *self;
-        let button: View<'a, Message> = button.disabled(disabled).into();
+        let button = button.disabled(disabled);
+        // Roving focus exposes only one tab stop. Keep every trigger
+        // addressable by its bounds, including inactive tabs.
+        let button: View<'a, Message> = match id {
+            Some(id) => Container::new(button.id(id.clone()))
+                .id(id)
+                .width(Length::Fit)
+                .into(),
+            None => button.into(),
+        };
         let content: View<'a, Message> = if line {
             let indicator =
                 Container::new(Space::new()).style(move |theme: &Theme| container::Style {

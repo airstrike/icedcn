@@ -7,6 +7,7 @@ use std::time::Duration;
 
 use iced_core::keyboard::key::Named;
 use iced_core::time::Instant;
+use iced_core::widget::Id;
 use iced_core::{Element, Event, Point, mouse, window};
 use iced_test::simulator::{self, simulator};
 use iced_widget::{Renderer, Space};
@@ -462,7 +463,7 @@ fn two_tabs<'a>() -> icedcn_widget::Tabs<'a, Message> {
         column![
             t.list([
                 t.trigger("first", block(40.0, 16.0)),
-                t.trigger("second", block(40.0, 16.0)),
+                t.trigger("second", block(40.0, 16.0)).id("tab-second"),
             ]),
             t.content(
                 "first",
@@ -494,12 +495,13 @@ fn a_tab_trigger_switches_the_panel() {
 #[test]
 fn controlled_tabs_report_the_new_value() {
     let element: Element<'_, Message, Theme, Renderer> = two_tabs()
+        .line(true)
         .value("first")
         .on_value_change(Message::Tab)
         .into();
     let mut ui = simulator(element);
 
-    click(&mut ui, 80.0, 16.0);
+    ui.click(Id::new("tab-second")).expect("second tab");
     click(&mut ui, 5.0, 48.0);
     click(&mut ui, 10.0, 16.0);
 
