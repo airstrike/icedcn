@@ -496,6 +496,7 @@ fn a_tab_trigger_switches_the_panel() {
 fn controlled_tabs_report_the_new_value() {
     let element: Element<'_, Message, Theme, Renderer> = two_tabs()
         .line(true)
+        .baseline(true)
         .value("first")
         .on_value_change(Message::Tab)
         .into();

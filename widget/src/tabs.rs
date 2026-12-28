@@ -26,6 +26,7 @@ pub(crate) mod list;
 
 use crate::column::Column;
 use iced_core::Length::Fill;
+use iced_core::alignment::Vertical;
 use iced_core::widget::Id;
 use iced_core::{Element, Length};
 use iced_widget::component::{self, Component};
@@ -39,6 +40,7 @@ use crate::button::button;
 use crate::compose::{Compose, Inherited, View};
 use crate::container::Container;
 use crate::row::Row;
+use crate::scrollable::Visibility;
 use crate::signal::{self, Press};
 
 /// A set of panels, one shown at a time, chosen by its triggers.
@@ -50,6 +52,7 @@ pub struct Tabs<'a, Message> {
     width: Length,
     orientation: Orientation,
     line: bool,
+    baseline: bool,
     list_width: Length,
     rounded: bool,
     inherited: Inherited,
@@ -68,6 +71,7 @@ pub struct Handle {
     rounded: bool,
     orientation: Orientation,
     line: bool,
+    baseline: bool,
 }
 
 /// List layout and arrow-key direction.
@@ -120,6 +124,7 @@ pub fn tabs<'a, Message, W: Into<View<'a, Message>>>(
         rounded: false,
         orientation: Orientation::Horizontal,
         line: false,
+        baseline: false,
         inherited: Inherited::default(),
     }
 }
@@ -154,6 +159,13 @@ impl<'a, Message> Tabs<'a, Message> {
     /// Display the active tab with a line indicator instead of a filled pill.
     pub fn line(mut self, line: bool) -> Self {
         self.line = line;
+        self
+    }
+
+    /// Draw a one-pixel divider behind the active underline across a
+    /// horizontal tab list. Only applies with [`line(true)`](Self::line).
+    pub fn baseline(mut self, baseline: bool) -> Self {
+        self.baseline = baseline;
         self
     }
 
@@ -226,13 +238,28 @@ impl Handle {
         }
         let horizontal =
             self.orientation == Orientation::Horizontal && self.list_width == Length::Shrink;
+        let baseline = self.line && self.baseline && self.orientation == Orientation::Horizontal;
         let content = if horizontal {
             crate::scrollable(content)
                 .horizontal()
                 .id(self.scroll.clone())
+                .visibility(if baseline {
+                    Visibility::Scroll
+                } else {
+                    Visibility::Always
+                })
                 .into()
         } else {
             View::from(content)
+        };
+        let content = if baseline {
+            let rule = Container::new(crate::separator())
+                .width(Fill)
+                .height(Fill)
+                .align_y(Vertical::Bottom);
+            crate::stack([content]).push_under(rule.into()).into()
+        } else {
+            content
         };
         View::from(
             list::List {
@@ -454,6 +481,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Tabs<'a, 
             rounded: self.rounded,
             orientation: self.orientation,
             line: self.line,
+            baseline: self.baseline,
         };
 
         let mut body = (self.body)(&handle);
