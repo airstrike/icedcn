@@ -31,6 +31,11 @@ fn one_tab_stop_skips_disabled_choices_and_reselects_without_clearing() {
         }
     };
     ui.draw(&Theme::light());
+    let item = ui.find(Id::new("a")).unwrap().bounds();
+    assert_eq!(
+        item.height + 2. * segmented::INSET,
+        icedcn_widget::Size::Default.height()
+    );
     ui.click("Unavailable").unwrap();
     assert!(ui.drain().next().is_none());
     next(&mut ui);

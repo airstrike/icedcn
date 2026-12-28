@@ -142,7 +142,7 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Segmented<'a, Message> {
                 .id(item.id.clone())
                 .disabled(item.disabled)
                 .width(width)
-                .height(Shrink.min(26.0))
+                .height(Shrink.min(crate::Size::Default.height() - 2. * INSET))
                 .border_box(true)
                 .translate(false)
                 .animate_hover(false)
