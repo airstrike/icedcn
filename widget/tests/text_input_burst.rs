@@ -262,6 +262,26 @@ fn all<T: Clone>(expected: T) -> Vec<(Host, T)> {
 }
 
 #[test]
+fn fitted_inputs_measure_the_value_and_placeholder_with_letter_spacing() {
+    let width = |placeholder: &str, value: &str, spacing: f32| {
+        let id = widget::Id::unique();
+        let field: Element<'_, String, Theme, Renderer> = input(placeholder)
+            .id(id.clone())
+            .value(value)
+            .width(iced_core::Length::Shrink)
+            .padding(0)
+            .letter_spacing(spacing)
+            .into();
+        simulator::simulator(field).find(id).unwrap().bounds().width
+    };
+    let heading = "Quarterly results";
+    let normal = width("", heading, 0.);
+    let tight = width("", heading, -0.055);
+    assert!(tight > 0. && tight < normal, "{tight} vs {normal}");
+    assert_eq!(width(heading, "", -0.055), tight);
+}
+
+#[test]
 fn a_burst_of_keystrokes_reaches_the_application() {
     let outcome = each(|host| {
         let mut app = App::new(host, "a");

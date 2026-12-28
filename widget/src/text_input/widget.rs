@@ -64,7 +64,7 @@ use crate::core::widget::operation::{self, Operation};
 use crate::core::widget::tree::{self, Tree};
 use crate::core::window;
 use crate::core::{
-    Alignment, Background, Border, Color, Event, Font, InputMethod, Layout, Length, Padding,
+    Alignment, Background, Border, Color, Em, Event, Font, InputMethod, Layout, Length, Padding,
     Pixels, Point, Rectangle, Shell, Size, Theme, Vector, Widget, overlay,
 };
 
@@ -120,6 +120,7 @@ where
     join: Option<Join>,
     size: Option<Pixels>,
     line_height: Option<text::LineHeight>,
+    letter_spacing: Em,
     alignment: alignment::Horizontal,
     on_focus: Option<Message>,
     on_blur: Option<Message>,
@@ -161,6 +162,7 @@ where
             join: None,
             size: None,
             line_height: None,
+            letter_spacing: Em::default(),
             alignment: alignment::Horizontal::Left,
             on_focus: None,
             on_blur: None,
@@ -396,6 +398,12 @@ where
         self
     }
 
+    /// Sets the letter spacing of the value and placeholder in em.
+    pub fn letter_spacing(mut self, spacing: impl Into<Em>) -> Self {
+        self.letter_spacing = spacing.into();
+        self
+    }
+
     /// Sets the horizontal alignment of the [`TextInput`].
     pub fn align_x(mut self, alignment: impl Into<alignment::Horizontal>) -> Self {
         self.alignment = alignment.into();
@@ -439,20 +447,20 @@ where
         let height = line_height.to_absolute(text_size);
 
         let limits = limits.width(self.width).height(self.height).shrink(padding);
-        let text_bounds = limits.resolve(self.width, height, Size::ZERO);
+        let text_height = limits.resolve_height(height, 0.0);
 
         let placeholder_text = Text {
             font,
             line_height,
             content: self.placeholder.as_str(),
-            bounds: Size::new(f32::INFINITY, text_bounds.height),
+            bounds: Size::new(f32::INFINITY, text_height),
             size: text_size,
             align_x: text::Alignment::Default,
             align_y: alignment::Vertical::Center,
             shaping: text::Shaping::Advanced,
             wrapping: text::Wrapping::None,
             ellipsis: text::Ellipsis::default(),
-            letter_spacing: Default::default(),
+            letter_spacing: self.letter_spacing,
             font_features: Vec::new(),
             font_variations: Vec::new(),
             hint_factor: renderer.hint_factor(),
@@ -474,10 +482,17 @@ where
             state.offsets.extend_from_slice(value.offsets());
         }
 
-        state.reveal_cursor(text_bounds.width, value);
-        if state.is_focused() {
-            state.measure(value);
-        }
+        let intrinsic = if value.as_str().is_empty() {
+            state.placeholder.raw().min_width()
+        } else {
+            state.value.raw().min_width()
+        };
+        let bounds = |extra| {
+            Size::new(
+                limits.resolve_width(self.width, intrinsic + extra),
+                text_height,
+            )
+        };
 
         if let Some(icon) = &self.icon {
             let mut content = [0; 4];
@@ -487,7 +502,7 @@ where
                 content: icon.code_point.encode_utf8(&mut content) as &_,
                 font: icon.font,
                 size: icon.size.unwrap_or_else(|| renderer.text_size()),
-                bounds: Size::new(f32::INFINITY, text_bounds.height),
+                bounds: Size::new(f32::INFINITY, text_height),
                 align_x: text::Alignment::Center,
                 align_y: alignment::Vertical::Center,
                 shaping: text::Shaping::Advanced,
@@ -503,6 +518,7 @@ where
             let _ = state.icon.update(icon_text);
 
             let icon_width = state.icon.min_width();
+            let text_bounds = bounds(icon_width + icon.spacing);
 
             let (text_position, icon_position) = match icon.side {
                 Side::Left => (
@@ -518,7 +534,10 @@ where
             let (text_tree, icon_tree) = tree.children.split_at_mut(1);
             let (text_tree, icon_tree) = (&mut text_tree[0], &mut icon_tree[0]);
 
-            text_tree.size = text_bounds - Size::new(icon_width + icon.spacing, 0.0);
+            text_tree.size = Size::new(
+                (text_bounds.width - icon_width - icon.spacing).max(0.0),
+                text_height,
+            );
             text_tree.translation = text_position - Point::ORIGIN;
 
             icon_tree.size = Size::new(icon_width, text_bounds.height);
@@ -527,11 +546,17 @@ where
             tree.size = text_bounds.expand(padding);
         } else {
             let text_tree = &mut tree.children[0];
+            let text_bounds = bounds(0.0);
 
             text_tree.size = text_bounds;
             text_tree.translation = Vector::new(padding.left, padding.top);
 
             tree.size = text_bounds.expand(padding);
+        }
+
+        state.reveal_cursor(tree.children[0].size.width, value);
+        if state.is_focused() {
+            state.measure(value);
         }
     }
 
@@ -2522,7 +2547,8 @@ fn replace_paragraph<Renderer>(
         shaping: text::Shaping::Advanced,
         wrapping: text::Wrapping::None,
         ellipsis: text::Ellipsis::default(),
-        letter_spacing: Default::default(),
+        // Subsequent events can use this paragraph before the next layout.
+        letter_spacing: state.value.raw().letter_spacing(),
         font_features: Vec::new(),
         font_variations: Vec::new(),
         hint_factor: renderer.hint_factor(),
