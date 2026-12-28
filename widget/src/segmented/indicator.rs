@@ -10,18 +10,35 @@ use iced_core::{
     window,
 };
 use iced_widget::Renderer;
-use icedcn_core::{Theme, radius};
+use icedcn_core::{Color, Theme, radius};
 
 const DURATION: Duration = Duration::from_millis(170);
 
+fn surface(theme: &Theme) -> Color {
+    if theme.neutral.is_dark {
+        theme.muted.base
+    } else if theme.controls.is_some() {
+        // Resolved designs provide a stronger surface with checked label contrast.
+        theme.secondary.base
+    } else {
+        theme.muted.base.darken(0.06)
+    }
+}
+
 pub(super) fn track(renderer: &mut Renderer, theme: &Theme, bounds: Rectangle) {
+    let fill = surface(theme);
+    let mut edge = border::rounded(theme.control_radius(radius::MD) + 2.0);
+    if !theme.neutral.is_dark {
+        edge.width = theme.controls.map_or(1.0, |controls| controls.edge);
+        edge.color = theme.neutral.foreground.scale_alpha(0.13).over(fill).into();
+    }
     renderer.fill_quad(
         Quad {
             bounds,
-            border: border::rounded(theme.control_radius(radius::MD) + 2.0),
+            border: edge,
             ..Quad::default()
         },
-        theme.muted.base,
+        fill,
     );
 }
 
@@ -110,7 +127,16 @@ impl Indicator {
         let fill = if dark {
             theme.muted.base.lighten(0.13)
         } else {
-            theme.neutral.base.lighten(0.04)
+            theme.neutral.base
+        };
+        let edge = if dark {
+            theme.neutral.foreground.scale_alpha(0.13)
+        } else {
+            theme
+                .neutral
+                .foreground
+                .scale_alpha(0.18)
+                .over(surface(theme))
         };
         renderer.fill_quad(
             Quad {
@@ -118,11 +144,7 @@ impl Indicator {
                 border: Border {
                     radius: theme.control_radius(radius::MD).into(),
                     width: 1.0,
-                    color: theme
-                        .neutral
-                        .foreground
-                        .scale_alpha(if dark { 0.13 } else { 0.07 })
-                        .into(),
+                    color: edge.into(),
                 },
                 shadow: Shadow {
                     color: theme.shadow(if dark { 0.32 } else { 0.13 }).into(),

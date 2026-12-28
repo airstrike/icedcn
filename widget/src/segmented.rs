@@ -186,6 +186,9 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Segmented<'a, Message> {
 fn face(theme: &Theme, status: Status, selected: bool) -> Style {
     let ink = match status {
         Status::Disabled => theme.muted.foreground.scale_alpha(0.55),
+        Status::Active if !selected && !theme.neutral.is_dark && theme.controls.is_none() => {
+            theme.muted.foreground.darken(0.07)
+        }
         Status::Active if !selected => theme.muted.foreground,
         _ => theme.neutral.foreground,
     };
