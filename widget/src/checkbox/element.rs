@@ -90,11 +90,9 @@ impl widget::Catalog for Theme {
 
     fn delegated(&self, mut style: widget::Style, is_checked: bool) -> widget::Style {
         style.ring = None;
-        style.border.color = if is_checked {
-            self.primary.base.into()
-        } else {
-            self.input.into()
-        };
+        style.border.color = default(self, widget::Status::Active { is_checked })
+            .border
+            .color;
         style
     }
 

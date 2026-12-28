@@ -132,11 +132,14 @@ fn is_checked(status: Status) -> bool {
 /// unchecked bg = `palette.input` with its alpha scaled by 0.3 (`dark:bg-input/30`). Checked bg =
 /// `palette.primary` (`data-checked:bg-primary`); icon color = primary
 /// foreground; checked border = primary. Border at rest = `palette.input`
-/// (`border border-input`).
+/// (`border border-input`). Dark designs with opaque controls use a white
+/// checked surface and a dark mark, keeping the normal input edge.
 pub fn default(theme: &Theme, status: Status) -> Style {
     let p = theme;
     let dark = is_dark(theme);
     let checked = is_checked(status);
+    // The 16px box needs a tighter corner than a full-height field.
+    let radius = theme.control_radius(radius::XS).min(radius::XS).into();
 
     // Multiply by the input color’s existing alpha. White at 15% opacity becomes 4.5% at this
     // strength.
@@ -149,13 +152,22 @@ pub fn default(theme: &Theme, status: Status) -> Style {
     };
 
     let active = if checked {
+        let (fill, icon_color, edge) = if theme.controls.is_some() && p.neutral.is_dark {
+            (
+                Color::WHITE.alpha(p.neutral.foreground.a),
+                p.neutral.base,
+                p.input,
+            )
+        } else {
+            (p.primary.base, p.primary.foreground, p.primary.base)
+        };
         Style {
-            background: p.primary.base.into(),
-            icon_color: p.primary.foreground,
+            background: fill.into(),
+            icon_color,
             border: Border {
-                radius: theme.control_radius(radius::XS).into(),
+                radius,
                 width: 1.0,
-                color: p.primary.base,
+                color: edge,
             },
             text_color: None,
             ring: None,
@@ -165,7 +177,7 @@ pub fn default(theme: &Theme, status: Status) -> Style {
             background: unchecked_bg.into(),
             icon_color: p.primary.foreground,
             border: Border {
-                radius: theme.control_radius(radius::XS).into(),
+                radius,
                 width: 1.0,
                 color: p.input,
             },
@@ -663,6 +675,43 @@ mod tests {
             close(resolved.border.color, p.primary.base),
             "expected border.color = primary",
         );
+    }
+
+    #[test]
+    fn opaque_controls_keep_small_corners_and_a_neutral_dark_check() {
+        use crate::{Controls, Design, Radii};
+
+        for mut design in [Design::light(), Design::dark()] {
+            design.radii = Some(Radii {
+                control: 6.,
+                overlay: 10.,
+                card: 8.,
+            });
+            design.controls = Some(Controls {
+                shadow: Color::BLACK,
+                scrim: Color::BLACK,
+                selection: design.accent.base,
+                on_action_hover: design.primary.foreground,
+                edge: 1.,
+            });
+            let theme = Theme::new(design);
+            let off = default(&theme, Status::Active { is_checked: false });
+            let on = default(&theme, Status::Active { is_checked: true });
+            assert_eq!(off.border.radius.top_left, 4.);
+            assert_eq!(on.border.radius, off.border.radius);
+            assert_eq!(off.border.color, theme.input);
+            if theme.neutral.is_dark {
+                assert_eq!(bg_color(&on), Color::WHITE);
+                assert_eq!(on.icon_color, theme.neutral.base);
+                assert_eq!(on.border.color, theme.input);
+                let faded = default(&theme.faded(0.5), Status::Hovered { is_checked: true });
+                assert_eq!(bg_color(&faded), Color::WHITE.alpha(0.5));
+            } else {
+                assert_eq!(bg_color(&on), theme.primary.base);
+                assert_eq!(on.icon_color, theme.primary.foreground);
+                assert_eq!(on.border.color, theme.primary.base);
+            }
+        }
     }
 
     /// The rendered Nova bg-input/30 is white at alpha 0.045, including
