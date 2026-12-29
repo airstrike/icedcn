@@ -650,7 +650,7 @@ where
         _style: &renderer::Style,
         layout: Layout,
         _cursor: mouse::Cursor,
-        _viewport: &Rectangle,
+        viewport: &Rectangle,
     ) {
         let bounds = layout.bounds();
         let state = tree.state.downcast_ref::<State>();
@@ -745,6 +745,11 @@ where
         for segment in &self.segments {
             segment(theme).draw(renderer, geometry, quad, filled, alpha);
         }
+        // Each clipped segment sits above the original rail layer. Resume
+        // above those clips so the ticks, rings and thumbs cover the pattern.
+        if !self.segments.is_empty() {
+            renderer.start_layer(*viewport);
+        }
         for marker in &self.markers {
             marker(theme).draw(renderer, geometry, alpha);
         }
@@ -787,6 +792,9 @@ where
                 },
                 style.handle.background.clone(),
             );
+        }
+        if !self.segments.is_empty() {
+            renderer.end_layer();
         }
     }
 

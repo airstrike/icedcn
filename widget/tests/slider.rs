@@ -440,8 +440,14 @@ fn hatching_changes_ink_at_the_fill_and_starts_at_the_unsnapped_tick() {
                 let offset = 4 * (column + w as usize * row);
                 &pixels[offset..offset + 3]
             };
+            // The opaque thumb at 60% covers the hatch across the rail.
+            let thumb = at(130, 5);
+            for x in 128..134 {
+                assert_eq!(at(x, 8), thumb, "{orientation:?} at {x}");
+            }
             // 6px + 37.5% of 208px. A snapped marker would be at 89px.
             assert_eq!(at(84, 2), mark);
+            assert_eq!(at(84, 8), mark);
             for (range, stripe) in [(90..120, start), (150..210, end)] {
                 let count = range.clone().filter(|&x| at(x, 8) == stripe).count();
                 assert!(
