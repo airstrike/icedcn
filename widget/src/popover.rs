@@ -52,7 +52,7 @@ pub struct Popover<'a, Message> {
     default_open: bool,
     on_open_change: Option<Box<dyn Fn(bool) -> Message + 'a>>,
     position: anchored::Position,
-    width: Option<f32>,
+    width: Width,
     min_width: f32,
     padding: Padding,
     modal: bool,
@@ -61,6 +61,13 @@ pub struct Popover<'a, Message> {
     open_on_arrow_down: bool,
     hover: Option<(Duration, Duration)>,
     inherited: Inherited,
+}
+
+#[derive(Clone, Copy)]
+enum Width {
+    Fixed(f32),
+    Trigger,
+    Content,
 }
 
 /// What a [`Popover`]'s closures receive: whether it is open, and the
@@ -120,7 +127,7 @@ pub fn popover<'a, Message, T: Into<View<'a, Message>>, C: Into<View<'a, Message
         on_open_change: None,
         position: anchored::Position::new(Side::Bottom).offset(4),
         // `w-72`.
-        width: Some(288.0),
+        width: Width::Fixed(288.0),
         min_width: 0.0,
         // `p-2.5`.
         padding: Padding::new(10.0),
@@ -187,13 +194,19 @@ impl<'a, Message> Popover<'a, Message> {
 
     /// Set the panel's width (`w-72`, 288px, by default).
     pub fn width(mut self, width: impl Into<Pixels>) -> Self {
-        self.width = Some(width.into().0);
+        self.width = Width::Fixed(width.into().0);
+        self
+    }
+
+    /// Measure the panel's contents independently of the trigger width.
+    pub fn fit_content(mut self) -> Self {
+        self.width = Width::Content;
         self
     }
 
     /// Match the trigger width while keeping the panel at least `min_width` wide.
     pub(crate) fn trigger_width(mut self, min_width: f32) -> Self {
-        self.width = None;
+        self.width = Width::Trigger;
         self.min_width = min_width;
         self
     }
@@ -404,6 +417,18 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Popover<'
             on_focus: || Event::Refocused,
         };
 
+        // Anchored measures Fill children at their intrinsic width before
+        // laying them out again at the resolved panel width.
+        let (width, anchor_width, minimum) = match self.width {
+            Width::Fixed(width) => (
+                Length::from(width),
+                anchored::Width::Content,
+                self.min_width,
+            ),
+            Width::Trigger => (Fill, anchored::Width::AtLeastAnchor, self.min_width),
+            Width::Content => (Fill, anchored::Width::Content, 0.0),
+        };
+
         let panel: Element<'a, Event<Message>, Theme, Renderer> = if handle.is_open {
             let mut body = (self.content)(&handle);
             let inherited = self
@@ -425,10 +450,7 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Popover<'
             }
             let panel = Container::new(body)
                 .padding(self.padding)
-                .width(match self.width {
-                    Some(width) => Length::Fixed(width),
-                    None => Fill,
-                })
+                .width(width)
                 .style(content);
 
             let body = signal::owner(View::from(panel).compose().map(Event::App), on_signal);
@@ -473,12 +495,8 @@ impl<'a, Message: 'static> Component<'a, Message, Theme, Renderer> for Popover<'
 
         let mut anchor = anchored(trigger, panel)
             .position(self.position)
-            .width(if self.width.is_some() {
-                anchored::Width::Content
-            } else {
-                anchored::Width::AtLeastAnchor
-            })
-            .min_width(self.min_width)
+            .width(anchor_width)
+            .min_width(minimum)
             .open(handle.is_open)
             .modal(self.modal)
             .on_toggle(Event::Set);

@@ -1,10 +1,12 @@
 //! A menu opened from a button or other trigger.
 //!
-//! A [`Popover`] holding a menu: its panel is as wide as its trigger (at
-//! least 128px) with `p-1`, and it is modal, so the page ignores the
-//! pointer while it is open and a press anywhere outside closes it. Build
-//! the content from [`menu`](crate::menu) parts; selecting an item closes
-//! the menu. A focused trigger also opens with ArrowDown and focuses the first item. Pointer opening waits until an item is hovered or a key is pressed.
+//! A [`Popover`] holding a menu. By default the panel is at least as wide
+//! as its trigger, with a 128px minimum and 4px padding. It is modal, so
+//! the page ignores the pointer while it is open. Press outside to close it.
+//! Build the content from [`menu`](crate::menu) parts. Selecting an item
+//! closes the menu. ArrowDown on a focused trigger opens the menu and
+//! focuses the first item. Pointer opening waits until an item is hovered
+//! or a key is pressed.
 //!
 //! ```ignore
 //! use icedcn::widget::{button, column, dropdown_menu, menu};
@@ -89,7 +91,7 @@ impl<'a, Message> DropdownMenu<'a, Message> {
         self
     }
 
-    /// Set how the menu lines up with its trigger (`Center` by default).
+    /// Set how the menu lines up with its trigger (`Start` by default).
     pub fn align(mut self, align: Align) -> Self {
         self.popover = self.popover.align(align);
         self
@@ -101,9 +103,16 @@ impl<'a, Message> DropdownMenu<'a, Message> {
         self
     }
 
-    /// Set an explicit menu width. By default the menu matches the trigger width.
+    /// Set an explicit menu width, subject to the 128px minimum.
     pub fn width(mut self, width: impl Into<Pixels>) -> Self {
         self.popover = self.popover.width(width);
+        self
+    }
+
+    /// Fit the widest row, including indicators and padding, without the
+    /// default trigger width or 128px minimum.
+    pub fn fit_content(mut self) -> Self {
+        self.popover = self.popover.fit_content();
         self
     }
 }

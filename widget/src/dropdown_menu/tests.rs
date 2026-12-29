@@ -3,17 +3,18 @@ use std::any::Any;
 use iced_core::Length::Fill;
 use iced_core::keyboard::key::Named;
 use iced_core::time::Instant;
-use iced_core::widget::operation::Focusable;
+use iced_core::widget::operation::{Focusable, Scrollable};
 use iced_core::widget::{Id, Operation};
-use iced_core::{Element, Event, Point, Rectangle, Size, window};
+use iced_core::{Element, Event, Point, Rectangle, Size, Vector, window};
 use iced_test::simulator;
-use iced_widget::Renderer;
+use iced_widget::{Renderer, Space};
 use icedcn_core::Theme;
 
-use super::dropdown_menu;
+use super::{Align, DropdownMenu, dropdown_menu};
 use crate::input::input;
+use crate::menu::item;
 use crate::operation::focus;
-use crate::{button, menu};
+use crate::{button, container, menu};
 
 #[derive(Debug, Clone, PartialEq)]
 enum Message {
@@ -22,6 +23,81 @@ enum Message {
 }
 
 type Simulator = iced_test::Simulator<'static, Message, Theme, Renderer>;
+
+fn choices(trigger: u32, label: u32) -> DropdownMenu<'static, Message> {
+    dropdown_menu(
+        move |m| m.trigger(button("Pick").width(trigger)),
+        move |_| {
+            crate::column![
+                item::radio(Space::new().width(12).height(16), 0, Some(0), |_| {
+                    Message::Pick
+                }),
+                item::radio(Space::new().width(label).height(16), 1, Some(0), |_| {
+                    Message::Pick
+                }),
+            ]
+        },
+    )
+    .default_open(true)
+}
+
+fn bounds(menu: DropdownMenu<'static, Message>) -> [Rectangle; 4] {
+    #[derive(Default)]
+    struct Bounds(Vec<Rectangle>);
+
+    impl Operation for Bounds {
+        fn traverse(&mut self, visit: &mut dyn FnMut(&mut dyn Operation)) {
+            visit(self);
+        }
+
+        fn scrollable(
+            &mut self,
+            _: Option<&Id>,
+            bounds: Rectangle,
+            _: Size,
+            _: Vector,
+            _: &mut dyn Scrollable,
+        ) {
+            self.0.push(bounds);
+        }
+
+        fn focusable(&mut self, _: Option<&Id>, bounds: Rectangle, _: &mut dyn Focusable) {
+            self.0.push(bounds);
+        }
+    }
+
+    let view: Element<'_, Message, Theme, Renderer> = container(menu).center_x(Fill).into();
+    let mut ui = Simulator::with_size(Default::default(), Size::new(640., 480.), view);
+    ui.draw(&Theme::light());
+    let mut bounds = Bounds::default();
+    ui.operate(&mut bounds);
+    bounds
+        .0
+        .try_into()
+        .expect("the trigger, menu viewport and both radio items")
+}
+
+#[test]
+fn fitted_menu_aligns_the_widest_choice_and_check_to_the_trigger_end() {
+    for (button, label) in [(160, 32), (60, 130)] {
+        let [trigger, viewport, first, second] =
+            bounds(choices(button, label).fit_content().align(Align::End));
+        // The label, check slot and gap, plus each row's left and right padding.
+        assert_eq!(first.width, label as f32 + 16. + 6. + 6. + 8.);
+        assert_eq!(first.width, second.width);
+        assert_eq!(first.width, viewport.width);
+        assert_eq!(viewport.x + viewport.width + 4., trigger.x + trigger.width);
+    }
+}
+
+#[test]
+fn default_menu_keeps_its_minimum_and_trigger_width() {
+    for (button, width) in [(60, 128.), (160, 160.)] {
+        let [trigger, viewport, _, _] = bounds(choices(button, 32));
+        assert_eq!(viewport.width + 8., width);
+        assert_eq!(viewport.x - 4., trigger.x);
+    }
+}
 
 fn view(open: bool) -> Element<'static, Message, Theme, Renderer> {
     dropdown_menu(
