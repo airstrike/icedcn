@@ -3,8 +3,10 @@
 use std::ops::RangeInclusive;
 
 pub(crate) mod element;
+mod marks;
 pub mod widget;
 
+pub use marks::{Marker, Segment};
 pub use widget::{
     Catalog, Handle, HandleShape, Rail, Ring, Slider, Status, Style, StyleFn, Thumbs,
 };

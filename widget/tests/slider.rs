@@ -1,7 +1,7 @@
 //! Each thumb owns its focus and cannot pass the neighboring values.
 use iced_core::keyboard::key::Named;
 use iced_core::time::{Duration, Instant};
-use iced_core::{Event, Length, Point, Settings, Size, Widget, mouse, touch, window};
+use iced_core::{Color, Event, Length, Point, Settings, Size, Widget, mouse, touch, window};
 use iced_test::Simulator;
 use iced_test::simulator::{self, simulator};
 use iced_widget::{Renderer, column, scrollable, space};
@@ -349,4 +349,107 @@ fn a_disabled_slider_ignores_presses() {
     press(&mut ui, at(Horizontal, 0.0));
     release(&mut ui);
     assert_eq!(ui.into_messages().collect::<Vec<_>>(), Vec::<u8>::new());
+}
+
+#[test]
+fn a_tick_between_steps_does_not_capture_clicks_or_arrow_keys() {
+    for orientation in [Horizontal, Vertical] {
+        let mut ui = drawn(
+            slider::slider(0..=100)
+                .step(20)
+                .marker(slider::Marker::new(0.375, Color::BLACK))
+                .segment(slider::Segment::hatched(0.375..=1.0, Color::BLACK)),
+            orientation,
+        );
+        // 37.5% of the 104px thumb travel, plus the half-thumb inset.
+        press(&mut ui, at(orientation, 45.0));
+        release(&mut ui);
+        let _ = ui.simulate([simulator::press_key(Named::ArrowRight, None)]);
+        assert_eq!(ui.into_messages().collect::<Vec<_>>(), [40, 60]);
+    }
+}
+
+#[cfg(feature = "vello-cpu")]
+#[test]
+fn hatching_changes_ink_at_the_fill_and_starts_at_the_unsnapped_tick() {
+    use iced_core::renderer::{Headless, Settings, Style};
+    use iced_runtime::user_interface::{Cache, UserInterface};
+    use iced_test::futures::futures::executor::block_on;
+
+    let mut renderer = block_on(<Renderer as Headless>::new(
+        Settings::default(),
+        Some("vello-cpu"),
+    ))
+    .expect("CPU renderer");
+    let tick = Color::from_rgb(1.0, 0.0, 0.0);
+    let track = Color::from_rgb(0.0, 1.0, 0.0);
+    let active = Color::from_rgb(0.0, 0.0, 1.0);
+    for orientation in [Horizontal, Vertical] {
+        let (w, h) = match orientation {
+            Horizontal => (220, 16),
+            Vertical => (16, 220),
+        };
+        let view = slider::slider::<u8, ()>(0..=100)
+            .orientation(orientation)
+            .width(w as f32)
+            .height(h as f32)
+            .value(60)
+            .step(20)
+            .segment_with(move |theme| {
+                let (base, fill) = if theme.neutral.is_dark {
+                    (active, track)
+                } else {
+                    (track, active)
+                };
+                slider::Segment::hatched(0.375..=1.0, base).over_fill(fill)
+            })
+            .marker_with(move |theme| {
+                slider::Marker::new(
+                    0.375,
+                    if theme.neutral.is_dark {
+                        Color::BLACK
+                    } else {
+                        tick
+                    },
+                )
+            });
+        let mut ui = UserInterface::build(
+            view,
+            Size::new(w as f32, h as f32),
+            Cache::default(),
+            &mut renderer,
+        );
+        let blue = [0, 0, 255];
+        let green = [0, 255, 0];
+        for (theme, mark, start, end) in [
+            (Theme::light(), [255, 0, 0], blue, green),
+            (Theme::dark(), [0, 0, 0], green, blue),
+        ] {
+            ui.draw(
+                &mut renderer,
+                &theme,
+                &Style::default(),
+                mouse::Cursor::Unavailable,
+            );
+            let pixels = Headless::screenshot(&mut renderer, Size::new(w, h), 1.0, Color::WHITE);
+            let at = |x: usize, y: usize| {
+                let (column, row) = match orientation {
+                    Horizontal => (x, y),
+                    Vertical => (y, 219 - x),
+                };
+                let offset = 4 * (column + w as usize * row);
+                &pixels[offset..offset + 3]
+            };
+            // 6px + 37.5% of 208px. A snapped marker would be at 89px.
+            assert_eq!(at(84, 2), mark);
+            for (range, stripe) in [(90..120, start), (150..210, end)] {
+                let count = range.clone().filter(|&x| at(x, 8) == stripe).count();
+                assert!(
+                    count > 2 && count < range.len() / 2,
+                    "{stripe:?} covered {count} pixels"
+                );
+                assert!((10..80).all(|x| at(x, 8) != stripe));
+            }
+        }
+    }
 }

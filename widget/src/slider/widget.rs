@@ -56,6 +56,10 @@ use std::cmp::Ordering;
 use std::ops::RangeInclusive;
 use std::time::Duration;
 
+use super::{Marker, Segment};
+
+type Paint<'a, Theme, Mark> = Box<dyn Fn(&Theme) -> Mark + 'a>;
+
 /// An horizontal bar and a handle that selects a single value from a range of
 /// values.
 ///
@@ -111,6 +115,8 @@ where
     width: Option<Length>,
     height: Option<Length>,
     orientation: Orientation,
+    markers: Vec<Paint<'a, Theme, Marker>>,
+    segments: Vec<Paint<'a, Theme, Segment>>,
     class: Theme::Class<'a>,
     status: Option<Status>,
     pub(crate) is_disabled: bool,
@@ -181,6 +187,8 @@ where
             width: None,
             height: None,
             orientation: Orientation::Horizontal,
+            markers: Vec::new(),
+            segments: Vec::new(),
             class: Theme::default(),
             status: None,
             is_disabled: false,
@@ -286,6 +294,32 @@ where
     pub fn shift_step(mut self, shift_step: impl num_traits::AsPrimitive<f64>) -> Self {
         let step = shift_step.as_();
         self.shift_step = (step.is_finite() && step > 0.0).then_some(step);
+        self
+    }
+
+    /// Add a passive tick above the rail and segments, behind the thumbs.
+    #[must_use]
+    pub fn marker(self, marker: Marker) -> Self {
+        self.marker_with(move |_| marker)
+    }
+
+    /// Resolve the tick against the current theme whenever the slider is drawn.
+    #[must_use]
+    pub fn marker_with(mut self, marker: impl Fn(&Theme) -> Marker + 'a) -> Self {
+        self.markers.push(Box::new(marker));
+        self
+    }
+
+    /// Paint a section of the rail. Later segments paint over earlier ones.
+    #[must_use]
+    pub fn segment(self, segment: Segment) -> Self {
+        self.segment_with(move |_| segment.clone())
+    }
+
+    /// Resolve the rail overlay against the current theme whenever the slider is drawn.
+    #[must_use]
+    pub fn segment_with(mut self, segment: impl Fn(&Theme) -> Segment + 'a) -> Self {
+        self.segments.push(Box::new(segment));
         self
     }
 
@@ -707,6 +741,13 @@ where
             },
             style.rail.backgrounds.0,
         );
+        let alpha = if self.is_disabled { 0.5 } else { 1.0 };
+        for segment in &self.segments {
+            segment(theme).draw(renderer, geometry, quad, filled, alpha);
+        }
+        for marker in &self.markers {
+            marker(theme).draw(renderer, geometry, alpha);
+        }
         for (i, value) in values.iter().copied().enumerate() {
             let handle_bounds = geometry.thumb(geometry.center(fraction(value, start, end)));
             if let Some(ring) = style.ring
@@ -772,9 +813,9 @@ where
 /// positions map back through the same inset, which keeps a pressed thumb's
 /// value where it is drawn.
 #[derive(Debug, Clone, Copy)]
-struct Geometry {
-    bounds: Rectangle,
-    orientation: Orientation,
+pub(super) struct Geometry {
+    pub(super) bounds: Rectangle,
+    pub(super) orientation: Orientation,
     thumb: Size,
 }
 
@@ -822,12 +863,12 @@ impl Geometry {
     }
 
     /// The point on the track at `fraction`.
-    fn track(&self, fraction: f32) -> Point {
+    pub(super) fn track(&self, fraction: f32) -> Point {
         self.along(fraction, 0.0)
     }
 
     /// The centre of a thumb at `fraction`.
-    fn center(&self, fraction: f32) -> Point {
+    pub(super) fn center(&self, fraction: f32) -> Point {
         self.along(fraction, self.axis().1)
     }
 

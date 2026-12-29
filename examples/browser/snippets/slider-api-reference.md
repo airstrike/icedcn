@@ -54,8 +54,30 @@ slider::multiple(bounds: RangeInclusive<T>, values: [T; N]) -> Slider
 /// Sets the height. The default is 16px, or 160px when vertical.
 .height(height: impl Into<Length>)
 
+/// Adds a tick at a fraction of the range, independent of step size.
+.marker(marker: slider::Marker)
+.marker_with(marker: impl Fn(&Theme) -> slider::Marker)
+
+/// Paints an interval above the rail and below the ticks and thumbs.
+.segment(segment: slider::Segment)
+.segment_with(segment: impl Fn(&Theme) -> slider::Segment)
+
 /// Sets the style of the track and the thumbs.
 .style(style: impl Fn(&Theme, slider::Status) -> slider::Style)
 ```
 
 The arrow keys move a focused thumb by one step. Page Up and Page Down move it by ten steps. Home and End move it to the nearest bound it may reach. A thumb stops when it reaches its neighbor.
+
+A tick and a hatched interval can share a limit even between selectable steps. The thumb can move past it. Use `over_fill` to keep the stripes visible on the filled part of the rail.
+
+```rust
+use icedcn::widget::slider;
+
+slider(0..=100)
+    .step(5)
+    .marker_with(|theme| slider::Marker::new(0.375, theme.neutral.foreground))
+    .segment_with(|theme| {
+        slider::Segment::hatched(0.375..=1.0, theme.muted.foreground)
+            .over_fill(theme.primary.foreground)
+    })
+```
