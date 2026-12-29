@@ -4,9 +4,9 @@ use iced_core::widget::operation::{Outcome, focusable};
 use iced_core::widget::{Id, Operation};
 use iced_core::{Element, Size};
 use iced_test::Simulator;
-use iced_widget::Renderer;
+use iced_widget::{Renderer, Space};
 use icedcn_core::Theme;
-use icedcn_widget::{button, column, segmented};
+use icedcn_widget::{button, column, segmented, text};
 
 fn view(active: &'static str) -> Element<'static, &'static str, Theme, Renderer> {
     let picker = segmented(
@@ -18,6 +18,39 @@ fn view(active: &'static str) -> Element<'static, &'static str, Theme, Renderer>
         ],
     );
     column![picker, button("Next").on_press("next")].into()
+}
+
+#[test]
+fn size_presets_match_the_public_label_padding_and_track_height() {
+    use icedcn_widget::Size::{Lg, Sm, Xs};
+
+    for (size, padding) in [
+        (Xs, 6.),
+        (Sm, 8.),
+        (icedcn_widget::Size::Default, segmented::PADDING),
+        (Lg, 10.),
+    ] {
+        let picker = segmented(
+            Id::new("a"),
+            [
+                segmented::item("a", Space::new().width(34).height(16), "a"),
+                segmented::item("b", text("Fibre").size(11), "b"),
+            ],
+        )
+        .size(size);
+        let mut ui: Simulator<'_, _, Theme, Renderer> = Simulator::with_size(
+            Default::default(),
+            Size::new(200., 50.),
+            Element::from(picker),
+        );
+        let item = ui.find(Id::new("a")).expect("first segment").bounds();
+        assert_eq!(segmented::padding(size), padding);
+        assert_eq!(item.width, 34. + 2. * padding);
+        assert_eq!(item.height + 2. * segmented::INSET, size.height());
+        let label = ui.click(Id::new("b")).expect("second segment").bounds();
+        assert_eq!(label.height, item.height);
+        assert_eq!(ui.drain().collect::<Vec<_>>(), ["b"]);
+    }
 }
 
 #[test]

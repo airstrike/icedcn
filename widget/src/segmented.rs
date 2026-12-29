@@ -41,8 +41,17 @@ use std::slice;
 
 /// Space between the track edge and its segments.
 pub const INSET: f32 = 2.0;
-/// Horizontal padding on each side of a label.
+/// Default horizontal padding on each side of a label.
 pub const PADDING: f32 = 10.0;
+
+/// Horizontal space on each side of a label, excluding the track's [`INSET`].
+pub const fn padding(size: crate::Size) -> f32 {
+    match size {
+        crate::Size::Xs => 6.0,
+        crate::Size::Sm => 8.0,
+        _ => PADDING,
+    }
+}
 
 /// An option identified independently of its label.
 pub struct Item<'a, Message> {
@@ -79,6 +88,7 @@ pub struct Segmented<'a, Message> {
     selected: Id,
     items: Vec<Item<'a, Message>>,
     width: Length,
+    size: crate::Size,
     animate: bool,
 }
 
@@ -91,6 +101,7 @@ pub fn segmented<'a, Message: 'a>(
         selected,
         items: items.into_iter().collect(),
         width: Shrink,
+        size: crate::Size::Default,
         animate: true,
     }
 }
@@ -100,6 +111,13 @@ impl<Message> Segmented<'_, Message> {
     /// needed. Pass [`Fill`] to divide the available width equally in one row.
     pub fn width(mut self, width: impl Into<Length>) -> Self {
         self.width = width.into();
+        self
+    }
+
+    /// Set the minimum track height, label padding and default typography.
+    /// [`crate::Size::Xs`] fits a 24px track. Taller labels expand the row.
+    pub fn size(mut self, size: impl Into<crate::Size>) -> Self {
+        self.size = size.into();
         self
     }
 
@@ -130,7 +148,14 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Segmented<'a, Message> {
         let mut ids = Vec::with_capacity(self.items.len());
         let mut messages = Vec::with_capacity(self.items.len());
         let mut buttons = Vec::with_capacity(self.items.len());
-        let text = Inherited::default().with_text_size(crate::Size::Sm);
+        let (label, vertical) = match self.size {
+            crate::Size::Xs | crate::Size::Sm => (self.size, 2.0),
+            crate::Size::Default => (crate::Size::Sm, 4.0),
+            size => (size, 4.0),
+        };
+        let text = Inherited::default().with_text_size(label);
+        let height = Shrink.min(self.size.height() - 2. * INSET);
+        let padding = [vertical, padding(self.size)];
         let fill = self.width.is_fill();
         let width = if fill { Fill } else { Shrink };
         for (index, mut item) in self.items.into_iter().enumerate() {
@@ -142,11 +167,11 @@ impl<'a, Message: Clone + 'a> Compose<Message> for Segmented<'a, Message> {
                 .id(item.id.clone())
                 .disabled(item.disabled)
                 .width(width)
-                .height(Shrink.min(crate::Size::Default.height() - 2. * INSET))
+                .height(height)
                 .border_box(true)
                 .translate(false)
                 .animate_hover(false)
-                .padding([4.0, PADDING])
+                .padding(padding)
                 .interaction(mouse::Interaction::Pointer)
                 .style(style);
             let marker = signal::marker(button, Select(index), Press::Captured);
