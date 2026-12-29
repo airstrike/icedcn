@@ -48,6 +48,7 @@ use crate::core::alignment;
 use crate::core::animation::Easing;
 use crate::core::border::Radius;
 use crate::core::clipboard;
+use crate::core::font::Feature;
 use crate::core::input_method;
 use crate::core::keyboard;
 use crate::core::keyboard::key;
@@ -121,6 +122,7 @@ where
     size: Option<Pixels>,
     line_height: Option<text::LineHeight>,
     letter_spacing: LetterSpacing,
+    font_features: Vec<Feature>,
     alignment: alignment::Horizontal,
     on_focus: Option<Message>,
     on_blur: Option<Message>,
@@ -163,6 +165,7 @@ where
             size: None,
             line_height: None,
             letter_spacing: LetterSpacing::default(),
+            font_features: Vec::new(),
             alignment: alignment::Horizontal::Left,
             on_focus: None,
             on_blur: None,
@@ -404,6 +407,18 @@ where
         self
     }
 
+    /// Adds one OpenType feature to the value and placeholder.
+    pub fn font_feature(mut self, feature: impl Into<Feature>) -> Self {
+        self.font_features.push(feature.into());
+        self
+    }
+
+    /// Replaces the value and placeholder's OpenType features.
+    pub fn font_features(mut self, features: Vec<Feature>) -> Self {
+        self.font_features = features;
+        self
+    }
+
     /// Sets the horizontal alignment of the [`TextInput`].
     pub fn align_x(mut self, alignment: impl Into<alignment::Horizontal>) -> Self {
         self.alignment = alignment.into();
@@ -461,7 +476,7 @@ where
             wrapping: text::Wrapping::None,
             ellipsis: text::Ellipsis::default(),
             letter_spacing: self.letter_spacing,
-            font_features: Vec::new(),
+            font_features: self.font_features.clone(),
             font_variations: Vec::new(),
             hint_factor: renderer.hint_factor(),
             weight: None,
@@ -2549,7 +2564,7 @@ fn replace_paragraph<Renderer>(
         ellipsis: text::Ellipsis::default(),
         // Subsequent events can use this paragraph before the next layout.
         letter_spacing: state.value.raw().letter_spacing(),
-        font_features: Vec::new(),
+        font_features: state.value.raw().font_features().to_vec(),
         font_variations: Vec::new(),
         hint_factor: renderer.hint_factor(),
         weight: None,

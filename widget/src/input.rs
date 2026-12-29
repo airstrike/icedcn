@@ -17,6 +17,7 @@ use crate::button::group::Join;
 use crate::compose::{Compose, Inherited, View};
 use crate::text_input;
 use crate::text_input::element::from_core;
+use iced_core::font::Feature;
 use iced_core::text::{Fragment, IntoFragment, LineHeight};
 use iced_core::widget::Id;
 use iced_core::{Length, LetterSpacing, Padding, alignment};
@@ -39,6 +40,7 @@ pub struct Input<'a, Message> {
     size: Option<Size>,
     text_size: Option<f32>,
     letter_spacing: LetterSpacing,
+    font_features: Vec<Feature>,
     padding: Option<Padding>,
     group_padding: Option<Padding>,
     alignment: alignment::Horizontal,
@@ -67,6 +69,7 @@ pub fn input<'a, Message: Clone + 'a>(placeholder: impl IntoFragment<'a>) -> Inp
         size: None,
         text_size: None,
         letter_spacing: LetterSpacing::default(),
+        font_features: Vec::new(),
         padding: None,
         group_padding: None,
         alignment: alignment::Horizontal::Left,
@@ -182,6 +185,18 @@ impl<'a, Message: Clone + 'a> Input<'a, Message> {
         self
     }
 
+    /// Adds one OpenType feature to the value and placeholder.
+    pub fn font_feature(mut self, feature: impl Into<Feature>) -> Self {
+        self.font_features.push(feature.into());
+        self
+    }
+
+    /// Replaces the value and placeholder's OpenType features.
+    pub fn font_features(mut self, features: Vec<Feature>) -> Self {
+        self.font_features = features;
+        self
+    }
+
     pub(crate) fn group_padding(mut self, padding: Padding) -> Self {
         self.group_padding = Some(padding);
         self
@@ -242,6 +257,7 @@ impl<'a, Message: Clone + 'a> From<Input<'a, Message>>
             .align_x(input.alignment)
             .size(text_size)
             .letter_spacing(input.letter_spacing)
+            .font_features(input.font_features)
             .width(input.width)
             .height(height)
             .join(input.join);
