@@ -70,6 +70,13 @@ impl<T, C> Reveal<T, C> {
         self
     }
 
+    /// Allow the surface to move to the opposite edge when it does not
+    /// fit on its preferred side. Off by default for straddling surfaces.
+    pub fn flip(mut self, flip: bool) -> Self {
+        self.position = self.position.flip(flip);
+        self
+    }
+
     /// Set how far the surface sits in from the aligned end.
     pub fn align_offset(mut self, offset: impl Into<Pixels>) -> Self {
         self.position = self.position.align_offset(offset);

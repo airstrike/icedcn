@@ -32,6 +32,34 @@ fn escape(ui: &mut Simulator, label: &str) {
 }
 
 #[test]
+fn an_external_action_can_flip_at_the_window_edge_and_leave_its_neighbor_clickable() {
+    use icedcn_widget::row;
+
+    for top in [0, 64] {
+        let card = container("Card").center_x(140).center_y(64);
+        let toolbar = reveal(card, button("Actions").on_press(Message::Pick)).flip(true);
+        let neighbor = button("Neighbor").on_press(Message::Open(true));
+        let content: Element<'_, Message, Theme, Renderer> =
+            container(row![toolbar, neighbor]).padding([top, 0]).into();
+        let mut ui = Simulator::with_size(Default::default(), Size::new(260., 204.), content);
+        hover(&mut ui, "Card");
+        let actions = ui.find("Actions").unwrap().visible_bounds().unwrap();
+        assert!(actions.height > 0. && actions.x + actions.width <= 140.);
+        if top == 0 {
+            assert!(actions.y >= 64.);
+        } else {
+            assert!(actions.y + actions.height <= 64.);
+        }
+        ui.click("Actions").unwrap();
+        ui.click("Neighbor").unwrap();
+        assert_eq!(
+            ui.into_messages().collect::<Vec<_>>(),
+            [Message::Pick, Message::Open(true)]
+        );
+    }
+}
+
+#[test]
 fn escape_closes_a_popover_in_the_hovered_card() {
     let details = popover(|p| p.trigger(button("Compare")), |_| "Comparison details")
         .on_open_change(Message::Open);
