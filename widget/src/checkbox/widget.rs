@@ -28,8 +28,8 @@ use crate::core::widget::operation::Focusable;
 use crate::core::widget::tree::{self, Tree};
 use crate::core::window;
 use crate::core::{
-    Animation, Background, Border, Color, Element, Em, Event, Font, Layout, Length, Pixels,
-    Rectangle, Shell, Size, Theme, Widget,
+    Animation, Background, Border, Color, Element, Event, Font, Layout, Length, LetterSpacing,
+    Pixels, Rectangle, Shell, Size, Theme, Widget,
 };
 use crate::operation::control::Control;
 use crate::operation::focus;
@@ -70,7 +70,7 @@ where
     line_height: text::LineHeight,
     shaping: text::Shaping,
     wrapping: text::Wrapping,
-    letter_spacing: Em,
+    letter_spacing: LetterSpacing,
     font_features: Vec<font::Feature>,
     font: Option<Font>,
     icon: Icon,
@@ -107,7 +107,7 @@ where
             line_height: text::LineHeight::default(),
             shaping: text::Shaping::default(),
             wrapping: text::Wrapping::default(),
-            letter_spacing: Em::default(),
+            letter_spacing: LetterSpacing::default(),
             font_features: Vec::new(),
             font: None,
             icon: Icon {
@@ -208,7 +208,7 @@ where
     }
 
     /// Sets the letter spacing of the [`Checkbox`].
-    pub fn letter_spacing(mut self, letter_spacing: impl Into<Em>) -> Self {
+    pub fn letter_spacing(mut self, letter_spacing: impl Into<LetterSpacing>) -> Self {
         self.letter_spacing = letter_spacing.into();
         self
     }
@@ -728,7 +728,7 @@ where
                             shaping: *shaping,
                             wrapping: text::Wrapping::default(),
                             ellipsis: text::Ellipsis::default(),
-                            letter_spacing: Em::default(),
+                            letter_spacing: LetterSpacing::default(),
                             font_features: Vec::new(),
                             font_variations: Vec::new(),
                             weight: None,

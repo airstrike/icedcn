@@ -6,7 +6,7 @@ use iced::{Event, Size, mouse};
 use iced_widget::core::text::{self, Renderer as _};
 use iced_widget::core::widget::{Id, Meta, Operation, Tree, tree};
 use iced_widget::core::{Layout, Shell, Widget, layout, overlay, renderer};
-use icedcn::{Element, Em, Fill, Font, Length, Point, Rectangle, Renderer, Theme, Vector};
+use icedcn::{Element, Fill, Font, Length, Point, Rectangle, Renderer, Theme, Vector};
 
 /// The widget id of the heading with this anchor.
 pub fn id(anchor: &str) -> Id {
@@ -160,7 +160,7 @@ impl Widget<Message, Theme, Renderer> for Permalink<'_> {
                 shaping: text::Shaping::Basic,
                 wrapping: text::Wrapping::None,
                 ellipsis: text::Ellipsis::default(),
-                letter_spacing: Em::default(),
+                letter_spacing: Default::default(),
                 font_features: Vec::new(),
                 font_variations: Vec::new(),
                 weight: None,

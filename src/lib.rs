@@ -15,7 +15,7 @@ pub mod font {
 
 pub use iced_core::{
     Alignment, Animation, Background, Border, ContentFit, Degrees, Em, Font, Gradient, Length,
-    Pixels, Point, Radians, Rectangle, Rotation, Shadow, Transformation, Vector,
+    LetterSpacing, Pixels, Point, Radians, Rectangle, Rotation, Shadow, Transformation, Vector,
 };
 pub use iced_core::{alignment, animation, border, color, gradient};
 pub use iced_widget::{Element, Renderer};

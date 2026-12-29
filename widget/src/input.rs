@@ -19,7 +19,7 @@ use crate::text_input;
 use crate::text_input::element::from_core;
 use iced_core::text::{Fragment, IntoFragment, LineHeight};
 use iced_core::widget::Id;
-use iced_core::{Em, Length, Padding, alignment};
+use iced_core::{Length, LetterSpacing, Padding, alignment};
 use iced_widget::Renderer;
 use iced_widget::Widget;
 use icedcn_core::Theme;
@@ -38,7 +38,7 @@ pub struct Input<'a, Message> {
     disabled: bool,
     size: Option<Size>,
     text_size: Option<f32>,
-    letter_spacing: Em,
+    letter_spacing: LetterSpacing,
     padding: Option<Padding>,
     group_padding: Option<Padding>,
     alignment: alignment::Horizontal,
@@ -66,7 +66,7 @@ pub fn input<'a, Message: Clone + 'a>(placeholder: impl IntoFragment<'a>) -> Inp
         disabled: false,
         size: None,
         text_size: None,
-        letter_spacing: Em::default(),
+        letter_spacing: LetterSpacing::default(),
         padding: None,
         group_padding: None,
         alignment: alignment::Horizontal::Left,
@@ -176,8 +176,8 @@ impl<'a, Message: Clone + 'a> Input<'a, Message> {
         self
     }
 
-    /// Sets the letter spacing of the value and placeholder in em.
-    pub fn letter_spacing(mut self, spacing: impl Into<Em>) -> Self {
+    /// Sets spacing for the value and placeholder. Numbers use em units. Pass `Pixels` for fixed spacing.
+    pub fn letter_spacing(mut self, spacing: impl Into<LetterSpacing>) -> Self {
         self.letter_spacing = spacing.into();
         self
     }

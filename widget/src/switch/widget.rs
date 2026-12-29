@@ -31,8 +31,8 @@ use crate::core::widget::operation::Focusable;
 use crate::core::widget::tree::{self, Tree};
 use crate::core::window;
 use crate::core::{
-    Animation, Background, Border, Color, Element, Em, Event, Font, Layout, Length, Pixels,
-    Rectangle, Shell, Size, Theme, Widget,
+    Animation, Background, Border, Color, Element, Event, Font, Layout, Length, LetterSpacing,
+    Pixels, Rectangle, Shell, Size, Theme, Widget,
 };
 use crate::operation::control::Control;
 use crate::operation::focus;
@@ -69,7 +69,7 @@ where
     alignment: text::Alignment,
     text_shaping: text::Shaping,
     wrapping: text::Wrapping,
-    letter_spacing: Em,
+    letter_spacing: LetterSpacing,
     font_features: Vec<font::Feature>,
     spacing: f32,
     font: Option<Font>,
@@ -115,7 +115,7 @@ where
             alignment: text::Alignment::Default,
             text_shaping: text::Shaping::default(),
             wrapping: text::Wrapping::default(),
-            letter_spacing: Em::default(),
+            letter_spacing: LetterSpacing::default(),
             font_features: Vec::new(),
             // Nova's demo uses `space-x-2` = 8 px between the switch and its
             // inline label. Fix at 8 px regardless of size so it doesn't
@@ -214,7 +214,7 @@ where
     }
 
     /// Sets the letter spacing of the [`Toggler`].
-    pub fn letter_spacing(mut self, letter_spacing: impl Into<Em>) -> Self {
+    pub fn letter_spacing(mut self, letter_spacing: impl Into<LetterSpacing>) -> Self {
         self.letter_spacing = letter_spacing.into();
         self
     }

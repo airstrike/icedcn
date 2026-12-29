@@ -53,8 +53,8 @@ use crate::core::widget::tree::{self, Tree};
 use crate::core::widget::{Meta, Operation, operation};
 use crate::core::window;
 use crate::core::{
-    Background, Border, Color, Element, Em, Event, Font, Gradient, Layout, Length, Padding, Pixels,
-    Point, Rectangle, Shell, Size, Text, Widget,
+    Background, Border, Color, Element, Event, Font, Gradient, Layout, Length, LetterSpacing,
+    Padding, Pixels, Point, Rectangle, Shell, Size, Text, Widget,
 };
 use iced_widget::Renderer;
 use icedcn_core::Theme;
@@ -154,7 +154,7 @@ impl<'a, Link> Span<'a, Link> {
     }
 
     /// Override the letter spacing of this span.
-    pub fn letter_spacing(mut self, letter_spacing: impl Into<Em>) -> Self {
+    pub fn letter_spacing(mut self, letter_spacing: impl Into<LetterSpacing>) -> Self {
         self.run.letter_spacing = Some(letter_spacing.into());
         self
     }
@@ -503,7 +503,7 @@ pub struct RichText<'a, Link = (), S = Vec<Span<'a, Link>>, H = ()> {
     selectable: Option<bool>,
     wrapping: Wrapping,
     ellipsis: text::Ellipsis,
-    letter_spacing: Em,
+    letter_spacing: LetterSpacing,
     font_features: Vec<font::Feature>,
     font_variations: Vec<font::Variation>,
     /// The color of spans without their own; wins over the style's.
@@ -567,7 +567,7 @@ impl<'a, Link, S> RichText<'a, Link, S> {
             selectable: None,
             wrapping: Wrapping::default(),
             ellipsis: text::Ellipsis::None,
-            letter_spacing: Em::default(),
+            letter_spacing: LetterSpacing::default(),
             font_features: Vec::new(),
             font_variations: Vec::new(),
             color: None,
@@ -697,7 +697,7 @@ impl<'a, Link, S, H> RichText<'a, Link, S, H> {
     }
 
     /// Set the letter spacing.
-    pub fn letter_spacing(mut self, letter_spacing: impl Into<Em>) -> Self {
+    pub fn letter_spacing(mut self, letter_spacing: impl Into<LetterSpacing>) -> Self {
         self.letter_spacing = letter_spacing.into();
         self
     }

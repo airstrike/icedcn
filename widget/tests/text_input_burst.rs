@@ -20,7 +20,7 @@ use iced_core::renderer;
 use iced_core::shell;
 use iced_core::widget::{self, operation};
 use iced_core::window;
-use iced_core::{Clipboard, Element, Event, Rectangle, Size};
+use iced_core::{Clipboard, Element, Event, LetterSpacing, Pixels, Rectangle, Size};
 use iced_runtime::UserInterface;
 use iced_runtime::user_interface;
 use iced_test::simulator;
@@ -263,22 +263,24 @@ fn all<T: Clone>(expected: T) -> Vec<(Host, T)> {
 
 #[test]
 fn fitted_inputs_measure_the_value_and_placeholder_with_letter_spacing() {
-    let width = |placeholder: &str, value: &str, spacing: f32| {
+    let width = |placeholder: &str, value: &str, spacing: LetterSpacing| {
         let id = widget::Id::unique();
         let field: Element<'_, String, Theme, Renderer> = input(placeholder)
             .id(id.clone())
             .value(value)
             .width(iced_core::Length::Shrink)
             .padding(0)
+            .text_size(20.)
             .letter_spacing(spacing)
             .into();
         simulator::simulator(field).find(id).unwrap().bounds().width
     };
     let heading = "Quarterly results";
-    let normal = width("", heading, 0.);
-    let tight = width("", heading, -0.055);
+    let normal = width("", heading, LetterSpacing::ZERO);
+    let tight = width("", heading, (-0.05).into());
     assert!(tight > 0. && tight < normal, "{tight} vs {normal}");
-    assert_eq!(width(heading, "", -0.055), tight);
+    assert_eq!(width(heading, "", Pixels(-1.).into()), tight);
+    assert_eq!(width("", heading, Pixels(-1.).into()), tight);
 }
 
 #[test]

@@ -64,8 +64,8 @@ use crate::core::widget::operation::{self, Operation};
 use crate::core::widget::tree::{self, Tree};
 use crate::core::window;
 use crate::core::{
-    Alignment, Background, Border, Color, Em, Event, Font, InputMethod, Layout, Length, Padding,
-    Pixels, Point, Rectangle, Shell, Size, Theme, Vector, Widget, overlay,
+    Alignment, Background, Border, Color, Event, Font, InputMethod, Layout, Length, LetterSpacing,
+    Padding, Pixels, Point, Rectangle, Shell, Size, Theme, Vector, Widget, overlay,
 };
 
 /// A field that can be filled with text.
@@ -120,7 +120,7 @@ where
     join: Option<Join>,
     size: Option<Pixels>,
     line_height: Option<text::LineHeight>,
-    letter_spacing: Em,
+    letter_spacing: LetterSpacing,
     alignment: alignment::Horizontal,
     on_focus: Option<Message>,
     on_blur: Option<Message>,
@@ -162,7 +162,7 @@ where
             join: None,
             size: None,
             line_height: None,
-            letter_spacing: Em::default(),
+            letter_spacing: LetterSpacing::default(),
             alignment: alignment::Horizontal::Left,
             on_focus: None,
             on_blur: None,
@@ -398,8 +398,8 @@ where
         self
     }
 
-    /// Sets the letter spacing of the value and placeholder in em.
-    pub fn letter_spacing(mut self, spacing: impl Into<Em>) -> Self {
+    /// Sets spacing for the value and placeholder. Numbers use em units. Pass `Pixels` for fixed spacing.
+    pub fn letter_spacing(mut self, spacing: impl Into<LetterSpacing>) -> Self {
         self.letter_spacing = spacing.into();
         self
     }

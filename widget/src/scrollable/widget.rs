@@ -49,7 +49,6 @@ mod visibility;
 use visibility::Fade;
 pub use visibility::{FADE, HIDE_DELAY, Visibility};
 
-use crate::core::Em;
 use crate::core::alignment;
 use crate::core::border::{self, Border};
 use crate::core::keyboard::{self, Key, key::Named};
@@ -1467,7 +1466,7 @@ where
                 shaping: text::Shaping::Basic,
                 wrapping: text::Wrapping::None,
                 ellipsis: text::Ellipsis::None,
-                letter_spacing: Em::default(),
+                letter_spacing: Default::default(),
                 font_features: Vec::new(),
                 font_variations: Vec::new(),
                 weight: None,

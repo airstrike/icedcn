@@ -90,7 +90,7 @@ pub struct Text<'a> {
     card_title: bool,
     weight: Option<Weight>,
     italic: bool,
-    letter_spacing: Option<iced_core::Em>,
+    letter_spacing: Option<iced_core::LetterSpacing>,
     line_height: Option<LineHeight>,
     style: Option<StyleFn<'a, Theme>>,
     width: Option<Length>,
@@ -169,7 +169,8 @@ impl<'a> Text<'a> {
         self
     }
 
-    pub fn letter_spacing(mut self, spacing: impl Into<iced_core::Em>) -> Self {
+    /// Sets letter spacing in em units or fixed [`iced_core::Pixels`].
+    pub fn letter_spacing(mut self, spacing: impl Into<iced_core::LetterSpacing>) -> Self {
         self.letter_spacing = Some(spacing.into());
         self
     }
