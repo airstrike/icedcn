@@ -32,6 +32,7 @@ use icedcn_core::theme;
 pub struct Input<'a, Message> {
     id: Option<Id>,
     join: Option<Join>,
+    underline: bool,
     placeholder: Fragment<'a>,
     value: Option<Fragment<'a>>,
     default_value: Fragment<'a>,
@@ -62,6 +63,7 @@ pub fn input<'a, Message: Clone + 'a>(placeholder: impl IntoFragment<'a>) -> Inp
     Input {
         id: None,
         join: None,
+        underline: false,
         placeholder: placeholder.into_fragment(),
         value: None,
         default_value: Fragment::Borrowed(""),
@@ -94,6 +96,13 @@ impl<'a, Message: Clone + 'a> Input<'a, Message> {
     /// Set the space around the text, overriding the size and group defaults.
     pub fn padding(mut self, padding: impl Into<Padding>) -> Self {
         self.padding = Some(padding.into());
+        self
+    }
+
+    /// Draw only the bottom edge on a transparent background. It follows the
+    /// style's border colors and thickens on focus without changing layout.
+    pub fn underline(mut self) -> Self {
+        self.underline = true;
         self
     }
 
@@ -268,7 +277,8 @@ impl<'a, Message: Clone + 'a> From<Input<'a, Message>>
             .font_features(input.font_features)
             .width(input.width)
             .height(height)
-            .join(input.join);
+            .join(input.join)
+            .underline(input.underline);
 
         if let Some(font) = input.font {
             ti = ti.font(font);
@@ -345,6 +355,7 @@ mod tests {
                 .on_input(|value| value),
             input("Price")
                 .id(second.clone())
+                .underline()
                 .padding([5, 8])
                 .align_x(Alignment::End)
                 .on_input(|value| value),
@@ -356,5 +367,74 @@ mod tests {
         ui.operate(&mut focusable::focus(second));
         ui.typewrite("5");
         assert_eq!(ui.into_messages().collect::<Vec<_>>(), ["2", "5"]);
+    }
+
+    #[cfg(feature = "vello-cpu")]
+    #[test]
+    fn underline_keeps_a_custom_style_transparent_and_follows_focus() {
+        use iced_core::renderer::{Headless, Settings, Style};
+        use iced_core::time::Instant;
+        use iced_core::{Color, Event, Point, Size, mouse, shell, window};
+        use iced_runtime::user_interface::{Cache, UserInterface};
+        use iced_test::futures::futures::executor::block_on;
+        use icedcn_core::theme::text_input;
+
+        let mut renderer = block_on(<Renderer as Headless>::new(
+            Settings::default(),
+            Some("vello-cpu"),
+        ))
+        .expect("CPU renderer");
+        for theme in [Theme::light(), Theme::dark()] {
+            let surface: text_input::StyleFn<'_, Theme> = Box::new(|theme, status| {
+                let mut style = text_input::default(theme, status);
+                style.background = theme.muted.base.into();
+                style
+            });
+            let id = Id::unique();
+            let field: Element<'_, String, Theme, Renderer> = input("")
+                .id(id.clone())
+                .underline()
+                .style(surface)
+                .align_x(Alignment::End)
+                .width(96.)
+                .into();
+            let mut ui =
+                UserInterface::build(field, Size::new(96., 32.), Cache::default(), &mut renderer);
+            let mut edges = Vec::new();
+            for (hover, focus) in [(false, false), (true, false), (true, true)] {
+                if focus {
+                    ui.operate(&renderer, &mut focusable::focus(id.clone()));
+                }
+                let cursor = if hover {
+                    mouse::Cursor::Available(Point::new(8., 8.))
+                } else {
+                    mouse::Cursor::Unavailable
+                };
+                let _ = ui.update(
+                    &window::Headless,
+                    &shell::Waker::noop(),
+                    &[Event::Window(
+                        window::Event::RedrawRequested(Instant::now()),
+                    )],
+                    cursor,
+                    &mut renderer,
+                    &mut shell::Bus::new(),
+                );
+                ui.draw(&mut renderer, &theme, &Style::default(), cursor);
+                let paper = Color::from_rgb(1., 0., 1.);
+                let rgba = renderer.screenshot(Size::new(96, 32), 1., paper);
+                let pixel = |x, y| &rgba[4 * (96 * y + x)..4 * (96 * y + x + 1)];
+                let blank = [255, 0, 255, 255];
+                for x in [0usize, 48, 95] {
+                    for y in [0usize, 16, 29] {
+                        assert_eq!(pixel(x, y), blank);
+                    }
+                    assert_eq!(pixel(x, 30) != blank, focus);
+                    assert_ne!(pixel(x, 31), blank);
+                }
+                edges.push(pixel(48, 31).to_vec());
+            }
+            assert_ne!(edges[0], edges[1]);
+        }
     }
 }

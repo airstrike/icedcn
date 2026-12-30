@@ -119,6 +119,7 @@ where
     height: Length,
     padding: Padding,
     join: Option<Join>,
+    underline: bool,
     size: Option<Pixels>,
     line_height: Option<text::LineHeight>,
     letter_spacing: LetterSpacing,
@@ -162,6 +163,7 @@ where
             height: Length::Shrink,
             padding: DEFAULT_PADDING,
             join: None,
+            underline: false,
             size: None,
             line_height: None,
             letter_spacing: LetterSpacing::default(),
@@ -179,6 +181,11 @@ where
             last_status: None,
             renderer_: PhantomData,
         }
+    }
+
+    pub(crate) fn underline(mut self, enabled: bool) -> Self {
+        self.underline = enabled;
+        self
     }
 
     pub(crate) fn join(mut self, join: Option<Join>) -> Self {
@@ -828,6 +835,19 @@ where
         // Animate the border color over 150 ms. The focus ring follows the current focus state
         // immediately.
         let now = Instant::now();
+        // Filled fields can express hover through their background alone.
+        // For a bare rule, interpolate toward focus if the edge did not change.
+        let edge = |status, color: Color| {
+            if self.underline
+                && status == Status::Hovered
+                && color == theme.style(&self.class, Status::Active).border.color
+            {
+                let focus = Status::Focused { is_hovered: true };
+                color.mix(theme.style(&self.class, focus).border.color, 0.5)
+            } else {
+                color
+            }
+        };
         let border_color = if !is_disabled && state.focus_anim.is_animating(now) {
             let hovered = matches!(
                 status,
@@ -842,12 +862,12 @@ where
                 is_hovered: hovered,
             };
             state.focus_anim.interpolate(
-                theme.style(&self.class, rest).border.color,
+                edge(rest, theme.style(&self.class, rest).border.color),
                 theme.style(&self.class, focused).border.color,
                 now,
             )
         } else {
-            style.border.color
+            edge(status, style.border.color)
         };
         let mut animated_border = Border {
             color: border_color,
@@ -859,7 +879,9 @@ where
         }
 
         // The resolved style owns the ring. Validation can request one at rest.
-        if let Some(ring) = style.ring {
+        if !self.underline
+            && let Some(ring) = style.ring
+        {
             let r = ring.width;
             let mut radius = animated_border.radius;
             radius.top_left += r;
@@ -885,14 +907,26 @@ where
             );
         }
 
+        let mut surface = renderer::Quad {
+            bounds,
+            border: animated_border,
+            ..renderer::Quad::default()
+        };
+        let background = if self.underline {
+            let focused = matches!(status, Status::Focused { .. });
+            let height = bounds.height.min(if focused { 2. } else { 1. });
+            surface.bounds.y += bounds.height - height;
+            surface.bounds.height = height;
+            surface.border = Border::default();
+            Background::Color(border_color)
+        } else {
+            style.background.clone()
+        };
+
         join::paint(
             renderer,
-            renderer::Quad {
-                bounds,
-                border: animated_border,
-                ..renderer::Quad::default()
-            },
-            style.background.clone(),
+            surface,
+            background,
             self.join,
             *viewport,
             |renderer| {
