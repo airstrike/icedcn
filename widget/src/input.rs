@@ -20,7 +20,7 @@ use crate::text_input::element::from_core;
 use iced_core::font::Feature;
 use iced_core::text::{Fragment, IntoFragment, LineHeight};
 use iced_core::widget::Id;
-use iced_core::{Length, LetterSpacing, Padding, alignment};
+use iced_core::{Font, Length, LetterSpacing, Padding, alignment};
 use iced_widget::Renderer;
 use iced_widget::Widget;
 use icedcn_core::Theme;
@@ -38,6 +38,7 @@ pub struct Input<'a, Message> {
     secure: bool,
     disabled: bool,
     size: Option<Size>,
+    font: Option<Font>,
     text_size: Option<f32>,
     letter_spacing: LetterSpacing,
     font_features: Vec<Feature>,
@@ -67,6 +68,7 @@ pub fn input<'a, Message: Clone + 'a>(placeholder: impl IntoFragment<'a>) -> Inp
         secure: false,
         disabled: false,
         size: None,
+        font: None,
         text_size: None,
         letter_spacing: LetterSpacing::default(),
         font_features: Vec::new(),
@@ -173,6 +175,12 @@ impl<'a, Message: Clone + 'a> Input<'a, Message> {
         self
     }
 
+    /// Select the typeface used for the value and placeholder.
+    pub fn font(mut self, font: impl Into<Font>) -> Self {
+        self.font = Some(font.into());
+        self
+    }
+
     /// Set the text size independently of the control's height.
     pub fn text_size(mut self, size: f32) -> Self {
         self.text_size = Some(size);
@@ -262,6 +270,10 @@ impl<'a, Message: Clone + 'a> From<Input<'a, Message>>
             .height(height)
             .join(input.join);
 
+        if let Some(font) = input.font {
+            ti = ti.font(font);
+        }
+
         if let Some(id) = input.id {
             ti = ti.id(id);
         }
@@ -327,6 +339,7 @@ mod tests {
         let fields: Element<'_, String, Theme, Renderer> = crate::column![
             input("Quantity")
                 .id(first.clone())
+                .font(Font::MONOSPACE)
                 .padding(5)
                 .align_x(Alignment::Center)
                 .on_input(|value| value),
